@@ -1683,3 +1683,6 @@
 {"at": "2026-11-29 11:01:08", "by": "[디자인 57]", "id": "TSK-347", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:01:12", "by": "[마케팅 1]", "id": "TSK-349", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:02:10", "by": "[디자인 55]", "id": "TSK-348", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["캐치미: 폰 틀과 시각 위치를 다른 견본과 같게, 손가락 뺌, 버튼이 멈췄다 140ms 튕겨 가기를 계속 반복(결정 229). 볼륨 노브: 가리키는 표시를 삼각형으로"]]}}
+{"at": "2026-11-29 11:02:42", "by": "[마케팅 1]", "id": "TSK-349", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["D62 확정 기록, D63 푸터 네 항목 자리 글자(실제 값 없음), D64 광고 없음 빼고 자리만, D65 첫 달 100원 삭제, D66 도메인 인스타 보류. 시안 같은 주소 재게시"]]}}
+{"at": "2026-11-29 11:02:55", "by": "Leader", "id": "TSK-349", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-29 11:02:59", "by": "[디자인 57]", "id": "TSK-347", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["D68 곡 이름 가운데 Title/Large. D69 원형 타임라인 D안 1462:13820. D50 남은 시간 덩어리 지움. D55 T1-4 제목. D53 복제본 7장 확정 자리로, 옛 원본 보관. 빈 TSK-337 구역은 남김"]]}}
