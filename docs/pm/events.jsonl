@@ -1860,3 +1860,6 @@
 {"at": "2026-11-29 14:47:03", "by": "[디자인 58]", "id": "TSK-380", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 14:47:06", "by": "Leader", "id": "TSK-379", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-11-29 14:47:07", "by": "Leader", "id": "TSK-379", "action": "comment", "changes": {"comments": [null, ["남은 1곳: SNS 1195:18138 글꼴 HSHwalgongGulim이 서버에 없어 사용자가 직접 고침"]]}}
+{"at": "2026-11-29 14:47:55", "by": "[디자인 58]", "id": "TSK-380", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["칩 8개 Day Chip 인스턴스(폭 72, 4열 유지), 1290:29174 확정/3 x3680, 드럼롤 1218:21244 보관"]]}}
+{"at": "2026-11-29 14:49:21", "by": "Leader", "id": "TSK-381", "action": "create", "changes": {"id": [null, "TSK-381"], "wbs": [null, "3.119"], "parent": [null, "TSK-003"], "title": [null, "앱로고_번개모양1을 최종 앱 아이콘으로 지정하고 다른 아이콘 시안 보관"], "area": [null, "design"], "owner": [null, "[디자인 66]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-29"], "acceptance": [[], ["앱로고_번개모양1이 확정 구역에 '최종'으로 표시되고, 나머지 앱 아이콘 시안은 '[보관] 옛 '을 붙여 보관 구역으로. design-system.md에 기록"]]}}
+{"at": "2026-11-29 14:49:30", "by": "Leader", "id": "TSK-380", "action": "approve", "changes": {"status": ["review", "done"]}}
