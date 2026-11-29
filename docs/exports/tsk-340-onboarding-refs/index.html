@@ -1,0 +1,135 @@
+<title>이르나 온보딩 레퍼런스</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* 레이아웃: 위에 결론(추천 방향), 아래로 방향 3개를 폰 화면 띠로 나열, 끝에 우리 화면별 적용 표 */
+:root{
+  --bg:#F6F8FB; --surface:#FFFFFF; --fg:#121826; --muted:#5B6576; --line:#E3E8EF;
+  --accent:#0B6CF0; --accent-soft:#E7F0FE;
+  --font:"Pretendard","Noto Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E131B; --surface:#161D28; --fg:#EEF2F7; --muted:#9AA5B5; --line:#263041;
+  --accent:#4D94FF; --accent-soft:#16294A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131B; --surface:#161D28; --fg:#EEF2F7; --muted:#9AA5B5; --line:#263041;
+  --accent:#4D94FF; --accent-soft:#16294A; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-block:40px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:48px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:20px;font-weight:700;margin:0;text-wrap:balance}
+p{margin:0;max-width:65ch}
+.lead{color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:8px}
+.pick{background:var(--accent-soft);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:6px}
+.pick strong{font-size:17px}
+section{display:flex;flex-direction:column;gap:16px}
+.head{display:flex;flex-direction:column;gap:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff;width:fit-content}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{width:100%;aspect-ratio:299/678;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+figcaption{font-size:13px;color:var(--muted)}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.table-box{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+td code{font-weight:700}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--accent)}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">TSK-340 · 온보딩 방향 제안</span>
+    <h1>이르나 온보딩 레퍼런스</h1>
+    <p class="lead">Mobbin에서 알람, 수면, 습관 앱 온보딩과 권한 요청 화면을 모았어요. 방향 3개와 우리 화면별 적용안이에요.</p>
+  </header>
+
+  <div class="pick">
+    <span class="eyebrow">추천</span>
+    <strong>A안 "한 화면 한 질문" 뼈대에, 권한 화면만 C안 "실제 모습 미리보기"를 섞어요.</strong>
+    <p>지금 라이트 화면과 Button 부품을 그대로 쓸 수 있고, 알람 앱에서 가장 많이 빠지는 권한 단계에서 이유를 그림으로 보여 줘서 허용률을 올릴 수 있어요.</p>
+  </div>
+
+  <section>
+    <div class="head">
+      <span class="tag">A안</span>
+      <h2>한 화면 한 질문, 위에 진행 막대</h2>
+      <p class="lead">질문 한 줄을 크게, 고를 것은 큰 카드로, 아래에 버튼 하나. 지금 몇 단계인지 위 막대로 보여요.</p>
+    </div>
+    <div class="strip">
+      <figure><img src="bevel-1-goal.jpg" alt="Bevel 목표 고르기 카드 화면" loading="lazy"><figcaption>Bevel: 고른 카드만 진하게, 나머지는 흐리게</figcaption></figure>
+      <figure><img src="bevel-2-unit.jpg" alt="Bevel 단위 고르기 화면" loading="lazy"><figcaption>Bevel: 두 개 중 하나, 아래 버튼 고정</figcaption></figure>
+      <figure><img src="pillow-4-time.jpg" alt="Pillow 알람 시간 드럼롤" loading="lazy"><figcaption>Pillow: 시간 고르기를 화면 전체로</figcaption></figure>
+      <figure><img src="meplus-1-smart.jpg" alt="Me+ 스마트 알람 제안 화면" loading="lazy"><figcaption>Me+: 예, 아니오 한 번에 고르기</figcaption></figure>
+    </div>
+    <ul>
+      <li>좋은 점: 화면마다 할 일이 하나라 빨라요. 우리 드럼롤, 카드, Button을 그대로 써요.</li>
+      <li>아쉬운 점: 첫인상이 차분해서 브랜드 느낌은 약해요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="tag">B안</span>
+      <h2>하늘 배경으로 이어지는 몰입형</h2>
+      <p class="lead">온보딩 내내 홈의 하늘 배경이 깔리고, 흰 알약 버튼만 떠 있어요. 마지막에 축하 화면으로 끝나요.</p>
+    </div>
+    <div class="strip">
+      <figure><img src="pillow-1-splash.jpg" alt="Pillow 스플래시" loading="lazy"><figcaption>Pillow: 배경색이 첫 화면부터 이어짐</figcaption></figure>
+      <figure><img src="pillow-2-profile.jpg" alt="Pillow 정보 입력 목록" loading="lazy"><figcaption>Pillow: 배경 위 반투명 줄</figcaption></figure>
+      <figure><img src="pillow-3-done.jpg" alt="Pillow 완료 화면" loading="lazy"><figcaption>Pillow: 끝맺음 화면</figcaption></figure>
+    </div>
+    <ul>
+      <li>좋은 점: 홈, 울림 화면의 하늘(Home Sky, Ring Sky)과 이어져서 앱 느낌이 강해요.</li>
+      <li>아쉬운 점: 배경 위 글자 대비를 화면마다 맞춰야 하고, 다크까지 두 벌이라 일이 많아요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head">
+      <span class="tag">C안</span>
+      <h2>권한 이유를 실제 모습으로 미리보기</h2>
+      <p class="lead">"알림을 켜 주세요" 대신, 켜면 보게 될 알림 카드 모양을 먼저 보여 줘요.</p>
+    </div>
+    <div class="strip">
+      <figure><img src="perm-luma.jpg" alt="Luma 알림 권한 화면" loading="lazy"><figcaption>Luma: 폰 틀 위에 알림 카드 3장</figcaption></figure>
+      <figure><img src="perm-fixtured.jpg" alt="Fixtured 알림 권한 화면" loading="lazy"><figcaption>Fixtured: 받을 알림 종류를 목록으로</figcaption></figure>
+      <figure><img src="perm-brilliant.jpg" alt="Brilliant 알림 권한 화면" loading="lazy"><figcaption>Brilliant: 허용, 안 함 두 버튼</figcaption></figure>
+      <figure><img src="perm-hypelist.jpg" alt="Hypelist 알림 권한 화면" loading="lazy"><figcaption>Hypelist: 그림 하나 크게, 건너뛰기 글</figcaption></figure>
+    </div>
+    <ul>
+      <li>좋은 점: 왜 필요한지 글을 읽지 않아도 보여요. 알라미 흐름(결정 178)과도 맞아요.</li>
+      <li>아쉬운 점: 권한 화면에만 맞는 방식이라 온보딩 전체 뼈대로는 부족해요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2>우리 화면별 적용안 (추천안 기준)</h2>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>우리 화면</th><th>바꿀 점</th><th>참고</th></tr></thead>
+        <tbody>
+          <tr><td><code>O1</code> 스플래시</td><td>지금 그대로</td><td>Pillow 스플래시</td></tr>
+          <tr><td><code>O4-1</code> 알람 시간</td><td>위 진행 막대 추가, 드럼롤을 화면 가운데 크게</td><td>Pillow 시간, Bevel</td></tr>
+          <tr><td><code>O4-1a</code> 알림 권한 카드</td><td>울림 알림 카드 모양을 미리 보여 주고 허용 버튼</td><td>Luma, Fixtured</td></tr>
+          <tr><td><code>O4-2</code> 배경</td><td>질문 한 줄 + 큰 선택 카드, 고른 카드만 칠</td><td>Bevel 목표</td></tr>
+          <tr><td><code>O4-3</code> 벨소리</td><td>주크박스안(결정 필요 구역에 있음)으로</td><td>핀터레스트 3개</td></tr>
+          <tr><td><code>O4-4</code> 미션</td><td>질문 한 줄 + 미션 타일, 아래 버튼 고정</td><td>Bevel 단위</td></tr>
+          <tr><td><code>O5</code> 필수 권한 목록</td><td>권한마다 켜면 생기는 일을 작은 그림으로</td><td>Fixtured, Brilliant</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="src">출처: Mobbin (Bevel, Pillow, Me+, Luma, Fixtured, Brilliant, Hypelist). 더 보기: <a href="https://mobbin.com/flows/0b6f9210-c215-4b32-872d-3fb66ab3ed28" target="_blank" rel="noopener">Bevel 온보딩</a>, <a href="https://mobbin.com/flows/7e9a9f8c-77a2-45a4-8e58-146e6e5cb924" target="_blank" rel="noopener">Pillow 온보딩</a></p>
+</div>
