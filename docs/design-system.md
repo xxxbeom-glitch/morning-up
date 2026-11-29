@@ -1157,3 +1157,17 @@
 - `Plus Label / Small` `1305:22786` 원본은 `디자인 시스템` 페이지 Card and Display 구역(x 3792, y 298)에 있어요(U12, 사용자 승인). 화면 구역에 부품 원본을 두지 않아요.
 - `Permission List Sheet` 안 아이콘 3개가 지워진 원본을 가리켜서 Icon 구역의 같은 이름 아이콘으로 바꿨어요. `icon/map-pin-filled`는 원본이 지워진 채 PL2-3, PL2-4에 남아 있어요(사용자가 정할 것).
 - 화면 이름의 `/ Light`: 확정 구역은 라이트 기준이라 다크 복제가 보관된 뒤에도 남겨요(naming.md 2절 예외).
+
+## 11-29 [디자인 71] 2차 점검 정할 것 반영 (TSK-388)
+
+- 점검표 `docs/exports/tsk-384-audit.md` '사용자가 정할 것' 표의 '반영' 칸에 하나씩 적었어요. 밤 장(U29, U30, U37)과 U44는 뺐어요.
+- 부품: `Count Stepper`(옛 '(예제용)')는 이제 `End=None/Min/Max` 변형 묶음 `1542:22345`. 끝값에서는 누를 수 없는 쪽 아이콘이 30%예요. 화면에서 끝값이면 End를 바꿔요(투명도 덮어쓰기 금지).
+- 부품 속성 이름: `Setting Row` 변형 `Value` → `Show Value`(글자 속성 `Value`와 겹치지 않게). `Mission Card` 변형 `Selected`(Off/On) → `Selection`(Default/Selected). 이미 `State`가 있어서 `State`로 합치지 않았어요.
+- `Mission Card` 섬네일에 `Show Icon`(처음 꺼짐), `Icon`(처음 `icon/x`) 속성. '미션 없이' 카드는 이 칸을 켜요.
+- `Dialog` `137:709`에 `Show Warning`(처음 꺼짐). 켜면 head 맨 위에 ⚠️(48, 가운데, 아래 16). S0-2, S0-3이 이 인스턴스를 써요.
+- `icon/map-pin-filled` `1541:55322`를 Icon 구역(x 2184)에 다시 만들었어요(구역 폭 2288). 지워진 `380:38`은 아무도 안 써요.
+- `Home Sky` 변형 15개의 빛(glow, 둥실 4개는 halo도)을 화면 값으로 맞추고 H0, W 장 덮어쓰기를 지웠어요. 하늘 빛을 고칠 때는 원본 변형을 고쳐요.
+- `Dialog Sheet`는 보관 구역으로 옮겼어요(보관 장 인스턴스 8개만 씀).
+- Bottom Sheet Guide: EX1, EX2는 실제 S9, S4 카운터 시트, EX5-b, EX6-B는 실제 S1-3A 시트로 바꿈. 시트 모서리 모두 `radius/card` 20. 컨트롤형, 목록형 헤더 76. EX7(타입 5)만 80, footer 96(결정 222).
+- 시트 뒤 S0 카드는 최신 `S0 / 미루기 한 줄, Crazy Mode, 구독 전` 카드를 복제해 써요. 시간 안내 글은 '7시간 20분 후 알람이 울려요' 한 가지.
+
