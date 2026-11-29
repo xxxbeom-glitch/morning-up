@@ -1,0 +1,108 @@
+<style>
+/* 결정함: 일정판 메모 칸 아래 접는 칸. 항목은 tools/pm/decisions_items.js, 답은 이 일정판 저장소 answers */
+.dz{margin:10px 24px 0;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.dz .dz-hd{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:14px;font-weight:700;color:var(--fg);margin:0}
+.dz .dz-hd .cnt{font-weight:600;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--key);color:#fff}
+.dz .dz-hd .arw{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
+.dz .dz-body{margin-top:10px;max-height:55vh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.dz .dz-body[hidden]{display:none}
+.dz .dz-f{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--card);padding-bottom:6px;z-index:1}
+.dz .dz-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dz .dz-tabs .lab{font-size:12px;color:var(--muted)}
+.dz .dz-tabs button{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--body);font-variant-numeric:tabular-nums}
+.dz .dz-tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.dz .dz-st{font-size:12px;color:var(--muted)}
+.dz .dz-g h3{font-size:13px;color:var(--muted);margin:4px 0 6px;font-weight:700}
+.dz .dz-g h3 small{font-weight:500;margin-left:6px}
+.dz .dz-box{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dz .dz-q + .dz-q{border-top:1px solid var(--line)}
+.dz .dz-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.dz .dz-row:hover{background:var(--hover)}
+.dz .num{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dz .tt{font-size:14px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.dz .tt .memo{font-size:12px;color:var(--key-text);margin-left:6px}
+.dz .rt{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dz .rt b{color:var(--key-text)}
+.dz .chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.dz .chip.yes{background:var(--ok-soft);color:var(--ok-text)} .dz .chip.no{background:var(--err-soft);color:var(--err-text)}
+.dz .chip.hold{background:var(--hold-soft);color:var(--hold)} .dz .chip.ask{background:var(--ask-soft);color:var(--ask-text)}
+.dz .dz-d{padding:0 12px 12px 62px;display:flex;flex-direction:column;gap:8px}
+.dz .dz-d[hidden]{display:none}
+.dz .dz-d p{margin:0;font-size:13px;color:var(--body)}
+.dz .dz-d p.w{color:var(--muted)}
+.dz .dz-d a{color:var(--key-text)}
+.dz .dz-c{display:flex;flex-wrap:wrap;gap:6px}
+.dz .dz-c button{font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--body)}
+.dz .dz-c button[aria-pressed="true"][data-v="yes"]{background:var(--ok-soft);color:var(--ok-text);border-color:transparent;font-weight:700}
+.dz .dz-c button[aria-pressed="true"][data-v="no"]{background:var(--err-soft);color:var(--err-text);border-color:transparent;font-weight:700}
+.dz .dz-c button[aria-pressed="true"][data-v="hold"]{background:var(--hold-soft);color:var(--hold);border-color:transparent;font-weight:700}
+.dz .dz-c button[aria-pressed="true"][data-v="ask"]{background:var(--ask-soft);color:var(--ask-text);border-color:transparent;font-weight:700}
+.dz .dz-d textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:40px;resize:vertical}
+.dz .empty{color:var(--muted);font-size:13px;padding:12px 0;text-align:center}
+@media (max-width:560px){.dz{margin-inline:12px}.dz .rt .rec,.dz .rt .dt{display:none}.dz .dz-d{padding-left:12px}}
+</style>
+<section class="dz" id="dz" aria-label="결정함">
+  <button class="dz-hd" id="dzHd" aria-expanded="false" aria-controls="dzBody">결정함 <span class="cnt" id="dzCnt" hidden></span><span class="arw" id="dzArw">펼치기</span></button>
+  <div class="dz-body" id="dzBody" hidden>
+    <div class="dz-f">
+      <div class="dz-tabs" role="group" aria-label="상태로 거르기" id="dzTabs"></div>
+      <div class="dz-tabs" role="group" aria-label="올린 날로 거르기" id="dzDates"></div>
+      <span class="dz-st" id="dzSt">저장소에 연결하는 중이에요.</span>
+    </div>
+    <div id="dzList"></div>
+  </div>
+</section>
+<script>
+(function(){
+/*DECISIONS_ITEMS*/
+const $=id=>document.getElementById(id);
+const DEFAULT_DAY="11-28", dayOf=it=>it.d||DEFAULT_DAY, titleOf=it=>it.t||SHORT[it.id]||it.q;
+const LABELS={yes:"예",no:"아니오",hold:"보류",ask:"다시 설명"}, TABS=[["left","남은 것"],["done","답한 것"],["all","전체"]];
+const state={}, open=new Set(); let db=null, filter="left", day="all";
+try{filter=localStorage.getItem("dz.f")||"left";day=localStorage.getItem("dz.d")||"all";}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chosen=it=>(state[it.id]||{}).choice;
+const ansDay=a=>{if(!a||!a.at)return"";const t=new Date(a.at);return isNaN(t)?"":String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");};
+const rt=it=>{const a=state[it.id]||{};return `<span class="dt">${dayOf(it)}</span>`+(a.choice?`<span class="chip ${a.choice}">${LABELS[a.choice]}</span>`:`<span class="rec">추천 <b>${esc(it.rec)}</b></span>`)+`<span>${open.has(it.id)?"▴":"▾"}</span>`;};
+function row(it){const a=state[it.id]||{},o=open.has(it.id),ad=ansDay(a);
+return `<article class="dz-q" data-id="${it.id}"><div class="dz-row" tabindex="0" role="button" aria-expanded="${o}"><span class="num">${it.id}</span><span class="tt">${esc(titleOf(it))}${a.note?'<span class="memo">메모</span>':""}</span><span class="rt">${rt(it)}</span></div>
+<div class="dz-d"${o?"":" hidden"}><p>${esc(it.q)}</p><p class="w">추천 <b>${esc(it.rec)}</b>. ${esc(it.why)}${it.link&&/^https:\/\//.test(it.link)?` <a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.lt||"")} 열기</a>`:""}</p><p class="w">올린 날 ${dayOf(it)}${ad?`, 답한 날 ${ad}`:""}</p>
+<div class="dz-c" role="group" aria-label="${it.id} 답">${Object.entries(LABELS).map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${a.choice===v}">${l}</button>`).join("")}</div>
+<textarea placeholder="피드백이나 이유 (선택)" aria-label="${it.id} 메모">${esc(a.note||"")}</textarea></div></article>`;}
+const inDay=it=>day==="all"||dayOf(it)===day;
+function render(){const pass=it=>inDay(it)&&(filter==="all"||(filter==="left"?!chosen(it):!!chosen(it)));const gs=[];
+ITEMS.forEach(it=>{let g=gs.find(x=>x.g===it.g);if(!g){g={g:it.g,items:[]};gs.push(g);}g.items.push(it);});
+let h="";gs.forEach(g=>{const s=g.items.filter(pass);if(!s.length)return;h+=`<section class="dz-g"><h3>${esc(g.g)}<small>남은 ${g.items.filter(i=>!chosen(i)).length} / ${g.items.length}</small></h3><div class="dz-box">${s.map(row).join("")}</div></section>`;});
+$("dzList").innerHTML=h||`<p class="empty">이 조건에 맞는 결정이 없어요.</p>`;summary();}
+function summary(){const pool=ITEMS.filter(inDay);let left=0;pool.forEach(it=>{if(!chosen(it))left++;});const n={left,done:pool.length-left,all:pool.length};
+$("dzTabs").innerHTML=TABS.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l} ${n[k]}</button>`).join("");
+const days=[...new Set(ITEMS.map(dayOf))].sort().reverse();if(day!=="all"&&!days.includes(day))day="all";
+$("dzDates").innerHTML=`<span class="lab">올린 날</span>`+[["all","모든 날"],...days.map(x=>[x,x])].map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${day===k}">${l}</button>`).join("");
+const all=ITEMS.filter(it=>!chosen(it)).length;const c=$("dzCnt");c.hidden=!all;c.textContent="남은 "+all;}
+async function save(id){const a=state[id]||{},st=$("dzSt");if(!db){st.textContent="저장소에 연결되지 않아 이 화면에서만 바뀌었어요.";return;}
+const at=new Date().toISOString();state[id].at=at;try{await db.doc("answers/"+id).set({choice:a.choice||"",note:a.note||"",at});st.textContent="저장했어요.";}catch(e){st.textContent="저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.";}}
+const hd=$("dzHd"),body=$("dzBody");
+const setOpen=o=>{body.hidden=!o;hd.setAttribute("aria-expanded",String(o));$("dzArw").textContent=o?"접기":"펼치기";try{localStorage.setItem("dz.o",o?"1":"0");}catch(e){}};
+hd.onclick=()=>setOpen(body.hidden);
+try{if(localStorage.getItem("dz.o")==="1"||location.hash==="#decisions")setOpen(true);}catch(e){}
+$("dz").querySelector(".dz-f").addEventListener("click",e=>{const f=e.target.closest("button[data-f]"),d=e.target.closest("button[data-d]");
+if(f){filter=f.dataset.f;try{localStorage.setItem("dz.f",filter);}catch(x){}}else if(d){day=d.dataset.d;try{localStorage.setItem("dz.d",day);}catch(x){}}else return;render();});
+const L=$("dzList");
+const toggle=card=>{const id=card.dataset.id;open.has(id)?open.delete(id):open.add(id);const o=open.has(id);card.querySelector(".dz-d").hidden=!o;card.querySelector(".dz-row").setAttribute("aria-expanded",String(o));card.querySelector(".rt").innerHTML=rt(ITEMS.find(x=>x.id===id));};
+L.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");
+if(b){const card=b.closest(".dz-q"),id=card.dataset.id,v=b.dataset.v;state[id]=Object.assign({},state[id]);state[id].choice=state[id].choice===v?"":v;
+card.querySelectorAll("button[data-v]").forEach(x=>x.setAttribute("aria-pressed",String(state[id].choice===x.dataset.v)));card.querySelector(".rt").innerHTML=rt(ITEMS.find(x=>x.id===id));summary();save(id);return;}
+const r=e.target.closest(".dz-row");if(r)toggle(r.closest(".dz-q"));});
+L.addEventListener("keydown",e=>{const r=e.target.closest(".dz-row");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggle(r.closest(".dz-q"));}});
+const timers={};
+L.addEventListener("input",e=>{const t=e.target.closest("textarea");if(!t)return;const card=t.closest(".dz-q"),id=card.dataset.id;state[id]=Object.assign({},state[id],{note:t.value});
+const m=card.querySelector(".tt .memo");if(t.value&&!m)card.querySelector(".tt").insertAdjacentHTML("beforeend",'<span class="memo">메모</span>');else if(!t.value&&m)m.remove();
+clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),700);});
+render();
+(async()=>{const st=$("dzSt");const tm=setTimeout(()=>{st.textContent="저장소 응답이 늦어요. 골라 두면 연결되는 대로 저장해요.";},10000);
+try{db=await claude.use("db");if(!db){clearTimeout(tm);st.textContent="저장소를 쓸 수 없는 화면이에요.";return;}let first=true;
+db.collection("answers").onSnapshot(s=>{clearTimeout(tm);s.docs.forEach(d=>{const x=d.data()||{};state[d.id]={choice:x.choice||"",note:x.note||"",at:x.at||""};});
+const a=document.activeElement;if(first||!(a&&a.tagName==="TEXTAREA"&&a.closest("#dz")))render();else summary();first=false;st.textContent="저장소에 연결됐어요. 고르면 바로 저장돼요.";},
+()=>{clearTimeout(tm);st.textContent="저장소를 읽지 못했어요. 새로 고쳐 주세요.";});}catch(e){clearTimeout(tm);st.textContent="저장소를 쓸 수 없는 화면이에요.";}})();
+})();
+</script>

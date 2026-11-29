@@ -27,6 +27,11 @@ memo = (ROOT / "tools/pm/memo_block.html").read_text(encoding="utf-8")
 anchor = '<section class="stats" id="stats"'
 if anchor not in html:
     raise SystemExit("메모 칸 넣을 자리를 못 찾았어요")
-html = html.replace(anchor, memo + anchor, 1)
+dz = (ROOT / "tools/pm/decisions_block.html").read_text(encoding="utf-8")
+items = (ROOT / "tools/pm/decisions_items.js").read_text(encoding="utf-8")
+if "/*DECISIONS_ITEMS*/" not in dz:
+    raise SystemExit("결정함 항목 넣을 자리를 못 찾았어요")
+dz = dz.replace("/*DECISIONS_ITEMS*/", items.replace("</", r"<\/"), 1)
+html = html.replace(anchor, memo + dz + anchor, 1)
 OUT.write_text(html.strip() + "\n", encoding="utf-8")
 print("wrote", OUT, len(html) // 1024, "KB")
