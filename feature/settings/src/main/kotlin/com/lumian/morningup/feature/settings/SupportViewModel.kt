@@ -153,5 +153,5 @@ data class SupportForm(
     val agreed: Boolean = false,
 )
 
-/** 메일 제목 틀('[일어나 문의] %1$s, %2$s'), 종류 이름, 본문 아래 붙는 폰 정보 틀, 꺼진 권한이 없을 때 글. */
+/** 메일 제목 틀('[이르나 문의] %1$s, %2$s'), 종류 이름, 본문 아래 붙는 폰 정보 틀, 꺼진 권한이 없을 때 글. */
 data class SupportMailTexts(val subject: String, val typeLabel: String, val footer: String, val none: String)

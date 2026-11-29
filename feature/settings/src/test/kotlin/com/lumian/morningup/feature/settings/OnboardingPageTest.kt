@@ -18,6 +18,6 @@ class OnboardingPageTest {
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) { OnboardingSplash() }
         }
-        compose.onNodeWithContentDescription("일어나").assertExists()
+        compose.onNodeWithContentDescription("이르나").assertExists()
     }
 }

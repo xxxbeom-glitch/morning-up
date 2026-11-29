@@ -9,7 +9,7 @@ android {
     namespace = "com.lumian.morningup"
 
     defaultConfig {
-        applicationId = "com.lumian.wakeup"
+        applicationId = "com.lumian.irnaclock"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // 수면 라운지(잠들기 탭 Z1, Z2) 스위치. MVP에서는 꺼요(결정 140, 141). 코드는 지우지 않고 숨겨요.
         // 되살릴 때: 이 값을 true로, app/src/main/AndroidManifest.xml의 tools:node="remove" 두 줄을 지워요.
@@ -20,7 +20,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            // 앱 아이콘(11-21 사용자 확정 "앱 아이콘 모닝업 앱 1개에만 적용"): 원래 앱(debug, release)만 앱 아이콘(11-25 일어나ver2, TSK-200).
+            // 앱 아이콘(11-21 사용자 확정 "앱 아이콘 모닝업 앱 1개에만 적용"): 원래 앱(debug, release)만 앱 아이콘(11-29 번개 모양 1, TSK-343).
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_app"
             manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_app_round"
             buildConfigField("boolean", "ONBOARDING_ONLY", "false")
@@ -51,7 +51,7 @@ android {
             buildConfigField("boolean", "MISSION_ONLY", "true")
         }
         release {
-            // 앱 아이콘(11-21 사용자 확정 "앱 아이콘 모닝업 앱 1개에만 적용"): 원래 앱(debug, release)만 앱 아이콘(11-25 일어나ver2, TSK-200).
+            // 앱 아이콘(11-21 사용자 확정 "앱 아이콘 모닝업 앱 1개에만 적용"): 원래 앱(debug, release)만 앱 아이콘(11-29 번개 모양 1, TSK-343).
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_app"
             manifestPlaceholders["appRoundIcon"] = "@mipmap/ic_launcher_app_round"
             buildConfigField("boolean", "ONBOARDING_ONLY", "false")
