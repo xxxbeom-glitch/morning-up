@@ -1887,3 +1887,5 @@
 {"at": "2026-11-29 15:26:12", "by": "[디자인 69]", "id": "TSK-382", "action": "comment", "changes": {"comments": [null, ["1차 U1 고침: T6 카드 9장 모서리 24 → radius/card 20. U2 대기, U3~U6 그대로. E11, E12 예외 확정을 design-system.md 예외 목록에 더함"]]}}
 {"at": "2026-11-29 15:26:21", "by": "Leader", "id": "TSK-382", "action": "comment", "changes": {"comments": [null, ["사용자: U7~U13 추천대로. U12는 [디자인 70], 나머지는 [디자인 69]. E11, E12 예외 확정"]]}}
 {"at": "2026-11-29 15:28:21", "by": "Leader", "id": "TSK-385", "action": "create", "changes": {"id": [null, "TSK-385"], "wbs": [null, "3.123"], "parent": [null, "TSK-003"], "title": [null, "홈 권한 경고 띠 제목과 서브 글을 각각 한 줄로 줄이기"], "area": [null, "design"], "owner": [null, "[디자인 66]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-29"], "acceptance": [[], ["확정/9 띠 10장과 홈 화면 안 같은 띠의 제목, 서브가 각각 한 줄. 말줄임, 크기 줄이기 없이 글을 다듬음"]]}}
+{"at": "2026-11-29 15:28:35", "by": "Leader", "id": "TSK-366", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-29 15:28:35", "by": "Leader", "id": "TSK-366", "action": "comment", "changes": {"comments": [null, ["사용자 11-29: 버튼형 승인"]]}}
