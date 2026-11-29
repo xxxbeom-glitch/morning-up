@@ -1884,3 +1884,5 @@
 {"at": "2026-11-29 15:22:24", "by": "[디자인 70]", "id": "TSK-384", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 15:24:13", "by": "[디자인 70]", "id": "TSK-384", "action": "comment", "changes": {"comments": [null, ["준비 끝: 계획 docs/exports/tsk-384-plan.md (부품 원본 구역 13 + 낱개 25, 화면 4묶음 141장). [디자인 69] 끝 신호 기다리는 중, 피그마는 읽기만 함"]]}}
 {"at": "2026-11-29 15:25:05", "by": "[디자인 69]", "id": "TSK-382", "action": "comment", "changes": {"comments": [null, ["2차 규칙 점검: 14개 규칙 중 대부분 맞음. 위반 8(V1~V8), 이름 2종 고침(M5 모드 칸, T2 괄호, S1-8A 아이콘 이름, 전후 PNG 같음). 예외 확인 E1~E12(E11, E12는 Leader 확인). 사용자가 정할 것 U7~U13. 점검표 docs/exports/tsk-382-audit.md 2차"]]}}
+{"at": "2026-11-29 15:26:12", "by": "[디자인 69]", "id": "TSK-382", "action": "comment", "changes": {"comments": [null, ["1차 U1 고침: T6 카드 9장 모서리 24 → radius/card 20. U2 대기, U3~U6 그대로. E11, E12 예외 확정을 design-system.md 예외 목록에 더함"]]}}
+{"at": "2026-11-29 15:26:21", "by": "Leader", "id": "TSK-382", "action": "comment", "changes": {"comments": [null, ["사용자: U7~U13 추천대로. U12는 [디자인 70], 나머지는 [디자인 69]. E11, E12 예외 확정"]]}}
