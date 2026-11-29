@@ -1644,3 +1644,15 @@
 {"at": "2026-11-29 10:06:04", "by": "Leader", "id": "TSK-345", "action": "create", "changes": {"id": [null, "TSK-345"], "wbs": [null, "2.71"], "parent": [null, "TSK-002"], "title": [null, "아이디어 보관: 미루기 n초 지연 유료, 이모지 찾기 미션, 미션 방해 효과 (11-29 메모 17, 22, 23)"], "area": [null, "plan"], "owner": [null, "Leader"], "reviewer": [null, "Leader"], "status": [null, "todo"]}}
 {"at": "2026-11-29 10:14:33", "by": "Leader", "id": "TSK-344", "action": "submit", "changes": {"status": ["todo", "review"], "comments": [null, ["메모 스크롤 고침, 결정함을 일정판 접는 칸으로 합치고 답 46개 옮김"]]}}
 {"at": "2026-11-29 10:14:33", "by": "Leader", "id": "TSK-344", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-11-29"]}}
+{"at": "2026-11-29 10:18:06", "by": "Leader", "id": "TSK-337", "action": "set", "changes": {"owner": ["Leader", "[디자인 53]"]}}
+{"at": "2026-11-29 10:18:07", "by": "[디자인 53]", "id": "TSK-337", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-11-29 10:18:36", "by": "Leader", "id": "TSK-341", "action": "set", "changes": {"owner": ["Leader", "[리서치 9]"]}}
+{"at": "2026-11-29 10:18:36", "by": "Leader", "id": "TSK-338", "action": "set", "changes": {"owner": ["Leader", "[디자인 54]"]}}
+{"at": "2026-11-29 10:18:37", "by": "[리서치 9]", "id": "TSK-341", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
+{"at": "2026-11-29 10:18:37", "by": "[디자인 54]", "id": "TSK-338", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-11-29 10:18:40", "by": "Leader", "id": "TSK-339", "action": "set", "changes": {"owner": ["Leader", "[디자인 55]"]}}
+{"at": "2026-11-29 10:18:40", "by": "[디자인 55]", "id": "TSK-339", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-11-29 10:18:49", "by": "Leader", "id": "TSK-340", "action": "set", "changes": {"owner": ["Leader", "[디자인 56]"]}}
+{"at": "2026-11-29 10:18:50", "by": "[디자인 56]", "id": "TSK-340", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
+{"at": "2026-11-29 10:19:01", "by": "Leader", "id": "TSK-342", "action": "set", "changes": {"owner": ["Leader", "[마케팅 1]"]}}
+{"at": "2026-11-29 10:19:01", "by": "[마케팅 1]", "id": "TSK-342", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
