@@ -1686,3 +1686,4 @@
 {"at": "2026-11-29 11:02:42", "by": "[마케팅 1]", "id": "TSK-349", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["D62 확정 기록, D63 푸터 네 항목 자리 글자(실제 값 없음), D64 광고 없음 빼고 자리만, D65 첫 달 100원 삭제, D66 도메인 인스타 보류. 시안 같은 주소 재게시"]]}}
 {"at": "2026-11-29 11:02:55", "by": "Leader", "id": "TSK-349", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-11-29 11:02:59", "by": "[디자인 57]", "id": "TSK-347", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["D68 곡 이름 가운데 Title/Large. D69 원형 타임라인 D안 1462:13820. D50 남은 시간 덩어리 지움. D55 T1-4 제목. D53 복제본 7장 확정 자리로, 옛 원본 보관. 빈 TSK-337 구역은 남김"]]}}
+{"at": "2026-11-29 11:03:30", "by": "Leader", "id": "TSK-346", "action": "approve", "changes": {"status": ["review", "done"]}}
