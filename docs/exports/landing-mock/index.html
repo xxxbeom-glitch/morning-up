@@ -1,0 +1,667 @@
+<title>이르나 랜딩 시안</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="이르나는 단어 받아쓰기, 퀴즈, 계산, 흔들기 미션을 끝내야 꺼지는 안드로이드 알람 앱이에요. 다시 잠들기 방지와 공휴일 끄기까지 무료로 써 보세요.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta property="og:title" content="이르나: 미션을 풀어야 꺼지는 알람">
+<meta property="og:description" content="미션을 끝내야 알람이 멈춰요. 기본 기능은 무료예요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..600&family=Funnel+Sans:wght@400..600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","@id":"#app","name":"이르나","alternateName":"Irna","description":"이르나는 미션을 풀어야 꺼지는 안드로이드 무료 알람 앱이에요.","applicationCategory":"LifestyleApplication","operatingSystem":"Android","inLanguage":"ko","downloadUrl":"https://play.google.com/store/apps/details?id=com.lumian.irnaclock","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["미션 알람 (Drop Words, Pop Quiz, Quick Math, Shake Shake)","다시 잠들기 방지","공휴일에는 끄기","이번만 쉬기","날씨에 맞춰 바뀌는 하늘 화면"],"publisher":{"@id":"#org"}},
+{"@type":"Organization","@id":"#org","name":"이르나"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"이르나는 어떤 앱인가요?","acceptedAnswer":{"@type":"Answer","text":"이르나는 미션을 풀어야 꺼지는 안드로이드 알람 앱이에요. 단어 받아쓰기, 상식 퀴즈, 계산, 흔들기 중 고른 미션을 끝내야 알람이 멈춰요."}},
+{"@type":"Question","name":"무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네, 알람과 미션 네 가지, 다시 잠들기 방지는 무료예요. 캐치미와 좀비모드가 들어 있는 Crazy Mode만 구독 기능이에요."}},
+{"@type":"Question","name":"아이폰에서도 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 지금은 안드로이드 폰만 지원해요. 구글 플레이에서 받을 수 있어요."}},
+{"@type":"Question","name":"미션을 다 못 끝내면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"미션 시간이 지나면 알람이 다시 울려요. 다시 '미션 시작'을 누르면 첫 미션부터 다시 해요."}},
+{"@type":"Question","name":"미션을 할 수 없는 상황이면요?","acceptedAnswer":{"@type":"Answer","text":"알림 패널의 '미션 포기'를 눌러 나오는 문장을 따라 쓰면 알람이 해제돼요. 이 기능은 무료예요."}},
+{"@type":"Question","name":"알람을 끄고 다시 잠들까 봐 걱정돼요","acceptedAnswer":{"@type":"Answer","text":"'다시 잠들기 방지'를 켜면 정한 시간 뒤에 '일어나셨죠?'를 물어요. 버튼을 10초간 눌러야 끝나요."}},
+{"@type":"Question","name":"알람이 울리지 않으면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"앱 설정의 '권한'에서 필수 권한이 모두 켜져 있는지 먼저 확인해 주세요. 그다음 배터리 사용을 '제한 없음'으로, 삼성 폰은 '절전 예외 앱'에 이르나를 넣어 주세요."}},
+{"@type":"Question","name":"위치 권한은 왜 묻나요?","acceptedAnswer":{"@type":"Answer","text":"날씨에 맞춰 하늘 배경을 바꾸는 데만 써요. 허용하지 않아도 알람은 그대로 울려요."}},
+{"@type":"Question","name":"공휴일에는 알람을 쉬게 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, 반복 알람 편집에서 '공휴일에는 끄기'를 켜면 대체공휴일까지 쉬어요."}}
+]}]}
+</script>
+<style>
+/* 레이아웃: Taste Skill 딜 결과 = 소프트웨어 / 히어로 collage(왼쪽 글 5칸, 오른쪽 하늘 판 6칸에 폰이 아래로 잘림, 왼쪽 아래 작은 카드) / 글꼴 funnel / 둥근 모서리 / 바탕 sky(앱 색 우선)
+   섹션: 히어로 → 미션 네 가지(탭, 큰 폰) → 일어나는 이유 2x2 → Crazy Mode(어두운 띠) → 자주 묻는 질문(전부 펼침) → 마무리와 푸터 */
+:root{
+  --bg:#F2F4F9; --surface:#FFFFFF; --raised:#E9EDF5; --ink:#14202E; --body:#2E3A4A; --muted:#556274; --line:rgba(20,32,46,.12);
+  --action:#0B6CF0; --action-press:#0A5DD0; --action-ink:#FFFFFF; --action-soft:#EEF5FF;
+  --band:#0B1220; --band-surface:#151E30; --band-ink:#F2F5FA; --band-muted:#A7B2C1;
+  --sun:#F28A3C; --ok:#00875A; --err:#D2353A;
+  --night-a:#03050C; --night-b:#16264A; --dawn-a:#36598C; --dawn-b:#E9B996; --dawn-c:#FBE1C6; --noon-a:#4FA6E3; --noon-b:#CFE7F7;
+  --font-display:"Funnel Display","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-text:"Funnel Sans","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --r-lg:24px; --r-md:16px; --r-sm:10px; --r-btn:999px;
+  --nav:72px; --padt:120px; --padb:72px; --gut:80px;
+  --t-h1:clamp(40px,2.6vw + 26px,62px); --t-h2:clamp(30px,1.4vw + 22px,44px); --t-h3:20px; --t-lead:clamp(17px,.3vw + 16px,20px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0F16; --surface:#151B25; --raised:#222A36; --ink:#F2F5FA; --body:#D4DBE5; --muted:#A7B2C1; --line:rgba(242,245,250,.12);
+  --action:#8AB8FB; --action-press:#B9D4FD; --action-ink:#071320; --action-soft:#13305A; --band:#05080D; --band-surface:#111827; --ok:#3EF0B5; --err:#FF6B6B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B0F16; --surface:#151B25; --raised:#222A36; --ink:#F2F5FA; --body:#D4DBE5; --muted:#A7B2C1; --line:rgba(242,245,250,.12);
+  --action:#8AB8FB; --action-press:#B9D4FD; --action-ink:#071320; --action-soft:#13305A; --band:#05080D; --band-surface:#111827; --ok:#3EF0B5; --err:#FF6B6B; color-scheme:dark}
+@media (max-width:639px){:root{--nav:56px;--padt:96px;--padb:48px;--gut:20px}}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-text);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:calc(1280px + 2*var(--gut));margin:0 auto;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;letter-spacing:-.025em;margin:0;text-wrap:balance;color:var(--ink)}
+h1{font-size:var(--t-h1);line-height:1.08}
+h2{font-size:var(--t-h2);line-height:1.15}
+h3{font-size:var(--t-h3);line-height:1.35}
+p{margin:0}
+.lead{font-size:var(--t-lead);line-height:1.6;color:var(--body);max-width:34em}
+.muted{color:var(--muted)}
+.label{font-size:13px;font-weight:500;color:var(--muted)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--action);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{width:auto;height:auto;clip-path:none;padding:8px 12px;background:var(--surface);z-index:20}
+
+/* 버튼: 한 모양(pill). 위에 올리면 한 칸 오르고 누르면 눌림 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 24px;border-radius:var(--r-btn);font:500 16px/1 var(--font-text);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn--primary{background:var(--action);color:var(--action-ink)}
+.btn--primary:hover{background:var(--action-press)}
+.btn--secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn--secondary:hover{background:var(--surface)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.link{color:var(--action);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .25s ease}
+.link:hover{background-size:100% 1px}
+
+/* 네비 */
+header.nav{position:fixed;inset:0 0 auto;height:calc(var(--nav) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
+header.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font:500 20px/1 var(--font-display);text-decoration:none;letter-spacing:-.02em}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,var(--dawn-a),var(--sun));display:grid;place-items:center}
+.logo .mark svg{width:16px;height:16px;color:#fff}
+.nav-links{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav-links a{font-size:15px;font-weight:500;text-decoration:none;color:var(--body);white-space:nowrap}
+.nav-links a:hover{color:var(--ink)}
+.nav .btn{height:44px}
+@media (max-width:899px){.nav-links{display:none}}
+
+main{padding-top:var(--nav)}
+main > section{padding-block:var(--padt) var(--padb)}
+.sec-head{display:grid;gap:16px;margin-bottom:48px;max-width:720px}
+@media (max-width:639px){.sec-head{margin-bottom:32px}}
+
+/* 히어로 collage */
+.hero{padding-block:48px 64px !important;min-height:calc(min(100svh,900px) - var(--nav));display:flex;align-items:center}
+.hero .wrap{width:100%}
+.hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center}
+.hero-copy{grid-column:1 / span 5;display:grid;gap:24px;align-content:center}
+.hero-fact{font-size:15px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+.hero-fact span{display:inline-flex;align-items:center;gap:6px}
+.hero-fact svg{width:16px;height:16px;color:var(--action)}
+.soon{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--action);background:var(--action-soft);padding:6px 12px;border-radius:999px;justify-self:start}
+.art{grid-column:7 / span 6;position:relative;height:min(716px,calc(100svh - var(--nav) - 112px));min-height:520px;border-radius:var(--r-lg);overflow:hidden;background:radial-gradient(120% 80% at 70% 0%,#FFF1C9 0%,rgba(255,241,201,0) 45%),linear-gradient(180deg,#9CCBEE 0%,#D3EAF9 62%,#EEF5FF 100%)}
+:root[data-theme="dark"] .art{background:radial-gradient(120% 80% at 70% 0%,#2B3D63 0%,rgba(43,61,99,0) 50%),linear-gradient(180deg,#0D121C 0%,#1B2639 70%,#283752 100%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .art{background:radial-gradient(120% 80% at 70% 0%,#2B3D63 0%,rgba(43,61,99,0) 50%),linear-gradient(180deg,#0D121C 0%,#1B2639 70%,#283752 100%)}}
+.art .phone{position:absolute;right:56px;top:56px}
+@media (max-width:1279px){.art .phone{right:auto;left:50%;transform:translateX(-50%)}.result-card{display:none !important}}
+.result-card{position:absolute;left:32px;bottom:32px;width:280px;background:var(--surface);border-radius:var(--r-md);padding:16px 18px;box-shadow:0 12px 32px rgba(11,18,32,.16);display:grid;gap:10px;z-index:2}
+.result-card .rc-head{display:flex;justify-content:space-between;align-items:center}
+.rc-row{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--body);transition:opacity .4s ease,transform .4s ease}
+.rc-row b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);min-width:44px}
+.rc-row i{width:8px;height:8px;border-radius:50%;background:var(--action);flex:none}
+.rc-row.off{opacity:.25;transform:translateY(4px)}
+.pause{position:absolute;right:16px;bottom:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#14202E;display:grid;place-items:center;cursor:pointer;z-index:3;transition:transform .18s ease}
+.pause:hover{transform:translateY(-2px)}
+.pause svg{width:18px;height:18px}
+
+/* 폰 목업 (앱 화면을 HTML로) */
+.phone{width:300px;height:640px;border-radius:44px;background:#0B0F16;padding:10px;box-shadow:0 30px 60px rgba(11,18,32,.25);flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;color:#fff;font-family:var(--font-text)}
+.screen .sky{position:absolute;inset:0;transition:opacity 1s ease}
+.sky--night{background:radial-gradient(60% 30% at 70% 18%,rgba(106,90,142,.55),transparent),linear-gradient(180deg,var(--night-a),var(--night-b))}
+.sky--dawn{background:radial-gradient(70% 35% at 50% 78%,rgba(255,200,144,.9),transparent 70%),linear-gradient(180deg,var(--dawn-a) 0%,var(--dawn-b) 62%,var(--dawn-c) 100%)}
+.sky--noon{background:radial-gradient(60% 30% at 75% 12%,rgba(255,241,201,.9),transparent 70%),linear-gradient(180deg,var(--noon-a),var(--noon-b) 70%,#F2F4F9)}
+.stars{position:absolute;inset:0 0 50% 0;background-image:radial-gradient(1.4px 1.4px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#DCE6FF,transparent),radial-gradient(1.2px 1.2px at 80% 45%,#fff,transparent),radial-gradient(1px 1px at 35% 60%,#fff,transparent),radial-gradient(1.3px 1.3px at 70% 70%,#DCE6FF,transparent),radial-gradient(1px 1px at 12% 75%,#fff,transparent)}
+.scene{position:absolute;inset:0;padding:44px 22px 26px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.scene.on{opacity:1;visibility:visible}
+.status{position:absolute;top:14px;left:26px;right:26px;display:flex;justify-content:space-between;font-size:12px;font-weight:600;z-index:2;font-variant-numeric:tabular-nums}
+/* 장면 0: 밤 홈 */
+.s-home .h4{margin:18px 0 0;font:500 14px/1.4 var(--font-text);color:rgba(255,255,255,.75)}
+.s-home .next{font:500 46px/1.05 var(--font-display);letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.s-home .card{margin-top:auto;background:rgba(255,255,255,.96);color:#14202E;border-radius:20px;padding:16px 18px;display:grid;gap:4px}
+.s-home .card .t{font:500 30px/1 var(--font-display);font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;align-items:center}
+.sw{width:44px;height:26px;border-radius:13px;background:#0B6CF0;position:relative}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.s-home .card small{font-size:13px;color:#556274}
+.chips{display:flex;gap:6px;margin-top:6px}
+.chips span{font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;background:#EEF5FF;color:#0A5DD0}
+/* 장면 1: 울림 */
+.s-ring{align-items:center;text-align:center}
+.s-ring .date{margin-top:36px;font-size:15px;color:rgba(255,255,255,.9)}
+.s-ring .big{font:500 76px/1 var(--font-display);letter-spacing:-.04em;margin-top:6px;font-variant-numeric:tabular-nums;text-shadow:0 2px 16px rgba(54,89,140,.35)}
+.ringdot{margin-top:18px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:ping 1.4s ease-out infinite}
+@keyframes ping{to{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+.s-ring .start{margin-top:auto;width:100%;height:56px;border-radius:18px;border:0;background:#fff;color:#14202E;font:600 17px/1 var(--font-text);cursor:pointer;transition:transform .15s ease}
+.s-ring .start:hover{transform:translateY(-2px)}
+.s-ring .start:active{transform:scale(.98)}
+/* 장면 2: Quick Math */
+.s-math{background:#F2F4F9;color:#14202E;padding-top:44px}
+.m-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#556274}
+.m-bar{height:6px;border-radius:3px;background:#E3E7F0;margin-top:10px;overflow:hidden}
+.m-bar i{display:block;height:100%;width:66%;background:#0B6CF0;border-radius:3px}
+.m-q{margin-top:34px;text-align:center;font:500 40px/1.1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.m-in{margin:18px auto 0;width:150px;height:56px;border-radius:14px;background:#fff;border:2px solid #0B6CF0;display:grid;place-items:center;font:500 30px/1 var(--font-display);font-variant-numeric:tabular-nums;color:#14202E;transition:border-color .2s}
+.m-in.bad{border-color:#D2353A;color:#D2353A;animation:nudge .3s}
+@keyframes nudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pad{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{height:48px;border-radius:12px;border:0;background:#fff;color:#14202E;font:500 20px/1 var(--font-display);cursor:pointer;transition:background-color .12s,transform .12s}
+.pad button:hover{background:#EEF5FF}
+.pad button:active,.pad button.hit{background:#DCEAFE;transform:scale(.96)}
+.pad .ok{background:#0B6CF0;color:#fff}
+.pad .ok:hover{background:#0A5DD0}
+.pad svg{width:20px;height:20px}
+/* 장면 3: 해제 */
+.s-done{align-items:center;text-align:center;color:#14202E}
+.s-done .ok-ring{margin-top:70px;width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#00875A;box-shadow:0 8px 24px rgba(10,120,194,.2)}
+.s-done .ok-ring svg{width:36px;height:36px}
+.s-done .h4{margin:20px 0 0;font:500 26px/1.2 var(--font-display);letter-spacing:-.02em;color:#0B3F66}
+.s-done p{margin-top:6px;font-size:14px;color:#2E3A4A}
+.streak{margin-top:auto;width:100%;background:#fff;border-radius:20px;padding:14px 16px;text-align:left;display:grid;gap:10px}
+.streak .d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.streak .d span{height:26px;border-radius:8px;background:#E9EDF5;display:grid;place-items:center;font-size:11px;font-weight:600;color:#637083}
+.streak .d span.y{background:#0B6CF0;color:#fff}
+.streak small{font-size:13px;color:#556274}
+.streak b{font-weight:600;color:#14202E}
+
+/* 미션 네 가지: 탭 + 큰 폰 */
+.tour{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center}
+.tabs{grid-column:1 / span 5;display:grid;gap:12px}
+.tab{display:grid;gap:4px;text-align:left;padding:20px 24px;border-radius:var(--r-md);border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+.tab:hover{background:var(--surface);transform:translateY(-2px)}
+.tab[aria-selected="true"]{background:var(--surface)}
+.tab .tn{font:500 20px/1.3 var(--font-display);display:flex;align-items:center;gap:10px}
+.tab .tn em{font-style:normal;font-size:13px;font-weight:500;color:var(--muted);font-family:var(--font-text)}
+.tab .td{color:var(--body);font-size:16px}
+.tab-bar{height:3px;border-radius:2px;background:var(--raised);overflow:hidden;margin-top:8px;visibility:hidden}
+.tab[aria-selected="true"] .tab-bar{visibility:visible}
+.tab-bar i{display:block;height:100%;width:100%;background:var(--action)}
+.stage{grid-column:7 / span 6;height:640px;border-radius:var(--r-lg);background:var(--raised);display:grid;place-items:center;overflow:hidden}
+.stage .phone{height:560px;width:270px;box-shadow:0 20px 50px rgba(11,18,32,.18)}
+.mpanel{position:absolute;inset:0;padding:48px 20px 22px;background:#F2F4F9;color:#14202E;display:none;flex-direction:column}
+.mpanel.on{display:flex}
+.mp-title{font-size:13px;font-weight:600;color:#556274;display:flex;justify-content:space-between}
+/* Drop Words */
+.dw-field{position:relative;flex:1;margin-top:12px;border-radius:16px;background:linear-gradient(180deg,#D3EAF9,#F2F4F9);overflow:hidden}
+.dw-word{position:absolute;left:50%;top:-10%;transform:translateX(-50%);font:500 26px/1 var(--font-display);color:#0B3F66;animation:drop 3.2s linear infinite}
+@keyframes drop{0%{top:-10%}80%{top:72%}100%{top:72%}}
+.dw-type{margin-top:12px;height:48px;border-radius:12px;background:#fff;border:2px solid #0B6CF0;display:flex;align-items:center;padding:0 14px;font-size:18px;font-weight:500}
+.dw-type::after{content:"";width:2px;height:22px;background:#0B6CF0;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dw-keys{margin-top:10px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dw-keys span{height:36px;border-radius:8px;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:500}
+/* Pop Quiz */
+.pq-q{margin-top:28px;font:500 21px/1.4 var(--font-display);letter-spacing:-.01em}
+.pq-opts{margin-top:auto;display:grid;gap:8px}
+.pq-opts span{height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:500;transition:background-color .3s,color .3s}
+.pq-opts span.pick{animation:pick 3.4s ease infinite}
+@keyframes pick{0%,45%{background:#fff;color:#14202E}55%,100%{background:#0B6CF0;color:#fff}}
+/* Quick Math (탭 안) */
+.qm-q{margin-top:40px;text-align:center;font:500 34px/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+.qm-steps{margin:18px auto 0;display:flex;gap:8px;justify-content:center}
+.qm-steps span{width:30px;height:6px;border-radius:3px;background:#E3E7F0}
+.qm-steps span.y{background:#0B6CF0}
+.qm-in{margin:20px auto 0;width:140px;height:54px;border-radius:14px;background:#fff;border:2px solid #0B6CF0;display:grid;place-items:center;font:500 28px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.qm-in::before{content:"";animation:qmtype 3s steps(1) infinite}
+@keyframes qmtype{0%{content:""}25%{content:"1"}45%{content:"14"}60%,100%{content:"144"}}
+.qm-hint{margin-top:auto;text-align:center;font-size:13px;color:#556274}
+/* Shake Shake */
+.ss-ring{margin:56px auto 0;width:170px;height:170px;border-radius:50%;background:conic-gradient(#0B6CF0 var(--p,0%),#E3E7F0 0);display:grid;place-items:center;animation:fill 3.6s ease-in-out infinite}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes fill{0%{--p:10%}85%,100%{--p:100%}}
+.ss-ring div{width:138px;height:138px;border-radius:50%;background:#F2F4F9;display:grid;place-items:center;text-align:center}
+.ss-ring b{font:500 40px/1 var(--font-display);display:block}
+.ss-ring small{font-size:13px;color:#556274}
+.ss-phone{margin:28px auto 0;color:#0B6CF0;animation:shake .5s ease-in-out infinite}
+.ss-phone svg{width:44px;height:44px}
+@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+
+/* 이유 2x2 */
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:32px;display:grid;grid-template-rows:auto 1fr;gap:24px;min-width:0;transition:transform .2s ease}
+.card:hover{transform:translateY(-2px)}
+.card .ct{display:grid;gap:8px}
+.card .ct p{color:var(--body);max-width:30em}
+.frag{height:150px;border-radius:var(--r-md);background:var(--raised);display:grid;place-items:center;overflow:hidden;position:relative}
+.f-hold{display:flex;align-items:center;gap:16px;background:#fff;color:#14202E;border-radius:16px;padding:14px 18px;box-shadow:0 6px 18px rgba(11,18,32,.08)}
+.f-hold .r{width:52px;height:52px;border-radius:50%;background:conic-gradient(#0B6CF0 var(--h,0%),#E3E7F0 0);display:grid;place-items:center;animation:hold 3.4s linear infinite}
+@property --h{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes hold{0%{--h:0%}80%,100%{--h:100%}}
+.f-hold .r span{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font:600 13px/1 var(--font-text)}
+.f-hold b{display:block;font:500 17px/1.3 var(--font-display)}
+.f-hold small{font-size:13px;color:#556274}
+.f-sky{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:86%}
+.f-sky div{height:96px;border-radius:12px;display:flex;align-items:flex-end;padding:8px;font-size:12px;font-weight:600;color:#fff}
+.f-sky .a{background:linear-gradient(180deg,var(--dawn-a),var(--dawn-b));color:#14202E}
+.f-sky .b{background:linear-gradient(180deg,var(--noon-a),var(--noon-b));color:#0B3F66}
+.f-sky .c{background:linear-gradient(180deg,#7F93A8,#C9D3DE);color:#14202E}
+.f-sky .d{background:linear-gradient(180deg,var(--night-a),var(--night-b))}
+.f-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:86%}
+.f-week span{height:64px;border-radius:12px;background:#fff;color:#14202E;display:grid;align-content:center;justify-items:center;gap:4px;font-size:12px;font-weight:600}
+.f-week span b{font:500 18px/1 var(--font-display)}
+.f-week span.off{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.f-week span.hol{color:var(--err)}
+.f-noti{width:86%;background:#fff;color:#14202E;border-radius:16px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 6px 18px rgba(11,18,32,.08)}
+.f-noti .h{display:flex;gap:8px;align-items:center;font-size:12px;color:#556274;font-weight:600}
+.f-noti .h i{width:18px;height:18px;border-radius:5px;background:linear-gradient(160deg,var(--dawn-a),var(--sun))}
+.f-noti b{font:500 16px/1.3 var(--font-display)}
+.f-noti .acts{display:flex;gap:8px}
+.f-noti .acts span{font-size:13px;font-weight:600;color:#0A5DD0;background:#EEF5FF;padding:6px 10px;border-radius:8px}
+
+/* Crazy Mode 어두운 띠 */
+.dark-band{background:var(--band);color:var(--band-ink)}
+.dark-band h2,.dark-band h3{color:var(--band-ink)}
+.dark-band .lead{color:var(--band-muted)}
+.plus{display:inline-flex;align-items:center;font:600 13px/1 var(--font-text);padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#B35410,#B8324A);color:#fff;vertical-align:middle;margin-left:10px;letter-spacing:0}
+.cm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.cm-card{background:var(--band-surface);border-radius:var(--r-lg);padding:32px;display:grid;gap:24px;transition:transform .2s ease}
+.cm-card:hover{transform:translateY(-2px)}
+.cm-card p{color:var(--band-muted)}
+.cm-stage{height:220px;border-radius:var(--r-md);background:#0B0F16;position:relative;overflow:hidden}
+.runner{position:absolute;width:132px;height:48px;border-radius:14px;background:#fff;color:#14202E;display:grid;place-items:center;font:600 15px/1 var(--font-text);animation:run 3.6s steps(1) infinite}
+@keyframes run{0%{left:12%;top:20%}25%{left:56%;top:58%}50%{left:62%;top:14%}75%{left:16%;top:62%}}
+.cursor{position:absolute;width:26px;height:26px;color:#fff;animation:chase 3.6s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@keyframes chase{0%{left:70%;top:75%}20%{left:22%;top:30%}25%{left:24%;top:32%}45%{left:66%;top:68%}50%{left:68%;top:70%}70%{left:72%;top:24%}75%{left:73%;top:25%}95%{left:28%;top:72%}100%{left:70%;top:75%}}
+.zombie{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.zombie .zc{font:500 56px/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.zombie .zl{font-size:14px;color:var(--band-muted);margin-top:8px}
+.zombie .dots{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.zombie .dots span{width:28px;height:6px;border-radius:3px;background:#2B3442}
+.zombie .dots span.y{background:#F28A3C}
+.cm-note{margin-top:32px;color:var(--band-muted);font-size:15px}
+
+/* 자주 묻는 질문: 전부 펼침 */
+.faq-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.faq-grid .sec-head{grid-column:1 / span 4;align-self:start}
+.faq{grid-column:6 / span 7;list-style:none;margin:0;padding:0}
+.faq li{padding:22px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+.faq li:last-child{border-bottom:1px solid var(--line)}
+.faq h3{font-size:18px}
+.faq p{color:var(--body)}
+
+/* 마무리와 푸터 */
+.closing{padding-block:var(--padt) 40px !important}
+.close-type{text-align:center;display:grid;justify-items:center;gap:24px;padding-bottom:var(--padt)}
+.close-type h2{font-size:clamp(34px,2.4vw + 22px,56px);max-width:14em}
+.foot{border-top:1px solid var(--line);padding-top:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:var(--muted)}
+.foot nav{display:flex;gap:24px;flex-wrap:wrap}
+.foot a{text-decoration:none;color:var(--body)}
+
+/* 반응형 */
+@media (max-width:1023px){
+  .hero-grid,.tour,.faq-grid{grid-template-columns:1fr}
+  .hero-copy,.art,.tabs,.stage,.faq-grid .sec-head,.faq{grid-column:auto}
+  .art{height:520px;min-height:0}
+  .stage{height:600px}
+  .hero{min-height:0}
+}
+@media (max-width:767px){
+  .grid2,.cm-grid{grid-template-columns:1fr}
+}
+@media (max-width:639px){
+  .art{height:440px}
+  .art .phone{transform:translateX(-50%) scale(.9);transform-origin:top center;top:24px}
+  .result-card{display:none}
+  .btn-row .btn{width:100%}
+  .card,.cm-card{padding:24px}
+  .stage{height:auto;padding:24px 0;background:transparent}
+  .tab{padding:16px 18px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  .ss-ring{--p:70%}.f-hold .r{--h:70%}.qm-in::before{content:"144"}
+  .runner{left:56%;top:40%}.cursor{left:30%;top:60%}.dw-word{top:40%}
+}
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <a class="logo" href="#top" aria-label="이르나 처음으로">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+      이르나
+    </a>
+    <ul class="nav-links">
+      <li><a href="#missions">미션</a></li>
+      <li><a href="#reasons">기능</a></li>
+      <li><a href="#crazy-mode">Crazy Mode</a></li>
+      <li><a href="#faq">질문</a></li>
+    </ul>
+    <a class="btn btn--primary" href="https://play.google.com/store/apps/details?id=com.lumian.irnaclock" target="_blank" rel="noopener">앱 받기</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 히어로: h1은 분류(알람 앱)와 이름. 첫 화면 사실 하나 = 미션 4가지, 7단계, 무료 -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="soon">구글 플레이 출시 준비 중</span>
+          <h1>미션을 풀어야 꺼지는 알람 앱, 이르나</h1>
+          <p class="lead">단어를 받아 쓰고, 문제를 풀고, 폰을 흔들어야 알람이 멈춰요. 다시 잠들면 다시 물어요. 기본 기능은 무료예요.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="https://play.google.com/store/apps/details?id=com.lumian.irnaclock" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4.2 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.3-9.7-9.3-9.7z"/><path fill="#fff" fill-opacity=".85" d="m16.6 15.1-3.1-3.1 3.1-3.1 3.7 2.1c1 .6 1 1.6 0 2.2l-3.7 1.9z"/><path fill="#fff" fill-opacity=".7" d="M16.6 15.1 13.5 12l-9.3 9.7c.4.4 1 .4 1.7 0l10.7-6.6z"/><path fill="#fff" fill-opacity=".55" d="M16.6 8.9 5.9 2.3c-.7-.4-1.3-.4-1.7 0l9.3 9.7 3.1-3.1z"/></svg>
+              구글 플레이에서 받기
+            </a>
+            <a class="btn btn--secondary" href="#missions">미션 보기</a>
+          </div>
+          <p class="hero-fact">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>미션 4가지, 난이도 7단계</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>안드로이드 전용</span>
+          </p>
+        </div>
+
+        <div class="art" role="group" aria-label="이르나 알람이 울리고 계산 미션을 풀어 끄는 장면. 폰 안 버튼을 직접 눌러 볼 수 있어요.">
+          <div class="phone" id="heroPhone">
+            <div class="screen">
+              <div class="sky sky--night" data-sky="night"></div>
+              <div class="sky sky--dawn" data-sky="dawn" style="opacity:0"></div>
+              <div class="sky sky--noon" data-sky="noon" style="opacity:0"></div>
+              <div class="stars" data-stars></div>
+              <div class="status"><span data-clock>23:40</span><span>100%</span></div>
+
+              <div class="scene s-home on" data-scene="0">
+                <p class="h4">다음 알람까지 7시간 20분</p>
+                <div class="next">내일 07:00</div>
+                <div class="card">
+                  <div class="t">07:00 <span class="sw" aria-hidden="true"></span></div>
+                  <small>월 화 수 목 금, 공휴일에는 끄기</small>
+                  <div class="chips"><span>Quick Math 3문제</span><span>다시 잠들기 방지</span></div>
+                </div>
+              </div>
+
+              <div class="scene s-ring" data-scene="1">
+                <div class="date">11월 30일 월요일</div>
+                <div class="big">07:00</div>
+                <span class="ringdot" aria-hidden="true"></span>
+                <button class="start" type="button" data-start>미션 시작</button>
+              </div>
+
+              <div class="scene s-math" data-scene="2">
+                <div class="m-top"><span>Quick Math</span><span>3 / 3</span></div>
+                <div class="m-bar"><i></i></div>
+                <div class="m-q">27 + 48 = ?</div>
+                <div class="m-in" data-answer aria-live="polite"></div>
+                <div class="pad" data-pad>
+                  <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+                  <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+                  <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+                  <button type="button" data-del aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button>
+                  <button type="button">0</button>
+                  <button type="button" class="ok" data-ok aria-label="확인"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+                </div>
+              </div>
+
+              <div class="scene s-done" data-scene="3">
+                <div class="ok-ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+                <p class="h4">좋은 아침이에요</p>
+                <p>07:02에 알람을 해제했어요</p>
+                <div class="streak">
+                  <small><b>3일째</b> 제시간에 일어났어요</small>
+                  <div class="d"><span class="y">월</span><span class="y">화</span><span class="y">수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-card" aria-hidden="true">
+            <div class="rc-head"><span class="label">오늘 아침</span><span class="label">11월 30일</span></div>
+            <div class="rc-row" data-step="1"><i></i><b>07:00</b>알람이 울렸어요</div>
+            <div class="rc-row" data-step="2"><i></i><b>07:01</b>Quick Math 3문제를 풀었어요</div>
+            <div class="rc-row" data-step="3"><i></i><b>07:02</b>알람을 해제했어요</div>
+          </div>
+          <button class="pause" type="button" data-pause aria-label="장면 멈추기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 미션 네 가지: 소프트웨어의 '제품을 크게' 자리. 탭은 누를 때만 바뀜 -->
+  <section id="missions">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>잠을 깨우는 미션 네 가지</h2>
+        <p class="lead">알람마다 미션과 난이도를 골라요. 미션을 끝내야 알람이 멈추고, 시간이 지나면 다시 울려요.</p>
+      </div>
+      <div class="tour">
+        <div class="tabs" role="tablist" aria-label="미션 종류">
+          <button class="tab" role="tab" id="t-dw" aria-controls="p-dw" aria-selected="true"><span class="tn">Drop Words <em>받아쓰기</em></span><span class="td">떨어지는 단어를 바닥에 닿기 전에 따라 써요.</span><span class="tab-bar"><i></i></span></button>
+          <button class="tab" role="tab" id="t-pq" aria-controls="p-pq" aria-selected="false" tabindex="-1"><span class="tn">Pop Quiz <em>상식 퀴즈</em></span><span class="td">네 개 보기 중 맞는 답을 골라요.</span><span class="tab-bar"><i></i></span></button>
+          <button class="tab" role="tab" id="t-qm" aria-controls="p-qm" aria-selected="false" tabindex="-1"><span class="tn">Quick Math <em>계산</em></span><span class="td">단계가 오를수록 자릿수와 계산 과정이 늘어요.</span><span class="tab-bar"><i></i></span></button>
+          <button class="tab" role="tab" id="t-ss" aria-controls="p-ss" aria-selected="false" tabindex="-1"><span class="tn">Shake Shake <em>흔들기</em></span><span class="td">정한 횟수만큼 폰을 흔들어요.</span><span class="tab-bar"><i></i></span></button>
+        </div>
+        <div class="stage">
+          <div class="phone">
+            <div class="screen">
+              <div class="mpanel on" role="tabpanel" id="p-dw" aria-labelledby="t-dw">
+                <div class="mp-title"><span>Drop Words</span><span>4 / 10</span></div>
+                <div class="dw-field"><span class="dw-word">아침햇살</span></div>
+                <div class="dw-type">아침햇</div>
+                <div class="dw-keys" aria-hidden="true"><span>ㅂ</span><span>ㅈ</span><span>ㄷ</span><span>ㄱ</span><span>ㅅ</span><span>ㅛ</span><span>ㅕ</span><span>ㅁ</span><span>ㄴ</span><span>ㅇ</span><span>ㄹ</span><span>ㅎ</span><span>ㅗ</span><span>ㅏ</span></div>
+              </div>
+              <div class="mpanel" role="tabpanel" id="p-pq" aria-labelledby="t-pq">
+                <div class="mp-title"><span>Pop Quiz</span><span>2 / 3</span></div>
+                <div class="pq-q">우리나라에서 가장 높은 산은 어디일까요?</div>
+                <div class="pq-opts"><span>설악산</span><span class="pick">한라산</span><span>지리산</span><span>태백산</span></div>
+              </div>
+              <div class="mpanel" role="tabpanel" id="p-qm" aria-labelledby="t-qm">
+                <div class="mp-title"><span>Quick Math</span><span>4단계</span></div>
+                <div class="qm-q">(38 + 34) × 2 = ?</div>
+                <div class="qm-steps"><span class="y"></span><span class="y"></span><span></span></div>
+                <div class="qm-in"></div>
+                <div class="qm-hint">틀리면 새 문제로 바뀌어요</div>
+              </div>
+              <div class="mpanel" role="tabpanel" id="p-ss" aria-labelledby="t-ss">
+                <div class="mp-title"><span>Shake Shake</span><span>10번</span></div>
+                <div class="ss-ring"><div><span><b>7</b><small>10번 중</small></span></div></div>
+                <div class="ss-phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reasons">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>제시간에 일어나게 돕는 기능</h2>
+        <p class="lead">알람을 끈 뒤까지 챙겨요. 반짝이는 화면 대신 눈이 편한 하늘이에요.</p>
+      </div>
+      <div class="grid2">
+        <article class="card">
+          <div class="frag"><div class="f-hold"><div class="r"><span>10초</span></div><div><b>일어나셨죠?</b><small>버튼을 10초간 누르면 끝나요</small></div></div></div>
+          <div class="ct"><h3>다시 잠들면 다시 깨워요</h3><p>'다시 잠들기 방지'를 켜면 알람을 끈 뒤 정한 시간에 한 번 더 물어요.</p></div>
+        </article>
+        <article class="card">
+          <div class="frag"><div class="f-sky" aria-hidden="true"><div class="a">새벽</div><div class="b">맑음</div><div class="c">비</div><div class="d">밤</div></div></div>
+          <div class="ct"><h3>시간과 날씨에 맞춰 하늘이 바뀌어요</h3><p>위치를 허용하지 않아도 시간에 맞는 하늘로 알람은 그대로 울려요.</p></div>
+        </article>
+        <article class="card">
+          <div class="frag"><div class="f-week" aria-hidden="true"><span><b>27</b>월</span><span><b>28</b>화</span><span class="off hol"><b>29</b>공휴일</span><span><b>30</b>목</span><span class="off"><b>1</b>쉬기</span><span><b>2</b>토</span><span><b>3</b>일</span></div></div>
+          <div class="ct"><h3>쉬는 날은 알아서 쉬어요</h3><p>공휴일에는 끄기, 다음 한 번만 쉬는 '이번만 쉬기', 미루기 간격과 횟수를 알람마다 정해요.</p></div>
+        </article>
+        <article class="card">
+          <div class="frag"><div class="f-noti"><div class="h"><i></i>이르나<span style="margin-left:auto">지금</span></div><b>알람이 울리고 있어요</b><div class="acts"><span>미션 포기</span></div></div></div>
+          <div class="ct"><h3>급할 땐 미션을 포기할 수 있어요</h3><p>알림의 '미션 포기'를 누르고 나오는 문장을 따라 쓰면 해제돼요. 무료예요.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="crazy-mode" class="dark-band">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>더 세게 깨우는 Crazy Mode <span class="plus">plus</span></h2>
+        <p class="lead">미션만으로 부족한 날을 위한 구독 기능이에요. 알람마다 켜고 끌 수 있어요.</p>
+      </div>
+      <div class="cm-grid">
+        <article class="cm-card">
+          <div class="cm-stage" aria-hidden="true">
+            <span class="runner">미션 시작</span>
+            <svg class="cursor" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2l16 9-7 2-3 7z"/></svg>
+          </div>
+          <div><h3>캐치미</h3><p>미션 시작 버튼이 손가락을 피해 도망가요. 레벨이 오를수록 빨라져요.</p></div>
+        </article>
+        <article class="cm-card">
+          <div class="cm-stage" aria-hidden="true">
+            <div class="zombie"><div><div class="zc" data-zombie>1 / 3</div><div class="zl">미션을 끝냈는데 다시 울려요</div><div class="dots"><span class="y"></span><span></span><span></span></div></div></div>
+          </div>
+          <div><h3>좀비모드</h3><p>미션을 끝내도 바로 다시 울려서, 정한 횟수만큼 미션을 또 풀어야 해요.</p></div>
+        </article>
+      </div>
+      <p class="cm-note">기본 알람과 미션 네 가지, 다시 잠들기 방지는 구독 없이 무료예요.</p>
+    </div>
+  </section>
+
+  <!-- 자주 묻는 질문: 접지 않고 전부 펼침(검색, AI가 답을 그대로 읽게). JSON-LD FAQPage와 글자 하나까지 같음 -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="faq-grid">
+        <div class="sec-head">
+          <h2>자주 묻는 질문</h2>
+          <p class="lead">더 궁금한 점은 앱 설정의 '의견 보내기'로 알려 주세요.</p>
+        </div>
+        <ul class="faq">
+          <li><h3>이르나는 어떤 앱인가요?</h3><p>이르나는 미션을 풀어야 꺼지는 안드로이드 알람 앱이에요. 단어 받아쓰기, 상식 퀴즈, 계산, 흔들기 중 고른 미션을 끝내야 알람이 멈춰요.</p></li>
+          <li><h3>무료인가요?</h3><p>네, 알람과 미션 네 가지, 다시 잠들기 방지는 무료예요. 캐치미와 좀비모드가 들어 있는 Crazy Mode만 구독 기능이에요.</p></li>
+          <li><h3>아이폰에서도 쓸 수 있나요?</h3><p>아니요, 지금은 안드로이드 폰만 지원해요. 구글 플레이에서 받을 수 있어요.</p></li>
+          <li><h3>미션을 다 못 끝내면 어떻게 되나요?</h3><p>미션 시간이 지나면 알람이 다시 울려요. 다시 '미션 시작'을 누르면 첫 미션부터 다시 해요.</p></li>
+          <li><h3>미션을 할 수 없는 상황이면요?</h3><p>알림 패널의 '미션 포기'를 눌러 나오는 문장을 따라 쓰면 알람이 해제돼요. 이 기능은 무료예요.</p></li>
+          <li><h3>알람을 끄고 다시 잠들까 봐 걱정돼요</h3><p>'다시 잠들기 방지'를 켜면 정한 시간 뒤에 '일어나셨죠?'를 물어요. 버튼을 10초간 눌러야 끝나요.</p></li>
+          <li><h3>알람이 울리지 않으면 어떻게 하나요?</h3><p>앱 설정의 '권한'에서 필수 권한이 모두 켜져 있는지 먼저 확인해 주세요. 그다음 배터리 사용을 '제한 없음'으로, 삼성 폰은 '절전 예외 앱'에 이르나를 넣어 주세요.</p></li>
+          <li><h3>위치 권한은 왜 묻나요?</h3><p>날씨에 맞춰 하늘 배경을 바꾸는 데만 써요. 허용하지 않아도 알람은 그대로 울려요.</p></li>
+          <li><h3>공휴일에는 알람을 쉬게 할 수 있나요?</h3><p>네, 반복 알람 편집에서 '공휴일에는 끄기'를 켜면 대체공휴일까지 쉬어요.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" id="download">
+    <div class="wrap">
+      <div class="close-type">
+        <h2>내일 아침 알람을 이르나로 맞춰 보세요</h2>
+        <a class="btn btn--primary" href="https://play.google.com/store/apps/details?id=com.lumian.irnaclock" target="_blank" rel="noopener">구글 플레이에서 받기</a>
+      </div>
+      <!-- 푸터: 개인정보처리방침(/privacy)과 인스타그램은 주소가 생기면 링크를 넣음. 사업자 정보는 사용자 확인 전이라 넣지 않음 -->
+      <div class="foot">
+        <span>© 2026 이르나</span>
+        <nav aria-label="바닥 메뉴"><a class="link" href="#missions">미션</a><a class="link" href="#reasons">기능</a><a class="link" href="#crazy-mode">Crazy Mode</a><a class="link" href="#faq">자주 묻는 질문</a></nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = document.getElementById('heroPhone');
+  const scenes = [...phone.querySelectorAll('[data-scene]')];
+  const skies = Object.fromEntries([...phone.querySelectorAll('[data-sky]')].map(e => [e.dataset.sky, e]));
+  const stars = phone.querySelector('[data-stars]');
+  const clock = phone.querySelector('[data-clock]');
+  const answer = phone.querySelector('[data-answer]');
+  const pad = phone.querySelector('[data-pad]');
+  const steps = [...document.querySelectorAll('.rc-row')];
+  const pauseBtn = document.querySelector('[data-pause]');
+  const skyOf = ['night','dawn','dawn','noon'];
+  const clockOf = ['23:40','07:00','07:01','07:02'];
+  let cur = 0, timers = [], playing = !reduce, typed = '';
+
+  function show(i){
+    cur = i;
+    scenes.forEach((s,k) => s.classList.toggle('on', k === i));
+    Object.entries(skies).forEach(([k,e]) => e.style.opacity = k === skyOf[i] ? 1 : 0);
+    stars.style.opacity = i === 0 ? 1 : 0;
+    clock.textContent = clockOf[i];
+    steps.forEach((r,k) => r.classList.toggle('off', i === 0 ? true : k + 1 > i));
+    if (i === 2){ typed=''; answer.textContent=''; answer.classList.remove('bad'); }
+  }
+  function clear(){ timers.forEach(clearTimeout); timers = []; }
+  function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+  function press(label){
+    const b = [...pad.children].find(x => x.textContent.trim() === label);
+    if (b){ b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); }
+  }
+  function loop(){
+    clear();
+    show(0);
+    at(2400, () => show(1));
+    at(5000, () => show(2));
+    at(6000, () => { press('7'); typed='7'; answer.textContent='7'; });
+    at(6600, () => { press('5'); typed='75'; answer.textContent='75'; });
+    at(7300, () => { pad.querySelector('[data-ok]').classList.add('hit'); setTimeout(()=>pad.querySelector('[data-ok]').classList.remove('hit'),160); });
+    at(7600, () => show(3));
+    at(11400, () => { if (playing) loop(); });
+  }
+  function stop(){ playing = false; clear(); setPauseIcon(); }
+  function setPauseIcon(){
+    pauseBtn.setAttribute('aria-label', playing ? '장면 멈추기' : '장면 다시 재생');
+    pauseBtn.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  }
+
+  // 방문자가 직접 눌러 보기: 누르는 순간 자동 재생은 멈춤
+  phone.querySelector('[data-start]').addEventListener('click', () => { stop(); show(2); });
+  pad.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (cur !== 2) return;
+    stop();
+    if (b.hasAttribute('data-del')){ typed = typed.slice(0,-1); }
+    else if (b.hasAttribute('data-ok')){
+      if (typed === '75'){ show(3); return; }
+      answer.classList.remove('bad'); void answer.offsetWidth; answer.classList.add('bad');
+      setTimeout(() => { typed=''; answer.textContent=''; answer.classList.remove('bad'); }, 900);
+      return;
+    }
+    else if (typed.length < 3){ typed += b.textContent.trim(); }
+    answer.classList.remove('bad');
+    answer.textContent = typed;
+  });
+  phone.querySelector('.s-done').addEventListener('click', () => { stop(); show(1); });
+  phone.querySelector('.s-home').addEventListener('click', () => { stop(); show(1); });
+  pauseBtn.addEventListener('click', () => { if (playing) stop(); else { playing = true; setPauseIcon(); loop(); } });
+
+  if (reduce){ show(1); setPauseIcon(); } else { loop(); }
+
+  // 미션 탭: 누를 때만 바뀜, 화살표 키 지원
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(t){
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on); });
+  }
+  tabs.forEach((t,i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); const d = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
+      const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus();
+    });
+  });
+
+  // 좀비모드 카운트 (3.6초에 한 바퀴)
+  const z = document.querySelector('[data-zombie]'); const zd = [...document.querySelectorAll('.zombie .dots span')];
+  let zi = 0;
+  if (!reduce) setInterval(() => { zi = (zi + 1) % 3; z.textContent = (zi + 1) + ' / 3'; zd.forEach((s,k) => s.classList.toggle('y', k <= zi)); }, 1200);
+})();
+</script>

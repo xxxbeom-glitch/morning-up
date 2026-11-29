@@ -1,0 +1,117 @@
+<title>이르나 랜딩 레퍼런스</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 위에 알라미 구조 표, 아래에 섹션별 레퍼런스 띠(가로 카드 줄), 카드마다 '가져올 점' 한 줄 */
+:root{
+  --bg:#F2F4F9; --surface:#FFFFFF; --fg:#14202E; --muted:#556274; --line:#E3E7F0; --accent:#0B6CF0; --accent-soft:#EEF5FF; --sun:#B35410;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B0F16;--surface:#151B25;--fg:#F2F5FA;--muted:#A7B2C1;--line:#2B3442;--accent:#8AB8FB;--accent-soft:#13305A;--sun:#FFB067;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0F16;--surface:#151B25;--fg:#F2F5FA;--muted:#A7B2C1;--line:#2B3442;--accent:#8AB8FB;--accent-soft:#13305A;--sun:#FFB067;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:48px}
+h1{font-size:30px;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--muted);margin:8px 0 0;max-width:62ch}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.tablebox{overflow-x:auto;background:var(--surface);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500}
+td.n{font-family:var(--mono);color:var(--muted);width:36px}
+.ours{color:var(--accent);font-weight:500}
+.band{display:grid;gap:14px}
+.band p.why{margin:0;color:var(--muted);max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:16/11;object-fit:cover;object-position:top;background:var(--line)}
+.card .b{padding:12px 14px 14px;display:grid;gap:4px;min-width:0}
+.card .site{font-weight:700}
+.card .take{color:var(--muted);font-size:14px}
+.card a{color:var(--accent);font-size:13px;text-decoration:none}
+.card a:hover{text-decoration:underline}
+.card a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.sum div{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.sum b{display:block;margin-bottom:4px}
+.foot{color:var(--muted);font-size:13px}
+</style>
+<div class="wrap">
+  <header>
+    <div class="tag">TSK-342 · 레퍼런스</div>
+    <h1>이르나 랜딩 페이지 레퍼런스</h1>
+    <p class="lead">알라미 공식 사이트(alar.my) 구조와 Mobbin 웹 섹션 13개예요. 우리 사이트는 KV 인터랙션, 왜 이르나인가, FAQ, 다운로드 네 덩어리로 가요.</p>
+  </header>
+
+  <section class="band">
+    <h2>결론 세 줄</h2>
+    <div class="sum">
+      <div><b>KV는 폰 하나가 주인공</b>Railway, Zipline처럼 화면 가운데 폰 한 대가 움직이고, 다운로드 버튼은 KV 안에 바로 둬요.</div>
+      <div><b>'왜'는 문답 모양으로</b>Monarch의 "왜 유료 앱인가?"처럼 질문을 제목으로 세우면 AEO에도 그대로 좋아요.</div>
+      <div><b>FAQ는 묶음 + 펼침</b>MasterClass처럼 묶음 제목 아래 펼치는 줄. 답 첫 문장은 바로 답이에요.</div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>알라미 공식 사이트 구조</h2>
+    <p class="why">11-29에 alar.my를 직접 읽고 정리했어요. 기능 하나에 섹션 하나씩, 길게 내려가는 구조예요. 우리는 한 장이라 이 중 넷만 가져와요.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th></th><th>알라미 섹션</th><th>보여 주는 것</th><th>이르나</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>히어로</td><td>"아침을 바꾸는 알람" 한 줄, 앱 화면, 스토어 배지와 QR</td><td class="ours">KV 인터랙션 + 다운로드 버튼</td></tr>
+        <tr><td class="n">2</td><td>성과 숫자</td><td>97개국 1위, 1억 다운로드, 평점 4.8</td><td>뺌 (출시 전이라 숫자 없음)</td></tr>
+        <tr><td class="n">3</td><td>기상 미션 8가지</td><td>미션 아이콘과 실제 화면</td><td class="ours">왜 이르나인가 안 '미션' 칸</td></tr>
+        <tr><td class="n">4~8</td><td>알람음, 다시 잠들기 방지, 수면 리포트, 코골이, 수면 사운드</td><td>기능마다 화면 캡처 한 장</td><td class="ours">다시 잠들기 방지만 '왜' 칸에</td></tr>
+        <tr><td class="n">9</td><td>리뷰 캐러셀</td><td>별점 5개 후기</td><td>출시 뒤 추가</td></tr>
+        <tr><td class="n">10</td><td>FAQ 5개</td><td>무료인지, 다른 앱과 차이, 미션 작동, 수면 분석, 문의</td><td class="ours">FAQ (질문 9개)</td></tr>
+        <tr><td class="n">11</td><td>다운로드 CTA</td><td>스토어 배지 두 세트</td><td class="ours">마지막 다운로드 띠</td></tr>
+        <tr><td class="n">12</td><td>푸터</td><td>회사 링크, SNS, 개인정보 이용정책, 약관</td><td class="ours">개인정보처리방침, 인스타그램</td></tr>
+      </tbody>
+    </table></div>
+    <p class="why">검색 쪽 신호: robots.txt와 sitemap.xml이 있고, 다섯 언어 hreflang을 달았어요. llms.txt도 있어서 AI 검색용 요약과 블로그 글 목록을 따로 줘요. 우리도 llms.txt를 둬요.</p>
+  </section>
+
+  <section class="band">
+    <h2>KV: 폰이 주인공인 첫 화면</h2>
+    <p class="why">첫 화면에서 앱이 실제로 움직이는 모습을 보여 줘요. 가운데 폰, 짧은 한 줄, 바로 아래 다운로드 버튼.</p>
+    <div class="cards">
+      <article class="card"><img src="railway.jpg" alt="Railway 모바일 앱 히어로, 가운데 폰 하나" loading="lazy"><div class="b"><span class="site">Railway</span><span class="take">가운데 폰 한 대 + 버튼 두 개. 폰 화면 위쪽 하늘 그림이 우리 홈 하늘과 결이 같아요.</span><a href="https://mobbin.com/sites/sections/728406ff-5b9b-434f-a4b9-33ceed69789e" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="zipline.jpg" alt="Zipline 히어로, 구름 위 기울어진 폰" loading="lazy"><div class="b"><span class="site">Zipline</span><span class="take">폰 뒤 구름 일러스트. 하늘과 시각("12:45 PM")을 크게 쓰는 방식이 알람 시각 표시와 맞아요.</span><a href="https://mobbin.com/sites/sections/72430cf1-eea0-4855-956d-de0aac1e8454" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="jeton.jpg" alt="Jeton 히어로, 큰 3D 배경 앞 폰" loading="lazy"><div class="b"><span class="site">Jeton</span><span class="take">배경 전체를 장면으로 쓰는 예. 우리는 3D 대신 시간에 따라 바뀌는 하늘 그라데이션으로.</span><a href="https://mobbin.com/sites/sections/091299d9-899c-4a1b-9759-4892aadd2a99" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="duolingo.jpg" alt="Duolingo 다운로드 히어로, 떠다니는 폰과 아이콘" loading="lazy"><div class="b"><span class="site">Duolingo</span><span class="take">밝은 하늘색 바탕에 떠다니는 조각들. 미션 조각(단어, 숫자)을 떠다니게 할 때 참고.</span><a href="https://mobbin.com/sites/sections/55f5773f-00e6-4a59-b2fe-dec6be97b22b" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>왜 이르나인가</h2>
+    <p class="why">질문을 제목으로 세우고, 이유를 짧은 칸 몇 개로 나눠요. 칸마다 앱 화면 조각이 같이 있으면 말이 줄어요.</p>
+    <div class="cards">
+      <article class="card"><img src="monarch-why.jpg" alt="Monarch '왜 유료 앱인가' 섹션, 왼쪽 질문 오른쪽 네 칸" loading="lazy"><div class="b"><span class="site">Monarch</span><span class="take">왼쪽에 질문 제목, 오른쪽에 이유 네 칸. 문답형이라 AEO에 그대로 써먹을 수 있어요.</span><a href="https://mobbin.com/sites/sections/a2d2b97b-3758-44e5-808d-48e54c134358" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="norma.jpg" alt="Norma 기능 탭과 폰 화면" loading="lazy"><div class="b"><span class="site">Norma</span><span class="take">기능 이름 칩을 누르면 옆 폰 화면이 바뀌어요. 미션 네 가지를 이렇게 보여 주면 좋아요.</span><a href="https://mobbin.com/sites/sections/237a69bd-7e6d-48fd-9aab-7eaf08f5551c" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="isomeet.jpg" alt="ISO Meet 세 칸 이유 섹션" loading="lazy"><div class="b"><span class="site">ISO Meet</span><span class="take">한 줄 제목 + 세 칸. 가장 단순한 형태라 폰에서도 그대로 세로로 쌓여요.</span><a href="https://mobbin.com/sites/sections/d80fccd3-e96a-4c72-8482-510109b83fee" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>FAQ</h2>
+    <p class="why">펼치는 줄. 화면에는 접혀 있어도 HTML에는 답이 다 들어 있어야 검색과 AI가 읽어요(details 태그).</p>
+    <div class="cards">
+      <article class="card"><img src="masterclass-faq.jpg" alt="MasterClass FAQ, 묶음 제목과 펼침 줄" loading="lazy"><div class="b"><span class="site">MasterClass</span><span class="take">묶음 제목(일반, 결제, 세션) 아래 펼침 줄. 우리 앱 FAQ 세 묶음 구조와 같아요.</span><a href="https://mobbin.com/sites/sections/aa571d9d-6c29-4306-893d-9de9db6d36b3" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="classpass-faq.jpg" alt="ClassPass FAQ, 왼쪽 큰 제목 오른쪽 목록" loading="lazy"><div class="b"><span class="site">ClassPass</span><span class="take">왼쪽에 큰 제목, 오른쪽에 질문 목록. 넓은 화면에서 비는 곳 없이 쓰는 배치.</span><a href="https://mobbin.com/sites/sections/a4a8a305-2391-48b4-8f66-a52953c68b0c" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="origin-faq.jpg" alt="Origin FAQ, 카드형 펼침" loading="lazy"><div class="b"><span class="site">Origin</span><span class="take">줄마다 옅은 칸. 열린 줄만 답이 보여요. + 와 X 로 상태를 알려 줘요.</span><a href="https://mobbin.com/sites/sections/1f1caf97-2f02-4668-bc84-05c7f760d6d2" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>다운로드 버튼</h2>
+    <p class="why">마지막 띠는 한 줄 + 버튼. 우리는 구글 플레이 하나뿐이라 버튼이 하나예요. 스토어 주소는 출시 때 넣어요.</p>
+    <div class="cards">
+      <article class="card"><img src="calendly-cta.jpg" alt="Calendly 앱 다운로드 띠" loading="lazy"><div class="b"><span class="site">Calendly</span><span class="take">작은 꼬리표 + 큰 한 줄 + 배지. 가장 기본 형태.</span><a href="https://mobbin.com/sites/sections/f3953a76-9efc-4f28-b7c5-6cd127983311" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="elevenlabs-cta.jpg" alt="ElevenLabs 다운로드 카드, QR과 폰 두 대" loading="lazy"><div class="b"><span class="site">ElevenLabs</span><span class="take">QR 코드 + 배지. PC로 들어온 사람이 폰으로 바로 옮겨 가요. 우리도 PC에서만 QR을 보여 줘요.</span><a href="https://mobbin.com/sites/sections/0c19121c-1011-49e4-99b7-9569cc45fd0a" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+      <article class="card"><img src="revolut-cta.jpg" alt="Revolut 평점과 스토어 배지" loading="lazy"><div class="b"><span class="site">Revolut</span><span class="take">평점 + 배지. 출시 뒤 평점이 쌓이면 이 모양으로 바꿔요.</span><a href="https://mobbin.com/sites/sections/27b0a2d5-011a-4cc3-bd34-a9165892b739" target="_blank" rel="noopener">Mobbin에서 보기</a></div></article>
+    </div>
+  </section>
+
+  <p class="foot">[마케팅 1] 11-29 정리. 그림은 Mobbin 미리보기를 내려받은 것이고, 원본은 각 카드의 Mobbin 링크에 있어요.</p>
+</div>
