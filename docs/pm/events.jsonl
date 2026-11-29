@@ -1705,3 +1705,6 @@
 {"at": "2026-11-29 11:21:28", "by": "Leader", "id": "TSK-351", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-11-29 11:22:05", "by": "[마케팅 1]", "id": "TSK-352", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["피그마 '랜딩 페이지'(1470:2)에 데스크톱 1440(1470:3), 모바일 390(1474:75) 라이트 시안. 변수, Button 부품, Lucide 아이콘, 확정 화면 복제(D0, M1). 다크는 안 그림. 노드 ID는 landing-plan.md 8절"]]}}
 {"at": "2026-11-29 11:22:14", "by": "Leader", "id": "TSK-352", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-29 11:22:18", "by": "[디자인 58]", "id": "TSK-350", "action": "comment", "changes": {"comments": [null, ["사용자 '구독관련 화면도 이전건 필요없어' 반영: 옛 구독 소개 러프 1392:11412 보관, 빈 구역 지움. 구독 안내 시트 1305:23222, 1380:11675는 S0-2가 D52 보류라 애매해서 둠"]]}}
+{"at": "2026-11-29 11:29:44", "by": "Leader", "id": "TSK-319", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-11-29"]}}
+{"at": "2026-11-29 11:29:44", "by": "Leader", "id": "TSK-353", "action": "create", "changes": {"id": [null, "TSK-353"], "wbs": [null, "3.94"], "parent": [null, "TSK-003"], "title": [null, "알람 편집 시안 4장 확정 구역으로 옮기고 구독 안내 바텀시트 보관"], "area": [null, "design"], "owner": [null, "[디자인 58]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-29"]}}
