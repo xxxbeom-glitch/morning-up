@@ -1691,3 +1691,5 @@
 {"at": "2026-11-29 11:07:08", "by": "Leader", "id": "TSK-339", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:07:09", "by": "Leader", "id": "TSK-348", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-11-29 11:07:09", "by": "Leader", "id": "TSK-347", "action": "reject", "changes": {"status": ["review", "doing"], "comments": [null, ["반려: D71, D72 사용자 3차 피드백 반영 필요"]]}}
+{"at": "2026-11-29 11:07:54", "by": "[디자인 57]", "id": "TSK-347", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["3차: D71 주크박스 버튼 오른쪽 28, 웨이브폼 24, 대기 곡 위아래 1개씩(1465:13557, 1465:13558). D72 원형 타임라인 입력칸 안 왼쪽 48, 입력칸 320 복귀(1462:13900)"]]}}
+{"at": "2026-11-29 11:09:04", "by": "Leader", "id": "TSK-350", "action": "create", "changes": {"id": [null, "TSK-350"], "wbs": [null, "3.92"], "parent": [null, "TSK-003"], "title": [null, "피그마 결정 필요 구역에서 확정된 장 옮기고 안 쓰는 장 보관"], "area": [null, "design"], "owner": [null, "[디자인 58]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-29"]}}
