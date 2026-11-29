@@ -39,9 +39,9 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:var
 pre{margin:0;background:var(--bg);border-radius:12px;padding:12px;overflow-x:auto;font-size:.82rem;font-family:ui-monospace,Consolas,monospace}
 ul.assets{margin:0;padding-left:18px;color:var(--body);font-size:.9rem;display:flex;flex-direction:column;gap:4px}
 
-/* 폰 무대: 360×760 dp, 피그마 값 × 0.375(11-29 1.5배). 바늘과 번개는 피그마에서 내보낸 SVG 그대로(빛 번짐 포함) */
-.phone{width:360px;max-width:100%;height:760px;border-radius:28px;background:var(--splash-bg);position:relative;overflow:hidden;margin:0 auto;box-shadow:0 0 0 6px var(--card)}
-.scene{position:absolute;left:90px;top:290px;width:180px;height:180px}
+/* 폰 무대: 360×800 dp, 피그마 값 × 0.375(11-29 1.5배). 바늘과 번개는 피그마에서 내보낸 SVG 그대로(빛 번짐 포함) */
+.phone{width:360px;max-width:100%;height:800px;border-radius:28px;background:var(--splash-bg);position:relative;overflow:hidden;margin:0 auto;box-shadow:0 0 0 6px var(--card)}
+.scene{position:absolute;left:90px;top:310px;width:180px;height:180px}
 .scene>div{position:absolute;inset:0}
 .scene svg{display:block;width:180px;height:180px;overflow:visible}
 
@@ -61,11 +61,11 @@ ul.assets{margin:0;padding-left:18px;color:var(--body);font-size:.9rem;display:f
 @keyframes showStep{from{opacity:0}to{opacity:1}}
 /* 번개 선 그리기: 위 끝부터. 꺾이는 곳(36.47%, 61.21%)마다 25ms 멈칫 */
 @keyframes draw{
-  0%{stroke-dashoffset:1000;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  0%{stroke-dashoffset:1000;animation-timing-function:cubic-bezier(0,0,.58,1)}
   31.25%{stroke-dashoffset:635.3}
-  39.06%{stroke-dashoffset:635.3;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  39.06%{stroke-dashoffset:635.3;animation-timing-function:cubic-bezier(0,0,.58,1)}
   59.38%{stroke-dashoffset:387.9}
-  67.19%{stroke-dashoffset:387.9;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  67.19%{stroke-dashoffset:387.9;animation-timing-function:cubic-bezier(0,0,.58,1)}
   100%{stroke-dashoffset:0}}
 @keyframes shake{
   0%{transform:translate(0,0) rotate(0)}
@@ -152,7 +152,7 @@ ul.assets{margin:0;padding-left:18px;color:var(--body);font-size:.9rem;display:f
             <g transform="rotate(270)"><g class="nd"><use href="#needleArt"/></g></g>
           </svg>
         </div></div>
-        <div class="boltw"><svg viewBox="-240 -240 480 480" aria-hidden="true"><g class="bolt" filter="url(#glow)"><path class="boltline" pathLength="1000" transform="translate(-59.38 -132.19)" d="M111.083 0 L0 144.26 L119.355 112.464 L0 264.968" fill="none" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+        <div class="boltw"><svg viewBox="-240 -240 480 480" aria-hidden="true"><g class="bolt" filter="url(#glow)"><path class="boltline" pathLength="1000" transform="translate(-59.38 -132.19)" d="M111.083 0 L0 144.26 L119.355 112.464 L0 264.968" fill="none" stroke="#FFFFFF" stroke-width="45.33" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
       </div>
     </div>
 
@@ -165,7 +165,7 @@ ul.assets{margin:0;padding-left:18px;color:var(--body);font-size:.9rem;display:f
             <tr><td>1 바늘 십자 나타남 (크기 0.7→1, 투명 0→1)</td><td class="num">0</td><td class="num">200</td><td><code>cubic-bezier(.2,.8,.2,1)</code></td></tr>
             <tr><td>2 45도 회전 (시계 방향)</td><td class="num">320</td><td class="num">300</td><td><code>cubic-bezier(.65,0,.35,1)</code></td></tr>
             <tr><td>3 바늘 바깥 끝으로 '샥' (21dp, 끝에서 살짝 튕김)</td><td class="num">700</td><td class="num">240</td><td><code>cubic-bezier(.3,1.5,.5,1)</code></td></tr>
-            <tr><td>4 번개 선이 위 끝부터 그려짐 (꺾이는 곳 두 번 25ms씩 멈칫: 0~100 첫 획, 125~190 둘째, 215~320 셋째)</td><td class="num">860</td><td class="num">320</td><td>획마다 <code>cubic-bezier(.2,.6,.4,1)</code></td></tr>
+            <tr><td>4 번개 선이 위 끝부터 그려짐 (꺾이는 곳 두 번 25ms씩 멈칫: 0~100 첫 획, 125~190 둘째, 215~320 셋째)</td><td class="num">860</td><td class="num">320</td><td>획마다 <code>cubic-bezier(0,0,.58,1)</code></td></tr>
             <tr><td>5 전체 진동 (화면 흔들림 8단, 최대 12dp, 1.2도)</td><td class="num">1180</td><td class="num">380</td><td>단계마다 <code>linear</code>, 점점 줄어듦</td></tr>
           </tbody>
         </table></div>
@@ -184,7 +184,7 @@ VibrationEffect.createWaveform(timings, amplitudes, -1)</pre>
         <ul class="assets">
           <li><code>splash-needle.svg</code> 바늘 하나(왼쪽 위 방향), 185×185. 나머지 셋은 90도씩 돌려 씀</li>
           <li><code>splash-bolt.svg</code> 번개 모양(면), 304×413</li>
-          <li><code>splash-bolt-stroke.svg</code> 번개 선(그리기용, 굵기 56 둥근 끝). 선 길이 499.2, 꺾이는 곳 36.47%, 61.21%</li>
+          <li><code>splash-bolt-stroke.svg</code> 번개 선(그리기용, 굵기 45.33 = 앱 17dp, 둥근 끝). 선 길이 499.2, 꺾이는 곳 36.47%, 61.21%</li>
           <li>둘 다 빛 번짐 포함(흐림 32, rgba(180,184,255,0.8)). 배경 #0D132C</li>
         </ul>
       </section>

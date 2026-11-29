@@ -1,7 +1,7 @@
 <svg width="304" height="413" viewBox="0 0 304 413" fill="none" xmlns="http://www.w3.org/2000/svg">
 <!-- 피그마 'splash 준비' Group 11 Vector 9(1448:12492)의 원래 선. 선 그리기(trim, dashoffset)용. 위 끝에서 시작 -->
 <g filter="url(#glow)">
-<path d="M203.235 73.839 L92.152 218.099 L211.507 186.303 L92.152 338.807" stroke="white" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M203.235 73.839 L92.152 218.099 L211.507 186.303 L92.152 338.807" stroke="white" stroke-width="45.33" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <defs>
 <filter id="glow" x="0" y="0" width="303.709" height="412.647" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
