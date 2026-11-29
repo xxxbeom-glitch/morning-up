@@ -1701,3 +1701,5 @@
 {"at": "2026-11-29 11:13:45", "by": "[디자인 57]", "id": "TSK-351", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["건너뛰기를 Bottom CTA(주 버튼 + CTA Sub Button)로: 1459:33450, 1218:22274, 1218:22300, 1218:22429. O3는 이미 같은 구조, O4-3 플레이어 카드 옛안은 그대로"]]}}
 {"at": "2026-11-29 11:13:46", "by": "Leader", "id": "TSK-352", "action": "create", "changes": {"id": [null, "TSK-352"], "wbs": [null, "6.9"], "parent": [null, "TSK-006"], "title": [null, "랜딩 시안을 피그마 새 페이지에 그리기 (데스크톱, 모바일)"], "area": [null, "marketing"], "owner": [null, "[마케팅 1]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:13:58", "by": "Leader", "id": "TSK-350", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-29 11:14:04", "by": "[마케팅 1]", "id": "TSK-352", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
+{"at": "2026-11-29 11:21:28", "by": "Leader", "id": "TSK-351", "action": "approve", "changes": {"status": ["review", "done"]}}
