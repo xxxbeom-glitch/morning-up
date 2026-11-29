@@ -1744,3 +1744,5 @@
 {"at": "2026-11-29 11:47:43", "by": "Leader", "id": "TSK-356", "action": "approve", "changes": {"status": ["review", "done"], "due": ["2026-11-30", "2026-11-29"]}}
 {"at": "2026-11-29 11:48:31", "by": "[디자인 60]", "id": "TSK-357", "action": "comment", "changes": {"comments": [null, ["레퍼런스 14개 보드 https://claude.ai/artifact/Xk261YdT6vYQq6U9gVcHoC 추천 A 유지"]]}}
 {"at": "2026-11-29 11:52:36", "by": "[디자인 61]", "id": "TSK-358", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["피그마 splash 준비 장면 4개(Group 8, 10, 9, 11)를 이은 움직임 견본 https://claude.ai/artifact/5SESMcEcWr4aw6aUcwDWKv (docs/exports/tsk-358-splash/). 2120ms, 다시 재생과 4배 느리게. 타이밍 표, 흔들림, 폰 진동 패턴 [0,70,40,60,40,110]/[0,255,0,255,0,180]을 design-system.md에 기록. 커밋 57fc5ba"]]}}
+{"at": "2026-11-29 13:10:46", "by": "Leader", "id": "TSK-357", "action": "comment", "changes": {"comments": [null, ["D76 예(A안) 확정. 원본에 반영, 옛 원본과 B안 보관 지시"]]}}
+{"at": "2026-11-29 13:10:46", "by": "Leader", "id": "TSK-358", "action": "comment", "changes": {"comments": [null, ["D77 답: 피그마 에셋으로 최종 정리, 텍스트 빼기 지시"]]}}
