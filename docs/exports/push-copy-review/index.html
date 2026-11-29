@@ -1,0 +1,345 @@
+<title>이르나 푸시 알림 문구</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 레이아웃: 위에 요약 줄, 아래로 상황별 묶음. 카드마다 왼쪽 알림 미리보기, 오른쪽 승인/수정 칸 */
+:root{
+  --bg:#EEF1F6; --card:#FFFFFF; --shade:#F5F7FA; --line:#DCE1EA;
+  --fg:#18202B; --muted:#5D6878; --accent:#3A63E0; --accent-soft:#E3EAFD;
+  --ok:#1F8A55; --ok-soft:#DDF3E7; --edit:#B76A00; --edit-soft:#FCEED6;
+  --noti:#FAFBFD; --ph:#3A63E0;
+  --f-body:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141B; --card:#18202A; --shade:#1F2834; --line:#2C3644;
+  --fg:#EDF1F7; --muted:#A1ACBC; --accent:#7C9BFF; --accent-soft:#25304A;
+  --ok:#5BD08F; --ok-soft:#173326; --edit:#F0B04E; --edit-soft:#3A2B12;
+  --noti:#222B37; --ph:#8FAAFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141B; --card:#18202A; --shade:#1F2834; --line:#2C3644;
+  --fg:#EDF1F7; --muted:#A1ACBC; --accent:#7C9BFF; --accent-soft:#25304A;
+  --ok:#5BD08F; --ok-soft:#173326; --edit:#F0B04E; --edit-soft:#3A2B12;
+  --noti:#222B37; --ph:#8FAAFF; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-block:32px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1{font-size:26px;margin:0;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--muted);font-size:14px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.count{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--shade);color:var(--muted);font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.edit{background:var(--edit-soft);color:var(--edit)}
+.filters{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:13px;border:0;border-radius:8px;padding:6px 12px;background:var(--card);color:var(--fg);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.sync{font-size:12px;color:var(--muted);width:100%}
+.group{display:flex;flex-direction:column;gap:12px}
+.group h2{font-size:17px;margin:0;display:flex;gap:8px;align-items:baseline}
+.group h2 small{font-size:13px;font-weight:500;color:var(--muted)}
+.item{background:var(--card);border-radius:14px;padding:18px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;border-left:4px solid transparent}
+.item[data-status="approve"]{border-left-color:var(--ok)} .item[data-status="edit"]{border-left-color:var(--edit)}
+@media (max-width:760px){.item{grid-template-columns:minmax(0,1fr)}}
+.meta{display:flex;flex-direction:column;gap:10px;min-width:0}
+.code{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
+.when{font-size:14px;color:var(--muted);margin:0}
+.noti{background:var(--noti);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.noti .hd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.noti .ic{width:16px;height:16px;border-radius:5px;background:var(--accent)}
+.noti .t{font-weight:600;font-size:14px;margin:0;word-break:keep-all}
+.noti .b{font-size:13px;color:var(--muted);margin:0;word-break:keep-all}
+.noti .acts{display:flex;gap:14px;font-size:13px;font-weight:600;color:var(--accent);padding-top:2px}
+.ph{color:var(--ph);font-weight:600}
+.form{display:flex;flex-direction:column;gap:12px;min-width:0}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field .orig{font-size:12px;color:var(--muted)}
+.field input,.field textarea{font:inherit;font-size:14px;color:var(--fg);background:var(--shade);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box;resize:vertical}
+.field input.changed,.field textarea.changed{border-color:var(--edit);background:var(--edit-soft)}
+.field input:focus-visible,.field textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acts-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts-row button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--shade);color:var(--fg)}
+.acts-row .b-ok[aria-pressed="true"]{background:var(--ok);color:#fff}
+.acts-row .b-edit[aria-pressed="true"]{background:var(--edit);color:#fff}
+.acts-row .b-reset{background:transparent;color:var(--muted);font-weight:500}
+.saved{font-size:12px;color:var(--muted)}
+.legend{font-size:13px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>이르나 푸시 알림 문구</h1>
+    <p class="lead">앱이 띄우는 알림 문구를 모두 모았어요. 문구는 지금 앱 코드에 들어 있는 그대로예요. 칸에서 바로 고치면 '수정'으로 저장되고, 그대로 좋으면 '승인'을 눌러 주세요. <span class="ph">{파란 글}</span>은 앱이 채우는 값이에요.</p>
+  </header>
+  <div class="bar">
+    <div class="count" id="count"></div>
+    <div class="filters" role="group" aria-label="보기">
+      <button type="button" data-f="all" aria-pressed="true">전체</button>
+      <button type="button" data-f="todo" aria-pressed="false">남은 것</button>
+      <button type="button" data-f="edit" aria-pressed="false">수정</button>
+      <button type="button" data-f="approve" aria-pressed="false">승인</button>
+    </div>
+    <div class="sync" id="sync">저장 공간에 연결하는 중이에요</div>
+  </div>
+  <main id="list"></main>
+</div>
+
+<script>
+const GROUPS = [
+  {id:"ring", name:"알람이 울릴 때", note:"울림 화면과 함께 떠 있는 알림"},
+  {id:"after", name:"끈 뒤 깼는지 확인", note:"W2, W3 재확인"},
+  {id:"escape", name:"미션을 못 할 때", note:"미션 포기 알림"},
+  {id:"daily", name:"평소에 떠 있는 알림", note:"다음 알람, 잠들기"},
+  {id:"warn", name:"문제를 알릴 때", note:"놓친 알람, 강제 종료, 내일 점검"},
+  {id:"channel", name:"폰 설정의 알림 항목 이름", note:"설정 > 알림 > 이르나에서 보여요"}
+];
+// f: [key, 칸 이름, 원래 문구]
+const ITEMS = [
+  {id:"n7", g:"ring", code:"N7", name:"알람 울리는 중", when:"알람이 울리기 시작하면 떠요. 비상 알림(N9 대신 울림)도 같은 문구예요.",
+   f:[["title","제목","예정된 시간이 됐어요"],["text","본문","눌러서 알람을 해제하세요"]]},
+  {id:"n7-mission", g:"ring", code:"N7", name:"울림 알림 / 미션 하는 중", when:"미션을 시작하면 본문만 바뀌어요.",
+   f:[["text","본문","미션을 하고 있어요"]]},
+  {id:"n10", g:"ring", code:"N10", name:"쉬는 중", when:"미션 중 잠깐 멈췄다가 다시 울리기 전이에요.",
+   f:[["title","제목","알람이 잠시 멈췄어요"],["text","본문","{8:30}에 다시 울려요. 눌러서 지금 해제할 수 있어요"],["text2","본문(시각 모를 때)","잠시 뒤 다시 울려요"]]},
+  {id:"n5", g:"ring", code:"N5", name:"미루기 중", when:"'미루기'를 눌렀을 때예요.",
+   f:[["title","제목","알람을 미뤘어요"],["text","본문","{오전 6:35}에 다시 울려요. 눌러서 지금 미션을 할 수 있어요"]]},
+  {id:"w1-wait", g:"after", code:"W1", name:"알람 해제 뒤 기다림", when:"미션을 끝내고 깼는지 묻기 전까지 떠 있어요.",
+   f:[["title","제목","예정된 알람을 해제했어요"],["text","본문","{3}분 뒤 재수면 여부를 재확인할게요"],["text2","본문(시각 모를 때)","잠시 뒤 재수면 여부를 재확인할게요"]]},
+  {id:"n11-w2", g:"after", code:"N11", name:"깼는지 묻는 중 (W2)", when:"울림처럼 화면을 띄우며 물어요.",
+   f:[["title","제목","일어나셨죠?"],["text","본문","일어나셨죠? 버튼을 10초간 눌러주세요"]]},
+  {id:"n11-w3", g:"after", code:"N11", name:"한 번 더 묻는 중 (W3)", when:"재확인 시각이 되어 다시 물을 때예요.",
+   f:[["title","제목","아직 깨어 계시죠?"],["text","본문","버튼을 10초간 눌러주세요"]]},
+  {id:"w2-1", g:"after", code:"W2-1", name:"재확인 기다림", when:"재확인 시각을 기다리는 동안 떠 있어요.",
+   f:[["title","제목","{오전 6:43}에 재수면 여부를 재확인할게요"],["text","본문","완전히 일어나셨으면 재확인을 해제해주세요"],["action","버튼","재확인 해제"]]},
+  {id:"w2-1-multi", g:"after", code:"W2-1", name:"재확인 기다림 / 여러 번 묻기", when:"실험실 '여러 번 묻기'를 켰을 때예요. 무작위라 시각을 적지 않아요.",
+   f:[["title","제목","곧 재수면 여부를 재확인할게요"],["text","본문","남은 재확인 {2}번. 완전히 일어나셨으면 재확인을 해제해주세요"],["action","버튼","재확인 해제"]]},
+  {id:"n8", g:"escape", code:"N8", name:"미션 포기", when:"울림 중 알림 창에 늘 떠 있어요. 누르면 문장 따라 쓰기로 가요.",
+   f:[["title","제목","미션을 못 하겠으면"],["text","본문","여기를 누르고 문장을 따라 쓰면 미션 없이 알람이 해제돼요"],["action","버튼","미션 포기"],["hint","입력 칸 안내","띄어쓰기와 마침표까지 똑같이 써 주세요"],["wrong","틀렸을 때","조금 달라요. 한 번 더 따라 써 주세요."]]},
+  {id:"n8-done", g:"escape", code:"N8", name:"미션 포기 / 해제 완료", when:"문장을 맞게 쓰면 바뀌어요.",
+   f:[["title","제목","알람을 해제했어요"]]},
+  {id:"n3", g:"daily", code:"N3", name:"다음 알람", when:"알림 창에 늘 떠 있어요.",
+   f:[["title","제목","다음 알람 {목요일 오전 6:30}"],["text","본문(반복)","{월 화 수 목 금} 반복"],["text2","본문(한 번)","한 번 울려요"]]},
+  {id:"n3-rest", g:"daily", code:"N3", name:"다음 알람 / 이번만 쉬기 중", when:"'이번만 쉬기'를 눌렀을 때예요.",
+   f:[["text","본문","{목요일}은 쉬어요. {금요일 오전 6:30}에 울려요"]]},
+  {id:"n12", g:"daily", code:"N12", name:"잠들기 재생 중", when:"잠들기 소리를 트는 동안이에요. 제목은 곡 이름, 본문은 묶음 이름이에요.",
+   f:[["action","버튼(재생 중)","일시정지"],["action2","버튼(멈춤)","재생"],["action3","버튼","끄기"]]},
+  {id:"n4", g:"warn", code:"N4", name:"놓친 알람", when:"알람을 해제하지 못하고 지나갔을 때예요. 본문은 까닭마다 달라요.",
+   f:[["title","제목","알람을 놓쳤어요"],["text","본문(해제 안 함)","{오전 6:30} 알람을 해제하지 않아서 멈췄어요"],["text2","본문(폰 꺼짐)","{오전 6:30} 알람은 폰이 꺼져 있는 동안 지나갔어요"],["text3","본문(앱 닫힘)","{오전 6:30} 알람은 앱이 닫혀 있는 동안 지나갔어요"]]},
+  {id:"n2", g:"warn", code:"N2", name:"강제 종료 흔적", when:"앱이 강제로 닫혔다가 다시 열렸을 때예요.",
+   f:[["title","제목","앱이 강제로 닫혀 알람이 꺼져 있었어요"],["text","본문","지금 다시 맞췄어요"]]},
+  {id:"n1", g:"warn", code:"N1", name:"밤 9시 내일 알람 점검", when:"내일 알람이 제대로 못 울릴 까닭이 있을 때 밤 9시에 떠요.",
+   f:[["title","제목","내일 알람이 울리지 않을 수 있어요"],["title2","제목(소리 문제)","내일 알람이 소리 없이 울릴 수 있어요"],["text","본문(배터리 제한)","배터리 사용이 '제한'으로 되어 있어요"],["text2","본문(방해 금지)","방해 금지 모드가 알람을 막고 있어요"],["text3","본문(배터리 적음)","배터리가 {15}% 남았어요. 자기 전에 충전해 주세요"],["text4","본문(여럿)","{첫 번째 까닭}. 그 밖에 {2}개 더"]]},
+  {id:"n6", g:"warn", code:"N6", name:"권한 경고 / 배터리", when:"배터리 최적화 예외가 풀려 있을 때예요.",
+   f:[["title","제목","내일 알람이 울리지 않을 수 있어요"],["text","본문","배터리 사용 제한이 켜져 있어요. 눌러서 풀어 주세요."]]},
+  {id:"ch-ring", g:"channel", code:"채널", name:"울리는 알람", when:"",
+   f:[["title","이름","울리는 알람"],["text","설명","알람이 울리는 동안 화면을 띄워요"]]},
+  {id:"ch-status", g:"channel", code:"채널", name:"알람 울리는 중", when:"",
+   f:[["title","이름","알람 울리는 중"],["text","설명","알람이 울리는 동안 알림 패널에 조용히 보여줘요"]]},
+  {id:"ch-fallback", g:"channel", code:"채널", name:"알람 비상 알림", when:"",
+   f:[["title","이름","알람 비상 알림"],["text","설명","알람 화면을 띄우지 못했을 때 소리로 깨워요"]]},
+  {id:"ch-waiting", g:"channel", code:"채널", name:"재확인 기다림", when:"",
+   f:[["title","이름","재확인 기다림"],["text","설명","다시 울리기 전이나 재수면 여부를 재확인하기 전에 조용히 보여줘요"]]},
+  {id:"ch-escape", g:"channel", code:"채널", name:"미션을 못 할 때", when:"",
+   f:[["title","이름","미션을 못 할 때"],["text","설명","울림 미션을 할 수 없을 때 문장을 따라 써서 알람을 해제하는 알림이에요"]]},
+  {id:"ch-next", g:"channel", code:"채널", name:"다음 알람", when:"",
+   f:[["title","이름","다음 알람"],["text","설명","예정된 다음 알람을 알림 패널에 항상 보여줘요"]]},
+  {id:"ch-missed", g:"channel", code:"채널", name:"놓친 알람", when:"",
+   f:[["title","이름","놓친 알람"],["text","설명","해제하지 못하고 지나간 알람을 알려요"]]},
+  {id:"ch-reminder", g:"channel", code:"채널", name:"알람 점검", when:"",
+   f:[["title","이름","알람 점검"],["text","설명","내일 알람이 제때 울리지 못할 수 있을 때 알려요"]]},
+  {id:"ch-sleep", g:"channel", code:"채널", name:"잠들기 재생", when:"",
+   f:[["title","이름","잠들기 재생"],["text","설명","잠들기 소리를 트는 동안 재생 조절을 보여 줘요"]]}
+];
+
+const state = {}; // id -> {status, fields, memo}
+let filter = "all";
+let db = null;
+
+function phSpans(el, s){
+  el.textContent = "";
+  s.split(/(\{[^}]*\})/).forEach(part=>{
+    if(!part) return;
+    if(/^\{.*\}$/.test(part)){ const sp=document.createElement("span"); sp.className="ph"; sp.textContent=part.slice(1,-1); el.appendChild(sp); }
+    else el.appendChild(document.createTextNode(part));
+  });
+}
+function cur(item,key){ const s=state[item.id]; const v=s&&s.fields&&s.fields[key]; return typeof v==="string"?v:item.f.find(x=>x[0]===key)[2]; }
+
+function build(){
+  const list=document.getElementById("list");
+  list.textContent="";
+  list.style.display="flex"; list.style.flexDirection="column"; list.style.gap="28px";
+  GROUPS.forEach(g=>{
+    const sec=document.createElement("section"); sec.className="group"; sec.dataset.g=g.id;
+    const h=document.createElement("h2"); h.textContent=g.name; const sm=document.createElement("small"); sm.textContent=g.note; h.appendChild(sm); sec.appendChild(h);
+    ITEMS.filter(i=>i.g===g.id).forEach(item=>sec.appendChild(card(item)));
+    list.appendChild(sec);
+  });
+  refresh();
+}
+
+function card(item){
+  const el=document.createElement("article"); el.className="item"; el.id="item-"+item.id; el.dataset.id=item.id;
+  const meta=document.createElement("div"); meta.className="meta";
+  const code=document.createElement("div"); code.className="code"; code.textContent=item.code+"  "+item.name; meta.appendChild(code);
+  if(item.when){ const w=document.createElement("p"); w.className="when"; w.textContent=item.when; meta.appendChild(w); }
+  if(item.g!=="channel"){
+    const n=document.createElement("div"); n.className="noti"; n.setAttribute("aria-hidden","true");
+    n.innerHTML='<div class="hd"><span class="ic"></span>이르나</div><p class="t"></p><p class="b"></p><div class="acts"></div>';
+    meta.appendChild(n);
+  }
+  el.appendChild(meta);
+
+  const form=document.createElement("div"); form.className="form";
+  item.f.forEach(([key,label,orig])=>{
+    const fid="f-"+item.id+"-"+key;
+    const wrap=document.createElement("div"); wrap.className="field";
+    const lb=document.createElement("label"); lb.htmlFor=fid; lb.textContent=label; wrap.appendChild(lb);
+    const long=orig.length>28;
+    const inp=document.createElement(long?"textarea":"input"); inp.id=fid; inp.dataset.key=key; if(long) inp.rows=2;
+    inp.value=orig;
+    inp.addEventListener("input",()=>onEdit(item));
+    wrap.appendChild(inp);
+    form.appendChild(wrap);
+  });
+  const mwrap=document.createElement("div"); mwrap.className="field";
+  const ml=document.createElement("label"); ml.htmlFor="m-"+item.id; ml.textContent="메모 (선택)"; mwrap.appendChild(ml);
+  const mi=document.createElement("input"); mi.id="m-"+item.id; mi.dataset.memo="1"; mi.placeholder="고친 까닭이나 하고 싶은 말";
+  mi.addEventListener("input",()=>queueSave(item)); mwrap.appendChild(mi); form.appendChild(mwrap);
+
+  const row=document.createElement("div"); row.className="acts-row";
+  const ok=document.createElement("button"); ok.type="button"; ok.className="b-ok"; ok.textContent="승인"; ok.setAttribute("aria-pressed","false");
+  ok.addEventListener("click",()=>setStatus(item,"approve"));
+  const ed=document.createElement("button"); ed.type="button"; ed.className="b-edit"; ed.textContent="수정"; ed.setAttribute("aria-pressed","false");
+  ed.addEventListener("click",()=>setStatus(item,"edit"));
+  const rs=document.createElement("button"); rs.type="button"; rs.className="b-reset"; rs.textContent="원래 문구로";
+  rs.addEventListener("click",()=>resetItem(item));
+  const sv=document.createElement("span"); sv.className="saved";
+  row.append(ok,ed,rs,sv); form.appendChild(row);
+  el.appendChild(form);
+  return el;
+}
+
+function readForm(item){
+  const el=document.getElementById("item-"+item.id); const fields={};
+  el.querySelectorAll("[data-key]").forEach(i=>fields[i.dataset.key]=i.value);
+  return {fields, memo: el.querySelector("[data-memo]").value};
+}
+function isChanged(item,fields){ return item.f.some(([k,,o])=>(fields[k]??o)!==o); }
+
+function onEdit(item){
+  const s=state[item.id]||(state[item.id]={});
+  const {fields,memo}=readForm(item);
+  s.fields=fields; s.memo=memo;
+  s.status=isChanged(item,fields)?"edit":(s.status==="edit"?null:s.status);
+  paint(item); queueSave(item); refresh();
+}
+function setStatus(item,st){
+  const s=state[item.id]||(state[item.id]={});
+  const {fields,memo}=readForm(item); s.fields=fields; s.memo=memo;
+  s.status = s.status===st ? null : st;
+  paint(item); save(item); refresh();
+}
+function resetItem(item){
+  const el=document.getElementById("item-"+item.id);
+  item.f.forEach(([k,,o])=>{ el.querySelector('[data-key="'+k+'"]').value=o; });
+  const s=state[item.id]||(state[item.id]={});
+  s.fields={}; item.f.forEach(([k,,o])=>s.fields[k]=o);
+  if(s.status==="edit") s.status=null;
+  paint(item); save(item); refresh();
+}
+
+function paint(item){
+  const el=document.getElementById("item-"+item.id); if(!el) return;
+  const s=state[item.id]||{};
+  el.dataset.status=s.status||"";
+  el.querySelector(".b-ok").setAttribute("aria-pressed",String(s.status==="approve"));
+  el.querySelector(".b-edit").setAttribute("aria-pressed",String(s.status==="edit"));
+  item.f.forEach(([k,,o])=>{ const i=el.querySelector('[data-key="'+k+'"]'); i.classList.toggle("changed", i.value!==o); });
+  const n=el.querySelector(".noti");
+  if(n){
+    const t=item.f.find(x=>x[0]==="title"); const b=item.f.find(x=>/^text/.test(x[0]));
+    const tEl=n.querySelector(".t"), bEl=n.querySelector(".b");
+    if(t) phSpans(tEl,cur(item,"title")); else phSpans(tEl, item.id==="n12" ? "{곡 이름}" : item.id.startsWith("n7")||item.id==="n3-rest" ? (item.id==="n3-rest"?"다음 알람 {금요일 오전 6:30}":"예정된 시간이 됐어요") : item.id==="n8-done" ? "" : "");
+    if(b) phSpans(bEl,cur(item,b[0])); else phSpans(bEl, item.id==="n12" ? "{묶음 이름}" : "");
+    bEl.hidden=!bEl.textContent;
+    const a=n.querySelector(".acts"); a.textContent="";
+    item.f.filter(x=>/^action/.test(x[0])).forEach(x=>{ if(item.id==="n12"&&x[0]==="action2") return; const sp=document.createElement("span"); sp.textContent=cur(item,x[0]); a.appendChild(sp); });
+    a.hidden=!a.childNodes.length;
+  }
+}
+
+function refresh(){
+  let ok=0,ed=0;
+  ITEMS.forEach(i=>{ const st=(state[i.id]||{}).status; if(st==="approve")ok++; else if(st==="edit")ed++; });
+  const left=ITEMS.length-ok-ed;
+  const c=document.getElementById("count"); c.textContent="";
+  [["","전체 "+ITEMS.length],["ok","승인 "+ok],["edit","수정 "+ed],["","남음 "+left]].forEach(([cls,t])=>{ const p=document.createElement("span"); p.className="pill "+cls; p.textContent=t; c.appendChild(p); });
+  document.querySelectorAll(".item").forEach(el=>{
+    const st=el.dataset.status;
+    el.hidden = filter==="all"?false : filter==="todo"? !!st : st!==filter;
+  });
+  document.querySelectorAll(".group").forEach(g=>{ g.hidden=![...g.querySelectorAll(".item")].some(e=>!e.hidden); });
+}
+
+const timers={};
+function queueSave(item){ clearTimeout(timers[item.id]); timers[item.id]=setTimeout(()=>save(item),800); }
+const pending={};
+async function save(item){
+  clearTimeout(timers[item.id]);
+  const el=document.getElementById("item-"+item.id); const sv=el.querySelector(".saved");
+  const s=state[item.id]||{}; const {fields,memo}=readForm(item); s.fields=fields; s.memo=memo;
+  if(!db){ sv.textContent="저장 공간에 연결되지 않아 이 화면에만 남아요"; return; }
+  if(pending[item.id]){ pending[item.id].again=true; return; }
+  pending[item.id]={again:false};
+  sv.textContent="저장하는 중";
+  const changed={}; item.f.forEach(([k,,o])=>{ if(fields[k]!==o) changed[k]=fields[k]; });
+  if(s.status!=="approve") s.status = Object.keys(changed).length ? "edit" : (s.status==="edit"?null:s.status);
+  paint(item); refresh();
+  try{
+    await db.doc("answers/"+item.id).set({
+      status: s.status||"none", code:item.code, name:item.name,
+      fields, changed, memo: memo||"", at: new Date().toISOString()
+    });
+    sv.textContent="저장됨";
+  }catch(e){ sv.textContent="저장하지 못했어요. 다시 눌러 주세요"; }
+  const again=pending[item.id].again; delete pending[item.id];
+  if(again) save(item);
+}
+
+function applyRemote(id,data){
+  const item=ITEMS.find(i=>i.id===id); if(!item||!data) return;
+  const el=document.getElementById("item-"+id); if(!el) return;
+  if(el.contains(document.activeElement)||pending[id]||timers[id]&&false) return;
+  const hasChange = data.changed && Object.keys(data.changed).length>0;
+  const st = data.status==="approve" ? "approve" : (hasChange ? "edit" : (data.status==="none"?null:data.status));
+  state[id]={status: st, fields:data.fields||{}, memo:data.memo||""};
+  item.f.forEach(([k,,o])=>{ const v=data.fields&&typeof data.fields[k]==="string"?data.fields[k]:o; el.querySelector('[data-key="'+k+'"]').value=v; });
+  el.querySelector("[data-memo]").value=data.memo||"";
+  paint(item);
+}
+
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  refresh();
+}));
+
+build();
+ITEMS.forEach(paint);
+
+(async()=>{
+  const sync=document.getElementById("sync");
+  const t=setTimeout(()=>{ sync.textContent="저장 공간이 답하지 않아요. 고친 내용이 이 화면에만 남을 수 있어요"; },10000);
+  try{
+    db = window.claude && await window.claude.use("db");
+  }catch(e){ db=null; }
+  if(!db){ clearTimeout(t); sync.textContent="저장 공간을 쓸 수 없어요. 로그인한 상태에서 열어 주세요"; return; }
+  db.collection("answers").onSnapshot(snap=>{
+    clearTimeout(t);
+    snap.docs.forEach(d=>{ if(d.exists) applyRemote(d.id,d.data()); });
+    refresh();
+    sync.textContent="자동 저장 중이에요. 고치거나 누르면 바로 남아요";
+  },err=>{ clearTimeout(t); sync.textContent="저장한 답을 불러오지 못했어요. 새로 고침해 주세요"; });
+})();
+</script>
