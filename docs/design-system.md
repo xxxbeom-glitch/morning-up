@@ -999,3 +999,4 @@
   - 글 'morning-up', '일어나' → '이르나' 159곳(글자 모양 유지): Motion Overlay Toggle `853:7119`, Motion Battery Dialog `853:7426`, Motion Notification Dialog `1265:29028`, Motion Battery Path `666:7746`(안 쓰는 `668:15430`, `673:6981` 포함), Permission Skeleton `564:861`, Accessibility Guide `407:821`. Motion Splash Greeting `982:7143`의 'Morning'은 인사말이라 그대로.
   - 이르나 줄 아이콘(36, 회색 자리와 옛 alarm-clock 아이콘) 28곳을 '앱로고_번개모양1' 복제본으로: Overlay Toggle 16, Battery Path `666:7746` 12. 화면의 O2-2~O2-4 자리 인스턴스는 부품을 따라 바뀜.
   - 화면 페이지에 남은 'morning-up'은 T5 오픈소스 라이선스 `141:1830` 한 곳(움직임 자리 아님, 그대로).
+- 11-29 고침(사용자 '오버레이 아예 안 보임'): 변수 알파 55% + 칠 100% 방식은 피그마 화면에서 막이 안 보였음. 그래서 다시 변수 `background/scrim`은 #14202E 알파 100%(Light, Dark), 칠 투명도 55%로 바꿈. 52곳(화면 42, 디자인 시스템 10) 모두 같은 값. 화면을 PNG로 내보내 픽셀을 확인함: 흰 바탕 위 막 = (114,122,131), 55%가 맞게 나옴. 앞으로 진하기를 바꿀 때는 변수가 아니라 scrim 칠 투명도를 함께 바꿈.
