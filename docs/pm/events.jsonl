@@ -1687,3 +1687,7 @@
 {"at": "2026-11-29 11:02:55", "by": "Leader", "id": "TSK-349", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-11-29 11:02:59", "by": "[디자인 57]", "id": "TSK-347", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["D68 곡 이름 가운데 Title/Large. D69 원형 타임라인 D안 1462:13820. D50 남은 시간 덩어리 지움. D55 T1-4 제목. D53 복제본 7장 확정 자리로, 옛 원본 보관. 빈 TSK-337 구역은 남김"]]}}
 {"at": "2026-11-29 11:03:30", "by": "Leader", "id": "TSK-346", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-29 11:04:19", "by": "[마케팅 1]", "id": "TSK-349", "action": "comment", "changes": {"comments": [null, ["D64 답 반영: 무료판에도 광고 없음, 푸터에 '무료판에도 광고가 없어요' 넣음. 시안 재게시 (커밋 dcfad4e)"]]}}
+{"at": "2026-11-29 11:07:08", "by": "Leader", "id": "TSK-339", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-11-29"]}}
+{"at": "2026-11-29 11:07:09", "by": "Leader", "id": "TSK-348", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-29 11:07:09", "by": "Leader", "id": "TSK-347", "action": "reject", "changes": {"status": ["review", "doing"], "comments": [null, ["반려: D71, D72 사용자 3차 피드백 반영 필요"]]}}
