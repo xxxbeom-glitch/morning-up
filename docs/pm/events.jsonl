@@ -1908,3 +1908,4 @@
 {"at": "2026-11-29 15:37:08", "by": "[디자인 66]", "id": "TSK-387", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["결정 필요 1537:20098에 A 1537:20099, B 1537:20224, C-1 1537:20357, C-2 시트 1537:20494, 우선순위 표 1537:20718. 추천 C"]]}}
 {"at": "2026-11-29 15:38:00", "by": "[디자인 70]", "id": "TSK-384", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["점검표 docs/exports/tsk-384-audit.md(묶음별 파일 docs/exports/tsk-384/), 커밋 809956d. 원본 고침 10, 화면 고침 160곳, 정할 것 U14~U45. 확정/9 홈 권한 띠는 [디자인 66] 뒤 따로"]]}}
 {"at": "2026-11-29 15:38:18", "by": "[디자인 66]", "id": "TSK-387", "action": "comment", "changes": {"comments": [null, ["C 확정 반영: 확정/9에 H2-10 1537:20357, H2-11 시트 1537:20494, H2-12 1538:12793, 표 1537:20718. A, B 보관"]]}}
+{"at": "2026-11-29 15:40:12", "by": "[디자인 66]", "id": "TSK-387", "action": "comment", "changes": {"comments": [null, ["H2-11 시트를 PL Permission Step Sheet 인스턴스로 바꿈: 1540:12679 (화면 1537:20494)"]]}}
