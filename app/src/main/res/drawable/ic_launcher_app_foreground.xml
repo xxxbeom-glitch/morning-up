@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 앱 아이콘 앞 그림(11-25 피그마 '앱로고_일어나ver2' 1124:21227, TSK-200). 손글씨 선 그대로(선 두께 5.6, 둥근 끝). -->
+<!-- 옛 앱 아이콘 앞 그림(11-25 피그마 '앱로고_일어나ver2' 1124:21227, TSK-200). 11-29 아이콘을 번개 모양 1로 바꿔(TSK-343) 아이콘에는 안 써요.
+     스플래시 손글씨(SplashHandwriting.STROKES)의 원본이라 남겨 둬요. 스플래시를 바꿀 때 같이 지워요. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="540" android:viewportHeight="540">

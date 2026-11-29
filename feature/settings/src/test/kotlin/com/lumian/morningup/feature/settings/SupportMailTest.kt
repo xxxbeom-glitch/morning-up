@@ -17,7 +17,7 @@ import org.robolectric.Shadows.shadowOf
 class SupportMailTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val pm = context.packageManager
-    private val zip = Uri.parse("content://com.lumian.wakeup.support/support/report.zip")
+    private val zip = Uri.parse("content://com.lumian.irnaclock.support/support/report.zip")
 
     private fun install(pkg: String, sendTo: Boolean, send: Boolean) {
         val shadow = shadowOf(pm)

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 앱 아이콘(11-25 사용자 피그마 프레임 '앱로고_일어나ver2' 1124:21227, TSK-200). 원래 앱(debug, release)만 써요. -->
+<!-- 앱 아이콘(11-29 사용자 피그마 프레임 '앱로고_번개모양1' 1444:12422, TSK-343). 원래 앱(debug, release)만 써요.
+     앞 그림은 빛 번짐까지 담으려고 피그마에서 뽑은 PNG(mipmap-*/ic_launcher_app_foreground.png), 단색은 벡터예요. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_app_background"/>
-    <foreground android:drawable="@drawable/ic_launcher_app_foreground"/>
-    <monochrome android:drawable="@drawable/ic_launcher_app_foreground"/>
+    <foreground android:drawable="@mipmap/ic_launcher_app_foreground"/>
+    <monochrome android:drawable="@drawable/ic_launcher_app_monochrome"/>
 </adaptive-icon>

@@ -14,7 +14,7 @@
     <string name="settings_support">문의하기</string>
     <string name="settings_version">버전</string>
     <string name="settings_needs_attention">확인이 필요해요</string>
-    <string name="settings_feedback_subject">일어나 의견</string>
+    <string name="settings_feedback_subject">이르나 의견</string>
     <string name="settings_feedback_body">\n\n\n기기: %1$s\n안드로이드: %2$s\n앱 버전: %3$s\n꺼진 권한: %4$s</string>
     <string name="settings_feedback_none">없음</string>
 
@@ -26,7 +26,7 @@
     <string name="permission_support">그래도 알람이 안 울리면 문의하기</string>
     <string name="permission_location">위치</string>
     <string name="permission_location_desc">날씨에 맞춰 하늘을 바꿔요</string>
-    <string name="permission_find_in_list">목록에서 \'일어나\'를 찾아 켜 주세요</string>
+    <string name="permission_find_in_list">목록에서 \'이르나\'를 찾아 켜 주세요</string>
     <string name="permission_granted">허용됨</string>
     <string name="settings_power_guard">전원 종료 방지</string>
     <string name="settings_power_guard_desc">알람이 울리는 동안 전원 메뉴를 막아요</string>
@@ -104,14 +104,14 @@
     <string name="permission_power_desc">알람이 울리는 동안 전원 메뉴를 막아요</string>
     <!-- P6 전원 종료 방지 바텀시트(결정 134) -->
     <string name="power_sheet_title">알람이 울리는 동안 전원 메뉴를 막으려면\n접근성 권한이 필요해요</string>
-    <string name="power_sheet_msg">화면 내용은 읽거나 저장하지 않아요.\n\'설치된 앱\'에서 \'일어나\'를 켜 주세요.</string>
+    <string name="power_sheet_msg">화면 내용은 읽거나 저장하지 않아요.\n\'설치된 앱\'에서 \'이르나\'를 켜 주세요.</string>
     <string name="power_sheet_agree">동의하고 설정 열기</string>
     <!-- T5 오픈소스 라이선스, 자주 묻는 질문(손님이 보는 글: 가운뎃점과 긴 줄표를 쓰지 않아요) -->
     <string name="settings_faq">자주 묻는 질문</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="licenses_card">사용한 오픈소스</string>
     <!-- O1 스플래시(결정 131) -->
-    <string name="onboarding_splash_desc" translatable="false">일어나</string>
+    <string name="onboarding_splash_desc" translatable="false">이르나</string>
     <string name="onboarding_skip">건너뛰기</string>
     <!-- 첫 실행 O4-1a 알림 권한 카드, O5 필수 권한 목록(결정 191, docs/plan-11-first-run.md) -->
     <string name="first_run_notif_title">알람이 울릴 때 화면을 띄우려면\n알림 권한이 필요해요</string>
@@ -153,7 +153,7 @@
     <string name="dnd_guide_switch_desc">방해 금지 모드에서도 소리와 진동 내기</string>
     <string name="dnd_guide_note_title">알아 두세요</string>
     <string name="dnd_guide_note_routine">수면 모드나 루틴이 시간 맞춰 켜져도 이 \'알람\' 스위치를 따라요.</string>
-    <string name="dnd_guide_note_apps">\'허용할 앱\'에 일어나 앱을 넣어도 이 스위치가 꺼져 있으면 소리가 막혀요.</string>
+    <string name="dnd_guide_note_apps">\'허용할 앱\'에 이르나 앱을 넣어도 이 스위치가 꺼져 있으면 소리가 막혀요.</string>
     <string name="dnd_guide_footnote">스위치를 켤 때 방해 금지 모드 접근 권한이 없으면 폰 설정이 열려요.</string>
     <string name="dnd_guide_open">방해 금지 설정 열기</string>
     <!-- 설정 새 배치(TSK-276, TSK-287, 시안 TSK-291) -->
@@ -183,7 +183,7 @@
     <string name="faq_open_dnd">방해 금지 모드에서 허용하기 열기</string>
     <string name="faq_not_found">답을 못 찾았어요</string>
     <string name="faq_a1_q">알람이 아예 울리지 않았어요</string>
-    <string name="faq_a1_a">이 순서로 확인해 주세요.\n1. 설정 \'권한 점검\'에서 필수 권한이 모두 켜져 있는지\n2. 배터리 사용이 \'제한 없음\'인지\n3. 삼성 폰이면 \'절전 예외 앱\'에 일어나가 있는지\n다 켜져 있으면 설정의 \'알람 미리 울려 보기\'로 1분 뒤에 울려 보세요.</string>
+    <string name="faq_a1_a">이 순서로 확인해 주세요.\n1. 설정 \'권한 점검\'에서 필수 권한이 모두 켜져 있는지\n2. 배터리 사용이 \'제한 없음\'인지\n3. 삼성 폰이면 \'절전 예외 앱\'에 이르나가 있는지\n다 켜져 있으면 설정의 \'알람 미리 울려 보기\'로 1분 뒤에 울려 보세요.</string>
     <string name="faq_a2_q">알람 화면은 떴는데 소리가 안 났어요</string>
     <string name="faq_a2_a">방해 금지 모드나 수면 모드가 소리를 막았을 수 있어요. 폰 설정의 방해 금지 모드에서 \'알람\'을 켜 주세요. 모드 및 루틴으로 켜지는 모드도 같은 스위치를 따라요. 알람 편집의 볼륨과 폰의 알람 볼륨도 확인해 주세요.</string>
     <string name="faq_a3_q">잠금 화면에 알람 화면이 안 떠요</string>
@@ -207,7 +207,7 @@
     <string name="faq_b3_q">다른 앱 위에 표시는 왜 필요한가요?</string>
     <string name="faq_b3_a">다른 앱을 쓰는 중에도 알람 화면을 맨 앞에 띄워요. 끄면 홈 버튼을 눌렀을 때 알람 화면이 사라질 수 있어요.</string>
     <string name="faq_b4_q">배터리 사용 제한을 해제하면 배터리가 빨리 닳나요?</string>
-    <string name="faq_b4_a">일어나는 알람이 울릴 때와 울린 뒤 확인하는 동안에만 움직이고, 기다리는 동안에는 아무것도 돌리지 않아서 평소 배터리 사용은 거의 늘지 않아요. 해제하지 않으면 절전 기능 때문에 알람이 늦게 울릴 수 있어요.</string>
+    <string name="faq_b4_a">이르나는 알람이 울릴 때와 울린 뒤 확인하는 동안에만 움직이고, 기다리는 동안에는 아무것도 돌리지 않아서 평소 배터리 사용은 거의 늘지 않아요. 해제하지 않으면 절전 기능 때문에 알람이 늦게 울릴 수 있어요.</string>
     <string name="faq_b5_q">정확한 알람은 무엇인가요?</string>
     <string name="faq_b5_a">안드로이드 12 폰에서 정한 시각에 딱 맞춰 울리게 하는 권한이에요. 안드로이드 13 이상은 따로 켤 필요가 없어서 목록에 보이지 않아요.</string>
     <string name="faq_b6_q">방해 금지 모드에서도 울리게 하려면요?</string>
@@ -258,13 +258,13 @@
     <string name="support_send">보내기</string>
     <string name="support_mail_hint">메일 앱에서 보내기를 눌러 주세요</string>
     <string name="support_no_mail">메일 앱이 없어 보낼 수 없어요</string>
-    <string name="support_mail_subject">[일어나 문의] %1$s, %2$s</string>
+    <string name="support_mail_subject">[이르나 문의] %1$s, %2$s</string>
     <string name="support_exit_title">쓰던 문의를 지울까요?</string>
     <string name="support_exit_message">지우면 쓴 내용과 붙인 사진이 사라져요</string>
     <string name="support_exit_keep">계속 쓰기</string>
     <string name="support_exit_discard">지우기</string>
     <!-- 문의하기 메일 양식(결정 201) -->
-    <string name="contact_mail_subject">[일어나 문의]</string>
+    <string name="contact_mail_subject">[이르나 문의]</string>
     <string name="contact_mail_intro">문의 내용을 적어 주세요.</string>
     <string name="contact_mail_divider">아래는 문제를 찾는 데 쓰는 정보예요.</string>
     <string name="contact_mail_version">앱 버전: %1$s</string>

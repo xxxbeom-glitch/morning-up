@@ -99,7 +99,7 @@ internal object SplashHandwriting {
     }
 }
 
-/** 아이콘 배경색(`ic_launcher_app_background`)과 같아요. */
+/** 옛 아이콘(일어나ver2) 배경색이에요. 11-29 아이콘은 번개 모양 1(바탕 #040B21)로 바뀌었고 스플래시는 아직 그대로예요(TSK-343). */
 internal val SplashBackground = Color(0xFF171A1F)
 
 /**
