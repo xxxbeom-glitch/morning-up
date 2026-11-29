@@ -783,6 +783,7 @@
   - `Permission List Sheet` → 세트 `1418:14802`(`Step=All`, `1단계 필수`, `2단계 선택`). PL2 4장의 떨어진 단계 시트를 인스턴스로.
   - 새 색 변수 `background/scrim`(Light, Dark 모두 #14202E). 시트, 창 뒤 막에 칠 투명도 40%로 써요. 확정 22곳 묶음. W1 검정 45%, 60%는 그대로.
   - `Setting Row` `112:105`: 속성 `Value`(Yes, No) 더함. No는 값 줄 숨김, 위아래 10, 높이 44. 글자 속성 이름도 Value라 헷갈리지 않게 변형은 Yes/No로 써요.
+  - 11-29 [디자인 62] `Setting Row` `112:105`에 불리언 속성 `PLUS+`(기본 끔) 더함(TSK-360, D40). 라벨 옆(사이 6)에 Plus Label / Small 인스턴스가 붙어요. 무료, 유료에 따라 줄 옆 표를 켜고 끌 때 이 속성을 써요. 라벨은 'label line' 가로 묶음 안에서 글 길이만큼(한 줄)이에요.
   - 새 부품 `Day Label` `1418:62387`(On, Off). Alarm Card 요일은 이제 이 부품이에요. 고른 요일은 State=On, 안 고른 요일은 숨김(지금 쓰는 방식 그대로).
   - 새 부품 `Accordion Card` `1418:75467`(State 닫힘/펼침 × Content 안내형/권한형)과 `Accordion Step` `1418:75415`. Card and Display 구역 오른쪽(구역 폭 5664). T2 카드 25장을 바꿔 끼움.
   - 더한 정리: scrim 19곳 더 묶음, Sheet Header 제목 덮어쓰기 9곳, T2-2 떨어진 권한 줄 9개를 Compact로, 알람 편집 Setting Row 칠 덮어쓰기 80곳 정리. 'PLUS+' 표가 붙은 떨어진 줄 6개는 부품에 표 자리가 없어 그대로.
