@@ -1,0 +1,222 @@
+<title>설정 구독 배너 자리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 레이아웃: 위에서 결론, 우리 시안 A와 제안 B 나란히, 사례 그리드(모양별), 비교표, 자료 */
+:root{
+  --bg:#F3F2F8; --surface:#FFFFFF; --fg:#17142B; --muted:#5D5A73; --line:#DEDCE8;
+  --night:#120E2E; --accent:#6B4FE0; --good:#1F8A5B; --warn:#B4541C;
+  --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#100E1C; --surface:#1B1830; --fg:#EDEBF7; --muted:#A6A2BF; --line:#2E2A47;
+  --accent:#A994FF; --good:#5CC995; --warn:#F09A62; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#100E1C; --surface:#1B1830; --fg:#EDEBF7; --muted:#A6A2BF; --line:#2E2A47;
+  --accent:#A994FF; --good:#5CC995; --warn:#F09A62; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:1.9rem}
+h2{font-size:1.3rem}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;color:var(--muted);font-weight:500}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+.lead{font-size:1.05rem;max-width:68ch}
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.verdict strong{color:var(--accent)}
+.verdict ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+
+/* A vs B */
+.ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phone h3{margin:0;font-size:1rem;display:flex;gap:8px;align-items:center}
+.tag{font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.tag.rec{background:var(--accent);color:#fff;border-color:transparent}
+.screen{width:300px;max-width:100%;margin:0 auto;background:#F2F3F8;border-radius:22px;padding:56px 12px 12px;display:flex;flex-direction:column;gap:10px;color:#17142B;position:relative}
+.screen .ttl{position:absolute;top:22px;left:0;right:0;text-align:center;font-weight:700;font-size:13px}
+.ban{border-radius:14px;color:#fff;background:linear-gradient(120deg,#6E3FA8 0%,#3A2A78 55%,#1C1747 100%)}
+.ban .t{font-family:var(--display);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.plus{font-size:9px;font-family:var(--sans);font-weight:700;padding:1px 6px;border-radius:6px;background:linear-gradient(90deg,#C86BFF,#7B6BFF)}
+.ban .s{font-size:10px;opacity:.85}
+.banA{padding:13px;display:flex;flex-direction:column;gap:6px;height:103px;box-sizing:border-box}
+.banA .btn{margin-top:auto;background:#fff;color:#120E2E;border-radius:99px;text-align:center;font-weight:700;font-size:11px;padding:8px}
+.banB{padding:13px 16px;display:flex;align-items:center;gap:10px;height:67px;box-sizing:border-box}
+.banB .txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.banB .btn{background:#fff;color:#120E2E;border-radius:99px;font-weight:700;font-size:11px;padding:6px 12px;white-space:nowrap}
+.card{background:#fff;border-radius:14px;padding:2px 0}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:0 18px;height:44px;border-top:1px solid #ECEBF2}
+.row:first-child{border-top:0}
+.row .v{color:#8A889C}
+.nums{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.nums dt{color:var(--muted)}
+.nums dd{margin:0}
+
+/* 사례 */
+.groups{display:flex;flex-direction:column;gap:28px}
+.group h3{margin:0 0 4px;font-size:1rem}
+.group > p{margin-bottom:12px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figure img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;aspect-ratio:360/600;object-fit:cover;object-position:top}
+figcaption{font-size:.8rem;line-height:1.45}
+figcaption a{color:var(--fg);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
+figcaption a:hover,figcaption a:focus-visible{border-color:var(--accent);outline:none}
+.pct{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:500}
+
+/* 표 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:720px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:.75rem;letter-spacing:.04em;color:var(--muted);font-weight:500}
+tr.rec td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+td.pos{color:var(--good)} td.neg{color:var(--warn)}
+ul.src{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:.9rem;max-width:80ch}
+ul.src a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow">이르나 · TSK-370 · 리서치 10 · 11-29</span>
+    <h1>설정 맨 위 구독 배너, 이 자리와 크기가 괜찮을까</h1>
+    <p class="lead muted">설정 화면 구독 배너의 위치와 크기를 다른 앱 21개 사례와 공개 자료로 비교했어요.</p>
+  </header>
+
+  <section class="verdict" aria-label="결론">
+    <p><strong>결론: 자리는 맨 위 그대로, 높이만 124에서 80으로 줄여 가로 한 줄 띠로 바꾸는 걸 추천해요.</strong></p>
+    <ul>
+      <li>맨 위는 사례 21개 중 13개가 쓰는 가장 흔한 자리예요. 자리 자체는 부담 요인이 아니에요.</li>
+      <li>부담은 크기와 폭 가득한 흰 버튼에서 와요. 지금은 첫 화면의 약 16%를 차지하고, 버튼이 설정 화면의 첫 할 일처럼 보여요.</li>
+      <li>알람, 습관, 일정 같은 도구형 앱은 얇은 띠(8~11%)가 많고, 큰 카드(20% 넘음)는 AI, 콘텐츠 앱에 많아요.</li>
+      <li>설득은 크레이지모드 설명 시트의 '14일간 무료 체험하기'가 맡으니, 설정 배너는 입구 역할만 하면 돼요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">지금과 제안</span>
+    <h2>A 지금 시안과 B 제안 (같은 비율로 줄여 그림)</h2>
+    <div class="ab">
+      <div class="phone">
+        <h3>A 지금 <span class="tag">328×124 · 첫 화면 약 16%</span></h3>
+        <div class="screen" aria-label="지금 시안 축소 그림">
+          <div class="ttl">설정</div>
+          <div class="ban banA"><div class="t">Crazy Mode <span class="plus">PLUS+</span></div><div class="s">초강력 잠깨우기!, 2주 체험 뒤 첫달 구독이 100원!</div><div class="btn">시작하기</div></div>
+          <div class="card"><div class="row">알람 권한 체크하기<span class="v">›</span></div><div class="row">전원 종료 방지<span class="v">끔</span></div></div>
+          <div class="card"><div class="row">알람 자동 해제<span class="v">1분 ›</span></div><div class="row">다음 알람 항상 표시<span class="v">끔</span></div><div class="row">외부 스피커, 이어폰으로 출력하기<span class="v">끔</span></div></div>
+        </div>
+        <dl class="nums"><dt>피그마</dt><dd>T1 설정 / 세 층 / 구독 전 (1455:34400)</dd><dt>배너</dt><dd>y 124~248, 둥글기 16, 안쪽 16, 버튼 296×40 흰색</dd><dt>비율</dt><dd>프레임 960의 12.9%, 첫 화면 약 770의 16%</dd></dl>
+      </div>
+      <div class="phone">
+        <h3>B 제안 <span class="tag rec">추천 · 328×80 · 약 10%</span></h3>
+        <div class="screen" aria-label="제안 축소 그림">
+          <div class="ttl">설정</div>
+          <div class="ban banB"><div class="txt"><div class="t">Crazy Mode <span class="plus">PLUS+</span></div><div class="s">2주 무료 체험, 첫 달 100원</div></div><div class="btn">시작하기</div></div>
+          <div class="card"><div class="row">알람 권한 체크하기<span class="v">›</span></div><div class="row">전원 종료 방지<span class="v">끔</span></div></div>
+          <div class="card"><div class="row">알람 자동 해제<span class="v">1분 ›</span></div><div class="row">다음 알람 항상 표시<span class="v">끔</span></div><div class="row">외부 스피커, 이어폰으로 출력하기<span class="v">끔</span></div><div class="row">날씨 테마<span class="v">켬</span></div></div>
+        </div>
+        <dl class="nums"><dt>카드</dt><dd>328×80, 안쪽 위아래 16 좌우 20, 가로 배치</dd><dt>글</dt><dd>제목 16 + PLUS+ 그대로, 부제 12/16 한 줄로 짧게</dd><dt>버튼</dt><dd>흰 알약 76×32 '시작하기' 13 Bold, #120E2E</dd><dt>그대로</dt><dd>깊은 밤 배경, 카드 아래 간격 12, 움직임 없음</dd></dl>
+      </div>
+    </div>
+    <p class="small muted">구독 뒤에는 지금처럼 배너를 빼고 핵심 카드에 '구독 관리' 줄(오른쪽 '구독 중')을 둬요. 체험 중이면 줄 값을 '체험 중, n일 남음'으로 보여 주는 것을 더 제안해요. 닫기(X)는 넣지 않아요.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">사례 21개 중 16장 (Mobbin, iOS)</span>
+    <h2>다른 앱은 어디에, 얼마나 크게 두나</h2>
+    <p class="small muted">비율은 스크린샷 눈대중으로 첫 화면 높이 대비예요. 앱 이름을 누르면 Mobbin 원본이 열려요.</p>
+    <div class="groups">
+      <div class="group">
+        <h3>맨 위 얇은 띠 (한 줄 + 작은 버튼)</h3>
+        <p class="small muted">습관, 일정, 생산성 앱에 많아요. B안이 이 모양이에요.</p>
+        <div class="shots">
+          <figure><img src="joi.jpg" alt="Joi 설정, 맨 위 파란 띠와 오른쪽 Upgrade 버튼" loading="lazy"><figcaption><a href="https://mobbin.com/screens/2597b305-1785-46a4-96f9-e6b12d96148b">Joi</a> 습관 <span class="pct">약 11%</span><br>잠긴 줄마다 Pro 표</figcaption></figure>
+          <figure><img src="raycast.jpg" alt="Raycast 설정, 로고 아래 띠와 Try Free 버튼" loading="lazy"><figcaption><a href="https://mobbin.com/screens/ce01e84e-b5d5-4e57-ad14-0b4acd421369">Raycast</a> 생산성 <span class="pct">약 9%</span><br>아래 '구독 Free' 줄 따로</figcaption></figure>
+          <figure><img src="quizlet.jpg" alt="Quizlet 설정, 맨 위 얇은 띠 Start free trial" loading="lazy"><figcaption><a href="https://mobbin.com/screens/14643db8-503f-4322-9315-965b1aeb582e">Quizlet</a> 공부 <span class="pct">약 8%</span><br>무료 체험 버튼 하나</figcaption></figure>
+          <figure><img src="orbit.jpg" alt="Orbit 설정, 맨 위 얇은 카드와 Upgrade 알약" loading="lazy"><figcaption><a href="https://mobbin.com/screens/b31baa13-5d48-4dcf-bec3-610da8904441">Orbit</a> 구독 관리 <span class="pct">약 8%</span></figcaption></figure>
+          <figure><img src="structured.jpg" alt="Structured 설정, 구독 뒤 만료까지 남은 날 띠" loading="lazy"><figcaption><a href="https://mobbin.com/screens/af05ea9d-4709-4e15-bc5c-e88dc91cdc2c">Structured</a> 일정 <span class="pct">약 9%</span><br>구독 뒤 '355일 남음' 상태 띠</figcaption></figure>
+          <figure><img src="fixtured.jpg" alt="Fixtured 설정, 계정 카드 아래 그림 띠" loading="lazy"><figcaption><a href="https://mobbin.com/screens/abbb65d3-88dc-45ad-8a1a-716ceb425b8f">Fixtured</a> 일정 <span class="pct">약 11%</span><br>계정 카드 바로 아래</figcaption></figure>
+        </div>
+      </div>
+      <div class="group">
+        <h3>맨 위 큰 카드 (폭 가득 버튼, 그림)</h3>
+        <p class="small muted">유료 기능이 앱의 중심인 AI, 콘텐츠 앱에 많아요. 지금 A안이 이 크기예요.</p>
+        <div class="shots">
+          <figure><img src="opal.jpg" alt="Opal 설정, 혜택 4줄과 폭 가득 버튼 카드" loading="lazy"><figcaption><a href="https://mobbin.com/screens/ca8fff07-00d7-4340-9796-1eb8daa4112a">Opal</a> 집중 <span class="pct">약 28%</span></figcaption></figure>
+          <figure><img src="matter.jpg" alt="Matter 프로필, 검은 카드와 Go Pro 버튼" loading="lazy"><figcaption><a href="https://mobbin.com/screens/af11de20-2de3-4031-9770-cd12d8af5a91">Matter</a> 읽기 <span class="pct">약 22%</span></figcaption></figure>
+          <figure><img src="perplexity.jpg" alt="Perplexity 설정, 그림 큰 카드와 Get Pro" loading="lazy"><figcaption><a href="https://mobbin.com/screens/debd04eb-9fd8-4d8d-ab66-9083e1bea668">Perplexity</a> AI <span class="pct">약 37%</span></figcaption></figure>
+          <figure><img src="ladder.jpg" alt="Ladder 설정, 그림 큰 배너" loading="lazy"><figcaption><a href="https://mobbin.com/screens/d3ee84ac-d44a-4b95-bacf-a585c8861a70">Ladder</a> 운동 <span class="pct">약 20%</span></figcaption></figure>
+          <figure><img src="mammoth.jpg" alt="Mammoth 설정, 요금표 통째" loading="lazy"><figcaption><a href="https://mobbin.com/screens/cb236da8-ca17-4391-899c-be2697ba95db">Mammoth</a> SNS <span class="pct">약 50%</span></figcaption></figure>
+        </div>
+      </div>
+      <div class="group">
+        <h3>줄 하나 (맨 위, 중간, 아래)</h3>
+        <p class="small muted">가장 조용하지만 무엇인지 설명을 못 해요.</p>
+        <div class="shots">
+          <figure><img src="wispr.jpg" alt="Wispr Flow 설정, 맨 위 접힌 줄 Upgrade to Pro" loading="lazy"><figcaption><a href="https://mobbin.com/screens/af36a034-bc88-48f0-90eb-8af699250f0d">Wispr Flow</a> <span class="pct">약 10%</span><br>맨 위 접힌 줄</figcaption></figure>
+          <figure><img src="cosmos.jpg" alt="Cosmos 설정, 목록 중간 Upgrade 줄" loading="lazy"><figcaption><a href="https://mobbin.com/screens/01bd95d4-6fdc-4867-81c7-719b39c820a1">Cosmos</a> <span class="pct">약 6%</span><br>목록 중간</figcaption></figure>
+          <figure><img src="brilliant.jpg" alt="Brilliant 설정, 두 번째 줄 Premium" loading="lazy"><figcaption><a href="https://mobbin.com/screens/81350243-ef4c-4d4c-aab3-fb272d5f5e83">Brilliant</a><br>둘째 줄 'Premium'</figcaption></figure>
+        </div>
+      </div>
+      <div class="group">
+        <h3>구독한 사람에게는</h3>
+        <p class="small muted">배너 대신 플랜, 다음 결제일, 체험 남은 날을 보여 주는 상태 카드나 줄로 바뀌어요.</p>
+        <div class="shots">
+          <figure><img src="t1-after.jpg" alt="이르나 설정 구독 뒤, 핵심 카드 셋째 줄 구독 관리" loading="lazy"><figcaption><b>이르나</b> 구독 뒤 (1455:34499)<br>'구독 관리' 줄, 값 '구독 중'</figcaption></figure>
+          <figure><img src="jomo.jpg" alt="Jomo 설정, 현재 플랜과 체험 끝나는 날 카드" loading="lazy"><figcaption><a href="https://mobbin.com/screens/073872e3-ffbd-4c98-868a-20215cb8c75c">Jomo</a><br>플랜, 체험 끝나는 날 + Manage</figcaption></figure>
+          <figure><img src="numo.jpg" alt="Numo 설정, 월 플랜과 다음 결제일 카드" loading="lazy"><figcaption><a href="https://mobbin.com/screens/8a4aa9b0-32fb-41eb-80ed-cafbcc4e1b08">Numo</a><br>월 플랜, 다음 결제일</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">비교표</span>
+    <h2>위치와 크기별 장단점</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>안</th><th>위치, 크기</th><th>장점</th><th>단점</th><th>쓰는 앱</th></tr></thead>
+        <tbody>
+          <tr><td>A 지금</td><td>맨 위 큰 카드 328×124, 폭 가득 흰 버튼</td><td class="pos">가장 잘 보임, 브랜드 색이 강함</td><td class="neg">첫 화면 16%, 버튼이 화면의 주된 할 일처럼 보여 설정 고치러 온 사람이 한 번 거쳐 감, 광고처럼 보여 무시될 수 있음</td><td>Opal, Matter, Perplexity</td></tr>
+          <tr class="rec"><td><b>B 추천</b></td><td>맨 위 얇은 띠 328×80, 오른쪽 작은 버튼</td><td class="pos">맨 위라 잘 보임, 설정 줄이 위로 올라와 찾기 쉬움, 도구형 앱의 흔한 모양</td><td class="neg">A보다 덜 화려함, 부제를 한 줄로 줄여야 함</td><td>Joi, Raycast, Quizlet, Orbit, Structured</td></tr>
+          <tr><td>C 목록 중간</td><td>핵심 카드 아래 띠나 줄</td><td class="pos">설정 찾기 방해가 가장 적음</td><td class="neg">첫 화면에서 덜 보임, 수익이 구독뿐인 우리에겐 손해</td><td>Cosmos, Fixtured, Flo</td></tr>
+          <tr><td>D 줄 하나</td><td>'Crazy Mode' 줄 + PLUS+ 표</td><td class="pos">가장 조용함</td><td class="neg">거의 안 눌림, 무엇인지 설명 못 함</td><td>Brilliant, Tide Guide, Wispr Flow</td></tr>
+          <tr><td>E 맨 아래</td><td>앱 정보 위 묶음</td><td class="pos">부담 없음</td><td class="neg">스크롤해야 보여 사실상 안 보임</td><td>stoic., Finch</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">왜 B인가</span>
+    <h2>추천 이유</h2>
+    <ul class="src" style="font-size:.95rem">
+      <li>광고가 없고 수익이 구독뿐이라, 설정 맨 위는 몇 안 되는 늘 있는 입구예요. 내리면 잃는 게 커요.</li>
+      <li>알람 앱 설정은 자주 들어오는 화면이 아니라서 맨 위에 있어도 매번 막히는 느낌은 적어요. 부담은 크기와 강한 버튼에서 와요.</li>
+      <li>팝업처럼 끼어드는 게 아니라 자리 고정 카드라 피로 위험은 작아요. 남는 위험은 광고처럼 보여 무시되는 것이고, 얇고 차분한 띠가 이걸 줄여요.</li>
+      <li>출시 뒤에는 설정 진입 대비 배너 누름, 배너 누름 대비 체험 시작 비율을 보고, 낮으면 A와 A/B 시험으로 비교해요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <span class="eyebrow">공개 자료</span>
+    <h2>출처</h2>
+    <p class="small muted">설정 화면 배너만 따로 잰 공개 전환 수치는 찾지 못했어요. 아래는 '늘 있는 입구는 매출에 보탬'과 '계속 조르면 피로'라는 두 방향의 자료예요.</p>
+    <ul class="src">
+      <li>설정에서 여는 구독 화면은 처음엔 안 샀다가 나중에 돌아오는 사람을 위한 안전망. <a href="https://revenuecat.github.io/codelabs/monetization-strategies.html">RevenueCat 코드랩</a></li>
+      <li>앱 안에 늘 있는 'Get Pro' 버튼만으로 Avast 매출 10~20% 늘어남. <a href="https://www.revenuecat.com/blog/growth/guide-to-mobile-paywalls-subscription-apps">RevenueCat 구독 화면 가이드</a></li>
+      <li>계속 조르면 절박해 보이고 배너 무시가 생김, 한계에 닿았을 때 같은 맥락형이 나음. <a href="https://www.revenuecat.com/blog/growth/is-monetization-hurting-your-apps-user-experience/">RevenueCat, 수익화와 UX</a></li>
+      <li>온보딩에 두면 체험 전환 3%에서 15%로. 가장 큰 설득 자리는 첫 실행. <a href="https://www.revenuecat.com/blog/growth/paywall-placement/">RevenueCat 구독 화면 위치</a></li>
+      <li>여러 자리에 띄워 보고 하나씩 빼며 전환이 유지되는 자리를 찾기. <a href="https://www.revenuecat.com/blog/growth/paywall-tests-grow-app-revenue/">RevenueCat 구독 화면 시험</a></li>
+      <li>광고처럼 보이는 모양(진한 그림, 움직임)은 진짜 내용도 안 보게 만듦. <a href="https://www.nngroup.com/articles/banner-blindness-old-and-new-findings/">NN/g 배너 무시</a></li>
+      <li>늘 떠 있는 앱 설치 배너는 눈에 띄어도 무시되고 내용을 가림. <a href="https://baymard.com/blog/deemphasize-install-app-ads">Baymard</a></li>
+      <li>영국 이용자 2,000명 중 54%는 앱 안 업그레이드 팝업에 반응 안 함(업체 조사). <a href="https://amplitude.com/en-us/blog/uk-tech-frustration-survey">Amplitude</a></li>
+      <li>알라미 리뷰: 구독 뒤에도 프리미엄 권유가 계속 나와 짜증, '알람 파워 높이기' 배너 뜻을 모르겠음. <a href="https://apps.apple.com/app/1163786766">App Store 알라미</a></li>
+    </ul>
+    <p class="small muted">자세한 표와 측정값: 저장소 docs/research/settings-sub-banner.md. 피그마는 고치지 않았어요.</p>
+  </section>
+</div>
