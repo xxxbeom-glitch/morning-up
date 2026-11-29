@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        안드로이드 13+ (TSK-359). 처음 깔고 켜면 첫 실행 O1 스플래시가 바로 이어지게 시스템 시작 화면 바탕을
+        O1 바탕(남색)과 같게 해요. 아이콘은 비워서 시스템 화면과 O1이 두 번 보이지 않아요.
+        온보딩을 마치면 MainActivity가 setSplashScreenTheme으로 [Theme.MorningUp.PlainSplash]를 골라
+        다음부터는 앱 창 바탕과 같은 눈에 안 보이는 시작 화면이 돼요(11-19 사용자 지시 그대로).
+        안드로이드 12, 12L은 그 기능이 없어서 values-v31 그대로 창 바탕색이에요.
+    -->
+    <style name="Theme.MorningUp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_empty</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+
+    <style name="Theme.MorningUp.PlainSplash">
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+    </style>
+</resources>
