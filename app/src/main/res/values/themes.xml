@@ -4,4 +4,7 @@
     <style name="Theme.MorningUp" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <!-- 온보딩을 마친 뒤 시스템 시작 화면 테마(안드로이드 13+에서만 쓰여요, values-v33). 그 아래에서는 위와 같아요. -->
+    <style name="Theme.MorningUp.PlainSplash" />
 </resources>

@@ -93,6 +93,8 @@ class MainActivity : ComponentActivity() {
         // 첫 실행이면 온보딩부터(결정 131). 한 번 정하면 화면을 다시 그려도 바꾸지 않아요.
         // 온보딩 전용 확인 앱(11-19 사용자 지시)은 켤 때마다 온보딩만 보여요.
         val showOnboarding = !BuildConfig.MISSION_ONLY && (BuildConfig.ONBOARDING_ONLY || !onboarding.isDone)
+        // 다음에 켤 때 시스템 시작 화면 바탕: 온보딩이 남았으면 O1 남색, 아니면 창 바탕(TSK-359, values-v33).
+        chooseSplashTheme(onboardingNext = showOnboarding)
         setContent {
             FitDesignWidth {
                 // 테마는 지금 시각을 따라요(아침 라이트, 밤 다크). 폰 다크 모드 설정은 보지 않아요.
@@ -116,6 +118,7 @@ class MainActivity : ComponentActivity() {
                             showOnboarding = showOnboarding,
                             onOnboardingFinished = {
                                 onboarding.markDone()
+                                if (!BuildConfig.ONBOARDING_ONLY) chooseSplashTheme(onboardingNext = false)
                                 // 다크 바퀴까지 마치면 라이트 스플래시부터 다시 시작해요.
                                 demoDark = false
                             },
@@ -131,6 +134,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * 안드로이드 13+ 시스템 시작 화면 테마를 골라요(다음 실행부터 적용). 처음 깔면 매니페스트 테마(O1 남색)라
+     * 첫 실행 O1 스플래시와 바로 이어지고, 온보딩을 마치면 창 바탕과 같은 테마로 바꿔 눈에 안 보이게 해요.
+     */
+    private fun chooseSplashTheme(onboardingNext: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val theme = if (onboardingNext) R.style.Theme_MorningUp else R.style.Theme_MorningUp_PlainSplash
+        splashScreen.setSplashScreenTheme(theme)
     }
 
     /** 원래 앱이 켤 때 하는 알람 관리: 울리던 알람 이어가기, 예약 맞추기, 배터리 알림 예약, 권한 진단. */

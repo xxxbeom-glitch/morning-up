@@ -4,4 +4,6 @@
     <color name="window_background">#F2F4F9</color>
     <!-- primary/default (Light). 런처 아이콘 바탕이에요. -->
     <color name="launcher_background">#0B6CF0</color>
+    <!-- O1 스플래시 바탕(피그마 'splash 준비' 칠, TSK-359). 안드로이드 13+ 첫 실행 시스템 시작 화면도 이 색이에요. -->
+    <color name="splash_background">#0D132C</color>
 </resources>
