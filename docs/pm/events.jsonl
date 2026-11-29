@@ -1916,3 +1916,4 @@
 {"at": "2026-11-29 15:43:15", "by": "[디자인 71]", "id": "TSK-388", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 15:56:57", "by": "[디자인 71]", "id": "TSK-388", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["U14~U45 추천안 반영(밤 장 U29, U30, U37과 U44 뺌). 보관: U27 S3 세 장(여는 곳 없음, 결정 204), U31 W3 일찍 뗌, U41 Dialog Sheet. U38은 여는 곳 없어 그대로(Leader 판단). U34는 추천대로 잠들기 탭 다시 켤 때. U33 앱 문구는 개발 방에. 고친 곳마다 전후 캡처 비교, 점검표 반영 칸에 적음"]]}}
 {"at": "2026-11-29 16:02:19", "by": "Leader", "id": "TSK-388", "action": "approve", "changes": {"status": ["review", "done"], "due": ["2026-11-30", "2026-11-29"]}}
+{"at": "2026-11-29 16:02:36", "by": "Leader", "id": "TSK-338", "action": "comment", "changes": {"comments": [null, ["사용자 'T1-8B로 하자'(U44). T1-8 보관, T1-8B 확정 구역으로 [디자인 71]"]]}}
