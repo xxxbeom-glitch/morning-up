@@ -1682,3 +1682,4 @@
 {"at": "2026-11-29 11:01:08", "by": "[디자인 55]", "id": "TSK-348", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:01:08", "by": "[디자인 57]", "id": "TSK-347", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:01:12", "by": "[마케팅 1]", "id": "TSK-349", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
+{"at": "2026-11-29 11:02:10", "by": "[디자인 55]", "id": "TSK-348", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["캐치미: 폰 틀과 시각 위치를 다른 견본과 같게, 손가락 뺌, 버튼이 멈췄다 140ms 튕겨 가기를 계속 반복(결정 229). 볼륨 노브: 가리키는 표시를 삼각형으로"]]}}
