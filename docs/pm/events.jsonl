@@ -1708,3 +1708,7 @@
 {"at": "2026-11-29 11:22:18", "by": "[디자인 58]", "id": "TSK-350", "action": "comment", "changes": {"comments": [null, ["사용자 '구독관련 화면도 이전건 필요없어' 반영: 옛 구독 소개 러프 1392:11412 보관, 빈 구역 지움. 구독 안내 시트 1305:23222, 1380:11675는 S0-2가 D52 보류라 애매해서 둠"]]}}
 {"at": "2026-11-29 11:29:44", "by": "Leader", "id": "TSK-319", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-11-29"]}}
 {"at": "2026-11-29 11:29:44", "by": "Leader", "id": "TSK-353", "action": "create", "changes": {"id": [null, "TSK-353"], "wbs": [null, "3.94"], "parent": [null, "TSK-003"], "title": [null, "알람 편집 시안 4장 확정 구역으로 옮기고 구독 안내 바텀시트 보관"], "area": [null, "design"], "owner": [null, "[디자인 58]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-29"]}}
+{"at": "2026-11-29 11:29:59", "by": "[디자인 58]", "id": "TSK-353", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-29"]}}
+{"at": "2026-11-29 11:30:41", "by": "[디자인 58]", "id": "TSK-353", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["S0 구독 전, 뒤, S9-2 좀비모드 시트를 확정/3으로, 옛 S0 두 장과 구독 안내 시트 두 장 보관, TSK-319 빈 구역 지움"]]}}
+{"at": "2026-11-29 11:30:49", "by": "[디자인 57]", "id": "TSK-347", "action": "comment", "changes": {"comments": [null, ["사용자 피드백 반영: 1459:33450 포커스 카드 1459:33464 안쪽 여백 16→20, 높이 104, 가운데와 대기 곡 간격 맞춤. 커밋 289a1c2"]]}}
+{"at": "2026-11-29 11:31:07", "by": "Leader", "id": "TSK-353", "action": "approve", "changes": {"status": ["review", "done"]}}
