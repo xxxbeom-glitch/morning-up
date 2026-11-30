@@ -1932,3 +1932,5 @@
 {"at": "2026-11-30 10:04:28", "by": "[디자인 73]", "id": "TSK-392", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-30"]}}
 {"at": "2026-11-30 10:04:31", "by": "Leader", "id": "TSK-396", "action": "comment", "changes": {"comments": [null, ["11-30 사용자: 애니메이션 들어갈 영역은 플레이스홀더로 두고 레이아웃에 더 신경 쓰기. 지금 바로 진행."]]}}
 {"at": "2026-11-30 10:04:34", "by": "Leader", "id": "TSK-396", "action": "set", "changes": {"owner": ["[마케팅]", "[마케팅 2]"], "due": ["2026-12-07", "2026-11-30"]}}
+{"at": "2026-11-30 10:05:17", "by": "[마케팅 2]", "id": "TSK-396", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-30"]}}
+{"at": "2026-11-30 10:11:04", "by": "[리서치 11]", "id": "TSK-391", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["수면 모드 '앱 사용 제한'을 켜고 이르나를 허용 앱에 안 넣으면 알람 화면, 미션, 소리가 막힐 가능성 큼(기본 허용 앱에 이르나 없음). setAlarmClock, 전체 화면 알림, 알람 소리 통로로는 못 넘음. 대처: 일시정지 감지(isPackageSuspended, 방송)로 놓친 알람 알림과 겹침 경고, T2-1에 허용 안내 단계 추가. 개발 A1~A6, 폰 시험 T1~T6. 문서 docs/research/app-limit-sleep-mode.md"]]}}
