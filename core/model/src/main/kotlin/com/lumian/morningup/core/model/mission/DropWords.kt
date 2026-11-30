@@ -4,7 +4,10 @@ import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import kotlin.random.Random
 
-/** mission-levels.md Drop Words 속도표. 속도 1~4: 칸 위에서 바닥까지 10, 8, 6, 4초, 한 번에 떠 있는 단어 1, 2, 2, 3개. */
+/**
+ * mission-levels.md Drop Words 속도표. 속도 1~4: 한쪽 끝에서 반대쪽 끝까지 10, 8, 6, 4초, 한 번에 떠 있는 단어 1, 2, 2, 3개.
+ * 11-30부터 단어는 위에서 떨어지지 않고 화면 왼쪽이나 오른쪽 끝에서 가로로 흘러가요(TSK-393, 피그마 M1 play area).
+ */
 object DropWordsSpeed {
     private val FALL_MILLIS = listOf(10_000L, 8_000L, 6_000L, 4_000L)
     private val MAX_WORDS = listOf(1, 2, 2, 3)
@@ -13,20 +16,28 @@ object DropWordsSpeed {
 
     fun maxWords(speed: Int): Int = MAX_WORDS[speed.coerceIn(MissionSetting.SPEEDS) - 1]
 
-    /** 떨어지는 칸을 세로로 나눈 자리 수(단어가 겹치지 않게). */
-    const val LANES = 3
+    /** 단어가 흐르는 칸을 가로줄로 나눈 자리 수(피그마 M1 단어 4줄, 단어가 겹치지 않게). */
+    const val LANES = 4
 }
 
-/** 떨어지고 있는 단어 하나. [lane]은 가로 자리(0 왼쪽, 1 가운데, 2 오른쪽)예요. */
-data class FallingWord(val id: Int, val text: String, val lane: Int, val spawnedAt: Long) {
-    /** 0이면 칸 위끝, 1이면 바닥에 닿음. */
+/**
+ * 흘러가는 단어 하나. [lane]은 가로줄 자리(0 맨 위 ~ 3 맨 아래), [fromLeft]면 왼쪽 끝에서 들어와 오른쪽으로 가요.
+ */
+data class FallingWord(
+    val id: Int,
+    val text: String,
+    val lane: Int,
+    val spawnedAt: Long,
+    val fromLeft: Boolean = true,
+) {
+    /** 0이면 들어오는 끝 바로 밖, 1이면 반대쪽 끝 밖으로 다 나감. */
     fun progress(now: Long, fallMillis: Long): Float = ((now - spawnedAt).toFloat() / fallMillis).coerceIn(0f, 1f)
 }
 
 data class DropWordsState(
     val level: Int,
     val target: Int,
-    /** 지금까지 맞힌 단어 수(바닥에 닿은 단어로 줄지 않아요). */
+    /** 지금까지 맞힌 단어 수(반대쪽 끝으로 나간 단어로 줄지 않아요). */
     val correct: Int,
     val words: List<FallingWord>,
     /** 친 음절들(확인 키 없이 단어가 다 맞으면 바로 정답). */
@@ -57,7 +68,8 @@ sealed interface DropInput {
 
 /**
  * Drop Words 규칙(mission-levels.md, design-system M1).
- * - 단어는 위에서 내려오고 바닥에 닿으면 벌 없이 사라져요. 빈 자리가 생기면 차례로 새 단어가 내려와요.
+ * - 단어는 화면 왼쪽이나 오른쪽 끝에서 들어와 가로로 흘러가고, 반대쪽 끝으로 나가면 벌 없이 사라져요(11-30 TSK-393).
+ *   빈 자리가 생기면 차례로 새 단어가 들어와요.
  * - 확인 키가 없어요. 친 글자가 떠 있는 어떤 단어의 앞부분과도 안 맞는 순간 비워요. 단어를 다 치면 바로 정답이에요.
  * - 정답마다 키패드를 새로 만들어요(그 순간 떠 있는 단어 음절 + 가짜 음절). 치는 도중에는 키패드를 바꾸지 않고,
  *   입력이 비어 있을 때 새 단어 음절이 빠져 있으면 그 음절만 제자리에 끼워 넣어요.
@@ -104,7 +116,7 @@ class DropWordsGame(
         return first.copy(keypad = SyllableKeypad.build(needed(first), keypadLayout, random))
     }
 
-    /** 시간이 흘렀어요. 바닥에 닿은 단어를 지우고, 빈 자리에 새 단어를 내리고, 입력이 비어 있으면 빠진 음절을 넣어요. */
+    /** 시간이 흘렀어요. 반대쪽 끝으로 나간 단어를 지우고, 빈 자리에 새 단어를 들이고, 입력이 비어 있으면 빠진 음절을 넣어요. */
     fun tick(state: DropWordsState, now: Long): DropWordsState {
         if (state.finished) return state
         var s = state.copy(words = state.words.filter { it.progress(now, fallMillis) < 1f })
@@ -161,7 +173,7 @@ class DropWordsGame(
             it !in usedLanes
         }.ifEmpty { (0 until DropWordsSpeed.LANES).toList() }
             .random(random)
-        val word = FallingWord(id = state.nextId, text = text, lane = lane, spawnedAt = now)
+        val word = FallingWord(id = state.nextId, text = text, lane = lane, spawnedAt = now, fromLeft = random.nextBoolean())
         return state.copy(words = state.words + word, lastSpawnAt = now, nextId = state.nextId + 1)
     }
 

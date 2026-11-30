@@ -11,16 +11,18 @@ class SyllableKeypadTest {
 
     @Test
     fun layoutTable_matchesLevels() {
-        val table = (1..7).map { DropKeypadLayout.of(it).let { l -> l.columns to l.rows } }
-        assertThat(table).containsExactly(5 to 4, 5 to 4, 6 to 4, 6 to 5, 7 to 5, 8 to 5, 8 to 5).inOrder()
-        assertThat(DropKeypadLayout.of(1).size).isEqualTo(19)
-        assertThat(DropKeypadLayout.of(7).size).isEqualTo(39)
+        // 11-30: 5단계, 4x4 / 5x4 / 5x4 / 6x4 / 6x4(TSK-403).
+        val table = (1..5).map { DropKeypadLayout.of(it).let { l -> l.columns to l.rows } }
+        assertThat(table).containsExactly(4 to 4, 5 to 4, 5 to 4, 6 to 4, 6 to 4).inOrder()
+        assertThat(DropKeypadLayout.of(1).size).isEqualTo(15)
+        assertThat(DropKeypadLayout.of(3).size).isEqualTo(19)
+        assertThat(DropKeypadLayout.of(5).size).isEqualTo(23)
     }
 
     @Test
     fun build_everyLevel_fillsAllCellsWithUniqueHangul_containingWord() {
-        val samples = listOf("사과", "운동화", "닭볶음", "일석이조", "소멸시효", "읊조리다", "탄산수소나트륨")
-        (1..7).forEach { level ->
+        val samples = listOf("사과", "운동화", "닭볶음", "일석이조", "소멸시효")
+        (1..5).forEach { level ->
             val layout = DropKeypadLayout.of(level)
             val word = samples[level - 1]
             repeat(50) {
@@ -36,8 +38,8 @@ class SyllableKeypadTest {
     /** 판마다 무작위로 놓아도 한 단어의 이어지는 음절은 늘 단계 규칙을 지켜요. */
     @Test
     fun build_everyLevel_keepsSpreadRule() {
-        val samples = listOf("나무", "자동차", "깻잎전", "우공이산", "고혈압", "넓적다리", "탄산수소나트륨")
-        (1..7).forEach { level ->
+        val samples = listOf("나무", "자동차", "깻잎전", "우공이산", "기준금리")
+        (1..5).forEach { level ->
             val layout = DropKeypadLayout.of(level)
             val word = samples[level - 1]
             repeat(200) {
@@ -53,22 +55,23 @@ class SyllableKeypadTest {
 
     @Test
     fun spreadRules_byCells() {
-        // 5열 기준 0은 (0,0), 1은 (1,0), 5는 (0,1), 6은 (1,1).
+        // 1단계 4열 기준 0은 (0,0), 1은 (1,0), 4는 (0,1), 5는 (1,1).
         assertThat(level1.allows(0, 1)).isTrue()
-        assertThat(level1.allows(0, 5)).isTrue()
-        assertThat(level1.allows(0, 6)).isFalse()
+        assertThat(level1.allows(0, 4)).isTrue()
+        assertThat(level1.allows(0, 5)).isFalse()
+        // 2단계 5열: 2칸 안.
         assertThat(DropKeypadLayout.of(2).allows(0, 2)).isTrue()
         assertThat(DropKeypadLayout.of(2).allows(0, 3)).isFalse()
-        // 6열: 붙어 있으면 안 되고 3칸 안.
+        // 3단계 5열: 붙어 있으면 안 되고 3칸 안.
         assertThat(DropKeypadLayout.of(3).allows(0, 1)).isFalse()
         assertThat(DropKeypadLayout.of(3).allows(0, 3)).isTrue()
         assertThat(DropKeypadLayout.of(3).allows(0, 4)).isFalse()
-        // 6x5: 다른 줄.
+        // 4단계 6x4: 다른 줄.
         assertThat(DropKeypadLayout.of(4).allows(0, 5)).isFalse()
         assertThat(DropKeypadLayout.of(4).allows(0, 6)).isTrue()
-        // 8열: 7단계는 4칸 이상.
-        assertThat(DropKeypadLayout.of(7).allows(0, 3)).isFalse()
-        assertThat(DropKeypadLayout.of(7).allows(0, 4)).isTrue()
+        // 5단계 6x4: 3칸 이상.
+        assertThat(DropKeypadLayout.of(5).allows(0, 2)).isFalse()
+        assertThat(DropKeypadLayout.of(5).allows(0, 3)).isTrue()
     }
 
     @Test
@@ -92,9 +95,9 @@ class SyllableKeypadTest {
             }
             return finalOnly.toDouble() / total
         }
-        assertThat(finalOnlyShare(5)).isEqualTo(0.0)
-        assertThat(finalOnlyShare(6)).isAtLeast(0.4)
-        assertThat(finalOnlyShare(7)).isGreaterThan(finalOnlyShare(6))
+        // 5단계만 가짜 음절 절반이 받침만 다른 음절(옛 6단계 규칙).
+        assertThat(finalOnlyShare(4)).isEqualTo(0.0)
+        assertThat(finalOnlyShare(5)).isAtLeast(0.4)
     }
 
     @Test

@@ -57,7 +57,9 @@ class MissionContentFileTest {
 
     @Test
     fun dropWords_hasSixtyHangulWordsPerLevel_uniqueAcrossLevels() {
-        (1..7).forEach { level ->
+        // Drop Words는 5단계(11-30, 결정 252). 옛 6, 7단계 단어는 없어요.
+        assertThat(content.dropWords.map { it.level }).containsExactly(1, 2, 3, 4, 5).inOrder()
+        (1..5).forEach { level ->
             val words = content.words(level)
             assertThat(words).hasSize(WORDS_PER_LEVEL)
             words.forEach { assertThat(Hangul.isHangulWord(it)).isTrue() }

@@ -100,8 +100,6 @@
         <item>예: 닭볶음, 깻잎전</item>
         <item>예: 일석이조, 우공이산</item>
         <item>예: 고혈압, 소멸시효</item>
-        <item>예: 읊조리다, 넓적다리</item>
-        <item>예: 탄산수소나트륨</item>
     </string-array>
     <string-array name="edit_mission_examples_pop_quiz">
         <item>예: 한글을 만든 왕은?</item>
@@ -129,8 +127,6 @@
         <item>닭볶음|깻잎전|볶음밥</item>
         <item>일석이조|우공이산|동문서답</item>
         <item>고혈압|소멸시효|당뇨병</item>
-        <item>읊조리다|넓적다리|굵은소금</item>
-        <item>탄산수소나트륨|수산화나트륨|과산화수소</item>
     </string-array>
     <string-array name="edit_mission_examples_quick_math">
         <item>예: 7 + 5</item>

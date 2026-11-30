@@ -22,6 +22,9 @@ class MissionSettingTest {
     fun ranges() {
         val math = MissionSetting.rangeOf(MissionType.QuickMath)
         assertThat(math.levels).isEqualTo(1..7)
+        // Drop Words만 5단계(11-30, 결정 252). 옛 6, 7단계 저장값은 5단계로 읽혀요.
+        assertThat(MissionSetting.rangeOf(MissionType.DropWords).levels).isEqualTo(1..5)
+        assertThat(MissionSetting(MissionType.DropWords, level = 7).normalized().level).isEqualTo(5)
         assertThat(math.counts).isEqualTo(1..10)
         assertThat(MissionSetting.rangeOf(MissionType.PopQuiz).counts).isEqualTo(1..10)
         assertThat(MissionSetting.rangeOf(MissionType.DropWords).counts).isEqualTo(1..30)

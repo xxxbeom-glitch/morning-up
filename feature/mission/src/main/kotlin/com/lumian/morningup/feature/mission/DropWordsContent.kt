@@ -1,7 +1,6 @@
 package com.lumian.morningup.feature.mission
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -9,12 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,14 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,41 +52,30 @@ const val DROP_DELETE_TAG = "dropDelete"
 const val DROP_INPUT_TAG = "dropInput"
 const val DROP_FIELD_TAG = "dropField"
 
-/** 피그마 M1: 떨어지는 칸 모서리 20. */
-private val FieldRadius = 20.dp
+/** 피그마 M1 play area `372:7154`: 막대 아래 28 띄워 둬요. */
+private val FieldTopGap = 28.dp
 
-/** 떨어지는 칸 좌우 안쪽 여백(화면 좌우 여백과 같음, 11-20 사용자 지시). 긴 단어가 칸 밖으로 잘리지 않게 해요. */
-private val FieldSidePadding = 16.dp
+/** 단어 4줄의 위아래 여백(피그마 단어 y 28, 칸 높이 284에서 마지막 줄 아래 28). */
+private val FieldRowInset = 28.dp
 
 /** 키패드 영역 높이는 5x4(키 56, 간격 10) 그대로예요. 칸이 늘면 키가 작아져요(11-20 사용자 지시). */
 private val KeypadAreaHeight = MissionKeyHeight * 4 + MissionGap * 3
 
-/** 열 수에 따른 키 간격, 글자 크기(sp), 모서리. 8열(360dp 폭에서 키 폭 약 36dp)까지 눌러 틀리지 않게 줄여요. */
-private data class KeyLook(val gap: Dp, val fontSp: Int, val radius: Dp)
+/** 키 간격, 글자 크기(sp). 4열, 5열은 10, 24, 6열은 8, 22(mission-levels Drop Words 키패드 표). */
+private data class KeyLook(val gap: Dp, val fontSp: Int)
 
-/** 5열, 6열, 7열, 8열 차례. */
-private val KeyLooks = listOf(
-    KeyLook(MissionGap, 24, MissionKeyRadius),
-    KeyLook(8.dp, 22, MissionKeyRadius),
-    KeyLook(6.dp, 20, 12.dp),
-    KeyLook(6.dp, 18, 12.dp),
-)
-private const val FIRST_LOOK_COLUMNS = 5
+private val KeyLookWide = KeyLook(MissionGap, 24)
+private val KeyLookNarrow = KeyLook(8.dp, 22)
+private const val NARROW_COLUMNS = 6
 
-private fun keyLook(columns: Int): KeyLook = KeyLooks[(columns - FIRST_LOOK_COLUMNS).coerceIn(0, KeyLooks.lastIndex)]
-
-/** 단어는 칸 가운데에 놓아요. */
-private const val LANE_CENTER = 0.5f
-
-/** 바닥 가까이(마지막 15%)에서 페이드로 사라져요. */
-private const val FLOOR_FADE_FROM = 0.85f
+private fun keyLook(columns: Int): KeyLook = if (columns >= NARROW_COLUMNS) KeyLookNarrow else KeyLookWide
 
 /** 맞힌 단어는 1.2배로 커지며 사라져요. */
 private const val POP_SCALE = 1.2f
 
 /**
- * M1 Drop Words 내용. 위에서 단어가 떨어지는 칸(흰색 5%, 모서리 20, 좌우 여백 16), 입력칸, 음절 키패드(단계별 5x4~8x5, 지우기 포함).
- * 확인 키는 없어요. 단어를 다 치면 바로 맞힌 것으로 쳐요.
+ * M1 Drop Words 내용(피그마 M1 `363:7432`). 배경 없는 화면 폭 칸에서 단어가 좌우 끝으로 가로로 흘러가고(넘치는 부분은
+ * 잘라요), 그 아래 입력칸, 음절 키패드(단계별 4x4, 5x4, 6x4, 지우기 포함)예요. 확인 키는 없어요. 단어를 다 치면 바로 맞혀요.
  */
 @Composable
 internal fun ColumnScope.DropWordsContent(
@@ -113,27 +95,23 @@ internal fun ColumnScope.DropWordsContent(
             null -> Unit
         }
     }
-    Spacer(Modifier.height(MorningDimens.space16))
+    Spacer(Modifier.height(FieldTopGap))
     BoxWithConstraints(
         modifier = Modifier
             .weight(1f)
-            .fillMaxWidth()
-            .background(MissionColors.FillFaint, RoundedCornerShape(FieldRadius))
+            .fullBleed(MorningDimens.space20)
             .clipToBounds()
-            .padding(horizontal = FieldSidePadding)
             .testTag(DROP_FIELD_TAG),
     ) {
-        val laneWidth = maxWidth / DropWordsSpeed.LANES
-        val travel = maxHeight
-        val fit = rememberWordFit(maxWidth)
+        val width = maxWidth.value
+        val rowStep = (maxHeight - FieldRowInset * 2 - WordHeight).value / (DropWordsSpeed.LANES - 1)
         game.words.forEach { word ->
             key(word.id) {
-                FallingWordText(
+                FlowingWordText(
                     word = word,
                     progress = word.progress(nowMillis, game.fallMillis),
-                    laneWidth = laneWidth.value,
-                    travel = travel.value,
-                    style = fit(word.text),
+                    width = width,
+                    rowStep = rowStep,
                 )
             }
         }
@@ -143,9 +121,8 @@ internal fun ColumnScope.DropWordsContent(
                 PoppedWord(
                     word = popped,
                     progress = popped.progress(nowMillis, game.fallMillis),
-                    laneWidth.value,
-                    travel.value,
-                    style = fit(popped.text),
+                    width = width,
+                    rowStep = rowStep,
                 )
             }
         }
@@ -168,60 +145,44 @@ internal fun ColumnScope.DropWordsContent(
     Spacer(Modifier.height(MorningDimens.space24))
 }
 
-/** 단어 글자 모양. 여백 안 칸 폭([width])에 한 줄로 안 들어가는 긴 단어는 글자 크기를 줄여 맞춰요(11-20 사용자 지시). */
-@Composable
-private fun rememberWordFit(width: Dp): (String) -> TextStyle {
-    val base = MissionText.word
-    val measurer = rememberTextMeasurer()
-    val widthPx = with(LocalDensity.current) { width.roundToPx() }
-    return remember(base, measurer, widthPx) {
-        val cache = HashMap<String, TextStyle>()
-        val fit: (String) -> TextStyle = { text ->
-            cache.getOrPut(text) {
-                val measured = measurer.measure(text, base, maxLines = 1, softWrap = false).size.width
-                if (measured <= widthPx || measured == 0) {
-                    base
-                } else {
-                    base.copy(fontSize = base.fontSize * (widthPx.toFloat() / measured * FIT_MARGIN))
-                }
-            }
-        }
-        fit
-    }
+/** 피그마 단어 한 줄 높이 28. */
+private val WordHeight = 28.dp
+
+/**
+ * 부모의 좌우 여백([inset])을 넘어 화면 폭 끝까지 펴요(피그마 play area x 0, 폭 360). 단어가 화면 끝에서 들어오고 나가게 해요.
+ */
+private fun Modifier.fullBleed(inset: Dp): Modifier = layout { measurable, constraints ->
+    val extra = (inset * 2).roundToPx()
+    val width = constraints.maxWidth + extra
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
 }
 
-/** 줄인 글자가 칸 끝에 딱 붙지 않게 조금 더 줄여요. */
-private const val FIT_MARGIN = 0.97f
-
-/** 단어 하나. 가로는 칸 3개 중 자기 칸 가운데(칸 밖으로 나가지 않게 맞춤), 세로는 떨어진 만큼. 박스 없이 글자만 내려와요. */
+/** 단어 하나. 박스 없이 글자만 자기 줄에서 가로로 흘러가요. */
 @Composable
-private fun FallingWordText(word: FallingWord, progress: Float, laneWidth: Float, travel: Float, style: TextStyle) {
+private fun FlowingWordText(word: FallingWord, progress: Float, width: Float, rowStep: Float) {
     Text(
         text = word.text,
-        style = style,
+        style = MissionText.word,
         maxLines = 1,
         softWrap = false,
         color = MissionColors.Text,
-        modifier = Modifier
-            .placeWord(word.lane, progress, laneWidth, travel)
-            .graphicsLayer {
-                alpha = if (progress > FLOOR_FADE_FROM) (1f - progress) / (1f - FLOOR_FADE_FROM) else 1f
-            },
+        modifier = Modifier.placeWord(word, progress, width, rowStep),
     )
 }
 
 @Composable
-private fun PoppedWord(word: FallingWord, progress: Float, laneWidth: Float, travel: Float, style: TextStyle) {
+private fun PoppedWord(word: FallingWord, progress: Float, width: Float, rowStep: Float) {
     val anim = remember { Animatable(0f) }
     LaunchedEffect(Unit) { anim.animateTo(1f, MorningMotion.effects(MorningMotion.EffectsDefault)) }
     Text(
         text = word.text,
-        style = style,
+        style = MissionText.word,
         maxLines = 1,
         softWrap = false,
         color = MissionColors.Text,
         modifier = Modifier
-            .placeWord(word.lane, progress, laneWidth, travel)
+            .placeWord(word, progress, width, rowStep)
             .graphicsLayer {
                 val scale = 1f + (POP_SCALE - 1f) * anim.value
                 scaleX = scale
@@ -231,26 +192,25 @@ private fun PoppedWord(word: FallingWord, progress: Float, laneWidth: Float, tra
     )
 }
 
-/** 칸 안 자리: [laneWidth], [travel]은 dp 값이에요. 바닥에 닿을 때 글자 아래끝이 칸 아래끝과 맞아요. */
-private fun Modifier.placeWord(
-    lane: Int,
-    progress: Float,
-    laneWidth: Float,
-    travel: Float,
-): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-    val centerX = (lane + LANE_CENTER) * laneWidth.dp.toPx()
-    val maxY = travel.dp.toPx() - placeable.height
-    // 가장자리 칸의 긴 단어도 여백 안에 머물게 왼쪽, 오른쪽 끝에 맞춰요.
-    val maxX = (constraints.maxWidth - placeable.width).coerceAtLeast(0)
-    val x = (centerX - placeable.width / 2f).roundToInt().coerceIn(0, maxX)
-    layout(constraints.maxWidth, constraints.maxHeight) {
-        placeable.place(x, (maxY * progress).roundToInt().coerceAtLeast(0))
+/**
+ * 칸 안 자리([width], [rowStep]은 dp 값). 줄은 위아래 28 여백 안에 4줄을 고르게 놓고, 가로는 [progress] 0에서 들어오는 끝
+ * 바로 밖(글자 전체가 칸 밖), 1에서 반대쪽 끝 바로 밖이에요.
+ */
+private fun Modifier.placeWord(word: FallingWord, progress: Float, width: Float, rowStep: Float): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val fieldWidth = width.dp.toPx()
+        val travel = fieldWidth + placeable.width
+        val left = if (word.fromLeft) -placeable.width + travel * progress else fieldWidth - travel * progress
+        val rowTop = FieldRowInset.toPx() + rowStep.dp.toPx() * word.lane
+        val y = rowTop + (WordHeight.toPx() - placeable.height) / 2f
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable.place(left.roundToInt(), y.roundToInt())
+        }
     }
-}
 
 /**
- * 음절 키(단계별 5x4~8x5). 오른쪽 아래는 지우기(늘 그 자리). 쓴 음절도 흐리게 바꾸지 않아요.
+ * 음절 키(단계별 4x4, 5x4, 6x4). 오른쪽 아래는 지우기(늘 그 자리). 쓴 음절도 흐리게 바꾸지 않아요.
  * 영역 높이는 5x4와 같고, 칸이 늘면 키와 간격, 글자가 작아져요.
  */
 @Composable
@@ -286,7 +246,7 @@ private fun SyllableRows(
                             onClick = onDelete,
                             rest = MissionColors.FillWeak,
                             height = keyHeight,
-                            radius = look.radius,
+                            radius = MissionKeyRadius,
                             modifier = Modifier.weight(1f).testTag(DROP_DELETE_TAG),
                         ) {
                             Icon(
@@ -301,7 +261,7 @@ private fun SyllableRows(
                             description = syllable,
                             onClick = { onKey(syllable) },
                             height = keyHeight,
-                            radius = look.radius,
+                            radius = MissionKeyRadius,
                             modifier = Modifier.weight(1f).testTag("$DROP_KEY_TAG$index"),
                         ) {
                             Text(text = syllable, style = keyText, color = MissionColors.Text)

@@ -6,6 +6,7 @@ import kotlin.random.Random
 
 /**
  * Drop Words 음절 키패드 칸 수와 정답 음절을 놓는 규칙(11-20 사용자 지시, mission-levels.md Drop Words 키패드 표).
+ * 11-30부터 5단계, 칸은 4x4, 5x4, 6x4 세 가지예요(TSK-403).
  * 단계가 오를수록 칸이 늘고 한 단어의 음절끼리 멀리 흩어져요. 오른쪽 아래 칸은 늘 지우기라 음절 칸은 [size]개예요.
  * 거리는 칸 기준이에요. 가로, 세로 칸 수 중 큰 쪽(대각선도 1칸)으로 재고, [Spread.Adjacent]만 상하좌우 1칸이에요.
  */
@@ -29,7 +30,6 @@ data class DropKeypadLayout(
             Spread.Scattered -> far in NEAR..GLANCE
             Spread.OtherRow -> dy >= 1
             Spread.Far -> far >= FAR
-            Spread.Farthest -> far >= FARTHEST
         }
     }
 
@@ -48,25 +48,19 @@ data class DropKeypadLayout(
 
         /** 3칸 이상. */
         Far,
-
-        /** 4칸 이상. */
-        Farthest,
     }
 
     companion object {
         private const val NEAR = 2
         private const val GLANCE = 3
         private const val FAR = 3
-        private const val FARTHEST = 4
 
         private val LEVELS = listOf(
-            DropKeypadLayout(5, 4, Spread.Adjacent, 0f),
+            DropKeypadLayout(4, 4, Spread.Adjacent, 0f),
             DropKeypadLayout(5, 4, Spread.Near, 0f),
-            DropKeypadLayout(6, 4, Spread.Scattered, 0f),
-            DropKeypadLayout(6, 5, Spread.OtherRow, 0f),
-            DropKeypadLayout(7, 5, Spread.Far, 0f),
-            DropKeypadLayout(8, 5, Spread.Far, 0.5f),
-            DropKeypadLayout(8, 5, Spread.Farthest, 0.8f),
+            DropKeypadLayout(5, 4, Spread.Scattered, 0f),
+            DropKeypadLayout(6, 4, Spread.OtherRow, 0f),
+            DropKeypadLayout(6, 4, Spread.Far, 0.5f),
         )
 
         fun of(level: Int): DropKeypadLayout = LEVELS[level.coerceIn(1, LEVELS.size) - 1]
@@ -161,7 +155,7 @@ object SyllableKeypad {
         val bases = real.mapNotNull { it.firstOrNull() }.ifEmpty { FALLBACK.toList() }
         val taken = real.mapNotNull { it.firstOrNull() }.toMutableSet()
         val result = mutableListOf<String>()
-        // 6, 7단계: 받침만 다른 음절을 먼저 섞어요(11-20 사용자 지시).
+        // 5단계: 받침만 다른 음절을 먼저 섞어요(11-20 사용자 지시, 11-30 옛 6단계 규칙을 5단계로).
         val finalCount = (count * finalShare).toInt()
         var attempt = 0
         while (result.size < finalCount && attempt < finalCount * MAX_TRIES_PER_KEY) {

@@ -85,6 +85,9 @@ sealed interface MissionPlay {
         override val type get() = MissionType.ShakeShake
         override val finished get() = game.finished
         override val holding get() = false
+
+        /** 한 번이라도 흔들었는지. 아직이면 처음 안내 장면을 보여 줘요(TSK-393). */
+        val started get() = game.remaining < game.target
     }
 }
 

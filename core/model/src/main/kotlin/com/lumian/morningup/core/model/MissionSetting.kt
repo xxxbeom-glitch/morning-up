@@ -67,6 +67,9 @@ data class MissionSetting(
         val ALL_QUIZ_CATEGORIES: Set<QuizCategory> = QuizCategory.entries.toSet()
         private val LEVELS = 1..7
 
+        /** Drop Words는 5단계(11-30 사용자 결정, 결정 252, TSK-403). Pop Quiz, Quick Math는 7단계 그대로. */
+        private val DROP_WORDS_LEVELS = 1..5
+
         /** mission-levels.md 2번 표의 개수 범위. 결정 187로 처음 값이 모두 1이라 최소도 모두 1이에요. */
         private val DROP_WORDS_COUNTS = 1..30
         private val POP_QUIZ_COUNTS = 1..10
@@ -76,7 +79,7 @@ data class MissionSetting(
 
         fun rangeOf(type: MissionType): Range = when (type) {
             MissionType.DropWords ->
-                Range(LEVELS, DROP_WORDS_COUNTS, countStep = 1, defaultLevel = 1, defaultCount = 1)
+                Range(DROP_WORDS_LEVELS, DROP_WORDS_COUNTS, countStep = 1, defaultLevel = 1, defaultCount = 1)
             MissionType.PopQuiz -> Range(LEVELS, POP_QUIZ_COUNTS, countStep = 1, defaultLevel = 1, defaultCount = 1)
             MissionType.QuickMath -> Range(LEVELS, QUICK_MATH_COUNTS, countStep = 1, defaultLevel = 1, defaultCount = 1)
             MissionType.ShakeShake ->

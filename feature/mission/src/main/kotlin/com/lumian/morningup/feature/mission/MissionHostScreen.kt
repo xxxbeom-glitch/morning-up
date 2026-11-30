@@ -132,7 +132,8 @@ fun MissionHostScreen(state: MissionUiState, nowMillis: Long, actions: MissionAc
     MissionFrame(
         backdrop = backdropOf(play.type),
         status = if (playing) statusOf(play) else null,
-        remainingMillis = if (playing && play !is MissionPlay.Shake) remaining else null,
+        // M4는 처음 안내 장면에서만 막대를 빼요(피그마 안내 1~3). 흔들기 시작하면 다른 미션처럼 위 막대예요.
+        remainingMillis = if (playing && !(play is MissionPlay.Shake && !play.started)) remaining else null,
         onClose = onClose,
     ) {
         val reduceMotion = MorningTheme.reduceMotion
@@ -147,7 +148,6 @@ fun MissionHostScreen(state: MissionUiState, nowMillis: Long, actions: MissionAc
                     is Stage.Play -> PlayContent(
                         play = play,
                         nowMillis = nowMillis,
-                        remaining = remaining,
                         actions = actions,
                     )
                     is Stage.Next -> CenterMessage(
@@ -175,7 +175,7 @@ private fun stageTransition(target: Stage, reduceMotion: Boolean): ContentTransf
 }
 
 @Composable
-private fun ColumnScope.PlayContent(play: MissionPlay, nowMillis: Long, remaining: Long, actions: MissionActions) {
+private fun ColumnScope.PlayContent(play: MissionPlay, nowMillis: Long, actions: MissionActions) {
     when (play) {
         is MissionPlay.Math -> QuickMathContent(play = play, onKey = actions.onMathKey)
         is MissionPlay.Quiz -> PopQuizContent(play = play, onAnswer = actions.onQuizAnswer)
@@ -185,7 +185,7 @@ private fun ColumnScope.PlayContent(play: MissionPlay, nowMillis: Long, remainin
             onKey = actions.onDropKey,
             onDelete = actions.onDropDelete,
         )
-        is MissionPlay.Shake -> ShakeShakeContent(play = play, remainingMillis = remaining)
+        is MissionPlay.Shake -> ShakeShakeContent(play = play)
     }
 }
 

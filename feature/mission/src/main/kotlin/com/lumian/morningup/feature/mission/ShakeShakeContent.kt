@@ -6,12 +6,20 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -21,43 +29,92 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Vibrate
 import com.lumian.morningup.core.designsystem.component.RollDirection
 import com.lumian.morningup.core.designsystem.component.RollingText
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.perform
 import com.lumian.morningup.core.designsystem.theme.MissionColors
-import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.mission.ShakeCounter
 import com.lumian.morningup.feature.mission.play.MissionPlay
 import kotlinx.coroutines.launch
 
-/** 피그마 M4 Mission Ring: 지름 280, 두께 6. */
-private val RingSize = 280.dp
-private val RingStroke = 6.dp
+/** 피그마 M4 `355:10569` shake count: Lucide vibrate 48, 남은 횟수 120 ExtraBold, 안내 15, 사이 8. */
+private val VibrateIconSize = 48.dp
 private val CountSize = 120.sp
+private val CountGap = 8.dp
+private val GuideSize = 15.sp
 private const val COUNT_POP_SCALE = 1.12f
 private val CountJiggle = 6.dp
 private const val NANOS_PER_MILLI = 1_000_000L
 
+/** 피그마 M4 안내 `1583:38343`~`38392`: 240 장면 안 Lucide smartphone 160(선 8), 오른쪽 흔들림 선, 아래 40 띄워 안내 22 Bold. */
+private val SceneSize = 240.dp
+private val PhoneSize = 160.dp
+private val PhoneStroke = 8.dp
+private val MotionLinesSize = 56.dp
+private val MotionLinesOffsetX = 108.dp
+private val MotionLineStroke = 5.dp
+private val IntroGap = 40.dp
+private val IntroSize = 22.sp
+private val IntroLine = 32.sp
+
+/** 안내 장면 3장(-20°, 0°, +20°)을 차례로 오가는 한 바퀴 시간. */
+private const val TILT_DEGREES = 20f
+private const val TILT_STEP_MILLIS = 350
+
+/** Lucide smartphone 원본 좌표(24 칸): 몸통 x 5, y 2, 14×20, 모서리 2, 점 (12, 18). */
+private const val LUCIDE_GRID = 24f
+private const val PHONE_X = 5f
+private const val PHONE_Y = 2f
+private const val PHONE_W = 14f
+private const val PHONE_H = 20f
+private const val PHONE_R = 2f
+private const val PHONE_DOT_X = 12f
+private const val PHONE_DOT_Y = 18f
+
+/** 흔들림 선 두 개(안쪽, 바깥) 반지름 비율과 벌어진 각도. */
+private const val INNER_LINE = 0.28f
+private const val OUTER_LINE = 0.5f
+private const val LINE_SWEEP = 70f
+
 /** 남은 횟수 이름표(테스트용). */
 const val SHAKE_COUNT_TAG = "shakeCount"
 
+/** 처음 안내 장면 이름표(테스트용). */
+const val SHAKE_INTRO_TAG = "shakeIntro"
+
 /**
- * M4 Shake Shake 내용. 위 줄 없이 가운데 큰 시간 고리 안에 남은 횟수와 안내만 둬요.
+ * M4 Shake Shake 내용(TSK-393). 아직 한 번도 안 흔들었으면 처음 안내 장면(폰이 -20°, 0°, +20°로 기울며 '폰을 흔들어 주세요'),
+ * 흔들기 시작하면 가운데 큰 남은 횟수(위 vibrate 아이콘, 아래 '폰을 세게 흔들어요')예요. 원형 Mission Ring은 없어요.
  * 흔들 때마다 숫자가 아래로 굴러 하나 줄고, 순간 커졌다 돌아오며 좌우로 같이 흔들려요(틱 진동).
  */
 @Composable
-internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake, remainingMillis: Long) {
+internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
+    if (!play.started) {
+        ShakeIntro()
+        return
+    }
     val view = LocalView.current
     val density = LocalDensity.current
     val reduceMotion = MorningTheme.reduceMotion
@@ -74,14 +131,14 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake, remainingMil
         jiggle.shakeSideways(with(density) { CountJiggle.toPx() })
     }
     Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        MissionTimer(
-            remainingMillis = remainingMillis,
-            diameter = RingSize,
-            strokeWidth = RingStroke,
-            track = MissionColors.RingTrack,
-            showSeconds = false,
-        )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = Lucide.Vibrate,
+                contentDescription = null,
+                tint = MissionColors.Text,
+                modifier = Modifier.size(VibrateIconSize),
+            )
+            Spacer(Modifier.height(CountGap))
             RollingText(
                 text = play.game.remaining.toString(),
                 style = MorningTheme.typography.displayLarge.copy(
@@ -91,19 +148,106 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake, remainingMil
                 ),
                 color = MissionColors.Text,
                 direction = RollDirection.ByValue,
-                modifier = Modifier.graphicsLayer {
-                    scaleX = pop.value
-                    scaleY = pop.value
-                    translationX = jiggle.value
-                },
+                modifier = Modifier
+                    .testTag(SHAKE_COUNT_TAG)
+                    .graphicsLayer {
+                        scaleX = pop.value
+                        scaleY = pop.value
+                        translationX = jiggle.value
+                    },
             )
-            Spacer(Modifier.height(MorningDimens.space4))
+            Spacer(Modifier.height(CountGap))
             Text(
                 text = stringResource(R.string.mission_shake_guide),
-                style = MissionText.guide,
+                style = MissionText.guide.copy(fontSize = GuideSize),
                 color = MissionColors.TextGuide,
             )
         }
+    }
+}
+
+/** 처음 안내 장면. 움직임 줄이기면 똑바로 선 폰 한 장만 보여요. */
+@Composable
+private fun ColumnScope.ShakeIntro() {
+    val reduceMotion = MorningTheme.reduceMotion
+    val tilt = rememberInfiniteTransition(label = "shakeIntro")
+    val angle by tilt.animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = TILT_STEP_MILLIS * 4
+                0f at 0
+                -TILT_DEGREES at TILT_STEP_MILLIS
+                0f at TILT_STEP_MILLIS * 2
+                TILT_DEGREES at TILT_STEP_MILLIS * 3
+            },
+        ),
+        label = "tilt",
+    )
+    Box(
+        modifier = Modifier.weight(1f).fillMaxWidth().testTag(SHAKE_INTRO_TAG),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(SceneSize), contentAlignment = Alignment.Center) {
+                Canvas(
+                    Modifier
+                        .size(PhoneSize)
+                        .graphicsLayer { rotationZ = if (reduceMotion) 0f else angle },
+                ) { drawLucidePhone(MissionColors.Text, PhoneStroke.toPx()) }
+                Canvas(
+                    Modifier
+                        .offset(x = MotionLinesOffsetX)
+                        .size(MotionLinesSize),
+                ) { drawMotionLines(MissionColors.Text, MotionLineStroke.toPx()) }
+            }
+            Spacer(Modifier.height(IntroGap))
+            Text(
+                text = stringResource(R.string.mission_shake_intro),
+                style = MorningTheme.typography.headlineLarge.copy(
+                    fontSize = IntroSize,
+                    lineHeight = IntroLine,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = MissionColors.Text,
+            )
+        }
+    }
+}
+
+/**
+ * Lucide smartphone 아이콘을 같은 좌표로 그려요. 라이브러리 아이콘은 선 굵기가 2칸으로 고정이라 160에서 선 8(피그마)을
+ * 맞추려고 같은 모양을 굵기만 바꿔 그려요.
+ */
+private fun DrawScope.drawLucidePhone(color: Color, stroke: Float) {
+    val unit = size.minDimension / LUCIDE_GRID
+    val style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(PHONE_X * unit, PHONE_Y * unit),
+        size = Size(PHONE_W * unit, PHONE_H * unit),
+        cornerRadius = CornerRadius(PHONE_R * unit),
+        style = style,
+    )
+    drawCircle(color = color, radius = stroke / 2f, center = Offset(PHONE_DOT_X * unit, PHONE_DOT_Y * unit))
+}
+
+/** 폰 오른쪽 흔들림 선 두 줄(피그마 `motion lines`). */
+private fun DrawScope.drawMotionLines(color: Color, stroke: Float) {
+    val style = Stroke(width = stroke, cap = StrokeCap.Round)
+    listOf(INNER_LINE, OUTER_LINE).forEach { ratio ->
+        val radius = size.minDimension * ratio
+        val center = Offset(0f, size.height / 2f)
+        drawArc(
+            color = color,
+            startAngle = -LINE_SWEEP / 2f,
+            sweepAngle = LINE_SWEEP,
+            useCenter = false,
+            topLeft = Offset(center.x - radius, center.y - radius),
+            size = Size(radius * 2, radius * 2),
+            style = style,
+        )
     }
 }
 

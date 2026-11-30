@@ -144,18 +144,32 @@ class MissionHostScreenTest {
         compose.onNodeWithText(game.words.single().text).assertExists()
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${DROP_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0])
-        compose.onNodeWithTag("${DROP_KEY_TAG}18").performClick()
+        compose.onNodeWithTag("${DROP_KEY_TAG}14").performClick()
         compose.onNodeWithTag(DROP_DELETE_TAG).performClick()
-        assertThat(typed).containsExactly(game.keypad[18])
+        assertThat(typed).containsExactly(game.keypad[14])
         assertThat(deleted).isEqualTo(1)
     }
 
     @Test
-    fun shake_showsRemainingCount_withoutTopBar() {
+    fun shake_beforeFirstShake_showsIntroWithoutTopBar() {
         val r = runner(MissionSetting(MissionType.ShakeShake, count = 18))
         show(stateOf(r))
-        compose.onNodeWithContentDescription("18").assertExists()
-        compose.onNodeWithText("스마트폰을 흔들어주세요").assertExists()
+        // TSK-393: 처음 안내 장면. 막대와 남은 횟수는 아직 없어요.
+        compose.onNodeWithTag(SHAKE_INTRO_TAG).assertExists()
+        compose.onNodeWithText("폰을 흔들어 주세요").assertExists()
+        compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertDoesNotExist()
+        compose.onNodeWithTag(SHAKE_COUNT_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun shake_afterFirstShake_showsBigRemainingCount_andTopBar() {
+        val r = runner(MissionSetting(MissionType.ShakeShake, count = 18))
+        r.shake()
+        show(stateOf(r))
+        compose.onNodeWithTag(SHAKE_INTRO_TAG).assertDoesNotExist()
+        compose.onNodeWithContentDescription("17").assertExists()
+        compose.onNodeWithText("폰을 세게 흔들어요").assertExists()
+        compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
     }
 

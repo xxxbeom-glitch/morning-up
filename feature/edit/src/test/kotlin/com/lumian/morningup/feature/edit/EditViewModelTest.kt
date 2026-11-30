@@ -503,7 +503,8 @@ class EditViewModelTest {
             repeat(30) { vm.stepMissionCount(1) }
             val top = expectMostRecentItem()
             sheet = top.missionSheet!!
-            assertThat(sheet.setting.level).isEqualTo(7)
+            // Drop Words는 5단계까지(11-30, 결정 252).
+            assertThat(sheet.setting.level).isEqualTo(5)
             assertThat(sheet.setting.speed).isEqualTo(4)
             assertThat(sheet.setting.count).isEqualTo(30)
             assertThat(sheet.canLevelUp).isFalse()
