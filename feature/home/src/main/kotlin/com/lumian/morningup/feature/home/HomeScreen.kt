@@ -504,6 +504,7 @@ private fun AlarmCard(
                 MorningToggle(
                     checked = look.shownOn,
                     onCheckedChange = onToggle,
+                    knobIcons = true,
                     modifier = Modifier.semantics { contentDescription = time },
                 )
             }

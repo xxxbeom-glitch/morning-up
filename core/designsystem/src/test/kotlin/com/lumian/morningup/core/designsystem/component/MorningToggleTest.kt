@@ -6,11 +6,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import org.junit.Rule
@@ -58,5 +61,20 @@ class MorningToggleTest {
         }
         compose.onNodeWithTag("toggle").performClick()
         assertThat(called).isFalse()
+    }
+
+    /** 11-30 TSK-394 확정: 큰 토글 48x28, 작은 토글 36x20. 홈 카드(knobIcons)도 크기는 같아요. */
+    @Test
+    fun sizes_matchFigma() {
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                androidx.compose.foundation.layout.Column {
+                    MorningToggle(true, {}, Modifier.testTag("big"), knobIcons = true)
+                    MorningToggle(true, {}, Modifier.testTag("small"), size = MorningToggleSize.Small)
+                }
+            }
+        }
+        compose.onNodeWithTag("big").assertWidthIsEqualTo(48.dp).assertHeightIsEqualTo(28.dp)
+        compose.onNodeWithTag("small").assertWidthIsEqualTo(36.dp).assertHeightIsEqualTo(20.dp)
     }
 }

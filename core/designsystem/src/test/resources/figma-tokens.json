@@ -88,7 +88,7 @@
     "radius/card": 24, "radius/tile": 16, "radius/button": 16, "radius/chip": 12, "radius/checkbox": 6, "radius/full": 999,
     "size/row": 36, "size/row-plain": 44, "size/button": 48, "size/button-lg": 56, "size/button-circle": 112,
     "size/chip": 36, "size/icon-box": 40, "size/checkbox": 20,
-    "size/switch-w": 48, "size/switch-h": 28, "size/switch-sm-w": 40, "size/switch-sm-h": 24, "size/switch-inset": 3,
+    "size/switch-w": 48, "size/switch-h": 28, "size/switch-sm-w": 36, "size/switch-sm-h": 20, "size/switch-inset": 3,
     "icon/sm": 16, "icon/md": 20, "icon/lg": 24
   },
   "text": {
