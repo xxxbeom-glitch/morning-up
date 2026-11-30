@@ -5,6 +5,16 @@
 **지금 `화면` 페이지 배치 (11-28 다시 정리, [디자인 35], TSK-312). 아래 날짜 붙은 배치 설명은 옛 기록이에요.**
 - **운영 규칙 (11-28 사용자 지시)**: 디자인 방이 사용자 확인이 필요한 시안을 만들면 `결정 필요 (사용자 답 기다림)` 구역(`1310:11208`, 화면 페이지 맨 왼쪽 위) 안에 작은 구역을 하나 만들어 올려요. 작은 구역 이름은 'TSK 번호 + 정할 질문 한 줄'로 쓰고, 시안 프레임 안에는 글을 넣지 않아요. 사용자가 확정하면 그 방이 프레임을 맞는 '확정' 구역으로 옮기고 빈 작은 구역은 지워요. 확정인지 옛 것인지만 모르는 화면은 `작업 중 / 확인 필요`에 둬요.
 - **간격 규칙 (11-28, 파일에서 가장 많이 쓰던 값 기준)**: 구역 안쪽 여백 80, 한 줄 안 화면 사이 40(폭 360 화면이면 400 간격, 11-28 사용자 '사이 간격 너무 멀다'로 80에서 줄임), 줄 사이 160(위 줄 가장 긴 화면 아래에서 잼), 구역 사이 200(작은 구역끼리도 200), 왼쪽 덩어리(결정 필요, 확정)와 오른쪽 덩어리(작업 중) 사이 800. 화면 위 설명 글은 화면 왼쪽 끝에 맞춰 화면과 함께 움직여요. 새 화면을 놓을 때도 이 값을 써요.
+- **11-30 [디자인 77] TSK-413 3차: 글 스타일 속성을 typography 변수에 묶음 (사용자 '폰트에 대한 디자인 연결이 아예 안 된 것 같아', '자간이나 이런 것도 안 묶여 있음')**: 다시 센 결과 글 레이어(39장 480, 부품 원본 119, 숨긴 것 포함)는 모두 글 스타일에 연결돼 있고 덮어쓴 값도 없었지만, 글 스타일 31개 모두 글꼴, 굵기, 크기, 줄 간격, 자간이 변수에 하나도 안 묶여 있었어요(파일에 typography 변수가 없었음). 새 변수 모음 `Typography`(모드 `Default`, 51개)를 만들어 31개 스타일의 다섯 속성을 모두 묶음. 값은 그대로라 39장 전후 PNG가 모두 같음.
+  - 이름 규칙: `font/family/이름`, `font/weight/굵기`, `font/size/숫자`, `font/line-height/숫자`, `font/letter-spacing/숫자`. 소수점은 `-`로 씀(`stroke/1-5`와 같음). 범위는 각각 FONT_FAMILY, FONT_WEIGHT, FONT_SIZE, LINE_HEIGHT, LETTER_SPACING 하나만.
+  - 글꼴(2): `font/family/pretendard` Pretendard, `font/family/cal-sans` Cal Sans
+  - 굵기(5): `font/weight/regular` 400, `medium` 500, `semibold` 600, `bold` 700, `extrabold` 800
+  - 크기(17): `font/size/` 11, 12, 13, 14, 15, 16, 18, 19, 20, 22, 24, 28, 32, 40, 64, 72, 120
+  - 줄 간격(19): `font/line-height/` 14, 16, 17, 18, 20, 21, 22, 23, 24, 26, 28, 29, 32, 33, 36, 38, 48, 80, 120
+  - 자간(8, 픽셀): `font/letter-spacing/` 0, -0-16, -0-2, -0-48, -0-56, -0-8, -1-28, -1-44
+  - 피그마는 줄 간격과 자간 변수를 픽셀로만 받아요. 그래서 자간 %는 같은 픽셀로 바꿈(-2%는 24에서 -0.48, 28에서 -0.56, 40에서 -0.8, 64에서 -1.28, 72에서 -1.44, -1%는 16에서 -0.16, 20에서 -0.2). 줄 간격 '자동'이던 13개(`Mission/Word` 21, `Mission/Label` 26, `Mission/Key` 29, `Mission/Key Small` 26, `Mission/Problem` 48, `Mission/Hint` 18, `Mission/Input Large` 33, `System/Keyboard Key` 23, `System/Keyboard Small` 17, `Display/Small`, `Display/Small Muted` 38, `Badge/Plus` 14, `Caption/Step Number` 14)는 자동일 때 실제 높이와 같은 픽셀로, `Mission/Count` 100%는 120으로 바꿈. 바꾸기 전후 글 그림이 같은 것을 확인함.
+  - 함께 묶은 것: `Day Chip` State=Selected 테두리 두께 → `stroke/1`, `Radio` 두 변형 ring 테두리 두께 → `stroke/2`, `Ring Plain` 안 `Sky Background` glow 칠 덮어쓰기 → `sky/night-glow`(불투명도 그대로).
+  - 앱 코드 쪽 글자 모양은 바뀐 것 없음(값 같음).
 - **11-30 [디자인 76] 11-30 바꾼 화면, 부품 연결 점검 (TSK-413, 점검표 `docs/exports/tsk-413-audit.md`)**: 같은 값만 묶음: D0 6장 `Actions` 간격 12 → `space/12`, 키패드 6x4와 M4 'shake count' 간격 8 → `space/8`, M5 틀린 글자 → `status/error`, 맞은 문장 → `status/success-text`. `Mission Top Bar` `1614:8222` 속성 이름을 영어로: 변형 `시간` → `Remaining`(보통, 10초 남음), 글 `상태` → `Label`(`Label#1614:0`). 장마다 전후 PNG 같음. 예외: M5 예문은 Bold 24, 줄 간격 32, 자간 0으로 스타일 없이 둠(`Headline/Large`는 자간 -2%). (2차에서 이 예외를 없애고 `Mission/Sentence`로 묶음)
 - **11-30 [디자인 76] TSK-413 2차: 안 묶인 값 전부 묶기 (사용자 '카운터 UI에 텍스트는 왜 변수가 안 묶인 거야', '자간 같은 것도')**: 39장과 부품 4개, 그 안 인스턴스의 부품 원본까지 글, 색, 간격, 여백, 모서리, 효과, 테두리 두께를 모두 변수나 스타일에 묶음. 맞는 것이 없으면 지금 값과 똑같이 새로 만듦(장마다 전후 PNG 같음). 새로 만든 것:
   - 간격, 모서리(`Dimension`): `space/2`, `space/6`, `space/10`, `space/28`, `radius/1`, `radius/2`, `radius/7`, `radius/8`, `radius/14`, `radius/16`
