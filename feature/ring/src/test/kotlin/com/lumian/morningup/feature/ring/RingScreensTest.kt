@@ -1,6 +1,9 @@
 package com.lumian.morningup.feature.ring
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -106,7 +109,12 @@ class RingScreensTest {
         compose.onNodeWithText("밖에 비가 와요", substring = true).assertExists()
     }
 
-    private fun wakeCheck(recheck: Boolean = false, remaining: Long? = 42_000, onAwake: () -> Unit = {}) =
+    private fun wakeCheck(
+        recheck: Boolean = false,
+        remaining: Long? = 42_000,
+        release: Boolean = false,
+        onAwake: () -> Unit = {},
+    ) =
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) {
                 WakeCheckScreen(
@@ -115,6 +123,7 @@ class RingScreensTest {
                     confirmed = false,
                     onAwake = onAwake,
                     recheck = recheck,
+                    release = release,
                 )
             }
         }
@@ -123,9 +132,10 @@ class RingScreensTest {
     fun wakeCheck_showsCountdown_andHoldTenSecondsConfirms() {
         var awake = false
         wakeCheck { awake = true }
-        compose.onNodeWithText("일어나셨죠?").assertExists()
+        // 피그마 W2: 시계와 Hold Bar만, 제목과 안내 글은 없어요(TSK-406).
         compose.onNodeWithText("0:42").assertExists()
-        compose.onNodeWithText("시간 안에 누르지 않으면 알람이 다시 울려요").assertExists()
+        compose.onNodeWithText("10초간 눌러 주세요").assertExists()
+        compose.onNodeWithText("일어나셨죠?", substring = true).assertDoesNotExist()
         // 톡백처럼 두 번 탭하면 10초에 걸쳐 저절로 차요.
         compose.onNodeWithTag(HOLD_BUTTON_TAG).performSemanticsAction(SemanticsActions.OnClick)
         compose.mainClock.advanceTimeBy(5_000)
@@ -136,7 +146,7 @@ class RingScreensTest {
     }
 
     @Test
-    fun hold_releasedEarly_showsHint_andDoesNotConfirm() {
+    fun hold_releasedEarly_keepsLabel_andDoesNotConfirm() {
         var awake = false
         wakeCheck { awake = true }
         compose.mainClock.autoAdvance = false
@@ -145,19 +155,34 @@ class RingScreensTest {
         compose.waitForIdle()
         compose.mainClock.advanceTimeByFrame()
         compose.mainClock.advanceTimeBy(3_000)
-        compose.onNodeWithText("8").assertExists()
+        // 누르는 동안 글은 그대로, 톡백은 남은 초를 읽어요(디자인 75 규칙).
+        compose.onNodeWithText("10초간 눌러 주세요").assertExists()
+        compose.onNodeWithTag(HOLD_BUTTON_TAG)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "8초 남았어요"))
         compose.onNodeWithTag(HOLD_BUTTON_TAG).performTouchInput { up() }
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(2_000)
-        compose.onNodeWithText("끝까지 누르고 있어야 해요").assertExists()
+        compose.onNodeWithText("10초간 눌러 주세요").assertExists()
         assertThat(awake).isFalse()
     }
 
     @Test
-    fun recheck_showsTitle_andHidesClockWhenOpenedEarly() {
+    fun recheck_hidesClockWhenOpenedEarly() {
         wakeCheck(recheck = true, remaining = null)
-        compose.onNodeWithText("일어나셨죠?").assertExists()
-        compose.onNodeWithText("시간 안에 누르지 않으면 알람이 다시 울려요").assertDoesNotExist()
+        compose.onNodeWithText("0:42").assertDoesNotExist()
+        compose.onNodeWithText("10초간 눌러 주세요").assertExists()
+    }
+
+    @Test
+    fun release_showsTwoLineTitle_andAwakeBar() {
+        var awake = false
+        wakeCheck(remaining = null, release = true) { awake = true }
+        compose.onNodeWithText("일어나셨죠?\n10초간 버튼을 눌러 주세요").assertExists()
+        compose.onNodeWithText("일어났어요").assertExists()
+        compose.onNodeWithTag(HOLD_BUTTON_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeBy(11_000)
+        compose.waitForIdle()
+        assertThat(awake).isTrue()
     }
 
     @Test

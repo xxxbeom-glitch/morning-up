@@ -337,9 +337,9 @@ private fun wakeUpMessage(morning: Boolean, weather: WeatherKind?): Int = when (
 }
 
 /**
- * W2 '깨어 있나요?'와 W3 '정말 깼어요?'(결정 145 9-1). 남은 시간을 크게 보여 주고, 원형 '깼어요'를 10초 동안
- * 꾹 누르면([HoldButton]) 끝나요. 일찍 떼면 안내 줄이 '끝까지 누르고 있어야 해요'로 바뀌어요.
- * - [remainingMillis]가 null이면(W3를 기다리는 중에 미리 연 경우) 시계와 그 아래 안내를 숨겨요.
+ * W2 '깨어 있나요?', W3 '정말 깼어요?', W4 재확인 해제(결정 145 9-1). 남은 시간을 크게 보여 주고, 가로 알약
+ * `Hold Bar`를 10초 동안 꾹 누르면([HoldBar]) 끝나요. 일찍 떼면 바가 비워질 뿐 안내 글은 바뀌지 않아요.
+ * - [remainingMillis]가 null이면(W3를 기다리는 중에 미리 연 경우) 시계를 숨겨요.
  * - [confirmed]면 버튼 없이 '확인했어요'만 보여요. W2는 한 번 더 확인이 켜져 있으면 [nextAskMinutes]분 뒤 다시
  *   묻는다고 한 줄 더 적어요.
  */
@@ -365,7 +365,7 @@ fun WakeCheckScreen(
             if (confirmed) {
                 CheckDone(nextAskMinutes, multiDone)
             } else {
-                CheckAsking(recheck && !release, remainingMillis, onAwake, ask.takeIf { recheck && !release }, release)
+                CheckAsking(remainingMillis, onAwake, ask.takeIf { recheck && !release }, release)
             }
         }
         // W4만 위 왼쪽에 X 닫기가 있어요(TSK-266). 누르면 기다림이 그대로 이어져요.
@@ -384,9 +384,14 @@ fun WakeCheckScreen(
     }
 }
 
+/**
+ * 묻는 중 화면(피그마 W2 `1455:34367`, W3 `1044:12510`, W4 `1218:21461`).
+ * - W2, W3: 남은 시간 시계 아래 40에 `Hold Bar` '10초간 눌러 주세요'. 제목과 안내 글은 없어요(TSK-406, 419).
+ *   실험실 여러 번 묻기면 시계 위에 '3번 중 2번째'를 둬요(피그마에 없는 실험실 줄).
+ * - W4([release]): 두 줄 제목 '일어나셨죠? / 10초간 버튼을 눌러 주세요' 아래 40에 `Hold Bar` '일어났어요'(TSK-407).
+ */
 @Composable
 private fun CheckAsking(
-    recheck: Boolean,
     remainingMillis: Long?,
     onAwake: () -> Unit,
     ask: AskCount?,
@@ -395,65 +400,40 @@ private fun CheckAsking(
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
     val resources = LocalContext.current.resources
-    var releasedEarly by remember { mutableStateOf(false) }
-    if (ask != null) {
-        // 여러 번 묻기 W3: 제목 위 '3번 중 2번째' 또는 '마지막이에요'(시간 안내 글과 같은 색).
-        Text(
-            text = if (ask.isLast) {
-                stringResource(R.string.ring_multi_last)
-            } else {
-                stringResource(R.string.ring_multi_count, ask.total, ask.number)
-            },
-            style = typography.bodySmallStrong,
-            color = colors.textBody,
-        )
-        Spacer(Modifier.height(MorningDimens.space8))
-    }
-    Text(
-        text = stringResource(if (recheck) R.string.ring_recheck_title else R.string.ring_wake_check_title),
-        style = typography.headlineLarge,
-        color = colors.textPrimary,
-    )
-    Spacer(Modifier.height(MorningDimens.space8))
-    Text(
-        text = stringResource(if (releasedEarly) R.string.ring_hold_released_early else R.string.ring_hold_guide),
-        style = typography.bodyMedium,
-        color = if (releasedEarly) colors.primaryText else colors.textBody,
-        textAlign = TextAlign.Center,
-    )
-    if (remainingMillis != null) {
-        Spacer(Modifier.height(MorningDimens.space16))
-        FixedFontScale {
-            Text(
-                text = AlarmText.countdown(resources, remainingMillis),
-                style = typography.displayLarge12h,
-                color = colors.textPrimary,
-            )
-        }
-        Spacer(Modifier.height(MorningDimens.space16))
-        Text(
-            text = stringResource(R.string.ring_check_ring_again),
-            style = typography.bodySmall,
-            color = colors.textBody,
-            textAlign = TextAlign.Center,
-        )
-    }
     if (release) {
-        // W4: 남은 시간 숫자 없이 해제 뒤 안내 한 줄(TSK-266).
-        Spacer(Modifier.height(MorningDimens.space16))
         Text(
-            text = stringResource(R.string.ring_release_note),
-            style = typography.bodySmall,
-            color = colors.textBody,
+            text = stringResource(R.string.ring_release_title),
+            style = typography.headlineLarge,
+            color = colors.textPrimary,
             textAlign = TextAlign.Center,
         )
+    } else {
+        if (ask != null) {
+            Text(
+                text = if (ask.isLast) {
+                    stringResource(R.string.ring_multi_last)
+                } else {
+                    stringResource(R.string.ring_multi_count, ask.total, ask.number)
+                },
+                style = typography.bodySmallStrong,
+                color = colors.textBody,
+            )
+            Spacer(Modifier.height(MorningDimens.space8))
+        }
+        if (remainingMillis != null) {
+            FixedFontScale {
+                Text(
+                    text = AlarmText.countdown(resources, remainingMillis),
+                    style = typography.displayLarge12h,
+                    color = colors.textPrimary,
+                )
+            }
+        }
     }
     Spacer(Modifier.height(MorningDimens.space40))
-    HoldButton(
-        label = stringResource(R.string.ring_wake_check_awake),
+    HoldBar(
+        label = stringResource(if (release) R.string.ring_wake_check_awake else R.string.ring_hold_guide),
         onComplete = onAwake,
-        onReleasedEarly = { releasedEarly = true },
-        onPressed = { releasedEarly = false },
     )
 }
 
