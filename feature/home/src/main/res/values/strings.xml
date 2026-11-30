@@ -53,20 +53,20 @@
     <!-- 편집에서 저장해 남은 확인(W2, W3)을 멈춘 토스트(결정 145) -->
     <string name="home_checks_stopped">재확인을 해제했어요</string>
     <!-- H0 위쪽 띠: 한 번 더 확인(W3)이 남았을 때(결정 145) -->
-    <string name="home_recheck_title">곧 재수면 여부를 재확인할게요</string>
-    <string name="home_recheck_desc">완전히 일어나셨으면 재확인을 해제해주세요</string>
+    <string name="home_recheck_title">곧 다시 잠들었는지 확인할게요</string>
+    <string name="home_recheck_desc">완전히 일어나셨으면 재확인을 해제해 주세요</string>
     <string name="home_recheck_title_count">재확인이 %1$d번 남았어요</string>
-    <string name="home_recheck_desc_one">완전히 일어나셨으면 재확인을 해제해주세요</string>
+    <string name="home_recheck_desc_one">완전히 일어나셨으면 재확인을 해제해 주세요</string>
     <string name="home_recheck_action">해제</string>
     <string name="home_resting_band">%1$s에 다시 울려요</string>
     <string name="home_resting_band_desc">지금 미션을 하면 바로 끝나요</string>
     <string name="home_resting_band_action">미션 하기</string>
     <!-- 미루기로 쉬는 중 띠 설명(결정 195, 문구표 3-6절 73). 제목은 쉬는 중 띠와 같아요. -->
     <string name="home_snoozed_band_desc">알람을 미뤘어요. 지금 미션을 하면 바로 끝나요</string>
-    <string name="home_wake_check_soon_band">재수면 여부를 %1$d분 후 재확인할게요</string>
-    <string name="home_wake_check_soon_band_now">곧 재수면 여부를 재확인할게요</string>
+    <string name="home_wake_check_soon_band">%1$d분 뒤 다시 잠들었는지 확인할게요</string>
+    <string name="home_wake_check_soon_band_now">곧 다시 잠들었는지 확인할게요</string>
     <!-- 오전 6:43쯤 확인 화면이 떠요(시안 TSK-201) -->
-    <string name="home_wake_check_soon_desc">완전히 일어나셨으면 재확인을 해제해주세요</string>
+    <string name="home_wake_check_soon_desc">완전히 일어나셨으면 재확인을 해제해 주세요</string>
     <string name="home_recheck_release">해제</string>
     <string name="home_ringing_blocked">울리는 중인 알람이에요. 울림 화면에서 해제해 주세요</string>
 </resources>

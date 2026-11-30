@@ -121,11 +121,7 @@ class NextAlarmNotice @Inject constructor(
     private fun bodyText(content: NextAlarmNoticeContent, today: LocalDate): String {
         val rested = content.restedDate
         return when {
-            rested != null -> context.getString(
-                R.string.next_alarm_rested,
-                dayText(rested, today),
-                whenText(content.at, today),
-            )
+            rested != null -> context.getString(R.string.next_alarm_rested, dayText(rested, today))
             content.repeatDays.isEmpty() -> context.getString(R.string.next_alarm_once)
             else -> context.getString(
                 R.string.next_alarm_repeat,

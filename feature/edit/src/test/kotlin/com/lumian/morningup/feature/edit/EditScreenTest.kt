@@ -108,7 +108,7 @@ class EditScreenTest {
         compose.mainClock.advanceTimeBy(1_000)
         // 결정 180: 다시 잠들기 방지 줄 글자를 누르면 S4 시트가 열려요(시안 TSK-226).
         compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithText("알람 해제 후 재수면 여부를 재확인해요").assertExists()
+        compose.onNodeWithText("알람 해제 후 다시 잠들었는지 확인해요").assertExists()
         compose.onNodeWithText("10분 후").performClick()
         assertThat(ask).isEqualTo(10)
     }

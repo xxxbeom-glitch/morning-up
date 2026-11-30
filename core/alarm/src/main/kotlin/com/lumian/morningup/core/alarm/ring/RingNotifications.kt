@@ -29,14 +29,8 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * 실험실 여러 번 묻기(결정 146)에서 W3를 기다리는 알림 내용. [left]는 남은 확인 수, [canFinishEarly]는 이번
- * 기다림에 아직 미리 끝내지 않아 지금 하나 끝낼 수 있는지예요.
- */
-data class RecheckNotice(val left: Int, val canFinishEarly: Boolean)
-
-/** 세션에서 알림 내용. 여러 번 묻기가 아니면 null이에요. */
-fun RingSession.recheckNotice(): RecheckNotice? = checksLeft?.let { RecheckNotice(it, canFinishEarly) }
+/** 미션이 있는 알람인지. 쉬는 중, 미루기 알림 본문과 버튼이 달라요(문구 최종안 11-29). 세션이 없으면 있다고 봐요. */
+val RingSession?.hasMission: Boolean get() = this?.plan?.missions?.isNotEmpty() != false
 
 /** 울림 화면(app의 RingActivity)을 여는 Intent. app 모듈이 채워 넣어요. */
 fun interface RingScreenIntentFactory {
@@ -60,7 +54,7 @@ class RingNotifications @Inject constructor(
     private data class Shown(
         val phase: RingPhase?,
         val endsAt: Long?,
-        val notice: RecheckNotice?,
+        val hasMission: Boolean,
         val snoozed: Boolean = false,
     )
 
@@ -130,12 +124,12 @@ class RingNotifications @Inject constructor(
     fun ringing(
         phase: RingPhase?,
         phaseEndsAt: Long? = null,
-        notice: RecheckNotice? = null,
+        hasMission: Boolean = true,
         snoozed: Boolean = false,
     ): Notification {
         ensureChannels()
-        shown = Shown(phase, phaseEndsAt, notice, snoozed)
-        if (isWaiting(phase)) return waiting(phase, phaseEndsAt, notice, snoozed)
+        shown = Shown(phase, phaseEndsAt, hasMission, snoozed)
+        if (isWaiting(phase)) return waiting(phase, phaseEndsAt, hasMission, snoozed)
         return ringBuilder(CHANNEL_STATUS, phase)
             .setOnlyAlertOnce(true)
             .withEscape(text(phaseText(phase)))
@@ -152,14 +146,15 @@ class RingNotifications @Inject constructor(
             diagnostics.record("escape_blocked", detail = "notifications_off")
             return false
         }
-        showRinging(now.phase, now.endsAt, now.notice, now.snoozed)
+        showRinging(now.phase, now.endsAt, now.hasMission, now.snoozed)
         return true
     }
 
     /**
-     * 미션 비상구(결정 149~151)가 열려 있으면 이 알림을 '미션을 못 하겠으면' 문으로 바꿔요(ISS-042: 따로 알림으로 두면
+     * 미션 비상구(결정 149~151)가 열려 있으면 이 알림을 '미션을 못 하겠으면' 문으로 바꿔요(N8, ISS-042: 따로 알림으로 두면
      * 안드로이드가 앱 알림을 하나로 묶어 접어요). 결정 171로 알림 안 바로 답장 칸은 없애고, 누르면 M5 '미션 포기'
      * 화면이 열려요. 소리 없는 기본 중요도 통로로 바꿔 알림창 위쪽에 펼쳐 보이게 하고, 밀어서 지우면 받는 곳이 다시 올려요.
+     * 문구는 N8 최종안(11-29): 제목 '미션을 포기하시겠어요?', 버튼 '미션 포기하기'(누르면 본문과 같은 M5 화면).
      */
     private fun NotificationCompat.Builder.withEscape(base: String): NotificationCompat.Builder {
         if (escape.current() == null) return this
@@ -177,7 +172,7 @@ class RingNotifications @Inject constructor(
             escapeIntent(MissionEscapeReceiver.ACTION_DISMISSED),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        // 제목 '미션을 못 하겠으면', 글 '여기를 누르고 문장을 따라 쓰면…'(시안 1149:15482). 펼치면 지금 단계 글도 보여요.
+        // 펼치면 지금 단계 글도 보여요.
         val body = listOf(first, "", base).joinToString("\n")
         return setChannelId(CHANNEL_ESCAPE)
             .setContentTitle(text(R.string.escape_title))
@@ -186,6 +181,7 @@ class RingNotifications @Inject constructor(
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
             .setDeleteIntent(dismissed)
+            .addAction(0, text(R.string.escape_action), open)
     }
 
     private fun escapeIntent(action: String) =
@@ -237,14 +233,13 @@ class RingNotifications @Inject constructor(
 
     /**
      * 쉬는 중이나 W2 기다림 알림. 울리는 게 아니라서 제목을 따로 두고, 배너 없는 조용한 통로를 써요.
-     * 쉬는 중이면 다시 울릴 시각을 적고, 누르면 울림 화면을 열어 지금 끌 수 있게 해요(결정 70).
-     * W2 기다림은 할 일이 없는 울림 화면 대신 앱 홈을 열어요.
-     * 미루기로 쉬는 중([snoozed])이면 제목과 본문만 '알람을 미뤘어요'로 바꿔요(결정 195). 누르면 같은 울림 화면이에요.
+     * 쉬는 중(N10)이면 제목에 다시 울릴 시각을 적고, 누르면 울림 화면을 열어 지금 끌 수 있게 해요(결정 70).
+     * W1 해제 뒤 기다림은 할 일이 없는 울림 화면 대신 앱 홈을 열어요.
+     * 미루기로 쉬는 중([snoozed], N5)이면 '알람을 미뤘어요'에 '지금 미션 하기'(미션 없으면 '알람 해제') 버튼과
+     * 줄어드는 시계를 달아요(결정 195, 219). 누르면 같은 울림 화면이에요.
      */
-    private fun waiting(phase: RingPhase?, phaseEndsAt: Long?, notice: RecheckNotice?, snoozed: Boolean): Notification {
-        if (phase == RingPhase.AwaitingRecheck) {
-            return if (notice != null) multiRecheckWaiting(notice) else recheckWaiting(phaseEndsAt)
-        }
+    private fun waiting(phase: RingPhase?, phaseEndsAt: Long?, hasMission: Boolean, snoozed: Boolean): Notification {
+        if (phase == RingPhase.AwaitingRecheck) return recheckWaiting(phaseEndsAt)
         val resting = phase == RingPhase.Resting
         val target = if (resting) {
             screenIntent.create(context).putExtra(EXTRA_FROM_REST, true)
@@ -256,35 +251,40 @@ class RingNotifications @Inject constructor(
         }
         val snoozing = resting && snoozed
         val title = when {
-            snoozing -> R.string.snoozed_title
-            resting -> R.string.resting_title
-            else -> R.string.waiting_title
+            snoozing -> text(R.string.snoozed_title)
+            resting && phaseEndsAt != null -> context.getString(R.string.resting_title_at, clock12(phaseEndsAt))
+            resting -> text(R.string.resting_title)
+            else -> text(R.string.waiting_title)
         }
-        // W2 기다림은 '3분 뒤 재수면 여부를 재확인할게요'에 줄어드는 시계를 같이 달아요(TSK-285, W3 기다림과 같은 모양).
+        // W1 기다림은 '오전 6:43에 다시 잠들었는지 확인할게요'에 줄어드는 시계를 같이 달아요(TSK-285, W2-1과 같은 모양).
         val wakeCheckAt = phaseEndsAt?.takeIf { phase == RingPhase.AwaitingWakeCheck }
-        val body = if (snoozing && phaseEndsAt != null) {
-            context.getString(R.string.snoozed_text, clock12(phaseEndsAt))
-        } else if (resting && phaseEndsAt != null) {
-            val at = Instant.ofEpochMilli(phaseEndsAt).atZone(ZoneId.systemDefault()).toLocalTime()
-            context.getString(R.string.ring_text_resting_at, at.format(DateTimeFormatter.ofPattern("H:mm")))
-        } else if (wakeCheckAt != null) {
-            context.getString(R.string.ring_text_waiting, minutesUntil(wakeCheckAt))
-        } else {
-            text(phaseText(phase))
+        val body = when {
+            snoozing && phaseEndsAt != null -> context.getString(
+                if (hasMission) R.string.snoozed_text else R.string.snoozed_text_no_mission,
+                clock12(phaseEndsAt),
+            )
+            resting -> text(if (hasMission) R.string.ring_text_resting else R.string.ring_text_resting_no_mission)
+            wakeCheckAt != null -> context.getString(R.string.ring_text_waiting, clock12(wakeCheckAt))
+            else -> text(phaseText(phase))
         }
         val builder = NotificationCompat.Builder(context, CHANNEL_WAITING)
             .setSmallIcon(R.drawable.ic_alarm_clock)
-            .setContentTitle(text(title))
+            .setContentTitle(title)
             .setContentText(body)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setContentIntent(open)
             .withEscape(body)
-        if (wakeCheckAt != null) {
-            builder.setWhen(wakeCheckAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+        val countdownTo = wakeCheckAt ?: phaseEndsAt?.takeIf { snoozing }
+        if (countdownTo != null) {
+            builder.setWhen(countdownTo).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
         }
-        // W2 기다림에는 '재확인 해제' 버튼을 달아 W4를 열어요(TSK-266). 본문을 누르면 앱 홈 그대로예요.
+        if (snoozing && open != null) {
+            val label = if (hasMission) R.string.snoozed_action_mission else R.string.snoozed_action_dismiss
+            builder.addAction(0, text(label), open)
+        }
+        // W1 기다림에는 '재확인 해제' 버튼을 달아 W4를 열어요(TSK-266). 본문을 누르면 앱 홈 그대로예요.
         if (phase == RingPhase.AwaitingWakeCheck) builder.addReleaseAction()
         return builder.build()
     }
@@ -300,22 +300,20 @@ class RingNotifications @Inject constructor(
     private fun NotificationCompat.Builder.addReleaseAction(): NotificationCompat.Builder =
         addAction(0, text(R.string.recheck_release_action), releasePendingIntent())
 
-    /** 지금부터 [atMillis]까지 남은 분(올림, 최소 1). */
-    private fun minutesUntil(atMillis: Long): Int =
-        ((atMillis - System.currentTimeMillis() + MINUTE_MILLIS - 1) / MINUTE_MILLIS).toInt().coerceAtLeast(1)
-
     /**
-     * W2 '일어났어요' 뒤 W3를 기다리는 동안의 조용한 알림(결정 145 9번). 제목은 '오전 6:43에 재수면 여부를 재확인할게요',
-     * 줄어드는 시계를 달아요. 본문과 동작 버튼 '재확인 해제' 모두 W4를 열어요(TSK-266).
+     * W2 '일어났어요' 뒤 W3를 기다리는 동안의 조용한 알림 W2-1(결정 145 9번). 제목 '아직 깨어 계시죠?', 본문
+     * '오전 6:43에 다시 잠들었는지 한 번 더 확인할게요…'에 줄어드는 시계를 달아요. 여러 번 묻기(결정 176)도 기다리는
+     * 시간이 정해져 있어 같은 모양이에요. 본문과 동작 버튼 '재확인 해제' 모두 W4를 열어요(TSK-266).
      */
     private fun recheckWaiting(askAt: Long?): Notification {
         val open = releasePendingIntent()
-        val title = askAt?.let { context.getString(R.string.recheck_waiting_title, clock12(it)) }
+        val body = askAt?.let { context.getString(R.string.recheck_waiting_text, clock12(it)) }
             ?: text(R.string.ring_text_recheck_waiting)
         val builder = NotificationCompat.Builder(context, CHANNEL_WAITING)
             .setSmallIcon(R.drawable.ic_alarm_clock)
-            .setContentTitle(title)
-            .setContentText(text(R.string.recheck_waiting_text))
+            .setContentTitle(text(R.string.recheck_waiting_title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -326,27 +324,6 @@ class RingNotifications @Inject constructor(
             builder.setWhen(askAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
         }
         return builder.build()
-    }
-
-    /**
-     * 여러 번 묻기의 W3 기다림 알림(결정 146 3절). 묻는 때가 무작위라 시각과 줄어드는 시계를 달지 않아요.
-     * 제목 '곧 재수면 여부를 재확인할게요', 본문 '남은 재확인 2번. 완전히 일어나셨으면 재확인을 해제해주세요'.
-     * 본문과 동작 버튼 '재확인 해제' 모두 W4를 열어요(TSK-266). 해제하면 남은 재확인이 모두 끝나요.
-     */
-    private fun multiRecheckWaiting(notice: RecheckNotice): Notification {
-        val open = releasePendingIntent()
-        return NotificationCompat.Builder(context, CHANNEL_WAITING)
-            .setSmallIcon(R.drawable.ic_alarm_clock)
-            .setContentTitle(text(R.string.recheck_multi_waiting_title))
-            .setContentText(context.getString(R.string.recheck_multi_waiting_text, notice.left))
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setContentIntent(open)
-            .addReleaseAction()
-            .build()
     }
 
     /** 12시간제 시각. 예: 오전 6:43. */
@@ -364,7 +341,7 @@ class RingNotifications @Inject constructor(
     fun showRinging(
         phase: RingPhase?,
         phaseEndsAt: Long? = null,
-        notice: RecheckNotice? = null,
+        hasMission: Boolean = true,
         snoozed: Boolean = false,
     ) {
         if (!manager.areNotificationsEnabled()) {
@@ -374,7 +351,7 @@ class RingNotifications @Inject constructor(
         // 깨우기 알림은 울림(D0)이나 W2 동안만 남기고, 미션을 시작하거나 쉬면 지워요.
         if (phase != RingPhase.Ringing && phase?.isAsking != true) manager.cancel(ALERT_NOTIFICATION_ID)
         if (isWaiting(phase)) {
-            manager.notify(WAITING_NOTIFICATION_ID, ringing(phase, phaseEndsAt, notice, snoozed))
+            manager.notify(WAITING_NOTIFICATION_ID, ringing(phase, phaseEndsAt, hasMission, snoozed))
         } else {
             manager.cancel(WAITING_NOTIFICATION_ID)
             manager.notify(RING_NOTIFICATION_ID, ringing(phase))
@@ -528,7 +505,7 @@ class RingNotifications @Inject constructor(
         null, RingPhase.Ringing -> R.string.ring_text_ringing
         RingPhase.InMission -> R.string.ring_text_mission
         RingPhase.Resting -> R.string.ring_text_resting
-        RingPhase.AwaitingWakeCheck -> R.string.ring_text_recheck_waiting
+        RingPhase.AwaitingWakeCheck -> R.string.ring_text_waiting_unknown
         RingPhase.WakeCheckAsking -> R.string.ring_text_wake_check
         RingPhase.AwaitingRecheck -> R.string.ring_text_recheck_waiting
         RingPhase.RecheckAsking -> R.string.ring_text_recheck
@@ -574,7 +551,6 @@ class RingNotifications @Inject constructor(
         private const val REQUEST_ESCAPE_DISMISSED = 51
         private const val REQUEST_MISSED_OPEN = 52
         private const val REQUEST_RELEASE_OPEN = 53
-        private const val MINUTE_MILLIS = 60_000L
 
         /** 놓친 알람과 강제 종료 알림 묶음 이름. 울림 알림과 따로 보이게 해요(TSK-222). */
         private const val GROUP_MISSED = "missed"

@@ -21,10 +21,10 @@
     <string name="ring_wake_check_awake">일어났어요</string>
     <string name="ring_wake_check_done">확인했어요</string>
     <!-- W2를 마친 뒤 한 줄. %1$d는 다시 물어보기 간격(분) -->
-    <string name="ring_wake_check_next">%1$d분 뒤 재수면 여부를 재확인할게요</string>
+    <string name="ring_wake_check_next">%1$d분 뒤 다시 잠들었는지 확인할게요</string>
 
-    <!-- W3 정말 깼어요(결정 145) -->
-    <string name="ring_recheck_title">아직 깨어 계시죠?</string>
+    <!-- W3 정말 깼어요(결정 145). 제목은 W2와 같아요(문구 최종안 11-29) -->
+    <string name="ring_recheck_title">일어나셨죠?</string>
 
     <!-- W2, W3 길게 누르기(결정 145 9-1) -->
     <string name="ring_hold_guide">버튼을 10초간 눌러주세요</string>
@@ -39,7 +39,7 @@
     <!-- 실험실 여러 번 묻기(결정 146 3절): W3 제목 위, 끝 화면 -->
     <string name="ring_multi_count">%1$d번 중 %2$d번째</string>
     <string name="ring_multi_last">마지막이에요</string>
-    <string name="ring_multi_next">잠시 뒤 재수면 여부를 재확인할게요</string>
+    <string name="ring_multi_next">잠시 뒤 다시 잠들었는지 확인할게요</string>
     <string name="ring_multi_all_done">오늘 재확인을 다 마쳤어요</string>
     <!-- 실험실 버튼 속이기 미리 해보기(T3-3) -->
     <string name="ring_preview_top">미리 해보기, 소리는 나지 않아요</string>

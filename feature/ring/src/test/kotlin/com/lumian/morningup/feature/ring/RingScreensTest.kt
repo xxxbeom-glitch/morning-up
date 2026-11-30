@@ -156,7 +156,7 @@ class RingScreensTest {
     @Test
     fun recheck_showsTitle_andHidesClockWhenOpenedEarly() {
         wakeCheck(recheck = true, remaining = null)
-        compose.onNodeWithText("아직 깨어 계시죠?").assertExists()
+        compose.onNodeWithText("일어나셨죠?").assertExists()
         compose.onNodeWithText("시간 안에 누르지 않으면 알람이 다시 울려요").assertDoesNotExist()
     }
 
@@ -174,7 +174,7 @@ class RingScreensTest {
             }
         }
         compose.onNodeWithText("확인했어요").assertExists()
-        compose.onNodeWithText("3분 뒤 재수면 여부를 재확인할게요").assertExists()
+        compose.onNodeWithText("3분 뒤 다시 잠들었는지 확인할게요").assertExists()
     }
 
     @Test

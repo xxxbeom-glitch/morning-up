@@ -86,7 +86,7 @@ class AndroidRingEffectRunner @Inject constructor(
                         "n=${effect.number}/${effect.total} at=${clock(effect.askAt)}",
                     )
                 }
-                notifications.showRinging(session?.phase, effect.askAt, session?.recheckNotice())
+                notifications.showRinging(session?.phase, effect.askAt, session.hasMission)
             }
             is RingEffect.WakeResultRecorded -> {
                 val detail = "result=${effect.result.name} rounds=${effect.rounds}"

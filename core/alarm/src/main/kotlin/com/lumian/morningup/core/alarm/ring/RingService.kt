@@ -239,7 +239,7 @@ class RingService : LifecycleService() {
                 notifications.showRinging(
                     phase,
                     session?.phaseEndsAt,
-                    session?.recheckNotice(),
+                    session.hasMission,
                     session?.snoozed == true,
                 )
                 stopSelf(startId)

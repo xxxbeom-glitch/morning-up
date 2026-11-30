@@ -26,7 +26,7 @@
     <string name="edit_ring_again_until_off">%1$d분, 무제한</string>
     <string name="edit_wake_check">다시 잠들기 방지</string>
     <!-- S4 다시 잠들기 방지 시트(결정 180, 시안 TSK-226) -->
-    <string name="edit_wake_check_sheet_desc">알람 해제 후 재수면 여부를 재확인해요</string>
+    <string name="edit_wake_check_sheet_desc">알람 해제 후 다시 잠들었는지 확인해요</string>
     <string name="edit_wake_check_ask">간격</string>
     <string name="edit_recheck">횟수</string>
     <string name="edit_minutes_after">%1$d분 후</string>

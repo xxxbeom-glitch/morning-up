@@ -14,40 +14,44 @@
     <string name="channel_missed_description">해제하지 못하고 지나간 알람을 알려요</string>
 
     <!-- 울리는 중 알림 -->
-    <string name="ring_title">예정된 시간이 됐어요</string>
-    <string name="resting_title">알람이 잠시 멈췄어요</string>
+    <string name="ring_title">알람이 시작됐어요</string>
+    <string name="resting_title">잠시 뒤 다시 알람이 울려요</string>
     <string name="waiting_title">예정된 알람을 해제했어요</string>
     <string name="channel_status">알람 울리는 중</string>
     <string name="channel_status_description">알람이 울리는 동안 알림 패널에 조용히 보여줘요</string>
-    <string name="channel_waiting">재확인 기다림</string>
-    <string name="channel_waiting_description">다시 울리기 전이나 재수면 여부를 재확인하기 전에 조용히 보여줘요</string>
+    <string name="channel_waiting">알람 기다림</string>
+    <string name="channel_waiting_description">알람이 다시 울리기 전이나 다시 잠들었는지 확인하기 전에 조용히 보여줘요</string>
     <string name="ring_text_ringing">눌러서 알람을 해제하세요</string>
-    <string name="ring_text_mission">미션을 하고 있어요</string>
-    <string name="ring_text_resting">잠시 뒤 다시 울려요</string>
-    <!-- 쉬는 중 알림(결정 70). %1$s는 다시 울리는 시각(예: 8:30)이에요. 누르면 울림 화면이 열려요. -->
-    <string name="ring_text_resting_at">%1$s에 다시 울려요. 눌러서 지금 해제할 수 있어요</string>
+    <string name="ring_text_mission">기상 미션을 진행 중이에요</string>
+    <string name="ring_text_resting">눌러서 지금 미션을 할 수 있어요</string>
+    <!-- 쉬는 중 알림 N10(문구 최종안 11-29). %1$s는 다시 울리는 시각(예: 오전 8:30). 누르면 울림 화면이 열려요. -->
+    <string name="resting_title_at">%1$s에 다시 알람이 울려요</string>
+    <!-- 미션 없는 알람의 쉬는 중, 미루기 본문 -->
+    <string name="ring_text_resting_no_mission">눌러서 지금 해제할 수 있어요</string>
     <!-- 쉬기 시작할 때 토스트. %1$d는 분, %2$d는 다음 울림 번째 -->
     <string name="rest_toast_numbered">%1$d분 뒤 %2$d번째 알람이 울려요</string>
     <string name="rest_toast">%1$d분 뒤 알람이 다시 울려요</string>
     <!-- 미루는 동안 알림(결정 195, 문구표 3-6절 69, 70). %1$s는 다시 울리는 시각(예: 오전 6:35)이에요. -->
     <string name="snoozed_title">알람을 미뤘어요</string>
     <string name="snoozed_text">%1$s에 다시 울려요. 눌러서 지금 미션을 할 수 있어요</string>
-    <string name="ring_text_waiting">%1$d분 뒤 재수면 여부를 재확인할게요</string>
+    <string name="snoozed_text_no_mission">%1$s에 다시 울려요. 눌러서 지금 해제할 수 있어요</string>
+    <!-- N5 버튼(결정 219). 미션 없는 알람은 '알람 해제' -->
+    <string name="snoozed_action_mission">지금 미션 하기</string>
+    <string name="snoozed_action_dismiss">알람 해제</string>
+    <!-- W1 해제 뒤 기다림 본문. %1$s는 묻는 시각(예: 오전 6:43) -->
+    <string name="ring_text_waiting">%1$s에 다시 잠들었는지 확인할게요</string>
+    <string name="ring_text_waiting_unknown">잠시 뒤 다시 잠들었는지 확인할게요</string>
     <!-- W2 깨어 있나요: 울림과 같은 전체 화면 알림으로 띄워요 -->
     <string name="wake_check_title">일어나셨죠?</string>
-    <string name="ring_text_wake_check">일어나셨죠? 버튼을 10초간 눌러주세요</string>
-    <!-- W3 정말 깼어요(결정 145) -->
-    <string name="recheck_title">아직 깨어 계시죠?</string>
-    <string name="ring_text_recheck">버튼을 10초간 눌러주세요</string>
-    <string name="ring_text_recheck_waiting">잠시 뒤 재수면 여부를 재확인할게요</string>
-    <!-- W3 기다림 알림. %1$s는 묻는 시각(예: 오전 6:43) -->
-    <string name="recheck_waiting_title">%1$s에 재수면 여부를 재확인할게요</string>
-    <string name="recheck_waiting_text">완전히 일어나셨으면 재확인을 해제해주세요</string>
+    <string name="ring_text_wake_check">정말 일어나셨다면 버튼을 10초간 눌러 주세요</string>
+    <!-- W3 정말 깼어요(결정 145). 제목은 W2와 같아요(문구 최종안 11-29) -->
+    <string name="recheck_title">일어나셨죠?</string>
+    <string name="ring_text_recheck">정말 일어나셨다면 버튼을 10초간 눌러 주세요</string>
+    <string name="ring_text_recheck_waiting">잠시 뒤 다시 잠들었는지 한 번 더 확인할게요. 완전히 일어나셨으면 \'재확인 해제\'를 눌러 주세요</string>
+    <!-- W2-1 재확인 기다림 알림. %1$s는 묻는 시각(예: 오전 6:43) -->
+    <string name="recheck_waiting_title">아직 깨어 계시죠?</string>
+    <string name="recheck_waiting_text">%1$s에 다시 잠들었는지 한 번 더 확인할게요. 완전히 일어나셨으면 \'재확인 해제\'를 눌러 주세요</string>
     <string name="recheck_release_action">재확인 해제</string>
-    <!-- 실험실 여러 번 묻기(결정 146): 무작위라 시각을 적지 않아요 -->
-    <string name="recheck_multi_waiting_title">곧 재수면 여부를 재확인할게요</string>
-    <string name="recheck_multi_waiting_text">남은 재확인 %1$d번. 완전히 일어나셨으면 재확인을 해제해주세요</string>
-    <string name="recheck_multi_left">남은 재확인 %1$d번</string>
     <string name="clock_am">오전 %1$s</string>
     <string name="clock_pm">오후 %1$s</string>
 
@@ -72,26 +76,28 @@
     <!-- 월 화 수 목 금 반복 -->
     <string name="next_alarm_repeat">%1$s 반복</string>
     <string name="next_alarm_once">한 번 울려요</string>
-    <!-- 목요일은 쉬어요. 금요일 오전 6:30에 울려요 -->
-    <string name="next_alarm_rested">%1$s은 쉬어요. %2$s에 울려요</string>
+    <!-- 목요일은 쉬어요 -->
+    <string name="next_alarm_rested">%1$s은 쉬어요</string>
     <!-- 배터리 전날 밤 알림(결정 113, 119). 채널 이름과 설명은 추천안 -->
     <string name="channel_reminder">알람 점검</string>
     <string name="channel_reminder_description">내일 알람이 제때 울리지 못할 수 있을 때 알려요</string>
     <string name="battery_reminder_title">내일 알람이 울리지 않을 수 있어요</string>
-    <string name="battery_reminder_text">배터리 사용 제한이 켜져 있어요. 눌러서 풀어 주세요.</string>
+    <!-- N6 권한 경고(결정 205, 219) -->
+    <string name="battery_exempt_title">배터리 사용 제한이 켜져 있어요</string>
+    <string name="battery_reminder_text">배터리 사용을 \'제한 없음\'으로 바꿔 주세요</string>
+    <string name="battery_open_settings">설정 열기</string>
     <!-- 밤 9시 내일 알람 점검 (TSK-177 답 5, 시안 N1) -->
     <string name="tomorrow_title_silent">내일 알람이 소리 없이 울릴 수 있어요</string>
-    <string name="tomorrow_text_restricted">배터리 사용이 \'제한\'으로 되어 있어요</string>
+    <string name="tomorrow_text_restricted">배터리 사용이 \'제한\'이에요. \'제한 없음\'으로 바꿔 주세요</string>
     <string name="tomorrow_text_silenced">방해 금지 모드가 알람을 막고 있어요</string>
     <string name="tomorrow_text_low_battery">배터리가 %1$d%% 남았어요. 자기 전에 충전해 주세요</string>
     <string name="tomorrow_more">%1$s. 그 밖에 %2$d개 더</string>
-    <!-- 미션 비상구 알림(결정 149~151, TSK-182). 버튼 글 '미션 포기'는 가칭이라 escape_action 하나에만 둬요 -->
+    <!-- 미션 비상구 알림 N8(결정 149~151, 208, 213, 문구 최종안 11-29) -->
     <string name="channel_escape">미션을 못 할 때</string>
     <string name="channel_escape_description">울림 미션을 할 수 없을 때 문장을 따라 써서 알람을 해제하는 알림이에요</string>
-    <string name="escape_title">미션을 못 하겠으면</string>
-    <string name="escape_text">여기를 누르고 문장을 따라 쓰면 미션 없이 알람이 해제돼요</string>
-    <string name="escape_wrong">조금 달라요. 한 번 더 따라 써 주세요.</string>
-    <string name="escape_action">미션 포기</string>
+    <string name="escape_title">미션을 포기하시겠어요?</string>
+    <string name="escape_text">오늘은 더 자야 한다면 문장을 따라 쓰고 알람을 해제할 수 있어요</string>
+    <string name="escape_action">미션 포기하기</string>
     <string name="escape_hint">띄어쓰기와 마침표까지 똑같이 써 주세요</string>
     <string name="escape_done">알람을 해제했어요</string>
     <!-- 따라 쓸 예문 20개. 띄어쓰기 포함 40~60자, 해요체. 손님이 보는 글이라 가운뎃점과 긴 줄표를 쓰지 않아요 -->

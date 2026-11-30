@@ -90,6 +90,7 @@ class BatteryReminder @Inject constructor(
         val first = issues.first()
         val titleId = when (first) {
             TomorrowIssue.AlarmsSilenced -> R.string.tomorrow_title_silent
+            TomorrowIssue.BatteryExempt -> R.string.battery_exempt_title
             else -> R.string.battery_reminder_title
         }
         val title = context.getString(titleId)
@@ -101,15 +102,19 @@ class BatteryReminder @Inject constructor(
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply { description = context.getString(R.string.channel_reminder_description) }
         manager.createNotificationChannel(channel)
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val batterySheet = first == TomorrowIssue.BatteryExempt
+        val open = openIntent(batterySheet)
+        val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_alarm_clock)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(openIntent(batterySheet = first == TomorrowIssue.BatteryExempt))
+            .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .build()
+        // N6 배터리 경고에는 '설정 열기' 버튼(결정 219). 본문을 누를 때와 같은 배터리 안내 시트를 열어요.
+        if (batterySheet && open != null) builder.addAction(0, context.getString(R.string.battery_open_settings), open)
+        val notification = builder.build()
         if (manager.areNotificationsEnabled()) manager.notify(NOTIFICATION_ID, notification)
     }
 

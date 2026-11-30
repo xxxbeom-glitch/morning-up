@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import java.time.LocalTime
 import org.junit.Test
 
-/** W2 대기 띠 '재수면 여부를 n분 후 재확인할게요'의 n(TSK-285). */
+/** W2 대기 띠 'n분 뒤 다시 잠들었는지 확인할게요'의 n(TSK-285). */
 class WakeCheckMinutesTest {
     @Test
     fun roundsUp() {

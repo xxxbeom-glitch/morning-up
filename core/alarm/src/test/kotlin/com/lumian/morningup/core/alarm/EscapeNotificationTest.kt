@@ -61,12 +61,12 @@ class EscapeNotificationTest {
         val posted = active().single()
         assertThat(posted.channelId).isEqualTo(RingNotifications.CHANNEL_ESCAPE)
         assertThat(posted.group).isNull()
-        // 결정 171: 바로 답장 칸 없이, 누르면 M5 미션 포기 화면이 열려요.
-        assertThat(posted.actions).isNull()
+        // 결정 171: 바로 답장 칸 없이, 누르면 M5 미션 포기 화면이 열려요. 버튼 '미션 포기하기'도 같은 화면(N8 최종안).
+        assertThat(posted.actions.single().title.toString()).isEqualTo("미션 포기하기")
         assertThat(posted.extras.getCharSequence(NotificationCompat.EXTRA_TITLE).toString())
-            .isEqualTo("미션을 못 하겠으면")
+            .isEqualTo("미션을 포기하시겠어요?")
         assertThat(posted.extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString())
-            .isEqualTo("여기를 누르고 문장을 따라 쓰면 미션 없이 알람이 해제돼요")
+            .isEqualTo("오늘은 더 자야 한다면 문장을 따라 쓰고 알람을 해제할 수 있어요")
         val opened = shadowOf(posted.contentIntent).savedIntent
         assertThat(opened.getBooleanExtra(RingNotifications.EXTRA_OPEN_ESCAPE, false)).isTrue()
     }
