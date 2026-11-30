@@ -1977,3 +1977,4 @@
 {"at": "2026-11-30 10:32:30", "by": "Leader", "id": "TSK-403", "action": "comment", "changes": {"comments": [null, ["사용자 지시 11-30: 키패드는 4x4, 5x4, 6x4 3가지로 줄임. 4x4가 가장 낮은 단계. 단계 배정 Leader 안: 1~2단계 4x4, 3~4단계 5x4, 5~7단계 6x4"]]}}
 {"at": "2026-11-30 10:33:01", "by": "Leader", "id": "TSK-403", "action": "comment", "changes": {"comments": [null, ["사용자 결정 11-30: Drop Words 7단계를 5단계로 줄임(1 2글자, 2 3글자, 3 받침 많은 낱말, 4 사자성어, 5 전문 용어). 키패드 1단계 4x4, 2~3단계 5x4, 4~5단계 6x4. 겹받침, 긴 전문 용어 단계는 뺌"]]}}
 {"at": "2026-11-30 10:33:20", "by": "Leader", "id": "TSK-394", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-11-30 10:33:35", "by": "[디자인 74]", "id": "TSK-403", "action": "comment", "changes": {"comments": [null, ["사용자 지시로 키패드 3가지(4x4 1~2단계, 5x4 3~4단계, 6x4 5~7단계)로 바꿈. 6x5, 7x5, 8x5 장 지움, 4x4 새로 그림, mission-levels.md 표 고침"]]}}
