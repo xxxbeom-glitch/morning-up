@@ -1991,3 +1991,4 @@
 {"at": "2026-11-30 10:46:26", "by": "Leader", "id": "TSK-405", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-11-30 10:49:20", "by": "[디자인 75]", "id": "TSK-406", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-30"]}}
 {"at": "2026-11-30 10:50:10", "by": "[디자인 75]", "id": "TSK-406", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["새 부품 Hold Bar 1598:20205(Idle, Holding 60% 좌→우 채움, 208x60 알약, D0 Button Large와 같은 모양)로 W2 네 장(1455:34367, 266:8402, 1455:34383, 1578:19936)의 원형 Hold Button 교체. 원형 링 빠짐, 글 묶음 가운데 유지. 깼어요 누름 두 장은 버튼이 안 보여 그대로. W4는 아직 원형 링 방식"]]}}
+{"at": "2026-11-30 11:00:05", "by": "Leader", "id": "TSK-406", "action": "approve", "changes": {"status": ["review", "done"]}}
