@@ -184,7 +184,6 @@ private fun ColumnScope.PlayContent(play: MissionPlay, nowMillis: Long, remainin
             nowMillis = nowMillis,
             onKey = actions.onDropKey,
             onDelete = actions.onDropDelete,
-            onSubmit = actions.onDropSubmit,
         )
         is MissionPlay.Shake -> ShakeShakeContent(play = play, remainingMillis = remaining)
     }
@@ -222,10 +221,9 @@ private fun ColumnScope.CenterMessage(text: String, check: Boolean = false) {
 
 @Composable
 private fun statusOf(play: MissionPlay): String? = when (play) {
-    // 결정 92: '연속'을 빼고 세 미션 모두 '정답 2 / 3'.
-    is MissionPlay.Math -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
+    // 결정 92: '정답 2 / 3'. M1 Drop Words와 M3 Quick Math는 숨기고 막대만 둬요(TSK-393, mission-levels 5절).
     is MissionPlay.Quiz -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
-    is MissionPlay.Drop -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
+    is MissionPlay.Math, is MissionPlay.Drop -> null
     is MissionPlay.Shake -> null
 }
 

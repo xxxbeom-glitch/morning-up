@@ -56,18 +56,18 @@ class MissionHostScreenTest {
         val pressed = mutableListOf<MathKey>()
         show(stateOf(r), MissionActions(onMathKey = { pressed += it }))
         compose.onNodeWithText(game.problem.text).assertExists()
-        // 결정 89, 92: 가운데 '정답 0 / 3', 위 타임라인 바. '틀리면 새 문제로' 문구는 없어요.
-        compose.onNodeWithText("정답 0 / 3").assertExists()
+        // TSK-393: '정답 n / n'은 숨기고 위 타임라인 바만. '틀리면 새 문제로' 문구는 없어요.
+        compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
         compose.onNodeWithText("틀리면", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${MATH_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0].toString())
         compose.onNodeWithTag("${MATH_KEY_TAG}0").performClick()
-        // 결정 90: 마지막 줄 '.', 숫자, 지우기. 확인은 입력 칸 안 엔터.
+        // 결정 90: 마지막 줄 '.', 숫자, 지우기. 엔터 버튼은 없어요(TSK-393, 저절로 확인).
         compose.onNodeWithTag("${MATH_KEY_TAG}9").performClick()
         compose.onNodeWithTag("${MATH_KEY_TAG}11").performClick()
-        compose.onNodeWithTag(MATH_INPUT_TAG + ENTER_SUFFIX).performClick()
+        compose.onNodeWithTag(MATH_INPUT_TAG + "Enter").assertDoesNotExist()
         assertThat(pressed)
-            .containsExactly(MathKey.Digit(game.keypad[0]), MathKey.Dot, MathKey.Delete, MathKey.Confirm)
+            .containsExactly(MathKey.Digit(game.keypad[0]), MathKey.Dot, MathKey.Delete)
             .inOrder()
     }
 
@@ -124,16 +124,14 @@ class MissionHostScreenTest {
     }
 
     @Test
-    fun dropWords_wrongInput_staysVisible_whileHolding_andEnterSubmits() {
+    fun dropWords_wrongInput_staysVisible_whileHolding_withoutEnter() {
         val r = runner(MissionSetting(MissionType.DropWords, level = 1, count = 5))
-        var submitted = 0
         val game = (r.play as MissionPlay.Drop).game
         val wrong = game.keypad.first { syllable -> game.words.none { it.text.startsWith(syllable) } }
         r.dropKey(wrong, t0)
-        show(stateOf(r), MissionActions(onDropSubmit = { submitted++ }))
+        show(stateOf(r))
         compose.onNode(hasText(wrong) and hasAnyAncestor(hasTestTag(DROP_INPUT_TAG))).assertExists()
-        compose.onNodeWithTag(DROP_INPUT_TAG + ENTER_SUFFIX).performClick()
-        assertThat(submitted).isEqualTo(1)
+        compose.onNodeWithTag(DROP_INPUT_TAG + "Enter").assertDoesNotExist()
     }
 
     @Test
@@ -144,7 +142,7 @@ class MissionHostScreenTest {
         var deleted = 0
         show(stateOf(r), MissionActions(onDropKey = { typed += it }, onDropDelete = { deleted++ }))
         compose.onNodeWithText(game.words.single().text).assertExists()
-        compose.onNodeWithText("정답 0 / 5").assertExists()
+        compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${DROP_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0])
         compose.onNodeWithTag("${DROP_KEY_TAG}18").performClick()
         compose.onNodeWithTag(DROP_DELETE_TAG).performClick()

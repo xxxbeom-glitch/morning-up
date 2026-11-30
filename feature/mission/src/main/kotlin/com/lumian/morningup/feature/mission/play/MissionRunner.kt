@@ -154,7 +154,12 @@ class MissionRunner(
         val current = play as MissionPlay.Math
         if (current.finished || current.holding) return Outcome.Ignored
         when (key) {
-            is MathKey.Digit -> play = current.copy(game = game.type(current.game, key.value))
+            is MathKey.Digit -> {
+                val typed = game.type(current.game, key.value)
+                play = current.copy(game = typed)
+                // 엔터 없이 정답 자릿수만큼 치면 저절로 확인해요(TSK-393).
+                if (game.readyToCheck(typed)) return mathKey(MathKey.Confirm, nowMillis)
+            }
             MathKey.Dot -> play = current.copy(game = game.dot(current.game))
             MathKey.Delete -> play = current.copy(game = game.delete(current.game))
             MathKey.Confirm -> {

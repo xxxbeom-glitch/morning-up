@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,7 +58,6 @@ import com.lumian.morningup.feature.mission.play.MissionPlay
 import kotlinx.coroutines.delay
 
 /** 피그마 M3 치수. */
-private val InputMaxWidth = 320.dp
 private val KeyHeight = 56.dp
 private val KeyRadius = 14.dp
 private val KeyGap = 10.dp
@@ -80,7 +78,7 @@ const val MATH_INPUT_TAG = "mathInput"
 internal fun ColumnScope.QuickMathContent(play: MissionPlay.Math, onKey: (MathKey) -> Unit) {
     val game = play.shown
     Spacer(Modifier.weight(1f))
-    Problem(game = game, feedback = play.feedback, wrong = play.holding, onEnter = { onKey(MathKey.Confirm) })
+    Problem(game = game, feedback = play.feedback, wrong = play.holding)
     Spacer(Modifier.weight(1f))
     Keypad(keypad = game.keypad, onKey = onKey)
     Spacer(Modifier.height(MorningDimens.space24))
@@ -91,7 +89,7 @@ internal fun ColumnScope.QuickMathContent(play: MissionPlay.Math, onKey: (MathKe
  * 폰이 짧게 떨린 뒤 약 1초 뒤 새 문제로 바뀌어요. 흔들기는 하지 않아요.
  */
 @Composable
-private fun Problem(game: QuickMathState, feedback: MissionFeedback?, wrong: Boolean, onEnter: () -> Unit) {
+private fun Problem(game: QuickMathState, feedback: MissionFeedback?, wrong: Boolean) {
     val view = LocalView.current
     var success by remember { mutableStateOf(false) }
     LaunchedEffect(feedback?.id) {
@@ -122,10 +120,8 @@ private fun Problem(game: QuickMathState, feedback: MissionFeedback?, wrong: Boo
         MissionInputField(
             value = game.input,
             wrong = wrong,
-            onEnter = onEnter,
             tag = MATH_INPUT_TAG,
             fill = fill,
-            modifier = Modifier.widthIn(max = InputMaxWidth),
         )
     }
 }

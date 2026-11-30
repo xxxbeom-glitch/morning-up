@@ -48,8 +48,8 @@ class RingMissionViewModelTest {
 
     private fun RingMissionViewModel.solveMath() {
         val game = (play() as MissionPlay.Math).game
+        // 엔터 없이 정답 자릿수만큼 치면 저절로 맞아요(TSK-393).
         game.problem.answer.toString().forEach { onMathKey(MathKey.Digit(it.digitToInt())) }
-        onMathKey(MathKey.Confirm)
     }
 
     private fun RingMissionViewModel.solveQuiz() {
@@ -175,9 +175,10 @@ class RingMissionViewModelTest {
         val link = FakeRingLink(session(math))
         val vm = viewModel(link)
         clock.millis += 20_000
-        vm.onMathKey(MathKey.Digit(1))
+        // 숫자는 정답 자릿수에 닿으면 저절로 확인돼서(TSK-393), 확인되지 않는 지우기로 조작해요.
+        vm.onMathKey(MathKey.Delete)
         assertThat(vm.uiState.value.timerEndsAt).isEqualTo(clock.millis + RingStateMachine.MISSION_MILLIS)
-        vm.onMathKey(MathKey.Digit(2))
+        vm.onMathKey(MathKey.Delete)
         vm.onMathKey(MathKey.Delete)
         assertThat(link.sent.count { it == RingEvent.MissionInteraction }).isEqualTo(1)
         advanceTimeBy(InteractionSignal.WINDOW_MILLIS + 1)

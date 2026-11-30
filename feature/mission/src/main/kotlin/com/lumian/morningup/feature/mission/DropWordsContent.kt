@@ -101,7 +101,6 @@ internal fun ColumnScope.DropWordsContent(
     nowMillis: Long,
     onKey: (String) -> Unit,
     onDelete: () -> Unit,
-    onSubmit: () -> Unit = {},
 ) {
     val game = play.game
     val view = LocalView.current
@@ -155,9 +154,9 @@ internal fun ColumnScope.DropWordsContent(
     MissionInputField(
         value = play.wrongInput ?: game.input,
         wrong = play.holding,
-        onEnter = onSubmit,
         tag = DROP_INPUT_TAG,
         placeholder = stringResource(R.string.mission_drop_placeholder),
+        modifier = Modifier.align(Alignment.CenterHorizontally),
     )
     Spacer(Modifier.height(MorningDimens.space16))
     SyllableKeys(

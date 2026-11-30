@@ -12,6 +12,25 @@ class QuickMathGameTest {
         answer.toString().fold(this) { s, ch -> game.type(s, ch.digitToInt()) }
 
     @Test
+    fun readyToCheck_whenAnswerTyped_orDigitsReachAnswerLength() {
+        val start = game.start()
+        val answer = start.problem.answer.toString()
+        assertThat(game.readyToCheck(start)).isFalse()
+        // 정답을 다 치면 바로 확인할 때예요.
+        assertThat(game.readyToCheck(start.typeAnswer())).isTrue()
+        // 정답과 다른 값도 자릿수만큼 치면 확인할 때예요(그때 오답).
+        val wrongDigit = (answer.last().digitToInt() + 1) % 10
+        val wrong = (answer.dropLast(1) + wrongDigit).fold(start) { s, ch -> game.type(s, ch.digitToInt()) }
+        assertThat(game.readyToCheck(wrong)).isTrue()
+        assertThat(game.submit(wrong).second).isEqualTo(SubmitResult.Wrong)
+        // 자릿수보다 적으면 아직 아니에요.
+        if (answer.length > 1) {
+            val partial = game.type(start, answer.first().digitToInt())
+            assertThat(game.readyToCheck(partial)).isFalse()
+        }
+    }
+
+    @Test
     fun start_hasEmptyInput_zeroStreak_andShuffledKeypadOfAllDigits() {
         val s = game.start()
         assertThat(s.correct).isEqualTo(0)

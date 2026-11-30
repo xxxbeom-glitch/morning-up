@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -130,11 +131,19 @@ fun MissionFrame(
     }
 }
 
-/** 피그마 Mission Top Bar(결정 89): 타임라인 바(높이 6, 모서리 3), 아래 20 띄워 상태 글 22 Bold 흰색 가운데. */
-private val TimelineHeight = 6.dp
-private val TimelineRadius = 3.dp
+/**
+ * 피그마 Mission Top Bar `1614:8222`(결정 89, TSK-393): 타임라인 바(높이 4, 모서리 끝까지 둥금), 아래 20 띄워
+ * 상태 글 `Mission/Label`(Bold 24, 줄 간격 32) 흰색 가운데.
+ */
+private val TimelineHeight = 4.dp
 private val HeaderGap = 20.dp
-private val HeaderStatusSize = 22.sp
+private val HeaderStatusSize = 24.sp
+private val HeaderStatusLine = 32.sp
+
+/** 10초 남으면 남은 부분이 빨강, 0.5초마다 불투명도 100%와 40%를 오가요(결정 254). */
+private const val WARN_FROM_SECONDS = 10
+private const val WARN_BLINK_MILLIS = 500
+private const val WARN_DIM_ALPHA = 0.4f
 
 /** 타임라인 바 이름표(테스트용). */
 const val MISSION_TIMELINE_TAG = "missionTimeline"
@@ -156,6 +165,7 @@ private fun MissionHeader(status: String?, remainingMillis: Long?, onClose: (() 
                 text = status,
                 style = MorningTheme.typography.headlineLarge.copy(
                     fontSize = HeaderStatusSize,
+                    lineHeight = HeaderStatusLine,
                     fontWeight = FontWeight.Bold,
                 ),
                 color = MissionColors.Text,
@@ -169,6 +179,8 @@ private fun MissionHeader(status: String?, remainingMillis: Long?, onClose: (() 
 /**
  * 남은 시간 막대(초 숫자 없음). 흰 18% 바탕에 흰 막대가 남은 만큼 남아요.
  * 조작해서 다시 차면 스프링으로 차오르고, 마지막 5초는 1초마다 약하게 진동해요(원형 타이머와 같은 규칙).
+ * 10초 남으면 남은 부분이 `status/error` 빨강으로 바뀌고 0.5초 간격으로 깜빡여요. 움직임 줄이기면 빨강만이에요
+ * (결정 254, 경고 글 없음).
  */
 @Composable
 fun MissionTimeline(
@@ -197,6 +209,24 @@ fun MissionTimeline(
     LaunchedEffect(secondsLeft) {
         if (secondsLeft in 1..TICK_FROM_SECONDS) view.perform(MorningHaptic.Tick)
     }
+    val warning = secondsLeft in 1..WARN_FROM_SECONDS
+    val fill = if (warning) MorningTheme.colors.statusError else MissionColors.TimerFill
+    val blink = rememberInfiniteTransition(label = "timelineWarn")
+    val blinkAlpha by blink.animateFloat(
+        initialValue = 1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = WARN_BLINK_MILLIS * 2
+                1f at 0
+                1f at WARN_BLINK_MILLIS - 1
+                WARN_DIM_ALPHA at WARN_BLINK_MILLIS
+                WARN_DIM_ALPHA at WARN_BLINK_MILLIS * 2 - 1
+            },
+        ),
+        label = "warnAlpha",
+    )
+    val fillAlpha = if (warning && !reduceMotion) blinkAlpha else 1f
     val description = stringResource(R.string.mission_timer_description, secondsLeft)
     Canvas(
         modifier = modifier
@@ -204,11 +234,16 @@ fun MissionTimeline(
             .testTag(MISSION_TIMELINE_TAG)
             .semantics { contentDescription = description },
     ) {
-        val radius = CornerRadius(TimelineRadius.toPx())
+        val radius = CornerRadius(size.height / 2)
         drawRoundRect(color = MissionColors.TimerTrack, cornerRadius = radius)
         val width = size.width * fraction.value
         if (width > 0f) {
-            drawRoundRect(color = MissionColors.TimerFill, size = Size(width, size.height), cornerRadius = radius)
+            drawRoundRect(
+                color = fill,
+                size = Size(width, size.height),
+                cornerRadius = radius,
+                alpha = fillAlpha,
+            )
         }
     }
 }

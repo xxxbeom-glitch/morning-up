@@ -30,7 +30,7 @@ sealed interface MathKey {
 
     data object Delete : MathKey
 
-    /** 입력 칸 안 엔터 버튼. 키패드에는 없어요(결정 90). */
+    /** 확인. 화면에는 버튼이 없고 정답 자릿수만큼 치면 저절로 확인해요(TSK-393). 키패드에는 없어요(결정 90). */
     data object Confirm : MathKey
 }
 
@@ -82,6 +82,17 @@ class QuickMathGame(level: Int, target: Int, private val random: Random) {
 
     fun delete(state: QuickMathState): QuickMathState =
         if (state.finished) state else state.copy(input = state.input.dropLast(1))
+
+    /**
+     * 엔터 없이 저절로 확인할 때인지(11-30 사용자 결정, mission-levels 5절). 친 값이 정답과 같으면 바로, 아니면
+     * 숫자(소수점 빼고)를 정답 자릿수만큼 쳤을 때예요.
+     */
+    fun readyToCheck(state: QuickMathState): Boolean {
+        if (state.finished || state.input.isEmpty()) return false
+        val typed = state.input.toBigDecimalOrNull()
+        if (typed != null && typed.compareTo(state.problem.answer.toBigDecimal()) == 0) return true
+        return state.input.count { it != DOT } >= state.problem.answer.toString().length
+    }
 
     fun submit(state: QuickMathState): Pair<QuickMathState, SubmitResult> {
         val typed = state.input.toBigDecimalOrNull()
