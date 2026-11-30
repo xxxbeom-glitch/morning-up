@@ -1963,3 +1963,4 @@
 {"at": "2026-11-30 10:18:45", "by": "[디자인 74]", "id": "TSK-393", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["M1, M1-1, M3, M3-1 막대 4px, 입력칸 200x56 글자 22 엔터 끔, M1 정답 개수 숨김과 배경 없는 가로 흐름 칸. M4는 원형 대신 횟수 세는 장, 처음 안내 장면 3장은 결정 필요 1583:38342에 둠. design-system.md에 기록"]]}}
 {"at": "2026-11-30 10:19:33", "by": "[마케팅 2]", "id": "TSK-396", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["레퍼런스 아티팩트(AhzRdhCQkUubrLmffGSM2K), 피그마 v2 데스크톱 1580:128, 모바일 1583:161 새로 그림(v1 유지), Impeccable 검수로 다운로드 판 대비 고침, landing-plan.md v2로 고침(섹션 8개, FAQ 10개, SEO와 AEO, irna-plz.cc)"]]}}
 {"at": "2026-11-30 10:20:08", "by": "Leader", "id": "TSK-393", "action": "comment", "changes": {"comments": [null, ["11-30 사용자: 네 가지 추천안으로(엔터 없이 자동 넘김, M2 포함 막대 4px 원본 반영, M3 정답 개수 지움, M4 안내 3장 확정)."]]}}
+{"at": "2026-11-30 10:20:28", "by": "Leader", "id": "TSK-399", "action": "approve", "changes": {"status": ["review", "done"]}}
