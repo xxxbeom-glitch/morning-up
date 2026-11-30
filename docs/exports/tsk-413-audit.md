@@ -1,5 +1,48 @@
 # TSK-413 11-30 바꾼 화면과 부품 점검 (11-30, [디자인 76])
 
+## 6차 결과 ([디자인 78], 사용자 결정 '1안: 투명도까지 담은 색 변수')
+
+색 변수에 묶여 있고 칠 투명도가 100%가 아닌 곳을 파일 전체에서 셌어요. 435곳이었고, 모두 투명도를 담은 새 의미 변수에 묶었어요. 그밖에 5차 사고 뒤 100%로 남아 있던 남은 시간 막대 21곳을 18%로 복구했어요. 합계 456곳(화면 271, 랜딩 44, 보관 121, 디자인 시스템 20)이에요. 11-28 오늘 모음, SNS, 표지, 조사 페이지는 0곳이었어요.
+
+**원인 정리:** 피그마는 COLOR 변수의 알파를 칠 투명도 칸으로 옮겨 써요. 5차에서 의미 색을 불투명한 원시값 별칭으로 바꾸자 칠 투명도가 1로 따라 바뀐 것이 사고의 원인이었어요. 이제 투명도가 변수 안에 있어서 같은 사고가 다시 나지 않아요.
+
+### 값별 표 (옛 변수 + 투명도 → 새 의미 변수 → 원시값)
+
+| 옛 묶음 | 새 의미 변수 | 원시값 (라이트 / 다크) | 곳 수 (화면 / 랜딩 / 보관 / 디자인 시스템) |
+|---|---|---|---|
+| fixed/white 10%, 미션 키 | `mission/key-bg` | FFFFFF-a10 | 147 / 38 / 76 / 1 |
+| fixed/white 10%, 입력칸 | `mission/input-bg` | FFFFFF-a10 | 9 / 2 / 4 / 1 |
+| fixed/white 6%, 지우기 키 | `mission/key-delete-bg` | FFFFFF-a6 | 9 / 2 / 4 / 1 |
+| fixed/white 18%, 키 누름 | `mission/key-pressed-bg` | FFFFFF-a18 | 0 / 0 / 0 / 1 |
+| fixed/white 14%, 지우기 누름 | `mission/key-delete-pressed-bg` | FFFFFF-a14 | 0 / 0 / 0 / 1 |
+| fixed/white 80%, 확인 누름 | `mission/key-confirm-pressed-bg` | FFFFFF-a80 | 0 / 0 / 0 / 1 |
+| fixed/white 18%, 남은 시간 막대 | `mission/timer-track` | FFFFFF-a18 | 원본 2곳 + 깨진 막대 복구 21곳(15 / 2 / 4 / 0) |
+| fixed/white 60%, M4 안내 글 | `mission/text-guide` | FFFFFF-a60 | 1 / 0 / 0 / 0 |
+| text/on-sky 14%, Ghost Pill | `button/ghost-bg` | FFFFFF-a14 / F2F5FA-a14 | 5 / 0 / 0 / 1 |
+| text/on-sky 24%, Ghost 누름 | `button/ghost-pressed-bg` | FFFFFF-a24 / F2F5FA-a24 | 0 / 0 / 0 / 1 |
+| Legacy text/primary 10%, D0 스누즈 | `button/snooze-bg` | 191B1E-a10 / FFFFFF-a10 | 1 / 0 / 0 / 0 |
+| text/on-sky 20%, D0 밤 스누즈 | `button/snooze-bg-night` | FFFFFF-a20 / F2F5FA-a20 | 1 / 0 / 0 / 0 |
+| background/scrim 55%, 딤 | `background/dim` | 14202E-a55 | 34 / 0 / 31 / 10 |
+| background/scrim 35%, 둘째 딤 | `background/dim-soft` | 14202E-a35 | 1 / 0 / 2 / 0 |
+| mission/ambient-* 55/38/35%, 빛 덩어리 | `mission/glow-teal`, `-sea`, `-moss`, `-cobalt`, `-water`, `-navy`, `-amber`, `-rust`, `-umber` | 0F4F4C-a55, 173F5C-a38, 1C3A2A-a35, 173A80-a55, 1A4C6E-a38, 202C5C-a35, 5C3414-a55, 6A3420-a38, 3A2A14-a35 | teal, sea, moss 각 10 / cobalt, water, navy 각 2 / amber, rust, umber 각 4 (모두 화면) |
+
+새 변수 47개: 원시값 24, 의미 23. 바탕 변수 scope는 FRAME_FILL, SHAPE_FILL, `mission/text-guide`만 TEXT_FILL. 변수마다 한국어 설명을 넣었어요. 이미 있던 `mission/text-faint`(FFFFFF-a30)는 원래 변수라 대상이 아니었어요. 옛 변수(fixed/white, text/on-sky, background/scrim, mission/ambient-*)는 다른 곳이 쓰고 있어 그대로 둬요.
+
+### 앱 코드와 맞춰 보기
+- `MissionColors.kt`: Fill 0.10, FillWeak 0.06, FillPressed 0.18, TimerTrack 0.18, TextGuide 0.6, GlowAlphas 0.55/0.38/0.35 모두 같아요.
+- 지우기 누름 14%, 확인 누름 80%, Ghost 14/24%, 딤 55/35%, 스누즈는 앱 코드에 없고 피그마에만 있어요. `MorningTokens.kt`에는 해당 값이 없어요. 앱 코드는 고치지 않았어요.
+
+### 비교 결과 (묶기 전 해시 → 묶은 뒤 해시)
+
+| 페이지 | 비교한 장 | 같음 | 다름 | 다른 장 설명 |
+|---|---|---|---|---|
+| 화면 (배율 1) | 159 | 144 | 15 | 모두 막대를 복구한 장. 13장은 막대만 옛 흰 100%로 되돌린 복제본이 전 해시와 정확히 같아요. M1 플레이, M5 맞음 2장은 지금 모습과 막대만 되돌린 복제본의 차이가 막대 칸(x 242~339, y 67~70) 390픽셀뿐이에요. 다만 되돌린 복제본이 전 해시와 정확히 맞지는 않았고 원인은 못 찾았어요 |
+| 디자인 시스템 (배율 1) | 97 | 95 | 2 | 둘 다 새 변수를 쓰지 않아요. items(137:755)는 같은 걸 두 번 내보내도 해시가 달라지는 장, Motion Slot T2-2(1515:15846)는 다른 방 수정으로 보여요 |
+| 랜딩 (배율 0.5) | 4 | 2 | 2 | 1470:3, 1474:75. 둘 다 막대를 하나씩 복구한 장이에요. 막대만 되돌린 복제본이 전 해시와 정확히 맞지는 않았어요 |
+| 보관 (배율 0.5) | 575 | 558 | 17 | 15장은 새 변수를 하나도 쓰지 않아요(H4 시트, 12시간제 홈 2장, PS-3 배터리 시트 6장, H2 권한 배너 2장, O1, O4 4장). 138:255는 다시 내보내니 전 해시와 같아져서 내보내기가 흔들리는 장이에요. 나머지 2장은 옛 M1 Drop Words(1455:35050, 1455:35093)로 막대를 복구한 장이고, 내보낼 때마다 해시가 달라지는 장이에요 |
+
+합계 835장 중 799장이 같아요. 다른 36장 중 새 변수 때문에 달라진 것은 막대를 복구한 장(화면 15, 랜딩 2, 보관 2)뿐이고, 나머지는 새 변수를 쓰지 않는 장이에요. 반투명 값이 바뀐 곳은 없어요.
+
 ## 5차 결과 ([디자인 77], 사용자 '추천으로 해', '추천대로 이어서 해')
 
 4차 추가의 추천을 모두 적용했어요. 그대로 두기로 한 것(자간 8가지, 키보드 흉내 값, 큰 숫자, 간격 2와 6, `sky/4`와 `sky/5`, 앱 코드가 쓰는 이름 5개)은 손대지 않았어요.
