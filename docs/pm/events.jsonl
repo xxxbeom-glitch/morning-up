@@ -1956,3 +1956,6 @@
 {"at": "2026-11-30 10:16:40", "by": "Leader", "id": "TSK-399", "action": "comment", "changes": {"comments": [null, ["Leader: A, B안 결정 필요 구역 1583:20241. 사용자 선택 기다림(추천 B)."]]}}
 {"at": "2026-11-30 10:17:23", "by": "Leader", "id": "TSK-399", "action": "comment", "changes": {"comments": [null, ["11-30 사용자: B안(새 줄) 확정. 확정 구역으로 옮기는 중."]]}}
 {"at": "2026-11-30 10:17:23", "by": "Leader", "id": "TSK-401", "action": "create", "changes": {"id": [null, "TSK-401"], "wbs": [null, "4.118"], "parent": [null, "TSK-004"], "title": [null, "알람 권한 체크하기에 수면 모드 앱 사용 제한 안내 줄 넣기(B안)"], "area": [null, "dev"], "owner": [null, "[개발 34]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "due": [null, "2026-11-30"], "deps": [[], ["TSK-399"]], "acceptance": [[], ["피그마 확정 T2의 B안 두 장대로", "켜짐 꺼짐 표시 없는 안내형 줄, 펼치면 2단계와 그림 자리", "설정 열기 버튼 없음"]]}}
+{"at": "2026-11-30 10:17:46", "by": "Leader", "id": "TSK-389", "action": "comment", "changes": {"comments": [null, ["11-30 사용자: 개발 보류. 디자인을 사용자가 확인한 뒤 요청할 때 시작."]]}}
+{"at": "2026-11-30 10:17:47", "by": "Leader", "id": "TSK-397", "action": "comment", "changes": {"comments": [null, ["11-30 사용자: 개발 보류. 디자인을 사용자가 확인한 뒤 요청할 때 시작."]]}}
+{"at": "2026-11-30 10:17:47", "by": "Leader", "id": "TSK-401", "action": "comment", "changes": {"comments": [null, ["11-30 사용자: 개발 보류. 디자인을 사용자가 확인한 뒤 요청할 때 시작."]]}}
