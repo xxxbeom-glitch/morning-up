@@ -3,28 +3,20 @@ package com.lumian.morningup.feature.mission
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,29 +34,26 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lumian.morningup.core.designsystem.component.MorningGhostPillButton
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.perform
-import com.lumian.morningup.core.designsystem.motion.pressScale
 import com.lumian.morningup.core.designsystem.theme.MissionColors
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -75,22 +64,10 @@ import kotlinx.coroutines.delay
 const val ESCAPE_INPUT_TAG = "escapeInput"
 const val ESCAPE_BACK_TAG = "escapeBack"
 
-private val TraceRadius = 20.dp
-private val TracePadding = 24.dp
-private val TraceMinHeight = 100.dp
-private val TraceSize = 24.sp
-private val TraceLineHeight = 34.sp
-private val RetryHeight = 40.dp
 private const val SHAKE_OFFSET = 6f
-private const val GHOST_ALPHA = 0.35f
-private const val LOW_SECONDS = 10
 private const val FRAME_MILLIS = 200L
-private const val MILLIS_PER_SECOND = 1_000L
 private const val SHAKE_MILLIS = 240
 private const val SHAKE_STEPS = 6
-
-/** 맞음 글자색(`status/success` #00C281). 미션 화면은 모드와 상관없이 어두워서 값으로 둬요. */
-private val SuccessText = Color(0xFF00C281)
 
 /**
  * M5를 열 때마다 바뀌는 열기 번호. 울림 화면(Activity)이 살아 있는 동안 뷰모델이 남아서, 한 울림에서 두 번째로 열면
@@ -124,10 +101,11 @@ fun RingEscapeRoute(viewModel: EscapeViewModel = hiltViewModel(key = rememberEsc
 }
 
 /**
- * M5 미션 포기, 따라 쓰기 모양(TSK-231 시안 `1165:17736`, 결정 171). 미션 화면처럼 늘 어두운 바탕이에요.
- * 위에 다른 미션 화면과 같은 남은 시간 바(마지막으로 친 때부터 1분, 칠 때마다 다시 차요), 안내 한 줄
- * (10초 아래면 빨강), 흐린 예문 위에 바로 겹쳐 쓰는 칸, 그 아래 '다시 미션 수행하기', 그리고 폰 키보드.
- * 확인 버튼은 없어요. 끝까지 맞게 쓰면 칸이 초록이 되고 아래 버튼이 사라져요. 뒤로 가기는 미션으로 돌아가기예요.
+ * M5 미션 포기, 따라 쓰기 모양(시안 `1165:17737`, 결정 171, 253, 255, 258). M1과 같은 청록 쉐이더 바탕이에요.
+ * 위에 다른 미션 화면과 같은 남은 시간 막대(마지막으로 친 때부터 1분, 칠 때마다 다시 차요, 10초부터 빨강 깜빡임),
+ * `space/48` 아래 흐린 예문 위에 바로 겹쳐 쓰는 글(칸 배경, 패딩 없음), `space/40` 아래 '다시 미션 수행하기'
+ * (Ghost Pill Button), 그리고 폰 키보드. 캡션과 빨간 경고 글은 없어요(TSK-405, 409).
+ * 확인 버튼은 없어요. 끝까지 맞게 쓰면 글이 초록이 되고 아래 버튼이 사라져요. 뒤로 가기는 미션으로 돌아가기예요.
  */
 @Composable
 fun EscapeScreen(
@@ -138,8 +116,6 @@ fun EscapeScreen(
     modifier: Modifier = Modifier,
 ) {
     val correct = state.result == EscapeResult.Correct
-    val seconds = ((remainingMillis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
-    val low = !correct && seconds <= LOW_SECONDS
     BackHandler(enabled = !correct) { onBack() }
     MissionFrame(backdrop = MissionColors.DropWords, status = null, remainingMillis = null, modifier = modifier) {
         Column(Modifier.fillMaxSize().imePadding()) {
@@ -149,36 +125,23 @@ fun EscapeScreen(
                 totalMillis = MissionEscape.IDLE_MILLIS,
                 modifier = Modifier.fillMaxWidth().padding(top = MorningDimens.space12),
             )
-            // 시간 바 아래 남은 자리의 세로 가운데에 안내, 칸, 버튼 묶음을 둬요(TSK-242). 키보드가 올라오면
-            // imePadding으로 남은 자리가 줄어 키보드 위에서 다시 가운데에 오고, 그래도 넘치면 스크롤돼요.
-            Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentAlignment = Alignment.Center,
+            // 막대 아래에서 위부터 예문과 버튼을 둬요(TSK-411). 키보드가 올라와 넘치면 스크롤돼요.
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = MorningDimens.space48, bottom = MorningDimens.space16),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = MorningDimens.space16),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = if (low) {
-                            stringResource(R.string.escape_screen_idle, seconds)
-                        } else {
-                            stringResource(R.string.escape_screen_guide)
-                        },
-                        style = MorningTheme.typography.captionMedium,
-                        color = if (low) MorningTheme.colors.statusError else MissionColors.TextStatus,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
+                TraceField(state = state, onType = onType)
+                if (!correct) {
+                    Spacer(Modifier.height(MorningDimens.space40))
+                    MorningGhostPillButton(
+                        text = stringResource(R.string.escape_screen_retry),
+                        onClick = onBack,
+                        modifier = Modifier.testTag(ESCAPE_BACK_TAG),
                     )
-                    Spacer(Modifier.height(MorningDimens.space16))
-                    TraceField(state = state, onType = onType)
-                    if (!correct) {
-                        Spacer(Modifier.height(MorningDimens.space16))
-                        RetryMissionButton(onBack)
-                    }
                 }
             }
         }
@@ -186,41 +149,14 @@ fun EscapeScreen(
 }
 
 /**
- * 칸 아래 가운데 '다시 미션 수행하기'. 옛 M5 '미션으로 돌아가기'와 같은 미션 화면 알약(흰 10% 칠, 흰 글자)이에요.
- * 누르면 하던 미션으로 돌아가요.
- */
-@Composable
-private fun RetryMissionButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val view = LocalView.current
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier
-            .height(RetryHeight)
-            .pressScale(interaction)
-            .background(MissionColors.Fill, CircleShape)
-            .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
-                view.perform(MorningHaptic.Press)
-                onBack()
-            }
-            .testTag(ESCAPE_BACK_TAG)
-            .padding(horizontal = MorningDimens.space16),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.escape_screen_retry),
-            style = MorningTheme.typography.captionStrong,
-            color = MissionColors.Text,
-        )
-    }
-}
-
-/**
  * 흐린 예문 위에 바로 겹쳐 쓰는 칸. 같은 글꼴, 크기, 줄 높이, 시작 자리의 세 겹을 겹쳐요(TSK-246).
  * 1. 맨 아래 흐린 예문([traceGhost]). 늘 예문 전체로 줄을 짜서, 조합 중 글자(예: 'ㅌ')의 폭이 달라도 뒤 글자가 밀리지 않아요.
- * 2. 가운데 보이는 쓴 글자([TraceOverlay]). 맞은 글자는 진하게, 틀린 글자는 빨강이에요(밑줄 없음, 칸 흔들림).
+ * 2. 가운데 보이는 쓴 글자([TraceOverlay]). 쓴 글자는 흰색, 조합 중 글자는 흰 밑줄, 틀린 글자는 빨강 밑줄이에요
+ *    (TSK-411, 글 흔들림). 다 맞으면 모두 초록(`status/success-text`)이에요.
  * 3. 맨 위 진짜 입력 칸. 글자는 모두 투명이라 키보드 조합 밑줄도 투명이 되어 안 보여요. 커서만 보여요.
  * 2와 3은 같은 글(쓴 글 + 투명한 남은 예문)이라 줄과 자리가 같아서 커서가 쓴 글자 끝에 정확히 붙어요.
- * 틀린 글자를 지우기 전에는 이어 쓰지 못해요. 예문이 길면 칸 안에서 줄을 바꿔요. 줄 바꿈 글자는 넣지 않아요.
+ * 틀린 글자를 지우기 전에는 이어 쓰지 못해요. 예문이 길면 저절로 줄을 바꿔요. 줄 바꿈 글자는 넣지 않아요.
+ * 글은 길이와 상관없이 `Headline/Large`(Bold 24, 줄 간격 32) 하나예요(결정 258).
  */
 @Composable
 private fun TraceField(state: EscapeUiState, onType: (String) -> Unit) {
@@ -231,33 +167,26 @@ private fun TraceField(state: EscapeUiState, onType: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val colors = TraceColors(
-        done = if (correct) SuccessText else MissionColors.Text,
-        ghost = MissionColors.Text.copy(alpha = GHOST_ALPHA),
+        done = if (correct) MorningTheme.colors.statusSuccessText else MissionColors.Text,
+        ghost = MissionColors.TextFaint,
         wrong = MorningTheme.colors.statusError,
     )
-    val shown = remember(state.sentence, wrongAt, colors) { TraceOverlay(state.sentence, wrongAt, colors) }
-    val input = remember(state.sentence) { TraceOverlay(state.sentence, wrongAt = null, colors = null) }
     val composing = if (correct) null else field.composition
+    val shown = remember(state.sentence, wrongAt, composing, colors) {
+        TraceOverlay(state.sentence, wrongAt, colors, composing)
+    }
+    val input = remember(state.sentence) { TraceOverlay(state.sentence, wrongAt = null, colors = null) }
     val ghost = remember(state.sentence, field.text.length, composing, colors.ghost) {
         traceGhost(state.sentence, field.text.length, composing, colors.ghost)
     }
-    val textStyle = MorningTheme.typography.headlineLarge.copy(
-        fontSize = TraceSize,
-        lineHeight = TraceLineHeight,
-        fontWeight = FontWeight.Bold,
-        color = colors.done,
-    )
+    val textStyle = MorningTheme.typography.headlineLarge.copy(color = colors.done)
     val description = stringResource(R.string.escape_screen_input)
+    // 세 겹은 모두 왼쪽 위에서 시작해야 줄 수가 달라도 같은 자리에 겹쳐요. 칸 배경과 패딩은 없어요(TSK-411).
     Box(
         Modifier
             .fillMaxWidth()
-            .offset(x = shake.value.dp)
-            .heightIn(min = TraceMinHeight)
-            .background(if (correct) MissionColors.Success else MissionColors.Fill, RoundedCornerShape(TraceRadius))
-            .padding(TracePadding),
-        contentAlignment = Alignment.CenterStart,
+            .offset(x = shake.value.dp),
     ) {
-        // 세 겹은 모두 왼쪽 위에서 시작해야 줄 수가 달라도 같은 자리에 겹쳐요. 묶음째로 칸 세로 가운데에 둬요.
         Box(Modifier.fillMaxWidth()) {
             BasicText(text = ghost, style = textStyle, modifier = Modifier.fillMaxWidth())
             BasicText(
@@ -307,7 +236,7 @@ internal fun traceGhost(sentence: String, typedLength: Int, composition: TextRan
         }
     }
 
-/** 틀린 글자가 새로 나오거나 막힐 때마다 칸을 좌우로 살짝 흔들고 짧게 떨어요. 움직임 줄이기면 떨기만 해요. */
+/** 틀린 글자가 새로 나오거나 막힐 때마다 글을 좌우로 살짝 흔들고 짧게 떨어요. 움직임 줄이기면 떨기만 해요. */
 @Composable
 private fun rememberShake(wrongAt: Int?, rejected: Int): Animatable<Float, *> {
     val shake = remember { Animatable(0f) }
@@ -335,23 +264,27 @@ internal data class TraceColors(val done: Color, val ghost: Color, val wrong: Co
 /**
  * 쓴 글 뒤에 아직 안 쓴 예문을 투명하게 이어 붙여요. 그래서 줄 짜기가 예문 전체와 같아 쓴 글자가 예문 같은 자리에 와요.
  * 남은 예문은 맨 아래 겹([traceGhost])이 흐리게 보여 줘요. 커서는 쓴 글 끝을 넘지 않아요.
- * [wrongAt]부터 쓴 글자는 빨강이에요(밑줄 없음, TSK-246). [colors]가 null이면 쓴 글자도 투명(진짜 입력 칸 겹)이에요.
+ * [wrongAt]부터 쓴 글자는 빨강 밑줄, [composition] 안의 조합 중 글자는 흰 밑줄이에요(TSK-411).
+ * [colors]가 null이면 쓴 글자도 투명(진짜 입력 칸 겹)이에요.
  */
 internal class TraceOverlay(
     private val sentence: String,
     private val wrongAt: Int?,
     private val colors: TraceColors?,
+    private val composition: TextRange? = null,
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val typed = text.text
         val shown = buildAnnotatedString {
             typed.forEachIndexed { i, c ->
-                val color = when {
-                    colors == null -> Color.Transparent
-                    wrongAt != null && i >= wrongAt -> colors.wrong
-                    else -> colors.done
+                val composing = composition != null && i >= composition.min && i < composition.max
+                val style = when {
+                    colors == null -> SpanStyle(color = Color.Transparent)
+                    composing -> SpanStyle(color = colors.done, textDecoration = TextDecoration.Underline)
+                    wrongAt != null && i >= wrongAt -> SpanStyle(color = colors.wrong, textDecoration = TextDecoration.Underline)
+                    else -> SpanStyle(color = colors.done)
                 }
-                withStyle(SpanStyle(color = color)) { append(c) }
+                withStyle(style) { append(c) }
             }
             if (typed.length < sentence.length) {
                 withStyle(SpanStyle(color = Color.Transparent)) { append(sentence.substring(typed.length)) }
@@ -365,9 +298,11 @@ internal class TraceOverlay(
     }
 
     override fun equals(other: Any?): Boolean =
-        other is TraceOverlay && other.sentence == sentence && other.wrongAt == wrongAt && other.colors == colors
+        other is TraceOverlay && other.sentence == sentence && other.wrongAt == wrongAt && other.colors == colors &&
+            other.composition == composition
 
-    override fun hashCode(): Int = (sentence.hashCode() * HASH + (wrongAt ?: -1)) * HASH + colors.hashCode()
+    override fun hashCode(): Int =
+        ((sentence.hashCode() * HASH + (wrongAt ?: -1)) * HASH + colors.hashCode()) * HASH + composition.hashCode()
 
     private companion object {
         const val HASH = 31

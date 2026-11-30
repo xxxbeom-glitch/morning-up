@@ -38,6 +38,18 @@ object MissionColors {
     /** 분야, 동작 안내 흰색 60%. */
     val TextGuide = Color.White.copy(alpha = 0.6f)
 
+    /** M5 따라 쓰기 아직 안 쓴 예문(`mission/text-faint`) 흰색 30%. */
+    val TextFaint = Color.White.copy(alpha = 0.30f)
+
+    /** Ghost Pill Button 글(`text/on-sky` 88%). */
+    val TextPill = Color.White.copy(alpha = 0.88f)
+
+    /** Ghost Pill Button 칠 흰색 14%. */
+    val Pill = Color.White.copy(alpha = 0.14f)
+
+    /** Ghost Pill Button 누름 칠 흰색 24%. */
+    val PillPressed = Color.White.copy(alpha = 0.24f)
+
     /** 보조 안내('틀리면 새 문제로 처음부터 해요') 흰색 50%. */
     val TextHint = Color.White.copy(alpha = 0.5f)
 

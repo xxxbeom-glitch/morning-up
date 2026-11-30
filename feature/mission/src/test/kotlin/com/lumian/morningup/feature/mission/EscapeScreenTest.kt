@@ -71,9 +71,10 @@ class EscapeScreenTest {
     }
 
     @Test
-    fun typing_showsGuideTimeAndGhostSentence_withoutRemovedParts() {
+    fun typing_showsTimeAndGhostSentence_withoutCaption() {
         show(EscapeUiState(sentence = MissionEscape.TEST_SENTENCE))
-        compose.onNodeWithText("문장을 그대로 따라 쓰면 알람이 해제돼요").assertExists()
+        // TSK-405: 캡션 없음.
+        compose.onNodeWithText("문장을 그대로 따라 쓰면 알람이 해제돼요").assertDoesNotExist()
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
         compose.onNodeWithText("다시 미션 수행하기").assertExists()
         compose.onNodeWithText("미션 포기").assertDoesNotExist()
@@ -84,9 +85,11 @@ class EscapeScreenTest {
     }
 
     @Test
-    fun lowTime_guideTurnsIntoCountdown() {
+    fun lowTime_showsNoRedWarningText() {
+        // TSK-409: 10초 경고는 막대가 빨강으로 깜빡여요. 빨간 경고 글은 없어요.
         show(EscapeUiState(sentence = MissionEscape.TEST_SENTENCE), remaining = 9_000L)
-        compose.onNodeWithText("9초 안에 쓰지 않으면 미션으로 돌아가요").assertExists()
+        compose.onNodeWithText("9초 안에 쓰지 않으면 미션으로 돌아가요").assertDoesNotExist()
+        compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
     }
 
     @Test
@@ -122,11 +125,26 @@ class EscapeScreenTest {
         assertThat(out.text.text).isEqualTo("테스ㅌ 문장")
         val wrong = out.text.spanStyles.first { it.start == 2 }.item
         assertThat(wrong.color).isEqualTo(colors.wrong)
-        // TSK-246: 틀린 글자도 밑줄 없이 빨강만. 남은 예문은 투명(맨 아래 겹이 흐리게 보여 줘요).
-        assertThat(out.text.spanStyles.all { it.item.textDecoration == null }).isTrue()
+        // TSK-411: 틀린 글자는 빨강 밑줄, 맞은 글자는 밑줄 없음. 남은 예문은 투명(맨 아래 겹이 흐리게 보여 줘요).
+        assertThat(wrong.textDecoration).isEqualTo(androidx.compose.ui.text.style.TextDecoration.Underline)
+        assertThat(out.text.spanStyles.first { it.start == 0 }.item.textDecoration).isNull()
         assertThat(out.text.spanStyles.first { it.start == 3 }.item.color)
             .isEqualTo(androidx.compose.ui.graphics.Color.Transparent)
         assertThat(out.offsetMapping.transformedToOriginal(6)).isEqualTo(3)
+    }
+
+    @Test
+    fun overlay_composingLetter_isWhiteWithUnderline() {
+        val colors = TraceColors(
+            done = androidx.compose.ui.graphics.Color.White,
+            ghost = androidx.compose.ui.graphics.Color.Gray,
+            wrong = androidx.compose.ui.graphics.Color.Red,
+        )
+        val out = TraceOverlay("테스트 문장", wrongAt = null, colors = colors, composition = androidx.compose.ui.text.TextRange(2, 3))
+            .filter(androidx.compose.ui.text.AnnotatedString("테스ㅌ"))
+        val composing = out.text.spanStyles.first { it.start == 2 }.item
+        assertThat(composing.color).isEqualTo(colors.done)
+        assertThat(composing.textDecoration).isEqualTo(androidx.compose.ui.text.style.TextDecoration.Underline)
     }
 
     @Test

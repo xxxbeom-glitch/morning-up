@@ -20,6 +20,21 @@ import org.junit.Test
 
 /** 미션 비상구(결정 149~151, TSK-182). */
 class MissionEscapeTest {
+    @Test
+    fun tier_growsWithUsesInSevenDays_andResetsAfterQuietWeek() {
+        // 결정 253: 7일 안 1번째 40~60자, 2번째 70~90자, 3번째부터 100~120자.
+        val day = 24 * 60 * 60 * 1_000L
+        val now = t0 + 30 * day
+        assertThat(MissionEscape.TIER_LENGTHS).containsExactly(40..60, 70..90, 100..120).inOrder()
+        assertThat(MissionEscape.tierOf(emptyList(), now)).isEqualTo(1)
+        assertThat(MissionEscape.tierOf(listOf(now - day), now)).isEqualTo(2)
+        assertThat(MissionEscape.tierOf(listOf(now - 3 * day, now - day), now)).isEqualTo(3)
+        assertThat(MissionEscape.tierOf(listOf(now - 5 * day, now - 3 * day, now - day), now)).isEqualTo(3)
+        // 7일이 지난 기록은 세지 않아요.
+        assertThat(MissionEscape.tierOf(listOf(now - 7 * day, now - 9 * day), now)).isEqualTo(1)
+        assertThat(MissionEscape.recentUses(listOf(now - 8 * day, now - 2 * day), now)).containsExactly(now - 2 * day)
+    }
+
     private val t0 = 1_800_000_000_000L
     private val sec = 1_000L
     private val min = 60 * sec

@@ -43,7 +43,8 @@ class MissionEscapeNotifier @Inject constructor(
     fun show(alarmId: Long?, fresh: Boolean) {
         val index = store.current()?.index?.takeUnless { fresh } ?: store.openFresh()
         val posted = notifications.refreshEscape()
-        FlowLog.event(EVENT_SHOWN, alarmId, "sentence=${index + 1} fresh=$fresh posted=$posted")
+        val tier = store.current()?.tier
+        FlowLog.event(EVENT_SHOWN, alarmId, "sentence=${index + 1} tier=$tier fresh=$fresh posted=$posted")
     }
 
     /** 틀리게 보냈어요. 첫 줄을 '조금 달라요'로 바꾸고 같은 예문을 그대로 둬요(3절). */

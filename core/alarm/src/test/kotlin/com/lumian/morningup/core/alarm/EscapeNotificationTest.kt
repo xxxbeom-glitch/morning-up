@@ -83,6 +83,30 @@ class EscapeNotificationTest {
     }
 
     @Test
+    fun sentenceTier_followsUsesInSevenDays() {
+        // 결정 253: 7일 안에 써서 끈 횟수로 길이 단계가 올라가고 3단계에서 멈춰요.
+        val day = 24 * 60 * 60 * 1_000L
+        val start = java.time.ZonedDateTime.parse("2026-11-01T07:00:00+09:00")
+        val now = start.toInstant().toEpochMilli()
+        store.openFresh(now)
+        assertThat(store.current()?.tier).isEqualTo(1)
+        store.countUse(start)
+        store.openFresh(now + day)
+        assertThat(store.current()?.tier).isEqualTo(2)
+        store.countUse(start.plusDays(1))
+        store.countUse(start.plusDays(2))
+        store.openFresh(now + 3 * day)
+        assertThat(store.current()?.tier).isEqualTo(3)
+        // 마지막으로 쓴 뒤 7일 동안 안 쓰면 1단계로.
+        store.openFresh(now + 9 * day + 1)
+        assertThat(store.current()?.tier).isEqualTo(1)
+        // 7일 지난 기록은 다음에 쓸 때 지워요.
+        store.countUse(start.plusDays(10))
+        assertThat(store.uses()).hasSize(1)
+        store.close()
+    }
+
+    @Test
     fun refreshAfterRingingEnds_postsNothing() {
         store.openFresh()
         notifications.showRinging(RingPhase.InMission)
