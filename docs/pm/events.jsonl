@@ -2056,3 +2056,7 @@
 {"at": "2026-11-30 16:47:00", "by": "Leader", "id": "TSK-423", "action": "create", "changes": {"id": [null, "TSK-423"], "wbs": [null, "4.126"], "parent": [null, "TSK-004"], "title": [null, "앱 M1 미션 시트 미리보기 애니메이션을 좌우 흐름으로 바꾸고 새 이름 반영"], "area": [null, "dev"], "reviewer": [null, "QA"], "status": [null, "todo"]}}
 {"at": "2026-11-30 16:47:15", "by": "Leader", "id": "TSK-422", "action": "set", "changes": {"owner": [null, "[디자인 78]"]}}
 {"at": "2026-11-30 16:47:15", "by": "Leader", "id": "TSK-423", "action": "set", "changes": {"reviewer": ["QA", "Leader"], "deps": [[], ["TSK-422"]]}}
+{"at": "2026-11-30 16:47:38", "by": "[디자인 78]", "id": "TSK-422", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-11-30"]}}
+{"at": "2026-11-30 16:49:26", "by": "[개발 35]", "id": "TSK-421", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["bf1f8da: 앞 그림 PNG를 피그마 1444:12422에서 다시 뽑아 108dp 칸 가운데 66dp(xxxhdpi 264px)로, 단색 벡터 translate 105 scale 0.9167. 빌드 통과, 두 기기 설치. 모양 비교 그림 QA README 6장. 기기 바꾼 뒤 캡처는 못 함(S24+ 사용 중, Z플립5 화면 꺼짐)"]]}}
+{"at": "2026-11-30 16:49:27", "by": "[개발 35]", "id": "TSK-418", "action": "claim", "changes": {"owner": [null, "[개발 35]"], "status": ["todo", "doing"], "start": [null, "2026-11-30"]}}
+{"at": "2026-11-30 16:49:40", "by": "Leader", "id": "TSK-421", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-11-30"], "comments": [null, ["bf1f8da 확인. 앞 그림 66dp 안, 단색 벡터 같은 비율. 빌드 통과, 두 기기 설치. 기기 홈 캡처는 12-01 QA 때"]]}}
