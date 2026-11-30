@@ -43,6 +43,8 @@ case "${1:-}" in
     while [ "$(date +%s)" -lt "$end" ]; do
       u="$(state "$USB_SERIAL")"; a="$(wireless_addr)"; w=""; [ -n "$a" ] && w="$(state "$a")"
       if [ -n "$a" ] && [ "$w" != "device" ]; then adb connect "$a" >/dev/null 2>&1; w="재연결:$(state "$a")"; fi
+      # 가벼운 신호(화면은 깨우지 않음)로 무선 연결을 살려 둠
+      s="$(resolve 2>/dev/null)" && { adb -s "$s" shell true >/dev/null 2>&1 && w="$w,ping"; }
       echo "$(date '+%H:%M:%S') usb=${u:-없음} wifi=${a:-없음}/${w:-없음}" >> "$LOG"
       sleep "$every"
     done
