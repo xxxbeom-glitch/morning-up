@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -24,9 +25,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -245,7 +246,11 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(bottom = MorningDimens.space16),
+                    .padding(
+                        start = MorningDimens.space20,
+                        end = MorningDimens.space20,
+                        bottom = MorningDimens.space24,
+                    ),
             )
         }
     }
@@ -316,7 +321,12 @@ private fun Header(
             } else {
                 Modifier
                     .morningClickable(onClick = onClick)
-                    .semantics { onClick(label = editLabel) { onClick(); true } }
+                    .semantics {
+                        onClick(label = editLabel) {
+                            onClick()
+                            true
+                        }
+                    }
             },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -681,7 +691,8 @@ private val ActionItemHeight = 48.dp
 private const val DISABLED_ALPHA = 0.4f
 
 /**
- * H3-1 하단 바: 하단 메뉴와 같은 떠 있는 알약에 켜기, 끄기, 이번만 쉬기, 복제, 삭제(칸 56x48, 사이 4, 안 여백 8).
+ * H3-1 하단 바(피그마 `179:1436`, ISS-078): 화면 좌우 20, 아래 24에 화면 폭만큼 떠 있는 흰 알약.
+ * 켜기, 끄기, 이번만 쉬기, 복제, 삭제 칸이 폭을 나눠 가져요(높이 48, 사이 4, 안 여백 8).
  * '이번만 쉬기'는 고른 것 중 쉴 울림이 있는 켜진 반복 알람이 있을 때만 보여요(결정 158).
  * 켜진 것과 꺼진 것이 섞이면 켜기와 끄기 둘 다, 모두 꺼져 있으면 켜기만, 모두 켜져 있으면 끄기만.
  */
@@ -693,6 +704,7 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
     val pill = RoundedCornerShape(MorningDimens.radiusFull)
     Row(
         modifier = modifier
+            .fillMaxWidth()
             .morningShadow(MorningShadows.float, pill)
             .background(colors.surfaceCard, pill)
             .padding(MorningDimens.space8),
@@ -714,11 +726,12 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
 
 /** 피그마 Action Bar Item: 아이콘 20 위에 `Caption/Medium` 글자. */
 @Composable
-private fun ActionItem(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun RowScope.ActionItem(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     val colors = MorningTheme.colors
     Column(
         modifier = Modifier
-            // '이번만 쉬기'처럼 긴 글은 칸이 글만큼 넓어져요(H3-3 다섯 칸).
+            // 칸이 바 폭을 나눠 가져요. '이번만 쉬기'처럼 긴 글은 최소 폭보다 넓을 수 있어요(H3-3 다섯 칸).
+            .weight(1f)
             .widthIn(min = ActionItemWidth)
             .height(ActionItemHeight)
             .padding(horizontal = MorningDimens.space4)
@@ -728,7 +741,7 @@ private fun ActionItem(icon: ImageVector, label: String, enabled: Boolean, onCli
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(icon, null, Modifier.size(MorningDimens.iconMd), tint = colors.textPrimary)
-        Text(label, style = MorningTheme.typography.captionMedium, color = colors.textSecondary)
+        Text(label, style = MorningTheme.typography.captionMedium, color = colors.textPrimary, maxLines = 1)
     }
 }
 

@@ -236,7 +236,8 @@ class HomeViewModel @Inject constructor(
         .filter { alarm ->
             val plain = alarm.copy(skipOnceDate = null)
             val skip = restDay(plain, at)
-            skip != null && NextRingCalculator.next(plain.copy(skipOnceDate = skip), at, holidays) !=
+            skip != null &&
+                NextRingCalculator.next(plain.copy(skipOnceDate = skip), at, holidays) !=
                 NextRingCalculator.next(plain, at, holidays)
         }
         .mapTo(HashSet()) { it.id }

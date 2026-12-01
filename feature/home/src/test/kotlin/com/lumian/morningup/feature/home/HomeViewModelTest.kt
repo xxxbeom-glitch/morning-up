@@ -719,7 +719,11 @@ class HomeViewModelTest {
             while (state.alarms.any { !it.enabled } || state.restOffers.isNotEmpty()) state = awaitItem()
             assertThat(state.alarms.all { state.shownOn(it) }).isTrue()
             assertThat(book.calls).containsExactly(
-                "enable:1:false", "enable:2:false", "enable:1:true", "enable:2:true", "enable:3:true",
+                "enable:1:false",
+                "enable:2:false",
+                "enable:1:true",
+                "enable:2:true",
+                "enable:3:true",
             )
         }
     }

@@ -1,10 +1,10 @@
 package com.lumian.morningup.feature.home
 
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 /** TSK-211, 결정 173: 다크 모드 홈 별 무작위 반짝임. */
 class HomeSkyStarsTest {

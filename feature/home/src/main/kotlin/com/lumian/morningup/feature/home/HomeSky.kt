@@ -70,6 +70,7 @@ private val RiseFrom = 220.dp
 private val FloatRange = 6.dp
 private const val RISE_MILLIS = 1_000
 private const val FLOAT_MILLIS = 3_500
+
 /** 별 반짝임 한 바퀴. 별마다 주기(3~6초)가 이 시간을 나눠떨어지게 해서 되풀이가 끊기지 않아요. */
 private const val TWINKLE_LOOP_MILLIS = 60_000
 private val TwinklePeriods = intArrayOf(3, 4, 5, 6)
