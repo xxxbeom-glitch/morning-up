@@ -2144,3 +2144,6 @@
 {"at": "2026-12-01 15:20:14", "by": "Leader", "id": "ISS-078", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
 {"at": "2026-12-01 15:22:14", "by": "[개발 37]", "id": "ISS-080", "action": "comment", "changes": {"comments": [null, ["P6 시트를 피그마 1418:71758대로 다시 만듦: 손잡이, 왼쪽 제목 '전원 종료 방지를 켤까요?', 닫기 X, 접근성 → 설치된 앱 → 이르나 토글 움직임(4초 반복, 움직임 줄이기면 멈춤), 안내 두 줄, 버튼 하나. 커밋 5781ed7, Z플립5 설치함."]]}}
 {"at": "2026-12-01 15:22:51", "by": "Leader", "id": "TSK-429", "action": "set", "changes": {"owner": ["[개발 37]", "[개발 38]"]}}
+{"at": "2026-12-01 15:24:08", "by": "[QA 5]", "id": "ISS-080", "action": "comment", "changes": {"comments": [null, ["Z플립5 5781ed7 빌드 재확인 통과: P6 시트가 피그마 1418:71758과 같음(손잡이, 왼쪽 제목, X, 접근성→설치된 앱→이르나 토글 움직임 4초 반복, 안내 두 줄, 버튼 하나, 나중에 없음). X와 뒤로 가기로 닫힘. 시트는 설정 메인 스위치에서 열림(알람 편집에는 전원 종료 방지 줄 없음). 기록 docs/exports/qa-1201/README.md, iss080.jpg"]]}}
+{"at": "2026-12-01 15:24:21", "by": "Leader", "id": "ISS-080", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
+{"at": "2026-12-01 15:24:21", "by": "Leader", "id": "ISS-080", "action": "comment", "changes": {"comments": [null, ["편집에 줄이 없는 것이 맞음: 결정 101로 전원 종료 방지는 앱 설정으로 옮김, P6은 설정 메인 스위치에서만 열림"]]}}
