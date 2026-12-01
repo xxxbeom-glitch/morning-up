@@ -76,6 +76,24 @@ class FirstRunViewModelTest {
     }
 
     @Test
+    fun missionStep_startsUnpicked_andDoneWaitsForAPick() = runTest {
+        val book = FakeAlarmBook()
+        val vm = viewModel(book)
+        vm.next()
+        vm.next()
+        assertThat(vm.uiState.value.missionPicked).isFalse()
+        assertThat(vm.uiState.value.canGoNext).isFalse()
+        // ISS-083: 아무것도 고르지 않으면 '완료'가 눌리지 않아요.
+        vm.next()
+        assertThat(vm.uiState.value.exit).isNull()
+        vm.setMission(null)
+        assertThat(vm.uiState.value.canGoNext).isTrue()
+        vm.next()
+        assertThat(vm.uiState.value.exit).isInstanceOf(FirstRunExit.Saved::class.java)
+        assertThat(book.alarms.value.single().missions).isEmpty()
+    }
+
+    @Test
     fun shakeWithoutSensor_cannotBePicked() {
         val vm = viewModel(shake = false)
         vm.setMission(MissionType.ShakeShake)
@@ -106,11 +124,14 @@ class FirstRunViewModelTest {
     fun demoRun_doesNotSave_andRestartGoesBackToTime() {
         val book = FakeAlarmBook()
         val vm = viewModel(book)
-        repeat(FirstRunStep.entries.size) { vm.next(save = false) }
+        repeat(FirstRunStep.entries.size - 1) { vm.next(save = false) }
+        vm.setMission(MissionType.QuickMath)
+        vm.next(save = false)
         assertThat(vm.uiState.value.exit).isEqualTo(FirstRunExit.Skipped)
         assertThat(book.alarms.value).isEmpty()
         vm.restart()
         assertThat(vm.uiState.value.step).isEqualTo(FirstRunStep.Time)
+        assertThat(vm.uiState.value.missionPicked).isFalse()
         assertThat(vm.uiState.value.exit).isNull()
     }
 }

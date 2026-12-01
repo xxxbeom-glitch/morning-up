@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -47,7 +48,9 @@ import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.Pretendard
 import com.lumian.morningup.core.designsystem.theme.morningShadow
+import com.lumian.morningup.core.ui.AlarmText
 import com.lumian.morningup.feature.settings.FirstRunMotionTokens as T
+import java.time.LocalDate
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -320,24 +323,29 @@ private fun PhoneBody(clockNew: Float, alarmRise: Float, alarmAlpha: Float) {
     Box(Modifier.figma(T.PhoneIsland).background(T.PhoneIslandColor, CircleShape))
 }
 
-/** 폰 속 알람 화면: 빨간 그라데이션, 날짜, 7:00, 파란 동그란 '미션 시작'(11-20 사용자 지시). */
+/**
+ * 폰 속 알람 화면: 지금 울림 화면 D0(`RingSky` 아침 하늘 `sky/2 → sky/5 → 바탕`, 날짜 `text/body`,
+ * 시각 `text/primary`, 알약 '미션 시작')을 폰 크기로 줄인 모습이에요(ISS-082). 날짜는 오늘이에요.
+ */
 @Composable
 private fun AlarmScreen(modifier: Modifier) {
     val colors = MorningTheme.colors
-    Box(modifier.background(Brush.verticalGradient(listOf(T.AlarmTop, T.AlarmBottom)))) {
+    val resources = LocalContext.current.resources
+    val today = remember { LocalDate.now() }
+    Box(modifier.background(Brush.verticalGradient(listOf(colors.sky2, colors.sky5, colors.backgroundBase)))) {
         FigmaText(
-            stringResource(R.string.first_run_motion_date),
+            AlarmText.dateLong(resources, today),
             T.AlarmDate,
             T.ALARM_DATE_SIZE,
             FontWeight.Medium,
-            colors.textOnSkySoft,
+            colors.textBody,
         )
         FigmaText(
             stringResource(R.string.first_run_motion_time),
             T.AlarmTime,
             T.ALARM_TIME_SIZE,
             FontWeight.Bold,
-            colors.textOnSky,
+            colors.textPrimary,
         )
         Box(Modifier.figma(T.AlarmButton).background(colors.primaryDefault, CircleShape)) {
             FigmaText(

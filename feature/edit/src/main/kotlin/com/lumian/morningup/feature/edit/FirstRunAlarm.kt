@@ -122,7 +122,7 @@ fun FirstRunAlarmScreen(state: FirstRunUiState, actions: FirstRunActions, modifi
         onPrimary = actions.onNext,
         subLabel = stringResource(R.string.first_run_skip),
         onSub = actions.onSkip,
-        primaryEnabled = !state.saving,
+        primaryEnabled = state.canGoNext,
         primaryTag = FIRST_RUN_NEXT_TAG,
         subTag = FIRST_RUN_SKIP_TAG,
         modifier = modifier.finishTimeInputOnOutsideTap(timeInput),
@@ -200,7 +200,7 @@ private fun ColumnScope.MissionStep(state: FirstRunUiState, onSelect: (MissionTy
             }
         }
         item(key = "none") {
-            NoMissionCard(selected = state.mission == null, onClick = { onSelect(null) })
+            NoMissionCard(selected = state.missionPicked && state.mission == null, onClick = { onSelect(null) })
         }
     }
 }

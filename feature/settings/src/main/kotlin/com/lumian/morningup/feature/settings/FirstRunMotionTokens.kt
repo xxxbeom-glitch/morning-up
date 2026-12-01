@@ -60,7 +60,9 @@ internal object FirstRunMotionTokens {
     const val ALARM_DATE_SIZE = 10f
     val AlarmTime = FigmaRect(0f, 96f, 158f, 48f)
     const val ALARM_TIME_SIZE = 40f
-    val AlarmButton = FigmaRect(47f, 158f, 64f, 64f)
+
+    // D0 알약 버튼(208x60)을 폰 화면 비율(약 0.44)로 줄였어요(ISS-082).
+    val AlarmButton = FigmaRect(33f, 162f, 92f, 26f)
     const val ALARM_BUTTON_TEXT_SIZE = 11f
     const val PHONE_SHAKE_PX = 3f
     const val PHONE_SHAKE_COUNT = 9
@@ -74,13 +76,11 @@ internal object FirstRunMotionTokens {
     const val FULL_END_HOLD = 1_200L
     const val FULL_DISSOLVE = 400
 
-    // 피그마에 원색으로 칠한 폰 부품과 알람 화면(변수에 연결되지 않은 값).
+    // 피그마에 원색으로 칠한 폰 부품(변수에 연결되지 않은 값). 알람 화면은 울림 화면 색 토큰을 써요.
     val PhoneBezelColor = Color(0xFFC6CBD4)
     val PhoneButtonColor = Color(0xFFB4BAC6)
     val PhoneScreenColor = Color(0xFF09090B)
     val PhoneIslandColor = Color(0xFF000000)
-    val AlarmTop = Color(0xFFF2555A)
-    val AlarmBottom = Color(0xFFB3242A)
 
     // ---- 등장(O2-3, O2-4, O4-1a 같음): 0.2초 쉬고 GENTLE 0.6초로 16 아래에서 떠오르며 나타나요.
     const val ENTER_WAIT = 200L

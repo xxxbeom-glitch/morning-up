@@ -1,14 +1,18 @@
 package com.lumian.morningup.feature.settings
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionReport
+import com.lumian.morningup.core.ui.AlarmText
+import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +85,21 @@ class FirstRunPermissionsTest {
         compose.onNodeWithText("나중에 하기").performClick()
         assertThat(allowed).isEqualTo(1)
         assertThat(later).isEqualTo(1)
+    }
+
+    @Test
+    fun fullscreenMotion_endsOnRingScreenWithToday() {
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                FirstRunPermissionPage(step = FirstRunPermissionStep.FullScreen, onAllow = {}, onLater = {})
+            }
+        }
+        // ISS-082: 움직임 끝 장면은 지금 울림 화면 모양이고 날짜는 오늘이에요(옛 '11월 18일 수요일' 고정 아님).
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val today = AlarmText.dateLong(context.resources, LocalDate.now())
+        compose.onNodeWithText(today).assertExists()
+        compose.onNodeWithText("11월 18일 수요일").assertDoesNotExist()
+        compose.onNodeWithText("미션 시작").assertExists()
     }
 
     @Test

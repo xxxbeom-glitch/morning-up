@@ -48,9 +48,14 @@ data class FirstRunUiState(
     val shakeAvailable: Boolean = true,
     val saving: Boolean = false,
     val exit: FirstRunExit? = null,
+    /** O4-4에서 카드를 하나라도 골랐는지. 처음에는 다섯 카드 모두 빈 원이에요(피그마 확정, ISS-083). */
+    val missionPicked: Boolean = false,
 ) {
     /** 고른 미션. null이면 미션 없이(처음 값, 11-16 결정). */
     val mission: MissionType? get() = draft.missionTypes.firstOrNull()
+
+    /** 주 버튼을 누를 수 있는지. O4-4는 카드를 고르기 전까지 흐리고 못 눌러요('건너뛰기'는 미션 없이 끝냄). */
+    val canGoNext: Boolean get() = !saving && (step != FirstRunStep.Mission || missionPicked)
 }
 
 /**
@@ -74,13 +79,14 @@ class FirstRunViewModel @Inject constructor(
     /** 미션은 하나만 골라요. null은 미션 없이. 값은 모두 처음 값(결정 187)이고 설정 시트는 열지 않아요. */
     fun setMission(type: MissionType?) {
         if (type == MissionType.ShakeShake && !state.value.shakeAvailable) return
-        edit { it.copy(missions = listOfNotNull(type?.let(MissionSetting::default))) }
+        val missions = listOfNotNull(type?.let(MissionSetting::default))
+        state.update { it.copy(draft = it.draft.copy(missions = missions), missionPicked = true) }
     }
 
     /** 다음 단계로. 마지막 단계면 알람을 저장해요. [save]가 false(확인용 앱)면 저장하지 않고 끝내요. */
     fun next(save: Boolean = true) {
         val current = state.value
-        if (current.saving || current.exit != null) return
+        if (!current.canGoNext || current.exit != null) return
         val following = current.step.next
         when {
             following != null -> state.update { it.copy(step = following) }

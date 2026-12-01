@@ -1,5 +1,8 @@
 package com.lumian.morningup.feature.edit
 
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -59,7 +62,7 @@ class FirstRunAlarmScreenTest {
         var picked: MissionType? = MissionType.QuickMath
         var done = false
         show(
-            FirstRunUiState(step = FirstRunStep.Mission),
+            FirstRunUiState(step = FirstRunStep.Mission, missionPicked = true),
             FirstRunActions(onMission = { picked = it }, onNext = { done = true }),
         )
         compose.onNodeWithText("어떤 미션으로 깨워 드릴까요?").assertExists()
@@ -69,6 +72,18 @@ class FirstRunAlarmScreenTest {
         assertThat(picked).isEqualTo(MissionType.PopQuiz)
         compose.onNodeWithText("완료").performClick()
         assertThat(done).isTrue()
+    }
+
+    @Test
+    fun missionStep_startsWithNothingPicked_andDoneIsDisabled() {
+        var done = false
+        show(FirstRunUiState(step = FirstRunStep.Mission), FirstRunActions(onNext = { done = true }))
+        // ISS-083: 피그마 확정처럼 다섯 카드 모두 빈 원, '완료'는 흐리고 못 눌러요. '건너뛰기'는 그대로.
+        compose.onNodeWithTag(FIRST_RUN_MISSION_NONE_TAG).assertIsNotSelected()
+        compose.onNodeWithTag(FIRST_RUN_NEXT_TAG).assertIsNotEnabled()
+        compose.onNodeWithTag(FIRST_RUN_NEXT_TAG).performClick()
+        assertThat(done).isFalse()
+        compose.onNodeWithTag(FIRST_RUN_SKIP_TAG).assertIsEnabled()
     }
 
     @Test
