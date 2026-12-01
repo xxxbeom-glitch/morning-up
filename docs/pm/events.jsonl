@@ -2073,3 +2073,6 @@
 {"at": "2026-12-01 10:06:06", "by": "Leader", "id": "TSK-425", "action": "set", "changes": {"owner": ["[QA 7]", "[QA 5]"]}}
 {"at": "2026-12-01 10:06:06", "by": "Leader", "id": "TSK-426", "action": "set", "changes": {"owner": ["[디자인 79]", "[디자인 78]"]}}
 {"at": "2026-12-01 10:06:41", "by": "[디자인 78]", "id": "TSK-426", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-12-01"]}}
+{"at": "2026-12-01 10:08:40", "by": "[QA 5]", "id": "TSK-424", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-12-01"]}}
+{"at": "2026-12-01 10:11:38", "by": "[개발 35]", "id": "TSK-423", "action": "claim", "changes": {"owner": [null, "[개발 35]"], "status": ["todo", "doing"], "start": [null, "2026-12-01"]}}
+{"at": "2026-12-01 10:15:03", "by": "[개발 35]", "id": "TSK-423", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["커밋 2ffdc74(D79 키 간격 8), d973fc0(미리보기 좌우 흐름 D80, 이름 Flow Words D78). 시험, 빌드 통과. 폰 설치 전이라 기기 확인 안 함"]]}}
