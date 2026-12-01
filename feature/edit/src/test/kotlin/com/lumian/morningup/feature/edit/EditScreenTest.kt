@@ -31,11 +31,13 @@ import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.component.VALUE_DEC_SUFFIX
 import com.lumian.morningup.core.designsystem.component.VALUE_INC_SUFFIX
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.mission.QuizCategory
 import com.lumian.morningup.core.model.RingAgain
 import com.lumian.morningup.core.model.Snooze
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.WakeCheck
 import org.junit.Rule
 import org.junit.Test
@@ -160,55 +162,80 @@ class EditScreenTest {
     }
 
     @Test
-    fun wakeCheckSheet_twoRows_countUsesPlusMinus() {
-        val steps = mutableListOf<Int>()
-        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true))
-        show(
-            EditUiState(loading = false, draft = draft, labRecheck = true),
-            EditActions(onRecheckStep = { steps += it }),
-        )
-        // 실험실에서 켜면 줄 값에 횟수도 보여요.
-        compose.onNodeWithText("3분 후, 횟수 1번").assertExists()
-        compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        // 결정 186, 226: 줄은 '간격' 카운터(3분)와 '횟수'(+, -) 둘.
+    fun wakeCheckSheet_onlyIntervalRow_valueIsIntervalOnly() {
+        // D88: 좀비모드 '횟수'는 Crazy Mode 카드로 옮겨서 S4 시트는 '간격' 한 줄, 줄 값은 '3분 후'예요.
+        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true, recheckCount = 2))
+        show(EditUiState(loading = false, draft = draft, lab = LabSettings(recheckEnabled = true)), EditActions())
+        compose.onNodeWithText("3분 후").performScrollTo().assertExists()
+        compose.onNodeWithText("다시 잠들기 방지").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("간격").assertExists()
-        compose.onNodeWithContentDescription("3분").assertExists()
+        compose.onNodeWithText("횟수").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h748dp")
+    fun wakeCheckSheet_narrowScreen_rowFits() {
+        // ISS-058: Z플립5 너비에서도 '간격' 카운터가 다 보여요.
+        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true))
+        show(EditUiState(loading = false, draft = draft), EditActions())
+        compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithContentDescription("3분").assertIsDisplayed()
+        compose.onNodeWithTag(WAKE_CHECK_ASK_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun crazyModeCard_offShowsDescriptions_onShowsValues() {
+        // 결정 213, TSK-376: 캐치미 토글, 좀비모드 >. 안 쓰면 설명, 쓰면 값.
+        val draft = EditViewModel.newAlarm()
+        show(EditUiState(loading = false, draft = draft), EditActions())
+        compose.onNodeWithText("Crazy Mode").performScrollTo().assertExists()
+        compose.onNodeWithText("PLUS+").assertExists()
+        compose.onNodeWithText("알람 해제 버튼이 여기저기 튕겨 다녀요").assertExists()
+        compose.onNodeWithText("알람을 해제하자마자 다시 시작해요").assertExists()
+    }
+
+    @Test
+    fun crazyModeCard_on_showsLevelAndCount() {
+        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(recheckCount = 4))
+        val lab = LabSettings(trickEnabled = true, trickSpeed = TrickSpeed(100), recheckEnabled = true)
+        show(EditUiState(loading = false, draft = draft, lab = lab), EditActions())
+        compose.onNodeWithText("레벨 5").performScrollTo().assertExists()
+        compose.onNodeWithText("4번").assertExists()
+    }
+
+    @Test
+    fun crazyModeCard_catchMeToggle_andZombieSheetCounter() {
+        var catchMe: Boolean? = null
+        val steps = mutableListOf<Int>()
+        show(
+            EditUiState(loading = false, draft = EditViewModel.newAlarm()),
+            EditActions(onCatchMe = { catchMe = it }, onRecheckStep = { steps += it }),
+        )
+        compose.onNodeWithText("캐치미").performScrollTo().performClick()
+        assertThat(catchMe).isTrue()
+        compose.onNodeWithText("좀비모드").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        // S9-2: '횟수' 한 줄. 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요.
         compose.onNodeWithText("횟수").assertExists()
-        compose.onNodeWithText("한 번 더 확인").assertDoesNotExist()
-        compose.onNodeWithText("대답할 시간").assertDoesNotExist()
-        compose.onNodeWithText("확인까지").assertDoesNotExist()
-        // 1번이 최소라 - 는 막혀 있고 + 는 눌려요.
-        compose.onNodeWithTag(RECHECK_COUNT_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
-        compose.onNodeWithTag(RECHECK_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
+        compose.onNodeWithTag(ZOMBIE_COUNT_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNodeWithTag(ZOMBIE_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
             .assertIsEnabled()
             .performSemanticsAction(SemanticsActions.OnClick)
         assertThat(steps).containsExactly(1)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h748dp")
-    fun wakeCheckSheet_narrowScreen_rowsFit() {
-        // ISS-058: Z플립5 너비에서도 '간격' 카운터가 다 보이고 '횟수' 줄 이름은 한 줄이에요.
-        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true))
-        show(EditUiState(loading = false, draft = draft, labRecheck = true), EditActions())
-        compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        val layouts = mutableListOf<TextLayoutResult>()
-        compose.onNodeWithText("횟수").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertThat(layouts.single().lineCount).isEqualTo(1)
-        compose.onNodeWithContentDescription("3분").assertIsDisplayed()
-        compose.onNodeWithTag(WAKE_CHECK_ASK_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsDisplayed()
+    fun escapeRow_hiddenWithoutMissions() {
+        show(EditUiState(loading = false, draft = EditViewModel.newAlarm()), EditActions())
+        compose.onNodeWithText("미션 포기 사용하기").assertDoesNotExist()
     }
 
     @Test
-    fun wakeCheckSheet_labRecheckOff_onlyIntervalRow_andValueIsIntervalOnly() {
-        // 결정 184: 실험실 '한 번 더 확인'이 꺼져 있으면 시트는 '간격' 한 줄, 줄 값은 '3분 후'처럼 간격만이에요.
-        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true, recheckCount = 2))
-        show(EditUiState(loading = false, draft = draft, labRecheck = false), EditActions())
-        compose.onNodeWithText("3분 후").performScrollTo().assertExists()
-        compose.onNodeWithText("다시 잠들기 방지").performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithText("간격").assertExists()
-        compose.onNodeWithText("횟수").assertDoesNotExist()
-        compose.onNodeWithText("2번").assertDoesNotExist()
+    fun escapeRow_withMissions_togglesEscape() {
+        var used: Boolean? = null
+        val withMission = EditViewModel.newAlarm().copy(missions = listOf(MissionSetting(MissionType.QuickMath)))
+        show(EditUiState(loading = false, draft = withMission), EditActions(onEscapeUsed = { used = it }))
+        compose.onNodeWithText("미션 포기 사용하기").performScrollTo().performClick()
+        assertThat(used).isFalse()
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.lumian.morningup.core.alarm.MinuteTicker
 import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ShakeSupport
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.InMemoryWakeCheckSettingsStore
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.RingAgain
@@ -280,21 +281,62 @@ class EditViewModelTest {
     }
 
     @Test
-    fun wakeCheck_intervalOneMinute_andCountSteps_minOneNoMax() = runTest {
-        // 결정 186: 간격 1분을 고를 수 있고, 횟수는 +, - 로 최소 1, 최대 없음이에요. 고르면 다시 잠들기 방지도 켜요.
+    fun wakeCheck_intervalOneMinute() = runTest {
+        // 결정 186: 간격 1분을 고를 수 있고, 고르면 다시 잠들기 방지도 켜요.
         val vm = viewModel(FakeAlarmBook())
         vm.uiState.test {
             loaded()
             vm.setWakeCheckAsk(1)
-            var check = awaitItem().draft.wakeCheck
+            val check = awaitItem().draft.wakeCheck
             assertThat(check.enabled).isTrue()
             assertThat(check.askAfterMinutes).isEqualTo(1)
-            vm.stepRecheckCount(-1)
-            repeat(5) { vm.stepRecheckCount(1) }
-            check = expectMostRecentItem().draft.wakeCheck
-            assertThat(check.recheckCount).isEqualTo(6)
-            repeat(9) { vm.stepRecheckCount(-1) }
-            assertThat(expectMostRecentItem().draft.wakeCheck.recheckCount).isEqualTo(1)
+        }
+    }
+
+    @Test
+    fun zombieCount_offBelowOne_upTo99_andDoesNotTouchWakeCheck() = runTest {
+        // D88, 결정 217: '안 함', 1~99번. 1번에서 - 는 좀비모드(전체 설정)를 꺼요.
+        val vm = viewModel(FakeAlarmBook())
+        vm.uiState.test {
+            assertThat(loaded().lab.recheckEnabled).isFalse()
+            vm.stepRecheckCount(-1) // '안 함'에서 - 는 아무것도 바꾸지 않아요.
+            vm.stepRecheckCount(1)
+            var state = expectMostRecentItem()
+            assertThat(state.lab.recheckEnabled).isTrue()
+            assertThat(state.draft.wakeCheck.recheckCount).isEqualTo(1)
+            assertThat(state.draft.wakeCheck.enabled).isFalse()
+            assertThat(state.changed).isTrue()
+            repeat(120) { vm.stepRecheckCount(1) }
+            assertThat(expectMostRecentItem().draft.wakeCheck.recheckCount).isEqualTo(99)
+            repeat(99) { vm.stepRecheckCount(-1) }
+            state = expectMostRecentItem()
+            assertThat(state.lab.recheckEnabled).isFalse()
+            assertThat(state.draft.wakeCheck.recheckCount).isEqualTo(1)
+        }
+    }
+
+    @Test
+    fun crazyMode_writtenToLabSettingsOnSave_only() = runTest {
+        // D88: 캐치미, 미션 포기, 좀비모드는 전체 설정에 이어요. '저장'을 눌러야 써요.
+        val store = InMemoryWakeCheckSettingsStore()
+        val vm = EditViewModel(
+            FakeAlarmBook(), now, noHolidays, MinuteTicker { ticks }, SavedStateHandle(mapOf("alarmId" to 0L)),
+            ShakeSupport { true }, FakeWakeCheckGate(), null, store,
+        )
+        vm.uiState.test {
+            loaded()
+            vm.setCatchMe(true)
+            vm.setEscapeUsed(false)
+            vm.stepRecheckCount(1)
+            expectMostRecentItem()
+            assertThat(store.settings.value.lab.trickEnabled).isFalse()
+            vm.save()
+            var state = awaitItem()
+            while (state.exit == null) state = awaitItem()
+            val lab = store.settings.value.lab
+            assertThat(lab.trickEnabled).isTrue()
+            assertThat(lab.escapeHidden).isTrue()
+            assertThat(lab.recheckEnabled).isTrue()
         }
     }
 

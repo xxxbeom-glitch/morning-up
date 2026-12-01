@@ -27,4 +27,9 @@ object MorningFixedColors {
      * (11-19 사용자 지적 4). 라이트는 원래 흰색이라 그대로예요.
      */
     val DangerOn = Color(0xFFFFFFFF)
+
+    /** Plus(구독) 기능 색(`fixed/plus-violet`, `plus-indigo`, `plus-red`). Crazy Mode 카드 테두리와 PLUS+ 라벨에 써요. */
+    val PlusViolet = Color(0xFFD15EFF)
+    val PlusIndigo = Color(0xFF584FD9)
+    val PlusRed = Color(0xFFE33D3D)
 }

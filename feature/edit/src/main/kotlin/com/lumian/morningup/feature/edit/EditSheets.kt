@@ -35,7 +35,7 @@ import com.lumian.morningup.core.model.Snooze
 import com.lumian.morningup.core.model.WakeCheckSettings
 
 /** 알람 편집 화면 위에 띄우는 바텀시트(결정 78, 98). 페이지 대신 시트로 고르는 설정이에요. */
-enum class EditSheet { Volume, RingAgain, Snooze, MissionPick, WakeCheck }
+enum class EditSheet { Volume, RingAgain, Snooze, MissionPick, WakeCheck, Zombie }
 
 /** 시트 판(좌우 24) 밖으로 8씩 넓혀 피그마 footer(좌우 16)와 맞춰요. */
 private val FooterBleed = 8.dp
@@ -233,11 +233,11 @@ const val WAKE_CHECK_ASK_TAG = "wakeCheckAsk"
 /**
  * S4 다시 잠들기 방지 시트(피그마 `1406:11416`, '안 함' `1406:11618`, 결정 226, 245, ISS-074). 헤더는 제목만,
  * '간격' 카운터 하나('안 함', 1~30분). '안 함'이면 - 가 흐려지고 다시 잠들기 방지가 꺼져요.
- * '횟수' 줄은 설정 > 실험실 '좀비모드'를 켰을 때만 보여요(결정 184, 188). 고르는 즉시 편집 중인 알람에 반영돼요.
+ * 좀비모드 '횟수'는 Crazy Mode 카드의 S9-2 시트로 옮겼어요(D88). 고르는 즉시 편집 중인 알람에 반영돼요.
  * W2 대답할 시간 1분, W3까지 3분, W3 대답할 시간 1분은 고정이에요.
  */
 @Composable
-internal fun WakeCheckSheetContent(alarm: Alarm, labRecheck: Boolean, actions: EditActions, onDone: () -> Unit) {
+internal fun WakeCheckSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
     val check = alarm.wakeCheck
     EditSheetFrame(title = stringResource(R.string.edit_wake_check), description = null, onDone = onDone) {
         OffMinutesRow(
@@ -247,8 +247,6 @@ internal fun WakeCheckSheetContent(alarm: Alarm, labRecheck: Boolean, actions: E
             onStep = actions.onWakeCheckAskStep,
             tag = WAKE_CHECK_ASK_TAG,
         )
-        // 결정 184: '한 번 더 확인' 줄은 실험실에서 켰을 때만 보여요. 꺼져 있으면 숨겨요.
-        if (labRecheck && check.enabled) RecheckRow(check.normalized().recheckCount, actions)
     }
 }
 
@@ -312,36 +310,7 @@ internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
     }
 }
 
-/** 테스트에서 '횟수' 줄 +, - 버튼을 찾는 이름표 앞부분. */
-const val RECHECK_COUNT_TAG = "recheckCount"
-
-/** '횟수' 줄. 미션 설정 시트와 같은 +, - 부품이에요(결정 186). */
+/** '다시 잠들기 방지' 줄 값: '3분 후'(피그마 `1542:12813`). 좀비모드 횟수는 Crazy Mode 카드로 옮겼어요(D88). */
 @Composable
-private fun RecheckRow(count: Int, actions: EditActions) {
-    val label = stringResource(R.string.edit_recheck)
-    MorningValueSwitchRow(
-        label = label,
-        value = stringResource(R.string.edit_times, count),
-        type = ValueSwitchType.Count,
-        canDecrease = count > WakeCheckSettings.MIN_RECHECK_COUNT,
-        canIncrease = true,
-        onDecrease = { actions.onRecheckStep(-1) },
-        onIncrease = { actions.onRecheckStep(1) },
-        decreaseDescription = stringResource(R.string.edit_mission_decrease, label),
-        increaseDescription = stringResource(R.string.edit_mission_increase, label),
-        tag = RECHECK_COUNT_TAG,
-    )
-}
-
-/**
- * '다시 잠들기 방지' 줄 값: '3분 후, 횟수 1번'. 실험실 '좀비모드'를 꺼 두었으면 '3분 후'예요(결정 184, 186).
- */
-@Composable
-internal fun wakeCheckValue(alarm: Alarm, labRecheck: Boolean): String {
-    val check = alarm.wakeCheck
-    return if (labRecheck) {
-        stringResource(R.string.edit_wake_check_value, check.askAfterMinutes, check.normalized().recheckCount)
-    } else {
-        stringResource(R.string.edit_wake_check_value_no_recheck, check.askAfterMinutes)
-    }
-}
+internal fun wakeCheckValue(alarm: Alarm): String =
+    stringResource(R.string.edit_wake_check_value_no_recheck, alarm.wakeCheck.askAfterMinutes)

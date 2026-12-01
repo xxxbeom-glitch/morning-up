@@ -8,6 +8,7 @@ import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ShakeSupport
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.AlarmBook
+import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.PermissionChecker
@@ -90,9 +91,16 @@ data class EditUiState(
     val ringingBlocked: Boolean = false,
     /** 저장 전에 띄운 경고 창 S0-2, S0-3(TSK-177 답 1, 2). 두 버튼 모두 저장해요. */
     val saveWarning: SaveWarning? = null,
-    /** 실험실 '한 번 더 확인'이 켜져 있는지(결정 184). 꺼져 있으면 S4 시트는 '간격' 한 줄, 줄 값은 간격만이에요. */
-    val labRecheck: Boolean = false,
+    /**
+     * 편집 중인 전체 설정 Crazy Mode 값(결정함 D88): 캐치미 [LabSettings.trickEnabled], 좀비모드
+     * [LabSettings.recheckEnabled], 미션 포기 사용하기 `!`[LabSettings.escapeHidden]. 알람마다가 아니라 앱 전체 값이고
+     * '저장'을 누를 때 함께 저장해요.
+     */
+    val lab: LabSettings = LabSettings(),
 ) {
+    /** 좀비모드(옛 '한 번 더 확인', 결정 184, 188)가 켜져 있는지. */
+    val labRecheck: Boolean get() = lab.recheckEnabled
+
     /** 미션이 없으면 '미션 선택' 토글 꺼짐, 값 '없음', '미리 해보기' 숨김, '전원 종료 방지' 비활성(dev-readiness 4-1). */
     val hasMissions: Boolean get() = draft.missions.isNotEmpty()
 
@@ -157,6 +165,9 @@ class EditViewModel @Inject constructor(
         val lastBackground: String? = null,
         val ringingBlocked: Boolean = false,
         val saveWarning: SaveWarning? = null,
+        /** 전체 설정 Crazy Mode 값. 연 때 값([labOriginal])과 다르면 저장할 때 써요(D88). */
+        val lab: LabSettings = LabSettings(),
+        val labOriginal: LabSettings = LabSettings(),
     ) {
         /** 불러오는 중, 저장 중, 닫는 중이거나 경고 창이 떠 있으면 저장을 다시 받지 않아요. */
         val busy: Boolean get() = loading || saving || exit != null || saveWarning != null
@@ -168,14 +179,14 @@ class EditViewModel @Inject constructor(
     private val editor = MutableStateFlow(Editor())
     private val clock = merge(flowOf(Unit), ticker.ticks()).map { now.now() }
 
-    private val labRecheck = labSettings?.settings?.map { it.lab.recheckEnabled } ?: flowOf(false)
+    private val labStore = labSettings
 
-    val uiState: StateFlow<EditUiState> = combine(editor, clock, labRecheck) { e, at, recheck ->
+    val uiState: StateFlow<EditUiState> = combine(editor, clock) { e, at ->
         EditUiState(
             loading = e.loading,
             isNew = e.original.id == EditRoute.NEW_ALARM,
             draft = e.draft,
-            changed = e.draft != e.original,
+            changed = e.draft != e.original || e.lab != e.labOriginal,
             // 결정 159: 시각, 요일을 안 바꾼 동안은 쉬기를 넣고, 바꾸면 쉬기를 뺀 새 울림으로 세요.
             until = NextAlarm.ringTimeIfSaved(toSave(e.original, e.draft), at, holidays)
                 ?.let { TimeUntil.between(at, it) },
@@ -187,11 +198,12 @@ class EditViewModel @Inject constructor(
             shakeAvailable = shakeAvailable,
             ringingBlocked = e.ringingBlocked,
             saveWarning = e.saveWarning,
-            labRecheck = recheck,
+            lab = e.lab,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), EditUiState())
 
     init {
+        labStore?.settings?.value?.lab?.let { lab -> editor.update { it.copy(lab = lab, labOriginal = lab) } }
         viewModelScope.launch {
             val loaded = alarmId.takeIf { it != EditRoute.NEW_ALARM }?.let { book.get(it) } ?: newAlarm()
             editor.update {
@@ -311,11 +323,31 @@ class EditViewModel @Inject constructor(
         it.copy(wakeCheck = check.copy(enabled = on, askAfterMinutes = minutes))
     }
 
-    /** S4 '횟수' +, -(결정 186). 최소 1, 최대 없음. 옛 '안 함'은 1부터 시작해요. */
-    fun stepRecheckCount(delta: Int) = editCheck {
-        val now = it.normalized().recheckCount
-        it.copy(recheckEnabled = true, recheckCount = (now + delta).coerceAtLeast(WakeCheckSettings.MIN_RECHECK_COUNT))
+    /**
+     * S9-2 좀비모드 '횟수' 카운터(결정 217, D88): '안 함', 1~99번. 1번에서 - 는 좀비모드(전체 설정)를 끄고, '안 함'에서 + 는
+     * 1번으로 켜요. 횟수는 알람마다(`wakeCheck.recheckCount`), 켜고 끄기는 전체 설정이에요.
+     */
+    fun stepRecheckCount(delta: Int) = editor.update { e ->
+        val now = e.draft.wakeCheck.normalized().recheckCount
+        val on = e.lab.recheckEnabled
+        val (nextOn, nextCount) = when {
+            !on -> if (delta > 0) true to WakeCheckSettings.MIN_RECHECK_COUNT else false to now
+            now + delta < WakeCheckSettings.MIN_RECHECK_COUNT -> false to now
+            else -> true to (now + delta).coerceAtMost(MAX_ZOMBIE_COUNT)
+        }
+        e.copy(
+            lab = e.lab.copy(recheckEnabled = nextOn),
+            draft = e.draft.copy(
+                wakeCheck = e.draft.wakeCheck.copy(recheckEnabled = true, recheckCount = nextCount),
+            ),
+        )
     }
+
+    /** Crazy Mode '캐치미' 토글(결정 213, D88). 켜면 저장된 빠르기 그대로예요. */
+    fun setCatchMe(on: Boolean) = editor.update { it.copy(lab = it.lab.copy(trickEnabled = on)) }
+
+    /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). 화면 켜짐이 [LabSettings.escapeHidden] 꺼짐이에요(결정 188). */
+    fun setEscapeUsed(on: Boolean) = editor.update { it.copy(lab = it.lab.copy(escapeHidden = !on)) }
 
     private fun editCheck(transform: (WakeCheck) -> WakeCheck) =
         edit { it.copy(wakeCheck = transform(it.wakeCheck).copy(enabled = true)) }
@@ -457,10 +489,28 @@ class EditViewModel @Inject constructor(
         val released = restingAt(current.original, now.now()) && timingChanged(current.original, current.draft)
         viewModelScope.launch {
             val saved = book.save(toSave(current.original, current.draft).copy(enabled = true))
+            writeLab(current.labOriginal, current.lab)
             // 울린 뒤 남은 확인(W2, W3)이 있던 알람을 저장하면 그 확인을 멈춰요(결정 145, 홈 토스트).
             val stopped = current.draft.id != 0L && checks?.cancelFor(saved.id) == true
             editor.update { it.copy(saving = false, exit = EditExit.Saved(saved.id, stopped, released, fix)) }
         }
+    }
+
+    /**
+     * 편집에서 바꾼 Crazy Mode 값을 전체 설정에 써요(D88). 바꾼 칸만 써서, 편집 중 설정 탭에서 바꾼 다른 값은 그대로 둬요.
+     * 좀비모드를 껐으면 기다리는 W3를 취소해요(설정 실험실과 같음).
+     */
+    private suspend fun writeLab(before: LabSettings, after: LabSettings) {
+        if (before == after) return
+        val store = labStore ?: return
+        store.update { settings ->
+            var lab = settings.lab
+            if (before.trickEnabled != after.trickEnabled) lab = lab.copy(trickEnabled = after.trickEnabled)
+            if (before.escapeHidden != after.escapeHidden) lab = lab.copy(escapeHidden = after.escapeHidden)
+            if (before.recheckEnabled != after.recheckEnabled) lab = lab.copy(recheckEnabled = after.recheckEnabled)
+            settings.copy(lab = lab)
+        }
+        if (before.recheckEnabled && !after.recheckEnabled) checks?.recheckTurnedOff()
     }
 
     /** 저장 막음 토스트가 닫혔어요. */
@@ -493,6 +543,9 @@ class EditViewModel @Inject constructor(
         val RING_AGAIN_INTERVALS = listOf(1, 3, 5, 10)
         val RING_AGAIN_COUNTS = listOf(null, 1, 3, 5)
         const val MAX_VOLUME = 100
+
+        /** 좀비모드 횟수 위 끝(결정 217). */
+        const val MAX_ZOMBIE_COUNT = 99
 
         private val OPENABLE_DETAILS = setOf(
             EditDetail.Mission,

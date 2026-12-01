@@ -114,6 +114,8 @@ fun AlarmEditRoute(
                 onWakeCheckAsk = viewModel::setWakeCheckAsk,
                 onWakeCheckAskStep = viewModel::stepWakeCheckAsk,
                 onRecheckStep = viewModel::stepRecheckCount,
+                onCatchMe = viewModel::setCatchMe,
+                onEscapeUsed = viewModel::setEscapeUsed,
                 onSnooze = viewModel::setSnooze,
                 onSnoozeMinutes = viewModel::setSnoozeMinutes,
                 onSnoozeMinutesStep = viewModel::stepSnoozeMinutes,
@@ -166,6 +168,10 @@ data class EditActions(
     val onWakeCheckAsk: (Int) -> Unit = {},
     val onWakeCheckAskStep: (Int) -> Unit = {},
     val onRecheckStep: (Int) -> Unit = {},
+    /** Crazy Mode '캐치미' 토글(D88). */
+    val onCatchMe: (Boolean) -> Unit = {},
+    /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). */
+    val onEscapeUsed: (Boolean) -> Unit = {},
     val onSnooze: (Boolean) -> Unit = {},
     val onSnoozeMinutes: (Int) -> Unit = {},
     val onSnoozeMinutesStep: (Int) -> Unit = {},
@@ -257,6 +263,7 @@ fun EditScreen(
                     TimeWheels(state.draft, actions.onTime, timeInput)
                     RepeatCard(state.draft, actions)
                     MissionCard(state, actions, onOpenSheet = { sheet = it })
+                    CrazyModeCard(state.draft, state.lab, actions, onOpenSheet = { sheet = it })
                     SoundCard(state.draft, onOpenDetail, onOpenSheet = { sheet = it }, onVibrate = actions.onVibrate)
                     // 저장 버튼은 고정하지 않고 내용 맨 끝에 둬요. 끝까지 내려 봐야 보여서 아래 설정을 놓치지 않아요.
                     MorningButton(
@@ -327,7 +334,8 @@ fun EditScreen(
                 EditSheet.RingAgain -> RingAgainSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.Snooze -> SnoozeSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.WakeCheck ->
-                    WakeCheckSheetContent(state.draft, state.labRecheck, actions, onDone = { sheet = null })
+                    WakeCheckSheetContent(state.draft, actions, onDone = { sheet = null })
+                EditSheet.Zombie -> ZombieSheetContent(state.draft, state.lab, actions, onDone = { sheet = null })
                 EditSheet.MissionPick -> MissionPickSheetContent(
                     state = state,
                     onPick = { type ->
@@ -593,7 +601,7 @@ private fun MissionCard(
         MorningSettingRow(
             label = stringResource(R.string.edit_wake_check),
             value = if (alarm.wakeCheck.enabled) {
-                wakeCheckValue(alarm, state.labRecheck)
+                wakeCheckValue(alarm)
             } else {
                 stringResource(R.string.edit_none)
             },
@@ -601,6 +609,16 @@ private fun MissionCard(
             onCheckedChange = {},
             onClick = { onOpenSheet(EditSheet.WakeCheck) },
         )
+        // 결정 213(피그마 `1542:12813`): '미션 포기 사용하기'는 무료라 Crazy Mode 밖, 기상 미션 카드 맨 아래 토글이에요.
+        // 미션이 없는 알람은 포기할 미션이 없어 숨겨요. 값은 전체 설정이에요(D88).
+        if (state.hasMissions) {
+            MorningSettingRow(
+                label = stringResource(R.string.edit_escape),
+                value = null,
+                state = onOff(!state.lab.escapeHidden),
+                onCheckedChange = actions.onEscapeUsed,
+            )
+        }
     }
 }
 
