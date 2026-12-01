@@ -5,7 +5,6 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +22,6 @@ import com.lumian.morningup.core.alarm.PermissionSettings
 import com.lumian.morningup.core.alarm.weather.WeatherRepository
 import com.lumian.morningup.core.designsystem.component.MorningDialog
 import com.lumian.morningup.core.designsystem.component.MorningSettingRow
-import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
 import com.lumian.morningup.core.designsystem.component.SettingRowState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -41,13 +39,13 @@ class WeatherSettingsViewModel @Inject constructor(private val weather: WeatherR
 }
 
 /**
- * T1 날씨 애니메이션 카드(design-system T1 ②). '배경 애니메이션' 토글 하나예요. '위치 권한' 줄은 빼고
+ * T1 '날씨 테마' 줄(피그마 `1455:34417`, ISS-077). 설정 메인 둘째 카드 안 토글 한 줄이에요. '위치 권한' 줄은 빼고
  * 위치는 '권한' 화면 '선택 권한' 카드에만 둬요(결정 130 보충 2).
  * 권한 없이 토글을 켜면 P5 창을 먼저 띄우고, '허용하기'에서 시스템 요청 창으로 물어요.
  * 거절되면(두 번 거절해 시스템이 더 묻지 않는 경우 포함) 앱 정보 화면으로 보내요.
  */
 @Composable
-internal fun WeatherCard(viewModel: WeatherSettingsViewModel = hiltViewModel()) {
+internal fun WeatherRow(modifier: Modifier = Modifier, viewModel: WeatherSettingsViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val enabled by viewModel.enabled.collectAsStateWithLifecycle()
     val granted by viewModel.locationGranted.collectAsStateWithLifecycle()
@@ -69,24 +67,22 @@ internal fun WeatherCard(viewModel: WeatherSettingsViewModel = hiltViewModel()) 
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    MorningSettingsCard(title = null) {
-        MorningSettingRow(
-            label = stringResource(R.string.settings_weather_motion),
-            value = stringResource(R.string.settings_weather_motion_value),
-            state = if (enabled && granted) SettingRowState.On else SettingRowState.Off,
-            modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
-            onCheckedChange = { on ->
-                when {
-                    !on -> viewModel.setEnabled(false)
-                    granted -> viewModel.setEnabled(true)
-                    else -> {
-                        turnOnAfterGrant = true
-                        asking = true
-                    }
+    MorningSettingRow(
+        label = stringResource(R.string.settings_weather_motion),
+        value = null,
+        state = if (enabled && granted) SettingRowState.On else SettingRowState.Off,
+        modifier = modifier,
+        onCheckedChange = { on ->
+            when {
+                !on -> viewModel.setEnabled(false)
+                granted -> viewModel.setEnabled(true)
+                else -> {
+                    turnOnAfterGrant = true
+                    asking = true
                 }
-            },
-        )
-    }
+            }
+        },
+    )
     if (asking) {
         MorningDialog(
             title = stringResource(R.string.ask_location),

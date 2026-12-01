@@ -28,7 +28,6 @@ import com.lumian.morningup.R
 import com.lumian.morningup.core.designsystem.component.MorningDialog
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.LocalReduceMotion
-import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionBanner as BannerKind
 import com.lumian.morningup.core.model.PermissionStep
 import com.lumian.morningup.core.model.SaveWarning
@@ -41,17 +40,19 @@ import com.lumian.morningup.feature.home.HomeRoute
 import com.lumian.morningup.feature.mission.MissionPreviewRouteScreen
 import com.lumian.morningup.feature.mission.play.MissionPreviewRoute
 import com.lumian.morningup.feature.ring.TrickPreviewRoute
+import com.lumian.morningup.feature.settings.AppInfoPage
 import com.lumian.morningup.feature.settings.DndGuideRoute
 import com.lumian.morningup.feature.settings.FaqPage
 import com.lumian.morningup.feature.settings.LabRoute
-import com.lumian.morningup.feature.settings.rememberOpenSupportMail
 import com.lumian.morningup.feature.settings.LicensesPage
 import com.lumian.morningup.feature.settings.PermissionBanner
 import com.lumian.morningup.feature.settings.PermissionRoute
 import com.lumian.morningup.feature.settings.PermissionStepSheet
 import com.lumian.morningup.feature.settings.SettingsRoute
 import com.lumian.morningup.feature.settings.SettingsViewModel
+import com.lumian.morningup.feature.settings.SubscribePage
 import com.lumian.morningup.feature.settings.openBannerTarget
+import com.lumian.morningup.feature.settings.rememberOpenSupportMail
 import com.lumian.morningup.feature.sleep.SleepPlayerPage
 import com.lumian.morningup.feature.sleep.SleepPlayerRoute
 import com.lumian.morningup.feature.sleep.SleepScreen
@@ -74,6 +75,14 @@ data object FaqRoute
 /** T5 오픈소스 라이선스. */
 @Serializable
 data object LicensesRoute
+
+/** T1-5 앱 정보(결정 203, 211). */
+@Serializable
+data object AppInfoRoute
+
+/** T1-9 구독하기. 화면만 있고 결제는 아직 없어요(ISS-077). */
+@Serializable
+data object SubscribeRoute
 
 /** 미션 확인용 앱 첫 화면(11-20 사용자 지시). */
 @Serializable
@@ -236,15 +245,13 @@ fun MorningNavHost(
                 },
                 settingsTab = { tabModifier ->
                     SettingsRoute(
-                        versionName = BuildConfig.VERSION_NAME,
                         onOpenPermissions = {
                             navController.navigate(PermissionsRoute) { launchSingleTop = true }
                         },
                         modifier = tabModifier,
                         onOpenFaq = { navController.navigate(FaqRoute) { launchSingleTop = true } },
-                        onOpenLicenses = { navController.navigate(LicensesRoute) { launchSingleTop = true } },
-                        onOpenLab = { navController.navigate(LabDestination) { launchSingleTop = true } },
-                        onOpenDndGuide = { navController.navigate(DndGuideDestination) { launchSingleTop = true } },
+                        onOpenAppInfo = { navController.navigate(AppInfoRoute) { launchSingleTop = true } },
+                        onOpenSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
                     )
                 },
                 sleepTab = { tabModifier ->
@@ -331,6 +338,16 @@ fun MorningNavHost(
             )
         }
         composable<LicensesRoute> { LicensesPage(onBack = { navController.popBackStack() }) }
+        composable<AppInfoRoute> {
+            AppInfoPage(
+                versionName = BuildConfig.VERSION_NAME,
+                onBack = { navController.popBackStack() },
+                onLicenses = { navController.navigate(LicensesRoute) { launchSingleTop = true } },
+                // 문의하기는 메일 앱을 열어요(결정 201). 약관 두 줄은 사이트 주소가 정해지면 이어요.
+                onSupport = rememberOpenSupportMail(BuildConfig.VERSION_NAME),
+            )
+        }
+        composable<SubscribeRoute> { SubscribePage(onClose = { navController.popBackStack() }) }
         composable<EditRoute> {
             AlarmEditRoute(
                 onSaved = { id, checksStopped, restReleased, fix ->

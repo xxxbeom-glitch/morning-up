@@ -32,4 +32,18 @@ object MorningFixedColors {
     val PlusViolet = Color(0xFFD15EFF)
     val PlusIndigo = Color(0xFF584FD9)
     val PlusRed = Color(0xFFE33D3D)
+
+    /** 구독 배너와 T1-9 구독하기 색(`art/plus/120e2e`, `fixed/plus-button-1~4`, `art/plus/5e47c1`, `art/plus/d3eaf9`). */
+    val PlusNight = Color(0xFF120E2E)
+    val PlusButton1 = Color(0xFF6B52DB)
+    val PlusButton2 = Color(0xFF3A2A7A)
+    val PlusButton3 = Color(0xFF0B6CF0)
+    val PlusButton4 = Color(0xFF78C2F5)
+    val PlusBadge = Color(0xFF5E47C1)
+    val PlusHeroSky = Color(0xFFD3EAF9)
+
+    /** 구독 배너 셰이더 얼룩 세 개(피그마 `1415:46787~46789`). */
+    val PlusBlobViolet = Color(0xFF7A5CFF)
+    val PlusBlobPink = Color(0xFFE07AC8)
+    val PlusBlobBlue = Color(0xFF2B4FA8)
 }

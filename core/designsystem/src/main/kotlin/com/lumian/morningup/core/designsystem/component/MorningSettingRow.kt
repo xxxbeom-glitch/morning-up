@@ -54,7 +54,11 @@ fun MorningSettingRow(
             .fillMaxWidth()
             .heightIn(min = MorningDimens.sizeRow)
             .morningClickable(enabled = enabled, haptic = null) {
-                if (onClick != null) onClick() else if (toggleEnabled) onCheckedChange(!checked)
+                if (onClick != null) {
+                    onClick()
+                } else if (toggleEnabled) {
+                    onCheckedChange(!checked)
+                }
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {

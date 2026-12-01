@@ -2,6 +2,7 @@ package com.lumian.morningup.feature.settings
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,32 +29,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.ChevronRight
+import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.alarm.PermissionSettings
-import com.lumian.morningup.core.designsystem.component.MorningChoiceChip
 import com.lumian.morningup.core.designsystem.component.MorningDialogSheet
-import com.lumian.morningup.core.designsystem.component.MorningMessageHost
-import com.lumian.morningup.core.designsystem.component.MorningModalSheet
-import com.lumian.morningup.core.designsystem.component.MorningOverlay
 import com.lumian.morningup.core.designsystem.component.MorningSettingRow
-import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
-import com.lumian.morningup.core.designsystem.component.MorningSheetHeader
-import com.lumian.morningup.core.designsystem.component.SettingRowState
-import com.lumian.morningup.core.designsystem.component.MorningToast
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
+import com.lumian.morningup.core.designsystem.component.SettingRowState
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionReport
-import java.time.LocalTime
 
 /** 하단 메뉴가 덮는 높이. 마지막 카드와 메뉴 사이 24를 더해요(design-system T1). */
 private val BottomNavSpace = 120.dp
@@ -62,46 +58,38 @@ private val NavRowGap = 5.dp
 internal val SettingsToggleRowHeight = 54.dp
 
 /**
- * T1 설정(피그마 `1209:28778`, TSK-287). 카드 8개, 카드마다 바깥 위에 작은 묶음 이름을 달아요.
- * 알람이 잘 울리게, 알람, 소리, 미션 중, 화면, 실험실, 도움, 앱 정보 순서예요.
- * 화면 모드와 시험 알람은 디버그 빌드의 adb 명령으로 바꿔요(docs/qa/README.md). 화면에는 시험용 줄이 없어요(TSK-270).
+ * T1 설정(피그마 `1455:34400`, 결정 203, 224, ISS-077). 맨 위 구독 배너, 그 아래 카드 셋:
+ * 핵심(알람 권한 체크하기, 전원 종료 방지), 알람과 화면(다음 알람 항상 표시, 외부 스피커, 날씨 테마),
+ * 자주 묻는 질문과 앱 정보. 줄에는 이름만 두고, 카드 위 묶음 이름은 없어요. 구분선은 카드 폭 전체예요(결정 224).
+ * '알람 자동 해제' 줄은 엔진이 보류라 빼고(결정 204, TSK-420), '언어' 줄은 한국어뿐이라 숨겨요(결정 203).
+ * 방해 금지, 알람 미리 울려 보기, 한 주 시작 요일, 실험실은 설정 메인에서 뺐어요(결정 203). 버전, 라이선스, 문의하기는
+ * T1-5 앱 정보로 옮겼어요.
  */
 @Composable
 fun SettingsRoute(
-    versionName: String,
     onOpenPermissions: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenFaq: () -> Unit = {},
-    onOpenLicenses: () -> Unit = {},
-    weatherCard: @Composable () -> Unit = { WeatherCard() },
-    onOpenLab: () -> Unit = {},
-    onOpenDndGuide: () -> Unit = {},
-    onOpenSupport: (() -> Unit)? = null,
-    privacyUrl: String? = null,
-    labCard: @Composable () -> Unit = { LabCard(onOpen = onOpenLab) },
+    onOpenAppInfo: () -> Unit = {},
+    onOpenSubscribe: () -> Unit = {},
+    weatherRow: @Composable (Modifier) -> Unit = { WeatherRow(it) },
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val report by viewModel.report.collectAsStateWithLifecycle()
-    val tryAt by viewModel.tryAlarmAt.collectAsStateWithLifecycle()
     val powerOn by viewModel.powerGuardEnabled.collectAsStateWithLifecycle()
     val nextShown by viewModel.nextAlarmShown.collectAsStateWithLifecycle()
-    val weekMonday by viewModel.weekMonday.collectAsStateWithLifecycle()
     val external by viewModel.externalOutput.collectAsStateWithLifecycle()
     var askPowerConsent by rememberSaveable { mutableStateOf(false) }
     var askExternal by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     SettingsScreen(
         report = report,
-        versionName = versionName,
-        tryAlarmAt = tryAt,
         onOpenPermissions = onOpenPermissions,
-        onTryAlarm = viewModel::tryAlarm,
-        onFeedback = onOpenSupport ?: { openSupportMail(context, versionName, report) },
+        onSubscribe = onOpenSubscribe,
         onFaq = onOpenFaq,
-        onLicenses = onOpenLicenses,
+        onAppInfo = onOpenAppInfo,
         modifier = modifier,
-        weatherCard = weatherCard,
-        labCard = labCard,
+        weatherRow = weatherRow,
         // 접근성 서비스가 켜져 있을 때만 켜진 모양이에요. 꺼져 있으면 P6 바텀시트를 띄워요(결정 134).
         // 켤 때 값은 먼저 켬으로 둬서, 서비스를 켜고 돌아오면 토글이 켜진 채로 보이고, 안 켜고 돌아오면 꺼진 채예요.
         powerGuard = powerOn && report.isGranted(AlarmPermission.PowerGuard),
@@ -111,17 +99,11 @@ fun SettingsRoute(
                 askPowerConsent = true
             }
         },
-        onDndGuide = onOpenDndGuide,
         nextAlarmShown = nextShown,
         onNextAlarmShown = viewModel::setNextAlarmShown,
-        weekMonday = weekMonday,
-        onWeekMonday = viewModel::setWeekMonday,
         // 켤 때만 안내 시트를 한 번 띄우고, 끌 때는 바로 꺼요(plan-11-settings-menu 3절).
         externalOutput = external,
         onExternalOutput = { on -> if (on) askExternal = true else viewModel.setExternalOutput(false) },
-        onPrivacy = privacyUrl?.let { url ->
-            { PermissionSettings.open(context, Intent(Intent.ACTION_VIEW, url.toUri())) }
-        },
     )
     if (askPowerConsent) {
         PowerGuardSheet(
@@ -150,155 +132,115 @@ fun SettingsRoute(
 @Composable
 fun SettingsScreen(
     report: PermissionReport,
-    versionName: String,
-    tryAlarmAt: LocalTime?,
     onOpenPermissions: () -> Unit,
-    onTryAlarm: () -> Unit,
-    onFeedback: () -> Unit,
     modifier: Modifier = Modifier,
+    onSubscribe: () -> Unit = {},
     onFaq: () -> Unit = {},
-    onLicenses: () -> Unit = {},
-    weatherCard: @Composable () -> Unit = {},
-    labCard: @Composable () -> Unit = {},
+    onAppInfo: () -> Unit = {},
+    weatherRow: @Composable (Modifier) -> Unit = {},
     powerGuard: Boolean = false,
     onPowerGuard: (Boolean) -> Unit = {},
-    onDndGuide: () -> Unit = {},
     nextAlarmShown: Boolean = false,
     onNextAlarmShown: (Boolean) -> Unit = {},
-    weekMonday: Boolean = false,
-    onWeekMonday: (Boolean) -> Unit = {},
     externalOutput: Boolean = false,
     onExternalOutput: (Boolean) -> Unit = {},
-    onPrivacy: (() -> Unit)? = null,
 ) {
-    var weekSheet by rememberSaveable { mutableStateOf(false) }
-    Box(modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-        ) {
-            // 제목 줄은 위에 고정하고, 카드만 그 아래에서 스크롤돼요.
-            MorningTopBar(title = stringResource(R.string.settings_title))
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+    val rowModifier = Modifier.height(MorningDimens.sizeRowPlain)
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+    ) {
+        // 제목 줄은 위에 고정하고, 카드만 그 아래에서 스크롤돼요.
+        MorningTopBar(title = stringResource(R.string.settings_title))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Column(
                 modifier = Modifier.padding(
                     start = MorningDimens.layoutScreenMargin,
                     end = MorningDimens.layoutScreenMargin,
                     top = MorningDimens.space16,
                 ),
-                verticalArrangement = Arrangement.spacedBy(MorningDimens.space24),
+                verticalArrangement = Arrangement.spacedBy(MorningDimens.space12),
             ) {
-                SettingsGroup(stringResource(R.string.settings_card_ringing)) {
-                    MorningSettingsCard(title = null) {
-                        NavRows {
-                            PermissionNavRow(report, onOpenPermissions)
-                            NavRow(
-                                label = stringResource(R.string.settings_dnd_override),
-                                desc = stringResource(R.string.settings_dnd_override_desc),
-                                onClick = onDndGuide,
-                            )
-                            NavRow(
-                                label = stringResource(R.string.settings_alarm_try),
-                                value = stringResource(R.string.settings_alarm_try_value),
-                                onClick = onTryAlarm,
-                            )
-                        }
-                    }
-                }
-                SettingsGroup(stringResource(R.string.settings_card_alarm)) {
-                    MorningSettingsCard(title = null) {
-                        NavRows {
-                            NavRow(
-                                label = stringResource(R.string.settings_week_start),
-                                value = stringResource(
-                                    if (weekMonday) R.string.settings_week_start_mon else R.string.settings_week_start_sun,
-                                ),
-                                onClick = { weekSheet = true },
-                            )
-                        }
-                        // '다음 알람 항상 표시'(결정 179, 시안 TSK-224). 처음 꺼짐.
-                        MorningSettingRow(
-                            label = stringResource(R.string.settings_next_alarm),
-                            value = stringResource(R.string.settings_next_alarm_desc),
-                            state = if (nextAlarmShown) SettingRowState.On else SettingRowState.Off,
-                            onCheckedChange = onNextAlarmShown,
-                            modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
-                        )
-                    }
-                }
-                SettingsGroup(stringResource(R.string.settings_card_sound)) {
-                    MorningSettingsCard(title = null) {
-                        MorningSettingRow(
-                            label = stringResource(R.string.settings_bt_output),
-                            value = stringResource(R.string.settings_bt_output_desc),
-                            state = if (externalOutput) SettingRowState.On else SettingRowState.Off,
-                            onCheckedChange = onExternalOutput,
-                            modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
-                        )
-                    }
-                }
-                SettingsGroup(stringResource(R.string.settings_card_mission)) {
-                    MorningSettingsCard(title = null) {
-                        MorningSettingRow(
+                SubscriptionBanner(onStart = onSubscribe)
+                SettingsMainCard(
+                    { PermissionNavRow(report, onOpenPermissions) },
+                    {
+                        ToggleRow(
                             label = stringResource(R.string.settings_power_guard),
-                            value = stringResource(R.string.settings_power_guard_desc),
-                            state = if (powerGuard) SettingRowState.On else SettingRowState.Off,
-                            onCheckedChange = onPowerGuard,
-                            modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
+                            on = powerGuard,
+                            onChange = onPowerGuard,
+                            modifier = rowModifier,
                         )
-                    }
-                }
-                SettingsGroup(stringResource(R.string.settings_card_screen)) { weatherCard() }
-                // '실험실' 묶음 이름은 LabCardContent가 직접 달아요(결정 146, 188).
-                labCard()
-                SettingsGroup(stringResource(R.string.settings_card_help)) {
-                    MorningSettingsCard(title = null) {
-                        NavRows {
-                            NavRow(label = stringResource(R.string.settings_faq), onClick = onFaq)
-                            NavRow(label = stringResource(R.string.settings_support), onClick = onFeedback)
-                        }
-                    }
-                }
-                SettingsGroup(stringResource(R.string.settings_card_info)) {
-                    MorningSettingsCard(title = null) {
-                        NavRows {
-                            NavRow(label = stringResource(R.string.settings_version), value = versionName, onClick = null)
-                            NavRow(label = stringResource(R.string.settings_licenses), onClick = onLicenses)
-                            // 앱 전용 한 장 사이트 주소가 정해지기 전에는 숨겨요.
-                            if (onPrivacy != null) {
-                                NavRow(label = stringResource(R.string.settings_privacy), onClick = onPrivacy)
-                            }
-                        }
-                    }
-                }
+                    },
+                )
+                SettingsMainCard(
+                    {
+                        // '다음 알람 항상 표시'(결정 179, 시안 TSK-224). 처음 꺼짐.
+                        ToggleRow(
+                            label = stringResource(R.string.settings_next_alarm),
+                            on = nextAlarmShown,
+                            onChange = onNextAlarmShown,
+                            modifier = rowModifier,
+                        )
+                    },
+                    {
+                        ToggleRow(
+                            label = stringResource(R.string.settings_bt_output),
+                            on = externalOutput,
+                            onChange = onExternalOutput,
+                            modifier = rowModifier,
+                        )
+                    },
+                    { weatherRow(rowModifier) },
+                )
+                SettingsMainCard(
+                    { NavRow(label = stringResource(R.string.settings_faq), onClick = onFaq) },
+                    { NavRow(label = stringResource(R.string.settings_app_info), onClick = onAppInfo) },
+                )
             }
             // 끝까지 내리면 마지막 카드가 하단 메뉴 위에 보여요.
             Spacer(Modifier.navigationBarsPadding().height(BottomNavSpace))
-            }
-        }
-        MorningMessageHost(
-            message = tryAlarmAt,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = BottomNavSpace),
-        ) { time ->
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                MorningToast(stringResource(R.string.settings_alarm_try_done, time.toString()))
-            }
         }
     }
-    if (weekSheet) {
-        WeekStartSheet(
-            monday = weekMonday,
-            onPick = { monday ->
-                onWeekMonday(monday)
-                weekSheet = false
-            },
-            onDismiss = { weekSheet = false },
-        )
+}
+
+/**
+ * 설정 메인 카드(피그마 `card/핵심` 등). 흰 카드, 모서리 20, 위아래 4. 줄마다 좌우 24, 위아래 8을 두고,
+ * 둘째 줄부터 위에 카드 폭 전체 구분선(`border/divider`)을 그어요(결정 224).
+ */
+@Composable
+private fun SettingsMainCard(vararg rows: @Composable () -> Unit) {
+    val colors = MorningTheme.colors
+    val shape = RoundedCornerShape(MorningDimens.radiusCard)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surfaceCard, shape)
+            .padding(vertical = MorningDimens.space4),
+    ) {
+        rows.forEachIndexed { index, row ->
+            if (index > 0) HorizontalDivider(thickness = 1.dp, color = colors.borderDivider)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MorningDimens.layoutCardPadding, vertical = MorningDimens.space8),
+            ) { row() }
+        }
     }
+}
+
+/** 이름과 오른쪽 작은 토글만 있는 줄(피그마 Setting Row, 값 없음). */
+@Composable
+private fun ToggleRow(label: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier) {
+    MorningSettingRow(
+        label = label,
+        value = null,
+        state = if (on) SettingRowState.On else SettingRowState.Off,
+        onCheckedChange = onChange,
+        modifier = modifier,
+    )
 }
 
 /** 카드 바깥 위 작은 묶음 이름(시안 T1, 실험실 카드와 같은 모양). */
@@ -312,35 +254,6 @@ internal fun SettingsGroup(title: String, content: @Composable () -> Unit) {
             modifier = Modifier.padding(horizontal = MorningDimens.layoutCardPadding),
         )
         content()
-    }
-}
-
-/** T1-3 한 주 시작 요일 시트(피그마 `1209:30162`). 제목과 칩 두 개, 고르면 바로 닫혀요. */
-@Composable
-private fun WeekStartSheet(monday: Boolean, onPick: (Boolean) -> Unit, onDismiss: () -> Unit) {
-    MorningOverlay {
-        MorningModalSheet(visible = true, onDismiss = onDismiss, tag = WEEK_START_SHEET_TAG) {
-            MorningSheetHeader(
-                title = stringResource(R.string.settings_week_start),
-                modifier = Modifier.padding(top = MorningDimens.space8),
-            )
-            Spacer(Modifier.height(MorningDimens.space16))
-            Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
-                MorningChoiceChip(
-                    label = stringResource(R.string.settings_week_start_sun),
-                    selected = !monday,
-                    onClick = { onPick(false) },
-                    modifier = Modifier.weight(1f),
-                )
-                MorningChoiceChip(
-                    label = stringResource(R.string.settings_week_start_mon),
-                    selected = monday,
-                    onClick = { onPick(true) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(Modifier.height(MorningDimens.space24))
-        }
     }
 }
 
@@ -358,7 +271,6 @@ private fun ExternalOutputSheet(onTurnOn: () -> Unit, onCancel: () -> Unit) {
     )
 }
 
-internal const val WEEK_START_SHEET_TAG = "weekStartSheet"
 internal const val EXTERNAL_OUTPUT_SHEET_TAG = "externalOutputSheet"
 
 /** 카드 안 진입 줄 묶음. 줄끼리는 사이 없이 44 간격으로 붙어요(시안 줄 간격 44, 데모와 같음). */
@@ -394,6 +306,7 @@ internal fun NavRow(
     value: String? = null,
     valueError: Boolean = false,
     desc: String? = null,
+    external: Boolean = false,
 ) {
     val colors = MorningTheme.colors
     Row(
@@ -424,7 +337,13 @@ internal fun NavRow(
             )
         }
         if (onClick != null) {
-            Icon(Lucide.ChevronRight, null, Modifier.size(ChevronSize), tint = colors.textTertiary)
+            // 앱 밖(메일 앱, 웹)으로 나가는 줄은 external-link(결정 201).
+            Icon(
+                if (external) Lucide.ExternalLink else Lucide.ChevronRight,
+                null,
+                Modifier.size(ChevronSize),
+                tint = colors.textTertiary,
+            )
         }
     }
 }

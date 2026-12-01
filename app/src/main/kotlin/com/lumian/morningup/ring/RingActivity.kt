@@ -1,9 +1,5 @@
 package com.lumian.morningup.ring
 
-import com.lumian.morningup.core.designsystem.theme.LocalThemeMode
-import com.lumian.morningup.core.designsystem.theme.rememberThemeMode
-import androidx.compose.runtime.CompositionLocalProvider
-import com.lumian.morningup.BuildConfig
 import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Color
@@ -16,11 +12,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.lumian.morningup.BuildConfig
 import com.lumian.morningup.MainActivity
 import com.lumian.morningup.core.alarm.AlarmDiagnostics
 import com.lumian.morningup.core.alarm.AlarmIntents
@@ -31,7 +29,9 @@ import com.lumian.morningup.core.alarm.ring.RingScreen
 import com.lumian.morningup.core.alarm.ring.RingService
 import com.lumian.morningup.core.data.session.RingSessionStore
 import com.lumian.morningup.core.designsystem.theme.FitDesignWidth
+import com.lumian.morningup.core.designsystem.theme.LocalThemeMode
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import com.lumian.morningup.core.designsystem.theme.rememberThemeMode
 import com.lumian.morningup.core.model.engine.RingEvent
 import com.lumian.morningup.core.model.engine.RingPhase
 import com.lumian.morningup.feature.mission.RingEscapeRoute
@@ -164,25 +164,25 @@ class RingActivity : ComponentActivity() {
                 // 디버그 빌드에서 고른 화면 모드(TSK-166)를 울림 화면에도 내려 줘요.
                 val themeMode = rememberThemeMode(enabled = BuildConfig.DEBUG)
                 MorningTheme {
-                  CompositionLocalProvider(LocalThemeMode provides themeMode) {
-                    val ready by loaded.collectAsStateWithLifecycle()
-                    RingRoute(
-                        canClose = ready,
-                        onClose = ::finish,
-                        onWakeUpConfirmed = ::afterWakeUp,
-                        missionContent = { _ ->
-                            LightSystemBarIcons()
-                            RingMissionRoute()
-                        },
-                        escapeContent = {
-                            LightSystemBarIcons()
-                            RingEscapeRoute()
-                        },
-                        // 다크 울림 화면에서 상태 표시줄 아이콘이 검게 남아 안 보였어요(ISS-047).
-                        systemBars = { dark -> SystemBarIcons(dark) },
-                        onReleased = ::afterRelease,
-                    )
-                  }
+                    CompositionLocalProvider(LocalThemeMode provides themeMode) {
+                        val ready by loaded.collectAsStateWithLifecycle()
+                        RingRoute(
+                            canClose = ready,
+                            onClose = ::finish,
+                            onWakeUpConfirmed = ::afterWakeUp,
+                            missionContent = { _ ->
+                                LightSystemBarIcons()
+                                RingMissionRoute()
+                            },
+                            escapeContent = {
+                                LightSystemBarIcons()
+                                RingEscapeRoute()
+                            },
+                            // 다크 울림 화면에서 상태 표시줄 아이콘이 검게 남아 안 보였어요(ISS-047).
+                            systemBars = { dark -> SystemBarIcons(dark) },
+                            onReleased = ::afterRelease,
+                        )
+                    }
                 }
             }
         }

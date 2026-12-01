@@ -70,7 +70,13 @@ object SupportReport {
         appendLine()
         appendLine("[alarms]")
         alarms.forEachIndexed { index, alarm ->
-            val days = if (alarm.isRepeating) alarm.repeatDays.sorted().joinToString(",") { it.name.take(3) } else "once"
+            val days = if (alarm.isRepeating) {
+                alarm.repeatDays.sorted().joinToString(",") {
+                    it.name.take(3)
+                }
+            } else {
+                "once"
+            }
             val next = alarm.nextTriggerAt?.let { stamp(it, zone) } ?: "-"
             appendLine(
                 "alarm ${index + 1}: ${alarm.time} days=$days enabled=${alarm.enabled} " +
@@ -80,7 +86,9 @@ object SupportReport {
         }
         appendLine()
         appendLine("[exits]")
-        exits.take(MAX_EXITS).forEach { appendLine("${stamp(it.at, zone)} reason=${it.reason} ${it.description.orEmpty()}") }
+        exits.take(MAX_EXITS).forEach {
+            appendLine("${stamp(it.at, zone)} reason=${it.reason} ${it.description.orEmpty()}")
+        }
     }
 
     /** 최근 [LOG_DAYS]일 진단 기록을 오래된 것부터 CSV로. [maxBytes]를 넘으면 오래된 줄부터 버려요. */

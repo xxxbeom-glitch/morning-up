@@ -5,8 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -245,6 +242,37 @@ private fun Fold(title: String, body: String, action: String? = null, onAction: 
                         .morningClickable(haptic = null, role = Role.Button, onClick = onAction)
                         .padding(bottom = MorningDimens.space12),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * T1-5 앱 정보(피그마 `1363:17484`, 결정 203, 211). 카드 하나에 오픈소스 라이선스, 문의하기(메일 앱), 이용약관,
+ * 개인정보 처리방침(웹), 버전. 약관 두 줄은 주소가 정해지기 전에는 숨겨요. '저작권' 줄은 보여 줄 글이 아직 없어서 숨겨요.
+ */
+@Composable
+fun AppInfoPage(
+    versionName: String,
+    onBack: () -> Unit,
+    onLicenses: () -> Unit,
+    onSupport: () -> Unit,
+    modifier: Modifier = Modifier,
+    onTerms: (() -> Unit)? = null,
+    onPrivacy: (() -> Unit)? = null,
+) {
+    InfoFrame(stringResource(R.string.settings_app_info), onBack, modifier) {
+        MorningSettingsCard(title = null) {
+            NavRows {
+                NavRow(label = stringResource(R.string.settings_licenses), onClick = onLicenses)
+                NavRow(label = stringResource(R.string.settings_support), onClick = onSupport, external = true)
+                if (onTerms != null) {
+                    NavRow(label = stringResource(R.string.settings_terms), onClick = onTerms, external = true)
+                }
+                if (onPrivacy != null) {
+                    NavRow(label = stringResource(R.string.settings_privacy), onClick = onPrivacy, external = true)
+                }
+                NavRow(label = stringResource(R.string.settings_version), value = versionName, onClick = null)
             }
         }
     }

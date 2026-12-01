@@ -117,7 +117,13 @@ fun SupportRoute(
         form = form,
         onForm = { form = it },
         photos = photos,
-        onAddPhotos = { added -> photos.addAll(added.filter { it !in photos }.take(SupportReport.MAX_PHOTOS - photos.size)) },
+        onAddPhotos = { added ->
+            photos.addAll(
+                added.filter { it !in photos }.take(
+                    SupportReport.MAX_PHOTOS - photos.size,
+                ),
+            )
+        },
         onRemovePhoto = { photos.remove(it) },
         onViewLog = { showLog = true },
         sending = sending,
@@ -229,18 +235,30 @@ fun SupportPage(
             }
             MorningSettingsCard(title = null) {
                 Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
-                    listOf(R.string.support_consent_items, R.string.support_consent_purpose, R.string.support_consent_keep)
-                        .forEach { Text(stringResource(it), style = typography.bodySmall, color = colors.textSecondary) }
+                    listOf(
+                        R.string.support_consent_items,
+                        R.string.support_consent_purpose,
+                        R.string.support_consent_keep,
+                    )
+                        .forEach {
+                            Text(stringResource(it), style = typography.bodySmall, color = colors.textSecondary)
+                        }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .morningClickable(haptic = null, role = Role.Checkbox) { onForm(form.copy(agreed = !form.agreed)) }
+                            .morningClickable(haptic = null, role = Role.Checkbox) {
+                                onForm(form.copy(agreed = !form.agreed))
+                            }
                             .padding(vertical = MorningDimens.space8),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MorningSelectMark(selected = form.agreed)
                         Spacer(Modifier.width(MorningDimens.space8))
-                        Text(stringResource(R.string.support_consent_check), style = typography.bodyMedium, color = colors.textBody)
+                        Text(
+                            stringResource(R.string.support_consent_check),
+                            style = typography.bodyMedium,
+                            color = colors.textBody,
+                        )
                     }
                 }
             }
@@ -420,7 +438,11 @@ private fun rememberThumbnail(uri: Uri): ImageBitmap? {
 
 private fun thumbnail(context: Context, uri: Uri): Bitmap? {
     val resolver = context.contentResolver
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return resolver.loadThumbnail(uri, Size(THUMB_PX, THUMB_PX), null)
+    if (Build.VERSION.SDK_INT >=
+        Build.VERSION_CODES.Q
+    ) {
+        return resolver.loadThumbnail(uri, Size(THUMB_PX, THUMB_PX), null)
+    }
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     var sample = 1

@@ -5,8 +5,8 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,9 +18,9 @@ import com.lumian.morningup.core.alarm.AlarmIntents
 import com.lumian.morningup.core.alarm.BatteryReminder
 import com.lumian.morningup.core.alarm.ForceStopTrace
 import com.lumian.morningup.core.alarm.NextAlarmNotice
+import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.PreRingCheck
 import com.lumian.morningup.core.alarm.SilencedRingLog
-import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ring.AlarmDndOverride
 import com.lumian.morningup.core.alarm.ring.RingNotifications
 import com.lumian.morningup.core.data.session.RingSessionStore

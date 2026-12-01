@@ -2,11 +2,11 @@
 <resources>
     <string name="settings_title">설정</string>
     <string name="settings_back">뒤로</string>
-    <string name="settings_permissions">권한 점검</string>
+    <string name="settings_permissions">알람 권한 체크하기</string>
     <string name="settings_alarm_try">알람 미리 울려 보기</string>
     <string name="settings_alarm_try_value">1분 뒤</string>
     <string name="settings_alarm_try_done">%1$s에 울려요</string>
-    <string name="settings_weather_motion">배경 애니메이션</string>
+    <string name="settings_weather_motion">날씨 테마</string>
     <string name="settings_weather_motion_value">날씨에 따라 앱 화면에도 적용돼요</string>
     <string name="ask_location">위치 권한을 허용해 주세요</string>
     <string name="ask_location_msg">허용하지 않으면
@@ -167,7 +167,7 @@
     <string name="settings_week_start">한 주 시작 요일</string>
     <string name="settings_week_start_sun">일요일</string>
     <string name="settings_week_start_mon">월요일</string>
-    <string name="settings_bt_output">이어폰, 블루투스로 울리기</string>
+    <string name="settings_bt_output">외부 스피커, 이어폰으로 출력하기</string>
     <string name="settings_bt_output_desc">연결이 끊기면 폰 스피커로 울려요</string>
     <string name="settings_bt_sheet_title">이어폰이나 블루투스로 울릴까요?</string>
     <string name="settings_bt_sheet_msg">이어폰을 빼고 잠들면 알람을 못 들을 수 있어요.\n연결이 끊겨 있으면 폰 스피커로 울려요.</string>
@@ -279,4 +279,33 @@
     <string name="contact_mail_overlay">다른 앱 위에 표시</string>
     <string name="contact_mail_no_app">메일 앱이 없어 문의 주소를 복사했어요. 쓰시는 메일에 붙여 넣어 보내 주세요.</string>
     <string name="contact_mail_not_ready">문의 메일 주소를 준비하고 있어요. 잠시 뒤 다시 시도해 주세요.</string>
+    <!-- T1 구독 배너와 T1-9 구독하기(ISS-077, 피그마 1415:46799, 1455:34014) -->
+    <string name="subscribe_banner_title">더 짜증나는 기상미션</string>
+    <string name="subscribe_banner_sub">2주 무료 체험, 첫 달 100원</string>
+    <string name="subscribe_banner_start">시작하기</string>
+    <string name="subscribe_title">구독하기</string>
+    <string name="subscribe_close">닫기</string>
+    <string name="subscribe_hero">조금 더 강력한 기능으로
+늦잠에서 탈출하세요</string>
+    <string name="subscribe_monthly">월 구독</string>
+    <string name="subscribe_trial_badge">14일 무료 체험</string>
+    <string name="subscribe_first_month">첫 달</string>
+    <string name="subscribe_first_price">100원</string>
+    <string name="subscribe_next_price">다음 달부터 월 4,900원</string>
+    <string name="subscribe_yearly">연 구독</string>
+    <string name="subscribe_coming_soon">준비 중입니다</string>
+    <string name="subscribe_free_note">구독을 하지 않으시더라도
+미션 최대 4개 진행, 무광고, 다시 잠들기 방지 1회
+사용하시는 데 아무 제약이 없습니다</string>
+    <string name="subscribe_refund_title">환불 및 이용 안내</string>
+    <string name="subscribe_refund_1">14일 무료 체험 기간 안에 해지하면 요금이 나가지 않아요.</string>
+    <string name="subscribe_refund_2">체험이 끝나면 첫 달 100원, 다음 달부터 매월 4,900원이 자동으로 결제돼요.</string>
+    <string name="subscribe_refund_3">해지는 Google Play 정기 결제에서 언제든 할 수 있어요. 해지해도 결제한 기간이 끝날 때까지 쓸 수 있어요.</string>
+    <string name="subscribe_refund_4">결제 뒤 환불은 Google Play 환불 정책을 따라요.</string>
+    <string name="subscribe_refund_5">정상가 월 4,900원이며 체험이 끝나면 매월 자동으로 갱신돼요. Google Play 정기 결제에서 언제든 해지할 수 있어요.</string>
+    <string name="subscribe_cta_note">14일 무료 체험, 언제든지 취소 가능</string>
+    <string name="subscribe_cta">14일 무료 체험 시작하기</string>
+    <!-- T1-5 앱 정보(피그마 1363:17484) -->
+    <string name="settings_app_info">앱 정보</string>
+    <string name="settings_terms">이용약관</string>
 </resources>

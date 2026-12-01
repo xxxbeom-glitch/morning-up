@@ -1,6 +1,7 @@
 package com.lumian.morningup.feature.settings
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -21,16 +22,19 @@ class SettingsScreensTest {
     private fun report(vararg off: AlarmPermission) =
         PermissionReport(AlarmPermission.entries.associateWith { it !in off })
 
-    private fun setT1(report: PermissionReport, onOpen: () -> Unit = {}) {
+    private fun setT1(
+        report: PermissionReport,
+        onOpen: () -> Unit = {},
+        onSubscribe: () -> Unit = {},
+        onAppInfo: () -> Unit = {},
+    ) {
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) {
                 SettingsScreen(
                     report = report,
-                    versionName = "1.0.0",
-                    tryAlarmAt = null,
                     onOpenPermissions = onOpen,
-                    onTryAlarm = {},
-                    onFeedback = {},
+                    onSubscribe = onSubscribe,
+                    onAppInfo = onAppInfo,
                 )
             }
         }
@@ -46,10 +50,9 @@ class SettingsScreensTest {
     @Test
     fun t1_requiredOff_needsAttention_andOpensPermissionPage() {
         var opened = false
-        setT1(report(AlarmPermission.Overlay)) { opened = true }
+        setT1(report(AlarmPermission.Overlay), onOpen = { opened = true })
         compose.onNodeWithText("확인이 필요해요").assertExists()
-        compose.onNodeWithText("1.0.0").assertExists()
-        compose.onNodeWithText("권한 점검").performClick()
+        compose.onNodeWithText("알람 권한 체크하기").performClick()
         assertThat(opened).isTrue()
     }
 
@@ -65,60 +68,77 @@ class SettingsScreensTest {
         compose.onNodeWithText("확인이 필요해요").assertExists()
     }
 
-    /** TSK-287: 카드 8개 묶음 이름과 새 줄. 개인정보 처리방침은 주소가 없으면 숨겨요. */
+    /** ISS-077: 확정안 1455:34400. 배너, 카드 셋, 줄 이름만. 옛 묶음 이름과 뺀 줄은 없어요. */
     @Test
-    fun t1_groupsAndNewRows() {
+    fun t1_confirmedLayout() {
         setT1(report())
-        listOf("알람이 잘 울리게", "알람", "소리", "미션 중", "화면", "도움", "앱 정보").forEach {
-            compose.onNodeWithText(it).assertExists()
+        listOf(
+            "더 짜증나는 기상미션",
+            "시작하기",
+            "알람 권한 체크하기",
+            "전원 종료 방지",
+            "다음 알람 항상 표시",
+            "외부 스피커, 이어폰으로 출력하기",
+            "자주 묻는 질문",
+            "앱 정보",
+        ).forEach { compose.onNodeWithText(it).assertExists() }
+        listOf(
+            "알람이 잘 울리게",
+            "미션 중",
+            "도움",
+            "방해 금지 모드에서 허용하기",
+            "알람 미리 울려 보기",
+            "한 주 시작 요일",
+            "알람 자동 해제",
+            "언어",
+            "문의하기",
+            "버전",
+            "실험실",
+        ).forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+    }
+
+    @Test
+    fun t1_bannerOpensSubscribe_andAppInfoRow() {
+        var subscribe = false
+        var info = false
+        setT1(report(), onSubscribe = { subscribe = true }, onAppInfo = { info = true })
+        compose.onNodeWithText("시작하기").performClick()
+        compose.onNodeWithText("앱 정보").performScrollTo().performClick()
+        assertThat(subscribe).isTrue()
+        assertThat(info).isTrue()
+    }
+
+    /** T1-5 앱 정보: 라이선스, 문의하기, 버전. 약관 주소가 없으면 두 줄을 숨겨요. */
+    @Test
+    fun appInfo_rows() {
+        var support = false
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                AppInfoPage(versionName = "1.0.0", onBack = {}, onLicenses = {}, onSupport = { support = true })
+            }
         }
-        compose.onNodeWithText("방해 금지 모드에서 허용하기").assertExists()
-        compose.onNodeWithText("한 주 시작 요일").assertExists()
-        compose.onNodeWithText("일요일").assertExists()
-        compose.onNodeWithText("이어폰, 블루투스로 울리기").assertExists()
-        compose.onNodeWithText("문의하기").assertExists()
+        compose.onNodeWithText("오픈소스 라이선스").assertExists()
+        compose.onNodeWithText("1.0.0").assertExists()
+        compose.onNodeWithText("이용약관").assertDoesNotExist()
         compose.onNodeWithText("개인정보 처리방침").assertDoesNotExist()
+        compose.onNodeWithText("문의하기").performClick()
+        assertThat(support).isTrue()
     }
 
+    /** T1-9 구독하기: 화면 글과 버튼이 보이고 닫기가 돼요. 결제는 하지 않아요. */
     @Test
-    fun t1_weekStartSheet_picksMonday() {
-        var monday: Boolean? = null
+    fun subscribe_page() {
+        var closed = false
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) {
-                SettingsScreen(
-                    report = report(),
-                    versionName = "1.0.0",
-                    tryAlarmAt = null,
-                    onOpenPermissions = {},
-                    onTryAlarm = {},
-                    onFeedback = {},
-                    onWeekMonday = { monday = it },
-                )
+                SubscribePage(onClose = { closed = true })
             }
         }
-        compose.onNodeWithText("한 주 시작 요일").performScrollTo().performClick()
-        compose.onNodeWithText("월요일").performClick()
-        assertThat(monday).isTrue()
-    }
-
-    @Test
-    fun t1_privacyRow_whenUrlGiven() {
-        var opened = false
-        compose.setContent {
-            MorningTheme(darkTheme = false, reduceMotion = true) {
-                SettingsScreen(
-                    report = report(),
-                    versionName = "1.0.0",
-                    tryAlarmAt = null,
-                    onOpenPermissions = {},
-                    onTryAlarm = {},
-                    onFeedback = {},
-                    onPrivacy = { opened = true },
-                )
-            }
-        }
-        compose.onNodeWithText("개인정보 처리방침").performScrollTo().performClick()
-        assertThat(opened).isTrue()
+        listOf("구독하기", "월 구독", "14일 무료 체험", "100원", "다음 달부터 월 4,900원", "연 구독", "준비 중입니다")
+            .forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("14일 무료 체험 시작하기").assertExists()
+        compose.onNodeWithContentDescription("닫기").performClick()
+        assertThat(closed).isTrue()
     }
 
     private fun setPage(

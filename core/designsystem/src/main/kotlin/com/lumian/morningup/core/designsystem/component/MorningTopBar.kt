@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -25,13 +26,14 @@ private val TopBarTopGap = 8.dp
 /** 아이콘 버튼(48) 안에서 아이콘(24)이 화면 왼쪽 16에 오도록 버튼을 4 들여요. */
 private val BackButtonInset = 4.dp
 
-/** 피그마 Top Bar(Type: Back, Title Only). 높이 64(피그마 56), 제목은 가운데 `Title/Medium`. */
+/** 피그마 Top Bar(Type: Back, Title Only). 높이 64(피그마 56), 제목은 가운데 `Title/Medium`. [backIcon]은 T1-9처럼 X로 바꿀 때 써요. */
 @Composable
 fun MorningTopBar(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     backContentDescription: String = "",
+    backIcon: ImageVector = Lucide.ChevronLeft,
 ) {
     Box(
         modifier = modifier
@@ -41,7 +43,7 @@ fun MorningTopBar(
     ) {
         if (onBack != null) {
             MorningIconButton(
-                icon = Lucide.ChevronLeft,
+                icon = backIcon,
                 contentDescription = backContentDescription,
                 onClick = onBack,
                 modifier = Modifier

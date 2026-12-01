@@ -315,11 +315,11 @@ fun PermissionPage(
                 // 끝까지 내렸을 때 마지막 카드 아래 40이 시스템 내비게이션 바 위로 보이게 해요.
                 .navigationBarsPadding()
                 .padding(
-                start = MorningDimens.layoutScreenMargin,
-                end = MorningDimens.layoutScreenMargin,
-                top = MorningDimens.space16,
-                bottom = PageBottom,
-            ),
+                    start = MorningDimens.layoutScreenMargin,
+                    end = MorningDimens.layoutScreenMargin,
+                    top = MorningDimens.space16,
+                    bottom = PageBottom,
+                ),
             verticalArrangement = Arrangement.spacedBy(MorningDimens.layoutCardGap),
         ) {
             PermissionCard(R.string.permission_required) {
