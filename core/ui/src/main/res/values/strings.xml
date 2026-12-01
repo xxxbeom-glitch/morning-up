@@ -40,10 +40,10 @@
 
     <string name="ui_mission_quick_math">Quick Math</string>
     <string name="ui_mission_pop_quiz">Pop Quiz</string>
-    <string name="ui_mission_drop_words">Drop Words</string>
+    <string name="ui_mission_drop_words">Flow Words</string>
     <string name="ui_mission_shake_shake">Shake Shake</string>
     <string name="ui_mission_none">없음</string>
-    <!-- Drop Words 외 1개 -->
+    <!-- Flow Words 외 1개 -->
     <string name="ui_mission_more">%1$s 외 %2$d개</string>
     <!-- S8 알람 화면 배경 -->
     <string name="ui_bg_group_sky">하늘</string>

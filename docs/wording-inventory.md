@@ -195,7 +195,7 @@
 | 대체공휴일 포함 | 같은 줄 아래 | 스위치 줄 설명 | `edit_skip_holidays_value` (edit:15)<br>쓰는 곳: EditScreen.kt:535 |
 | 기상 미션 | S0 미션 카드 | 카드 제목 | `edit_card_mission` (edit:19)<br>쓰는 곳: EditScreen.kt:549 |
 | 미션 추가 | S0 미션 카드 빈 칸, S1 미션 선택 | 빈 칸 글 | `edit_mission_add_title` (edit:22)<br>쓰는 곳: EditMissionSlots.kt:147, EditMissionSlots.kt:174 |
-| %1$s 빼기 | S0 고른 미션 칸의 빼기 아이콘. 예: 'Drop Words 빼기' | 화면 읽기용 | `edit_mission_remove` (edit:23)<br>쓰는 곳: EditMissionSlots.kt:117 |
+| %1$s 빼기 | S0 고른 미션 칸의 빼기 아이콘. 예: 'Flow Words 빼기' | 화면 읽기용 | `edit_mission_remove` (edit:23)<br>쓰는 곳: EditMissionSlots.kt:117 |
 | 다시 울림 | S0 미션 카드 줄, S3 다시 울림 시트와 세부 화면 | 줄 이름, 시트 제목 | `edit_ring_again` (edit:24)<br>쓰는 곳: DetailPages.kt:123, EditScreen.kt:561, EditSheets.kt:211 |
 | %1$d분, %2$d번 | S0 다시 울림 줄 값. 예: '5분, 3번' | 줄 값 | `edit_ring_again_value` (edit:25)<br>쓰는 곳: EditScreen.kt:565 |
 | %1$d분, 무제한 | S0 다시 울림 줄 값, 횟수 무제한일 때. 예: '5분, 무제한' | 줄 값 | `edit_ring_again_until_off` (edit:26)<br>쓰는 곳: EditScreen.kt:564 |
@@ -242,19 +242,19 @@
 | 문구 | 어떤 상황에 보이나 | 보이는 방식 | 리소스 키와 위치 |
 |---|---|---|---|
 | 미션 선택 | S1 미션 선택 화면 | 화면 제목 | `edit_mission` (edit:20)<br>쓰는 곳: MissionPickPage.kt:96 |
-| 비처럼 쏟아지는 단어를 캐치해요 | S1-2 Drop Words 카드 | 카드 설명 | `edit_mission_desc_drop_words` (edit:57)<br>쓰는 곳: MissionPickPage.kt:409 |
+| 비처럼 쏟아지는 단어를 캐치해요 | S1-2 Flow Words 카드 | 카드 설명 | `edit_mission_desc_drop_words` (edit:57)<br>쓰는 곳: MissionPickPage.kt:409 |
 | 다양한 분야의 랜덤 퀴즈 | S1-2 Pop Quiz 카드 | 카드 설명 | `edit_mission_desc_pop_quiz` (edit:58)<br>쓰는 곳: MissionPickPage.kt:410 |
 | 수학 문제를 맞혀요 | S1-2 Quick Math 카드 | 카드 설명 | `edit_mission_desc_quick_math` (edit:59)<br>쓰는 곳: MissionPickPage.kt:411 |
 | 스마트폰을 흔들어주세요 | S1-2 Shake Shake 카드 | 카드 설명 | `edit_mission_desc_shake_shake` (edit:60)<br>쓰는 곳: MissionPickPage.kt:412 |
-| %1$d단계, 속도 %2$d, %3$d문제 | 고른 Drop Words 카드 설명. 예: '1단계, 속도 1, 10문제' | 카드 설명 | `edit_mission_value_drop_words` (edit:62)<br>쓰는 곳: MissionPickPage.kt:190 |
+| %1$d단계, 속도 %2$d, %3$d문제 | 고른 Flow Words 카드 설명. 예: '1단계, 속도 1, 10문제' | 카드 설명 | `edit_mission_value_drop_words` (edit:62)<br>쓰는 곳: MissionPickPage.kt:190 |
 | %1$d단계, %2$d문제 | 고른 Pop Quiz, Quick Math 카드 설명. 예: '1단계, 3문제' | 카드 설명 | `edit_mission_value_questions` (edit:63)<br>쓰는 곳: MissionPickPage.kt:196, MissionPickPage.kt:205 |
 | %1$d단계, %2$d문제, %3$s | 고른 Pop Quiz, 분야가 전체가 아닐 때. 예: '1단계, 3문제, 과학 용어 외 1개' | 카드 설명 | `edit_mission_value_questions_category` (edit:66)<br>쓰는 곳: MissionPickPage.kt:199 |
 | %1$d번 | 고른 Shake Shake 카드 설명. 예: '30번' | 카드 설명 | `edit_mission_value_shakes` (edit:64)<br>쓰는 곳: MissionPickPage.kt:206 |
 | 난이도 | S1-3~S1-7 미션 설정 시트 | 줄 이름 | `edit_mission_level` (edit:69)<br>쓰는 곳: MissionPickPage.kt:218 |
 | %1$d단계 | 같은 줄 값. 예: '3단계' | 줄 값 | `edit_mission_level_value` (edit:70)<br>쓰는 곳: MissionPickPage.kt:246 |
-| 속도 | Drop Words 설정 시트 | 줄 이름 | `edit_mission_speed` (edit:71)<br>쓰는 곳: MissionPickPage.kt:258 |
+| 속도 | Flow Words 설정 시트 | 줄 이름 | `edit_mission_speed` (edit:71)<br>쓰는 곳: MissionPickPage.kt:258 |
 | 바닥까지 %1$d초 | (쓰는 곳 없음) 예: '바닥까지 8초' | 줄 설명 | `edit_mission_speed_sub` (edit:72)<br>쓰는 곳: 없음 |
-| 문제 수 | 미션 설정 시트(Drop Words, Pop Quiz, Quick Math) | 줄 이름 | `edit_mission_questions` (edit:73)<br>쓰는 곳: MissionPickPage.kt:416 |
+| 문제 수 | 미션 설정 시트(Flow Words, Pop Quiz, Quick Math) | 줄 이름 | `edit_mission_questions` (edit:73)<br>쓰는 곳: MissionPickPage.kt:416 |
 | %1$d문제 | 같은 줄 값. 예: '10문제' | 줄 값 | `edit_mission_questions_value` (edit:74)<br>쓰는 곳: MissionPickPage.kt:421 |
 | 흔드는 횟수 | Shake Shake 설정 시트 | 줄 이름 | `edit_mission_shakes` (edit:75)<br>쓰는 곳: MissionPickPage.kt:417 |
 | %1$d번 | 같은 줄 값. 예: '30번' | 줄 값 | `edit_mission_shakes_value` (edit:76)<br>쓰는 곳: MissionPickPage.kt:422 |
@@ -345,7 +345,7 @@
 | 틀렸어요 | M2-1 Pop Quiz 오답 | 큰 글 | `mission_wrong_title` (mission:11)<br>쓰는 곳: PopQuizContent.kt:170 |
 | 괜찮아요, 새 문제가 나와요 | M2-1 오답 큰 글 아래 | 보조 글 | `mission_wrong_sub` (mission:12)<br>쓰는 곳: PopQuizContent.kt:176 |
 | 스마트폰을 흔들어주세요 | M4 Shake Shake 가운데 | 안내 글 | `mission_shake_guide` (mission:25)<br>쓰는 곳: ShakeShakeContent.kt:102 |
-| 쏟아지는 단어를 입력해요 | M1 Drop Words 입력 칸이 비어 있을 때 | 입력 칸 힌트 | `mission_drop_placeholder` (mission:26)<br>쓰는 곳: DropWordsContent.kt:160 |
+| 쏟아지는 단어를 입력해요 | M1 Flow Words 입력 칸이 비어 있을 때 | 입력 칸 힌트 | `mission_drop_placeholder` (mission:26)<br>쓰는 곳: DropWordsContent.kt:160 |
 | 미리보기 닫기 | 미리보기로 미션을 할 때 오른쪽 위 닫기 | 화면 읽기용 이름 | `mission_preview_close` (mission:16)<br>쓰는 곳: MissionFrame.kt:220 |
 | 잘했어요 | 미리보기 미션을 마쳤을 때 | 가운데 글 | `mission_preview_done` (mission:17)<br>쓰는 곳: MissionHostScreen.kt:156 |
 | 문장을 그대로 따라 쓰면 알람이 해제돼요 | M5 미션 포기 화면 위쪽 | 안내 글 | `escape_screen_guide` (mission:29)<br>쓰는 곳: EscapeScreen.kt:169 |
@@ -804,12 +804,12 @@
 
 | 문구 | 어떤 상황에 보이나 | 보이는 방식 | 리소스 키와 위치 |
 |---|---|---|---|
-| Drop Words | 홈 카드, 편집, 미션 선택, 미션 화면 | 미션 이름 | `ui_mission_drop_words` (ui:43)<br>쓰는 곳: AlarmText.kt:99 |
+| Flow Words | 홈 카드, 편집, 미션 선택, 미션 화면 | 미션 이름 | `ui_mission_drop_words` (ui:43)<br>쓰는 곳: AlarmText.kt:99 |
 | Pop Quiz | 홈 카드, 편집, 미션 선택, 미션 화면 | 미션 이름 | `ui_mission_pop_quiz` (ui:42)<br>쓰는 곳: AlarmText.kt:98 |
 | Quick Math | 홈 카드, 편집, 미션 선택, 미션 화면 | 미션 이름 | `ui_mission_quick_math` (ui:41)<br>쓰는 곳: AlarmText.kt:97 |
 | Shake Shake | 홈 카드, 편집, 미션 선택, 미션 화면 | 미션 이름 | `ui_mission_shake_shake` (ui:44)<br>쓰는 곳: AlarmText.kt:100 |
 | 없음 | 홈 카드, 편집 미션 값 | 값 | `ui_mission_none` (ui:45)<br>쓰는 곳: AlarmText.kt:106 |
-| %1$s 외 %2$d개 | 미션이 여럿일 때. 예: 'Drop Words 외 1개' | 값 | `ui_mission_more` (ui:47)<br>쓰는 곳: AlarmText.kt:109, AlarmText.kt:130 |
+| %1$s 외 %2$d개 | 미션이 여럿일 때. 예: 'Flow Words 외 1개' | 값 | `ui_mission_more` (ui:47)<br>쓰는 곳: AlarmText.kt:109, AlarmText.kt:130 |
 | 경제 용어 | M2 위 분야 글자, Pop Quiz 시트 분야 칩 | 분야 이름 | `ui_quiz_category_economy` (ui:67)<br>쓰는 곳: AlarmText.kt:117 |
 | 사회 용어 | 같음 | 분야 이름 | `ui_quiz_category_society` (ui:68)<br>쓰는 곳: AlarmText.kt:118 |
 | 국사 | 같음 | 분야 이름 | `ui_quiz_category_korean_history` (ui:69)<br>쓰는 곳: AlarmText.kt:119 |
@@ -913,7 +913,7 @@
 |---|---|---|---|
 | 테스트 문장 12345, @@$$ | M5 미션 포기 화면에서 따라 쓸 문장. 시험하는 동안은 이 문장 하나만 나와요(결정 172). 출시 전에 `escape_sentences` 20개로 바꿔야 해요 | 따라 쓸 문장 | `MissionEscape.kt:12` (`TEST_SENTENCE`), `MissionEscapeStore.kt:35`, `EscapeViewModel.kt:49` |
 | 월, 화, 수, 목, 금, 토, 일 / 월요일 ~ 일요일 | N3 다음 알람 알림 속 요일. 예: '월 화 수 목 금 반복', '목요일 오전 6:30'. 리소스가 아니라 자바의 한국어 요일 이름(`Locale.KOREAN`)을 써요 | 알림 글 조각 | `NextAlarmNotice.kt:132`(짧은 요일), `NextAlarmNotice.kt:139`(긴 요일) |
-| 가나다라마바사아자차카타파하 | M1 Drop Words 글자 자판에 채울 글자가 모자랄 때 채우는 글자 | 자판 글자 | `SyllableKeypad.kt:83` (`FALLBACK`) |
+| 가나다라마바사아자차카타파하 | M1 Flow Words 글자 자판에 채울 글자가 모자랄 때 채우는 글자 | 자판 글자 | `SyllableKeypad.kt:83` (`FALLBACK`) |
 
 ### 사용자에게 보이지 않는 것 (참고)
 
@@ -936,7 +936,7 @@
 | 무엇 | 양 | 위치 |
 |---|---|---|
 | Pop Quiz 문제, 정답, 오답 | 350문제 (1~7단계마다 50문제). 분야: 과학 용어 64, 경제 용어 56, 국사 55, 사회 용어 55, 세계사 45, 인물 38, 사회 이슈 37 | `feature/mission/src/main/res/raw/mission_content.json` (`popQuiz`) |
-| Drop Words 떨어지는 단어 | 1~7단계 단어 목록 | 같은 파일 (`dropWords`) |
+| Flow Words 떨어지는 단어 | 1~7단계 단어 목록 | 같은 파일 (`dropWords`) |
 | Quick Math 문제 | 코드가 숫자로 만들어서 글이 없어요 | `QuickMath.kt` |
 | 미션 포기 따라 쓸 문장 | 20개 (10절 `escape_sentences`) + 시험용 1개 (12절) | `core/alarm` strings.xml |
 
@@ -972,7 +972,7 @@
 | 10 | 확인 필요 표시 | 탭 배지 '확인 필요'(`tab_settings_alert`), 설정 줄 값 '확인이 필요해요'(`settings_needs_attention`) |
 | 11 | 알람을 쉬기 | '이번만 쉬기'(H8), 반복 카드 '공휴일에는 끄기'(`edit_skip_holidays`, FAQ는 '공휴일에는 알람을 쉬고 싶어요') |
 | 12 | 시각 형식 | 대부분 '오전 6:31', 설정 '알람 미리 울려 보기' 토스트만 '06:31에 울려요'(`settings_alarm_try_done`에 24시간 형식이 들어가요). N3 알림 요일은 리소스가 아닌 자바 요일 이름(12절) |
-| 13 | 같은 화면 묶음의 영어 이름 | 미션 이름 'Drop Words, Pop Quiz, Quick Math, Shake Shake', 실험실 'Crazy Mode', 속도 단위 'ms'. 일부러 정한 이름이지만 영어로 남은 곳은 이것뿐이에요 |
+| 13 | 같은 화면 묶음의 영어 이름 | 미션 이름 'Flow Words, Pop Quiz, Quick Math, Shake Shake', 실험실 'Crazy Mode', 속도 단위 'ms'. 일부러 정한 이름이지만 영어로 남은 곳은 이것뿐이에요 |
 
 ### 15-3. 쓰는 곳이 없는 리소스 (15개)
 

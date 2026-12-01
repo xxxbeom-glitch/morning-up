@@ -47,7 +47,7 @@ class AlarmTextTest {
         assertThat(AlarmText.missions(res, emptyList())).isEqualTo("없음")
         assertThat(AlarmText.missions(res, listOf(MissionType.QuickMath))).isEqualTo("Quick Math")
         assertThat(AlarmText.missions(res, listOf(MissionType.DropWords, MissionType.PopQuiz)))
-            .isEqualTo("Drop Words 외 1개")
+            .isEqualTo("Flow Words 외 1개")
     }
 
     @Test

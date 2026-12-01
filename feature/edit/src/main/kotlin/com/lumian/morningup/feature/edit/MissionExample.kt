@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -34,20 +33,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Smartphone
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.MissionType
 import kotlin.math.PI
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -62,12 +66,14 @@ internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: In
     val cycle = when (type) {
         MissionType.QuickMath -> 4_000
         MissionType.PopQuiz -> 3_200
-        // 속도 1~4: 한 바퀴 7초, 5.2초, 3.8초, 2.8초. 차이가 눈에 띄게 벌렸어요.
-        MissionType.DropWords -> listOf(7_000, 5_200, 3_800, 2_800)[(speed - 1).coerceIn(0, 3)]
+        // 속도 1~4: 한 바퀴 5초(시안 D80), 3.7초, 2.7초, 2초. 빨라지면 단어가 같은 길을 더 짧게 흘러요.
+        MissionType.DropWords -> listOf(5_000, 3_700, 2_700, 2_000)[(speed - 1).coerceIn(0, 3)]
         MissionType.ShakeShake -> 3_600
     }
     // 단계나 속도가 바뀌면 처음부터 새 빠르기로 다시 돌려요.
-    val t by key(type, cycle) { loop(cycle, still, rest = 0.85f) }
+    // 멈춤이면 답을 넣은 뒤 모습이에요. Flow Words는 첫 단어를 다 쓴 1.2초 모습이에요.
+    val rest = if (type == MissionType.DropWords) 0.24f else 0.85f
+    val t by key(type, cycle) { loop(cycle, still, rest = rest) }
     Box(modifier.padding(16.dp)) {
         when (type) {
             MissionType.QuickMath -> QuickMathExample(t, level)
@@ -220,55 +226,97 @@ private fun PopQuizExample(t: Float, level: Int) {
     }
 }
 
+/** Flow Words 예제 한 바퀴(속도 1 기준 5초, 피그마 `1696:8245`)를 초로 나눈 때. */
+private const val FLOW_CYCLE_SECONDS = 5f
+private const val FLOW_POP_AT = 1.5f
+private const val FLOW_POP_SECONDS = 0.3f
+private const val FLOW_SECOND_AT = 2.0f
+private const val FLOW_FADE_AT = 4.7f
+
+/** 단어가 흐르는 빠르기(초당 45, 결정 D80 시안). */
+private val FlowSpeedPerSecond = 45.dp
+
+/**
+ * M1 Flow Words 예제(결정 D80, 시안 TSK-422 `1696:8245`). 배경 없는 4줄 칸에서 단어가 한 번에 하나씩 일정한 속도로
+ * 가로로 흘러요. 첫 단어는 2줄째 왼쪽 끝에서 들어와 입력칸에 한 글자씩 써지고 1.5초에 커지며 사라져요.
+ * 2.0초에 둘째 단어가 3줄째 오른쪽 끝에서 들어와요(앱은 방향이 단어마다 무작위라 두 방향을 한 번씩 보여 줘요).
+ * 4.7초부터 흐려지고 5초에 처음으로 돌아가요.
+ */
 @Composable
 private fun DropWordsExample(t: Float, level: Int) {
     val colors = MorningTheme.colors
     val words = example(stringArrayResource(R.array.edit_mission_example_drop_words), level).split("|")
-    val lanes = listOf(0.05f, 0.55f, 0.25f)
-    val starts = listOf(0f, 0.34f, 0.67f)
-    // 0~0.8 동안 떨어지고, 0.6부터 한 글자씩 쳐서 0.8에 없어져요. null이면 지금 안 보여요.
-    val falls = lanes.indices.map { i ->
-        val local = ((t - starts[i]) % 1f + 1f) % 1f
-        if (local < 0.8f) local / 0.8f else null
-    }
-    val typing = lanes.indices.mapNotNull { i ->
-        val fall = falls[i]?.takeIf { it > 0.6f } ?: return@mapNotNull null
-        val word = words[i % words.size]
-        word.take(((fall - 0.6f) / 0.4f * (word.length + 1)).toInt().coerceIn(1, word.length))
-    }.lastOrNull().orEmpty()
-    Column(Modifier.fillMaxSize()) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val maxX = constraints.maxWidth
-            val maxY = constraints.maxHeight
-            lanes.indices.forEach { i ->
-                val word = words[i % words.size]
-                val fall = falls[i]
-                if (fall != null) {
-                    val chip = @Composable {
-                        Text(
-                            text = word,
-                            style = MorningTheme.typography.bodyMediumStrong,
-                            color = colors.textPrimary,
-                            maxLines = 1,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(colors.surfaceCard)
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                        )
-                    }
-                    Box(
-                        Modifier
-                            .offset {
-                                IntOffset((maxX * lanes[i]).roundToInt(), ((maxY - 36.dp.toPx()) * fall).roundToInt())
-                            }
-                            .graphicsLayer { alpha = (fall / 0.1f).coerceAtMost(1f) },
-                    ) { chip() }
-                }
+    val first = words.first()
+    val second = words.getOrElse(1) { first }
+    val now = t * FLOW_CYCLE_SECONDS
+    // 첫 단어를 한 글자씩: 0.5초에 첫 글자, 1.0초에 다 써요. 맞히면 입력칸은 비워져요.
+    val typed = if (now >= FLOW_POP_AT) 0 else ((now - 0.5f) / 0.5f + 1f).toInt().coerceIn(0, first.length)
+    val fade = if (now >= FLOW_FADE_AT) 1f - (now - FLOW_FADE_AT) / (FLOW_CYCLE_SECONDS - FLOW_FADE_AT) else 1f
+    val wordStyle = MorningTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxSize().graphicsLayer { alpha = fade.coerceIn(0f, 1f) }) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+            val laneStep = (maxHeight - 22.dp) / 3
+            if (now < FLOW_POP_AT + FLOW_POP_SECONDS) {
+                val pop = ((now - FLOW_POP_AT) / FLOW_POP_SECONDS).coerceIn(0f, 1f)
+                FlowWord(
+                    text = first,
+                    style = wordStyle,
+                    color = colors.textPrimary,
+                    fromLeft = true,
+                    travelled = FlowSpeedPerSecond * now.coerceAtMost(FLOW_POP_AT),
+                    top = laneStep,
+                    scale = 1f + 0.2f * pop,
+                    alpha = 1f - pop,
+                )
+            }
+            if (now >= FLOW_SECOND_AT) {
+                FlowWord(
+                    text = second,
+                    style = wordStyle,
+                    color = colors.textSecondary,
+                    fromLeft = false,
+                    travelled = FlowSpeedPerSecond * (now - FLOW_SECOND_AT),
+                    top = laneStep * 2,
+                )
             }
         }
         Spacer(Modifier.height(10.dp))
-        InputBox(text = typing, solved = false, pressingEnter = false)
+        InputBox(text = first.take(typed), solved = false, pressingEnter = false)
     }
+}
+
+/** 칸 왼쪽(또는 오른쪽) 끝 밖에서 들어와 [travelled]만큼 흐른 단어. */
+@Composable
+private fun FlowWord(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    fromLeft: Boolean,
+    travelled: Dp,
+    top: Dp,
+    scale: Float = 1f,
+    alpha: Float = 1f,
+) {
+    Text(
+        text = text,
+        style = style,
+        color = color,
+        maxLines = 1,
+        modifier = Modifier
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+                val moved = travelled.roundToPx()
+                val x = if (fromLeft) -placeable.width + moved else constraints.maxWidth - moved
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    placeable.place(x, top.roundToPx())
+                }
+            }
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                this.alpha = alpha
+            },
+    )
 }
 
 @Composable

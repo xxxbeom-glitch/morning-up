@@ -17,7 +17,7 @@
     <string name="mission_preview_done">잘했어요</string>
     <string name="mission_next">다음 미션 %1$d / %2$d</string>
 
-    <!-- M1 Drop Words -->
+    <!-- M1 Flow Words -->
 
     <!-- M2 Pop Quiz 분야 이름은 core/ui ui_quiz_category_* (TSK-284) -->
 

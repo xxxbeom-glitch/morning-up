@@ -58,7 +58,7 @@
     <string name="edit_mission_desc_pop_quiz">다양한 분야의 랜덤 퀴즈</string>
     <string name="edit_mission_desc_quick_math">수학 문제를 맞혀요</string>
     <string name="edit_mission_desc_shake_shake">스마트폰을 흔들어주세요</string>
-    <!-- 고른 카드 설명: 1단계, 속도 1, 10문제 (11-19 사용자 결정: Drop Words도 '문제 수') -->
+    <!-- 고른 카드 설명: 1단계, 속도 1, 10문제 (11-19 사용자 결정: Flow Words도 '문제 수') -->
     <string name="edit_mission_value_drop_words">%1$d단계, 속도 %2$d, %3$d문제</string>
     <string name="edit_mission_value_questions">%1$d단계, %2$d문제</string>
     <string name="edit_mission_value_shakes">%1$d번</string>
@@ -74,7 +74,7 @@
     <string name="edit_mission_questions_value">%1$d문제</string>
     <string name="edit_mission_shakes">흔드는 횟수</string>
     <string name="edit_mission_shakes_value">%1$d번</string>
-    <!-- 미션 설정 드럼롤(TSK-293, 시안 TSK-264): 숫자 뒤 단위와 Drop Words 개수 이름 -->
+    <!-- 미션 설정 드럼롤(TSK-293, 시안 TSK-264): 숫자 뒤 단위와 Flow Words 개수 이름 -->
     <string name="edit_mission_words">단어 수</string>
     <string name="edit_mission_unit_level">단계</string>
     <string name="edit_mission_unit_questions">문제</string>
@@ -120,7 +120,7 @@
         <item>스태그플레이션|인플레이션|디플레이션|리세션</item>
         <item>베스트팔렌|베르사유|파리|빈</item>
     </string-array>
-    <!-- 미션 시트 예제 그림의 Drop Words 단어(단계별 3개, 실제 단어 목록 mission_content.json 앞 3개). 같은 단어가 겹쳐 떨어지지 않게 해요. -->
+    <!-- 미션 시트 예제 그림의 Flow Words 단어(단계별 3개, 실제 단어 목록 mission_content.json 앞 3개). 같은 단어가 겹쳐 떨어지지 않게 해요. -->
     <string-array name="edit_mission_example_drop_words">
         <item>사과|나무|바다</item>
         <item>운동화|자동차|냉장고</item>
