@@ -2125,3 +2125,8 @@
 {"at": "2026-12-01 11:32:28", "by": "[QA 5]", "id": "ISS-074", "action": "comment", "changes": {"comments": [null, ["11:22 빌드 재확인 통과: 미루기, 다시 잠들기 방지 '값 + >' 줄, S4와 S9 간격 카운터. 피그마 1406:11416, 1380:11174의 헤더 X는 앱에 없음(11-27 헤더 결정). 커밋 300bc23"]]}}
 {"at": "2026-12-01 11:32:28", "by": "[QA 5]", "id": "ISS-075", "action": "comment", "changes": {"comments": [null, ["11:22 빌드 재확인 통과: Flow Words 시트 난이도, 속도, 단어 수 카운터 줄(피그마 1218:21082). 입력칸 안내 '흘러오는 단어를 입력해요'도 확인. 커밋 300bc23"]]}}
 {"at": "2026-12-01 11:32:28", "by": "[QA 5]", "id": "ISS-076", "action": "comment", "changes": {"comments": [null, ["11:22 빌드 재확인 통과: 알람 사운드 카드 '진동' 토글 줄(1542:12821), S6에서 진동 빠짐(1412:11466). 커밋 300bc23"]]}}
+{"at": "2026-12-01 11:32:52", "by": "Leader", "id": "ISS-070", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
+{"at": "2026-12-01 11:32:53", "by": "Leader", "id": "ISS-072", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
+{"at": "2026-12-01 11:32:53", "by": "Leader", "id": "ISS-074", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
+{"at": "2026-12-01 11:32:53", "by": "Leader", "id": "ISS-075", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
+{"at": "2026-12-01 11:32:54", "by": "Leader", "id": "ISS-076", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
