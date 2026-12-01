@@ -2130,3 +2130,4 @@
 {"at": "2026-12-01 11:32:53", "by": "Leader", "id": "ISS-074", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
 {"at": "2026-12-01 11:32:53", "by": "Leader", "id": "ISS-075", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
 {"at": "2026-12-01 11:32:54", "by": "Leader", "id": "ISS-076", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
+{"at": "2026-12-01 14:34:48", "by": "Leader", "id": "TSK-429", "action": "set", "changes": {"owner": ["[개발 35]", "[개발 36]"]}}
