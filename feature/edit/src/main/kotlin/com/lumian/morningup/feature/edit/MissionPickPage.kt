@@ -52,7 +52,8 @@ import com.lumian.morningup.core.designsystem.component.MorningMissionCheck
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
 import com.lumian.morningup.core.designsystem.component.MorningToast
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
-import com.lumian.morningup.core.designsystem.component.MorningWheelPicker
+import com.lumian.morningup.core.designsystem.component.MorningValueSwitchRow
+import com.lumian.morningup.core.designsystem.component.ValueSwitchType
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -238,8 +239,8 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
         )
     }
     Spacer(Modifier.height(MorningDimens.space16))
-    // TSK-293(시안 TSK-264): 값 줄 대신 큰 드럼롤을 나란히. 위에 이름, 세 줄 56, 가운데 띠, 숫자 40 + 단위 16. 설명 글 없음.
-    MissionWheels(missionWheelsOf(setting, actions))
+    // ISS-075(피그마 S1-5A `1218:21082`, 결정 227, 245): 드럼롤 대신 카운터 줄을 위아래로. 줄 사이 16. 설명 글 없음.
+    MissionCounters(missionWheelsOf(setting, actions))
     if (setting.type == MissionType.PopQuiz) {
         QuizCategoryRow(setting.quizCategories, actions.onQuizCategory)
     }
@@ -374,10 +375,7 @@ internal fun descriptionOf(type: MissionType): Int = when (type) {
 private val ExampleAreaHeight = 160.dp
 private val ShakeExampleHeight = 216.dp
 
-/** 미션 설정 드럼롤 칸 높이(TSK-264). 세 줄 모두 같아요. */
-private val MissionWheelItemHeight = 56.dp
-
-/** 미션 설정 드럼롤 한 칸: 위 이름, 고를 수 있는 값 [range], 지금 값 [value], 숫자 뒤 [unit]. */
+/** 미션 설정 카운터 한 줄: 이름, 고를 수 있는 값 [range], 지금 값 [value], 숫자 뒤 [unit]. */
 internal data class MissionWheel(
     val label: Int,
     val unit: Int,
@@ -387,7 +385,7 @@ internal data class MissionWheel(
     val onDelta: (Int) -> Unit,
 )
 
-/** 미션 종류마다 보여 줄 드럼롤: 흔들기는 횟수만, Drop Words는 난이도, 속도, 단어 수, 나머지는 난이도와 문제 수. */
+/** 미션 종류마다 보여 줄 카운터 줄: 흔들기는 횟수만, Drop Words는 난이도, 속도, 단어 수, 나머지는 난이도와 문제 수. */
 internal fun missionWheelsOf(setting: MissionSetting, actions: EditActions): List<MissionWheel> {
     val range = MissionSetting.rangeOf(setting.type)
     val level = MissionWheel(
@@ -414,30 +412,27 @@ internal fun missionWheelsOf(setting: MissionSetting, actions: EditActions): Lis
     }
 }
 
-/** 드럼롤 칸을 나란히(시안 TSK-264). 멈춘 칸의 값과 지금 값의 차이를 보내요(액션이 증감이라서). */
+/**
+ * 카운터 줄을 위아래로(피그마 S1-5A `1218:21082`, ISS-075). 값은 '1단계', '1개'처럼 숫자와 단위를 붙여 보여요.
+ * 끝 값에서는 그쪽 버튼이 막혀요. 액션은 증감이라 ±1을 보내요.
+ */
 @Composable
-private fun MissionWheels(wheels: List<MissionWheel>) {
-    val colors = MorningTheme.colors
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
+private fun MissionCounters(wheels: List<MissionWheel>) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MorningDimens.space16)) {
         wheels.forEach { wheel ->
             val label = stringResource(wheel.label)
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = label, style = MorningTheme.typography.bodyMedium, color = colors.textPrimary)
-                Spacer(Modifier.height(MorningDimens.space8))
-                MorningWheelPicker(
-                    items = wheel.range.map { it.toString() },
-                    selectedIndex = (wheel.value - wheel.range.first).coerceIn(0, wheel.range.count() - 1),
-                    onSelect = { index ->
-                        val delta = wheel.range.first + index - wheel.value
-                        if (delta != 0) wheel.onDelta(delta)
-                    },
-                    contentDescription = label,
-                    itemHeight = MissionWheelItemHeight,
-                    unit = stringResource(wheel.unit),
-                    bandColor = colors.backgroundRaised,
-                    modifier = Modifier.fillMaxWidth().testTag(wheel.tag),
-                )
-            }
+            MorningValueSwitchRow(
+                label = label,
+                value = wheel.value.toString() + stringResource(wheel.unit),
+                type = ValueSwitchType.Count,
+                canDecrease = wheel.value > wheel.range.first,
+                canIncrease = wheel.value < wheel.range.last,
+                onDecrease = { wheel.onDelta(-1) },
+                onIncrease = { wheel.onDelta(1) },
+                decreaseDescription = stringResource(R.string.edit_mission_decrease, label),
+                increaseDescription = stringResource(R.string.edit_mission_increase, label),
+                tag = wheel.tag,
+            )
         }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -324,7 +325,7 @@ class EditScreenTest {
     }
 
     @Test
-    fun sheet_wheelsStartAtOne_scrollSendsDelta_andSelectConfirms() {
+    fun sheet_countersStartAtOne_plusSendsDelta_andSelectConfirms() {
         var confirmed = 0
         var level = 0
         val sheet = MissionSheet(MissionSetting.default(MissionType.DropWords), selected = false)
@@ -335,15 +336,16 @@ class EditScreenTest {
         // 11-18: 줄 아래 설명 글은 빼고, 머리 아래 예제 영역(스켈레톤 그림)으로 보여 줘요.
         compose.onNodeWithTag(SHEET_EXAMPLE_TAG, useUnmergedTree = true).assertExists()
         compose.onNodeWithText("예: 사과, 나무").assertDoesNotExist()
-        // TSK-293: 값 줄 대신 드럼롤 세 칸. 처음 값은 모두 1, Drop Words 개수 이름은 '단어 수'예요.
-        compose.onNodeWithTag(SHEET_LEVEL_TAG, useUnmergedTree = true).assert(hasStateDescription("1단계"))
-        compose.onNodeWithTag(SHEET_SPEED_TAG, useUnmergedTree = true).assert(hasStateDescription("1단계"))
-        compose.onNodeWithTag(SHEET_COUNT_TAG, useUnmergedTree = true).assert(hasStateDescription("1개"))
+        // ISS-075(S1-5A): 드럼롤 대신 카운터 세 줄. 처음 값은 모두 1, Drop Words 개수 이름은 '단어 수'예요.
+        compose.onNodeWithText("난이도").assertExists()
+        compose.onNodeWithText("속도").assertExists()
         compose.onNodeWithText("단어 수").assertExists()
-        // 난이도 드럼롤을 한 칸 돌리면 차이(+1)를 보내요.
-        val levelWheel = hasScrollToIndexAction() and hasAnyAncestor(hasTestTag(SHEET_LEVEL_TAG))
-        compose.onNode(levelWheel, useUnmergedTree = true)
-            .performScrollToIndex(1)
+        assertThat(compose.onAllNodesWithContentDescription("1단계", useUnmergedTree = true).fetchSemanticsNodes()).hasSize(2)
+        compose.onNodeWithContentDescription("1개").assertExists()
+        // 1단계라 - 는 막혀 있고, + 를 누르면 차이(+1)를 보내요.
+        compose.onNodeWithTag(SHEET_LEVEL_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNodeWithTag(SHEET_LEVEL_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         compose.onNodeWithText("선택 완료").performClick()
         assertThat(level).isEqualTo(1)
@@ -351,7 +353,7 @@ class EditScreenTest {
     }
 
     @Test
-    fun sheet_wheelsShowTopValues_andSelectedShowsDeselect() {
+    fun sheet_countersShowValues_andSelectedShowsDeselect() {
         var deselected = 0
         var previewed: List<MissionSetting>? = null
         val setting = MissionSetting(MissionType.QuickMath, level = 7, count = 10)
@@ -364,8 +366,8 @@ class EditScreenTest {
             ),
             EditActions(onDeselectMission = { deselected++ }, onPreview = { previewed = it }),
         )
-        compose.onNodeWithTag(SHEET_LEVEL_TAG, useUnmergedTree = true).assert(hasStateDescription("7단계"))
-        compose.onNodeWithTag(SHEET_COUNT_TAG, useUnmergedTree = true).assert(hasStateDescription("10문제"))
+        compose.onNodeWithContentDescription("7단계").assertExists()
+        compose.onNodeWithContentDescription("10문제").assertExists()
         compose.onNodeWithTag(SHEET_SPEED_TAG, useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText("선택 완료").assertDoesNotExist()
         compose.onNodeWithText("미리보기").performClick()
