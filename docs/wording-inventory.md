@@ -242,7 +242,7 @@
 | 문구 | 어떤 상황에 보이나 | 보이는 방식 | 리소스 키와 위치 |
 |---|---|---|---|
 | 미션 선택 | S1 미션 선택 화면 | 화면 제목 | `edit_mission` (edit:20)<br>쓰는 곳: MissionPickPage.kt:96 |
-| 비처럼 쏟아지는 단어를 캐치해요 | S1-2 Flow Words 카드 | 카드 설명 | `edit_mission_desc_drop_words` (edit:57)<br>쓰는 곳: MissionPickPage.kt:409 |
+| 양옆에서 흘러오는 단어를 따라 써요 | S1-2 Flow Words 카드 | 카드 설명 (12-01 D81, 옛 문구 '비처럼 쏟아지는 단어를 캐치해요') | `edit_mission_desc_drop_words` (edit:57)<br>쓰는 곳: MissionPickPage.kt:409 |
 | 다양한 분야의 랜덤 퀴즈 | S1-2 Pop Quiz 카드 | 카드 설명 | `edit_mission_desc_pop_quiz` (edit:58)<br>쓰는 곳: MissionPickPage.kt:410 |
 | 수학 문제를 맞혀요 | S1-2 Quick Math 카드 | 카드 설명 | `edit_mission_desc_quick_math` (edit:59)<br>쓰는 곳: MissionPickPage.kt:411 |
 | 스마트폰을 흔들어주세요 | S1-2 Shake Shake 카드 | 카드 설명 | `edit_mission_desc_shake_shake` (edit:60)<br>쓰는 곳: MissionPickPage.kt:412 |

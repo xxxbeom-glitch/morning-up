@@ -54,7 +54,7 @@
     <string name="edit_ringing_blocked">지금 울리는 알람이에요. 울림 화면에서 해제해 주세요</string>
 
     <!-- S1-2 미션 고르기 -->
-    <string name="edit_mission_desc_drop_words">비처럼 쏟아지는 단어를 캐치해요</string>
+    <string name="edit_mission_desc_drop_words">양옆에서 흘러오는 단어를 따라 써요</string>
     <string name="edit_mission_desc_pop_quiz">다양한 분야의 랜덤 퀴즈</string>
     <string name="edit_mission_desc_quick_math">수학 문제를 맞혀요</string>
     <string name="edit_mission_desc_shake_shake">스마트폰을 흔들어주세요</string>

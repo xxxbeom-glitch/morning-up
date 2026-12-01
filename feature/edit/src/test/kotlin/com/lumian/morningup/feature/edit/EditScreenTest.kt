@@ -272,7 +272,7 @@ class EditScreenTest {
     @Test
     fun missionPage_noMission_showsDescriptions_andShakeDisabledWithoutSensor() {
         show(EditUiState(loading = false, detail = EditDetail.Mission, shakeAvailable = false))
-        compose.onNodeWithText("비처럼 쏟아지는 단어를 캐치해요").assertExists()
+        compose.onNodeWithText("양옆에서 흘러오는 단어를 따라 써요").assertExists()
         compose.onNodeWithText("다양한 분야의 랜덤 퀴즈").assertExists()
         compose.onNodeWithTag("${MISSION_CARD_TAG}DropWords").assertIsEnabled()
         compose.onNodeWithTag("${MISSION_CARD_TAG}ShakeShake").assertIsNotEnabled()
