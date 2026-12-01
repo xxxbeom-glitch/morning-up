@@ -2,7 +2,6 @@ package com.lumian.morningup.feature.settings
 
 import android.os.Build
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,7 +13,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@Config(qualifiers = "w411dp-h891dp")
 @RunWith(RobolectricTestRunner::class)
 class FirstRunPermissionsTest {
     @get:Rule
@@ -28,66 +29,87 @@ class FirstRunPermissionsTest {
         PermissionReport(AlarmPermission.entries.associateWith { it !in off })
 
     @Test
-    fun allOn_skipsO5() {
-        assertThat(FirstRunPermissionRow.missing(report(), sdk14)).isEmpty()
+    fun allOn_skipsPermissionPages() {
+        assertThat(FirstRunPermissionStep.missing(report(), sdk14)).isEmpty()
     }
 
     @Test
-    fun allOff_showsFourRowsInPlanOrder() {
-        val rows = FirstRunPermissionRow.missing(report(*AlarmPermission.entries.toTypedArray()), sdk14)
-        assertThat(rows).containsExactly(
-            FirstRunPermissionRow.Alarm,
-            FirstRunPermissionRow.Battery,
-            FirstRunPermissionRow.Overlay,
-            FirstRunPermissionRow.PowerGuard,
+    fun allOff_showsThreePagesInFigmaOrder() {
+        val steps = FirstRunPermissionStep.missing(report(*AlarmPermission.entries.toTypedArray()), sdk14)
+        assertThat(steps).containsExactly(
+            FirstRunPermissionStep.FullScreen,
+            FirstRunPermissionStep.Battery,
+            FirstRunPermissionStep.Overlay,
         ).inOrder()
     }
 
     @Test
-    fun alarmRow_coversNotificationsAndFullScreen_andOpensOffOneFirst() {
-        val fullScreenOff = report(AlarmPermission.FullScreen)
-        assertThat(FirstRunPermissionRow.missing(fullScreenOff, sdk14)).containsExactly(FirstRunPermissionRow.Alarm)
-        assertThat(FirstRunPermissionRow.Alarm.nextToOpen(fullScreenOff, sdk14)).isEqualTo(AlarmPermission.FullScreen)
-        val bothOff = report(AlarmPermission.Notifications, AlarmPermission.FullScreen)
-        assertThat(FirstRunPermissionRow.Alarm.nextToOpen(bothOff, sdk14)).isEqualTo(AlarmPermission.Notifications)
+    fun notificationsAndPowerGuard_areNotPermissionPages() {
+        // 알림은 O4-1a 카드에서만, 전원 종료 방지는 설정에서 켜요(피그마에 없음).
+        val steps = FirstRunPermissionStep.missing(
+            report(AlarmPermission.Notifications, AlarmPermission.PowerGuard, AlarmPermission.Location),
+            sdk14,
+        )
+        assertThat(steps).isEmpty()
     }
 
     @Test
-    fun exactAlarm_countsOnlyOnAndroid12() {
+    fun exactAlarm_ridesOnFullScreenPage_onlyOnAndroid12() {
         val exactOff = report(AlarmPermission.ExactAlarm)
-        assertThat(FirstRunPermissionRow.missing(exactOff, sdk12)).containsExactly(FirstRunPermissionRow.Alarm)
-        assertThat(FirstRunPermissionRow.missing(exactOff, sdk14)).isEmpty()
+        assertThat(FirstRunPermissionStep.missing(exactOff, sdk12)).containsExactly(FirstRunPermissionStep.FullScreen)
+        assertThat(FirstRunPermissionStep.FullScreen.nextToOpen(exactOff, sdk12)).isEqualTo(AlarmPermission.ExactAlarm)
+        assertThat(FirstRunPermissionStep.missing(exactOff, sdk14)).isEmpty()
     }
 
     @Test
-    fun locationAndDnd_areNotAskedInFirstRun() {
-        val rows = FirstRunPermissionRow.missing(report(AlarmPermission.Location, AlarmPermission.DoNotDisturb), sdk14)
-        assertThat(rows).isEmpty()
-    }
-
-    @Test
-    fun page_showsRows_checkForGranted_andStartFinishes() {
-        var set: FirstRunPermissionRow? = null
-        var finished = 0
+    fun page_showsFigmaCopy_andButtonsWork() {
+        var allowed = 0
+        var later = 0
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) {
                 FirstRunPermissionPage(
-                    rows = listOf(FirstRunPermissionRow.Alarm, FirstRunPermissionRow.Battery),
-                    isOn = { it == FirstRunPermissionRow.Battery },
-                    onSet = { set = it },
-                    onFinish = { finished++ },
+                    step = FirstRunPermissionStep.Battery,
+                    onAllow = { allowed++ },
+                    onLater = { later++ },
                 )
             }
         }
-        compose.onNodeWithText("알람이 제때 울리도록\n아래 권한을 켜 주세요").assertExists()
-        compose.onNodeWithText("잠금 화면에서도 알람 화면을 바로 띄워요").assertExists()
-        // 켜진 줄은 '설정하기' 대신 체크라서 '설정하기'는 하나뿐이에요.
-        compose.onNodeWithText("설정하기").performClick()
-        assertThat(set).isEqualTo(FirstRunPermissionRow.Alarm)
-        compose.onNodeWithTag("${FIRST_RUN_PERM_ROW_TAG}Battery").performClick()
-        assertThat(set).isEqualTo(FirstRunPermissionRow.Alarm)
-        compose.onNodeWithText("시작하기").performClick()
-        compose.onNodeWithContentDescription("닫기").performClick()
-        assertThat(finished).isEqualTo(2)
+        compose.onNodeWithText("배터리 사용 제한을\n해제해 주세요").assertExists()
+        compose.onNodeWithText("절전 기능 때문에\n알람이 늦게 울릴 수 있어요").assertExists()
+        compose.onNodeWithTag(FIRST_RUN_PICTURE_TAG_PREFIX + "Battery").assertExists()
+        compose.onNodeWithText("배터리 사용 제한 해제하기").performClick()
+        compose.onNodeWithText("나중에 하기").performClick()
+        assertThat(allowed).isEqualTo(1)
+        assertThat(later).isEqualTo(1)
+    }
+
+    @Test
+    fun overlayPage_showsAppNameInToggleCard() {
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                FirstRunPermissionPage(step = FirstRunPermissionStep.Overlay, onAllow = {}, onLater = {})
+            }
+        }
+        compose.onNodeWithText("다른 앱 위에 표시를\n허용해 주세요").assertExists()
+        compose.onNodeWithText("이르나").assertExists()
+        compose.onNodeWithText("다른 앱 위에 표시 허용하기").assertExists()
+    }
+
+    @Test
+    fun notificationSheet_showsCopy_andLaterAndAllowWork() {
+        var allowed = false
+        var later = false
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                FirstRunNotificationSheet(onAllow = { allowed = true }, onLater = { later = true })
+            }
+        }
+        compose.onNodeWithTag(FIRST_RUN_NOTIF_CARD_TAG).assertExists()
+        compose.onNodeWithText("알림을 허용해 주세요").assertExists()
+        compose.onNodeWithText("알림을 허용해야\n알람 화면이 제때 떠요").assertExists()
+        compose.onNodeWithText("나중에").performClick()
+        compose.onNodeWithText("허용하기").performClick()
+        assertThat(later).isTrue()
+        assertThat(allowed).isTrue()
     }
 }

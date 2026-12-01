@@ -17,10 +17,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** 첫 알람 만들기 4단계(결정 191, O4-1~O4-4). 진행 막대는 이 4칸이에요. */
+/**
+ * 첫 알람 만들기 3단계(결정 191, 피그마 확정 `1 온보딩`: O4-1 → O4-3 → O4-4).
+ * O4-2 배경은 11-27 피드백 16(결정 199)으로 빠졌어요. 배경은 새 알람 처음 값(시간대 하늘)이에요.
+ */
 enum class FirstRunStep {
     Time,
-    Background,
     Sound,
     Mission,
     ;
@@ -52,7 +54,7 @@ data class FirstRunUiState(
 }
 
 /**
- * 첫 알람 만들기(O4-1~O4-4) 상태. 단계마다 고른 값을 한 알람 초안에 모았다가 O4-4 '완료'에서 한 번 저장해요.
+ * 첫 알람 만들기(O4-1, O4-3, O4-4) 상태. 단계마다 고른 값을 한 알람 초안에 모았다가 O4-4 '완료'에서 한 번 저장해요.
  * 중간에 앱을 닫으면 저장한 것이 없어서 다음 실행에 O4-1부터 다시 해요(기획 1절).
  */
 @HiltViewModel
@@ -66,9 +68,6 @@ class FirstRunViewModel @Inject constructor(
     private fun edit(change: (Alarm) -> Alarm) = state.update { it.copy(draft = change(it.draft)) }
 
     fun setTime(hour: Int, minute: Int) = edit { it.copy(time = LocalTime.of(hour, minute)) }
-
-    /** null은 시간대 하늘(새 알람 처음 값). */
-    fun setBackground(id: String?) = edit { it.copy(background = id) }
 
     fun setSound(id: String) = edit { it.copy(soundId = id) }
 

@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.lumian.morningup.core.designsystem.component.MorningButton
@@ -143,6 +144,8 @@ internal fun MissionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showCheck: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(MorningDimens.space16),
+    thumbGap: Dp = MorningDimens.space16,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -154,7 +157,7 @@ internal fun MissionCard(
             .semantics { this.selected = selected != null }
             .morningClickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .background(colors.backgroundElevated, RoundedCornerShape(MorningDimens.radiusTile))
-            .padding(MorningDimens.space16)
+            .padding(contentPadding)
             .alpha(if (enabled) 1f else DISABLED_ALPHA),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -164,7 +167,7 @@ internal fun MissionCard(
             contentScale = ContentScale.Crop,
             modifier = Modifier.size(ThumbSize).clip(MissionThumbShape),
         )
-        Spacer(Modifier.width(MorningDimens.space16))
+        Spacer(Modifier.width(thumbGap))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = name, style = typography.bodyMediumStrong, color = colors.textPrimary)
             Spacer(Modifier.height(NameGap))

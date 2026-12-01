@@ -23,7 +23,6 @@ class FirstRunViewModelTest {
     fun steps_goInPlanOrder() {
         assertThat(FirstRunStep.entries).containsExactly(
             FirstRunStep.Time,
-            FirstRunStep.Background,
             FirstRunStep.Sound,
             FirstRunStep.Mission,
         ).inOrder()
@@ -47,9 +46,7 @@ class FirstRunViewModelTest {
         val vm = viewModel(book)
         vm.setTime(6, 30)
         vm.next()
-        assertThat(vm.uiState.value.step).isEqualTo(FirstRunStep.Background)
-        vm.setBackground("sunrise")
-        vm.next()
+        assertThat(vm.uiState.value.step).isEqualTo(FirstRunStep.Sound)
         vm.setSound("douceur")
         vm.next()
         vm.setMission(MissionType.PopQuiz)
@@ -61,7 +58,8 @@ class FirstRunViewModelTest {
         assertThat((exit as FirstRunExit.Saved).alarmId).isEqualTo(saved.id)
         assertThat(saved.enabled).isTrue()
         assertThat(saved.time).isEqualTo(LocalTime.of(6, 30))
-        assertThat(saved.background).isEqualTo("sunrise")
+        // 결정 199: 배경 단계가 빠져서 처음 값(시간대 하늘) 그대로예요.
+        assertThat(saved.background).isNull()
         assertThat(saved.soundId).isEqualTo("douceur")
         // 결정 187: 미션 값은 처음 값 그대로예요.
         assertThat(saved.missions).containsExactly(MissionSetting.default(MissionType.PopQuiz))
@@ -101,7 +99,7 @@ class FirstRunViewModelTest {
         vm.next()
         vm.next()
         assertThat(vm.back()).isTrue()
-        assertThat(vm.uiState.value.step).isEqualTo(FirstRunStep.Background)
+        assertThat(vm.uiState.value.step).isEqualTo(FirstRunStep.Sound)
     }
 
     @Test

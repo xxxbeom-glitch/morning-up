@@ -27,37 +27,30 @@ class FirstRunAlarmScreenTest {
     }
 
     @Test
-    fun timeStep_showsPlanCopy_noBack_andNextAndSkipWork() {
+    fun timeStep_showsPlanCopy_noBackNoProgress_andNextAndSkipWork() {
         var next = false
         var skipped = false
         show(FirstRunUiState(), FirstRunActions(onNext = { next = true }, onSkip = { skipped = true }))
         compose.onNodeWithText("몇 시에 깨워 드릴까요?").assertExists()
-        compose.onNodeWithText("매일 울려요. 요일은 나중에 바꿀 수 있어요").assertExists()
-        compose.onNodeWithContentDescription("1 / 4 단계").assertExists()
+        // 피그마 O4-1: 아래 안내 글, 위 뒤로가기와 단계 막대가 없어요(D75).
+        compose.onNodeWithText("매일 울려요. 요일은 나중에 바꿀 수 있어요").assertDoesNotExist()
         compose.onNodeWithContentDescription("뒤로").assertDoesNotExist()
         compose.onNodeWithText("다음").performClick()
+        compose.onNodeWithText("건너뛰기").assertExists()
         compose.onNodeWithTag(FIRST_RUN_SKIP_TAG).performClick()
         assertThat(next).isTrue()
         assertThat(skipped).isTrue()
     }
 
     @Test
-    fun backgroundStep_previewShowsAlarmTime_andNoMyPhotoGroup() {
-        var back = false
-        show(FirstRunUiState(step = FirstRunStep.Background), FirstRunActions(onBack = { back = true }))
-        compose.onNodeWithText("알람 화면 배경을 골라 주세요").assertExists()
-        compose.onNodeWithText("07:00").assertExists()
-        compose.onNodeWithText("내 사진").assertDoesNotExist()
-        compose.onNodeWithContentDescription("뒤로").performClick()
-        assertThat(back).isTrue()
-    }
-
-    @Test
-    fun soundStep_listsRingtones_andPicks() {
+    fun soundStep_jukeboxShowsFocusedTone_andTappingNeighbourPicksIt() {
         var picked: String? = null
         show(FirstRunUiState(step = FirstRunStep.Sound), FirstRunActions(onSound = { picked = it }))
         compose.onNodeWithText("어떤 소리로 깨워 드릴까요?").assertExists()
+        compose.onNodeWithTag(FIRST_RUN_JUKEBOX_TAG).assertExists()
+        compose.onNodeWithTag(FIRST_RUN_JUKEBOX_PLAY_TAG).assertExists()
         compose.onNodeWithText("기본 알람음").performClick()
+        compose.waitForIdle()
         assertThat(picked).isEqualTo("default")
     }
 
@@ -69,7 +62,7 @@ class FirstRunAlarmScreenTest {
             FirstRunUiState(step = FirstRunStep.Mission),
             FirstRunActions(onMission = { picked = it }, onNext = { done = true }),
         )
-        compose.onNodeWithText("알람을 해제할 미션을 골라 주세요").assertExists()
+        compose.onNodeWithText("어떤 미션으로 깨워 드릴까요?").assertExists()
         compose.onNodeWithTag(FIRST_RUN_MISSION_NONE_TAG).performClick()
         assertThat(picked).isNull()
         compose.onNodeWithTag("${MISSION_CARD_TAG}PopQuiz").performClick()

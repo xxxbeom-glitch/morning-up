@@ -409,7 +409,12 @@ private fun UntilLine(state: EditUiState) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TimeWheels(alarm: Alarm, onTime: (Int, Int) -> Unit, input: TimeInputState) {
+internal fun TimeWheels(
+    alarm: Alarm,
+    onTime: (Int, Int) -> Unit,
+    input: TimeInputState,
+    bandAlpha: Float = 1f,
+) {
     val resources = alarmResources()
     val periods = remember(resources) {
         listOf(AlarmText.period(resources, pm = false), AlarmText.period(resources, pm = true))
@@ -446,7 +451,10 @@ internal fun TimeWheels(alarm: Alarm, onTime: (Int, Int) -> Unit, input: TimeInp
             modifier = Modifier
                 .fillMaxWidth()
                 .height(WheelItemHeight)
-                .background(MorningTheme.colors.surfaceCard, RoundedCornerShape(MorningDimens.radiusTile)),
+                .background(
+                    MorningTheme.colors.surfaceCard.copy(alpha = bandAlpha),
+                    RoundedCornerShape(MorningDimens.radiusTile),
+                ),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             MorningWheelPicker(
