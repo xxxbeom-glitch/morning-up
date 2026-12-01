@@ -345,7 +345,7 @@
 | 틀렸어요 | M2-1 Pop Quiz 오답 | 큰 글 | `mission_wrong_title` (mission:11)<br>쓰는 곳: PopQuizContent.kt:170 |
 | 괜찮아요, 새 문제가 나와요 | M2-1 오답 큰 글 아래 | 보조 글 | `mission_wrong_sub` (mission:12)<br>쓰는 곳: PopQuizContent.kt:176 |
 | 스마트폰을 흔들어주세요 | M4 Shake Shake 가운데 | 안내 글 | `mission_shake_guide` (mission:25)<br>쓰는 곳: ShakeShakeContent.kt:102 |
-| 쏟아지는 단어를 입력해요 | M1 Flow Words 입력 칸이 비어 있을 때 | 입력 칸 힌트 | `mission_drop_placeholder` (mission:26)<br>쓰는 곳: DropWordsContent.kt:160 |
+| 흘러오는 단어를 입력해요 | M1 Flow Words 입력 칸이 비어 있을 때 | 입력 칸 힌트 (12-01, 옛 문구 '쏟아지는 단어를 입력해요') | `mission_drop_placeholder` (mission:26)<br>쓰는 곳: DropWordsContent.kt:160 |
 | 미리보기 닫기 | 미리보기로 미션을 할 때 오른쪽 위 닫기 | 화면 읽기용 이름 | `mission_preview_close` (mission:16)<br>쓰는 곳: MissionFrame.kt:220 |
 | 잘했어요 | 미리보기 미션을 마쳤을 때 | 가운데 글 | `mission_preview_done` (mission:17)<br>쓰는 곳: MissionHostScreen.kt:156 |
 | 문장을 그대로 따라 쓰면 알람이 해제돼요 | M5 미션 포기 화면 위쪽 | 안내 글 | `escape_screen_guide` (mission:29)<br>쓰는 곳: EscapeScreen.kt:169 |

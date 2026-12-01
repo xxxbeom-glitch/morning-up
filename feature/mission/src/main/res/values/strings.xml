@@ -26,7 +26,7 @@
     <string name="mission_shake_intro">폰을 흔들어 주세요</string>
     <!-- M4 남은 횟수 아래 안내(피그마 355:10569 shake count) -->
     <string name="mission_shake_guide">폰을 세게 흔들어요</string>
-    <string name="mission_drop_placeholder">쏟아지는 단어를 입력해요</string>
+    <string name="mission_drop_placeholder">흘러오는 단어를 입력해요</string>
     <!-- M5 미션 포기(결정 171, 172, 시안 1149:15007) -->
     <string name="escape_screen_retry">다시 미션 수행하기</string>
     <string name="escape_screen_input">따라 쓰는 칸</string>
