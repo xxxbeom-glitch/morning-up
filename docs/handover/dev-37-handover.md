@@ -5,7 +5,7 @@
 |---|---|---|---|
 | ISS-077 설정 메인 | 08774c6 | Z플립5 함 | 구독 배너(`SubscriptionBanner.kt`), T1-9 구독하기(`SubscribePage.kt`, 결제 없음), T1-5 앱 정보(`InfoPages.kt` `AppInfoPage`) |
 | ISS-078 H3-1 선택 막대 | 6aa8eb7 | Z플립5 함 | 화면 좌우 20, 아래 24, 폭 전체 알약, 칸 weight, 라벨 text/primary |
-| ISS-080 P6 동의 시트 | 아래 커밋 표 참고 | 아래 참고 | `PowerGuardSheet.kt` 다시 씀: 손잡이, 왼쪽 제목, 닫기 X, Motion Slot 움직임(4초 반복), 버튼 하나. '나중에' 없음 |
+| ISS-080 P6 동의 시트 | 5781ed7 | Z플립5 함 | `PowerGuardSheet.kt` 다시 씀: 손잡이, 왼쪽 제목, 닫기 X, Motion Slot 움직임(4초 반복), 버튼 하나. '나중에' 없음 |
 
 추천대로 먼저 정한 것(Leader에 알림): 저작권 줄 숨김, 약관 줄은 주소가 정해질 때까지 숨김, 실험실 진입 없앰, 한 주 시작 요일은 UI만 지움, 설정 카드 그림자 없음, 선택 중 목록 아래 여백 그대로, P6 앱 아이콘은 빛 번짐 없이 벡터로(`ic_power_sheet_app_icon.xml`).
 
