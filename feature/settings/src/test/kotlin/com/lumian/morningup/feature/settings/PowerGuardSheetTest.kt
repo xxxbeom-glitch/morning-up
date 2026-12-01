@@ -1,6 +1,7 @@
 package com.lumian.morningup.feature.settings
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
@@ -24,10 +25,10 @@ class PowerGuardSheetTest {
                 PowerGuardSheet(onAgree = { agreed = true }, onLater = { later = true })
             }
         }
-        compose.onNodeWithText("알람이 울리는 동안 전원 메뉴를 막으려면\n접근성 권한이 필요해요").assertExists()
-        compose.onNodeWithText("화면 내용은 읽거나 저장하지 않아요.\n'설치된 앱'에서 '이르나'를 켜 주세요.").assertExists()
+        compose.onNodeWithText("전원 종료 방지를 켤까요?").assertExists()
+        compose.onNodeWithText("미션 중 전원 메뉴를 막으려면 접근성 권한이 필요해요.\n화면 내용은 읽거나 저장하지 않아요.").assertExists()
         compose.onNodeWithText("동의하고 설정 열기").performClick()
-        compose.onNodeWithText("나중에").performClick()
+        compose.onNodeWithContentDescription("닫기").performClick()
         assertThat(agreed).isTrue()
         assertThat(later).isTrue()
     }
