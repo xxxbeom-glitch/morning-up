@@ -2131,3 +2131,6 @@
 {"at": "2026-12-01 11:32:53", "by": "Leader", "id": "ISS-075", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
 {"at": "2026-12-01 11:32:54", "by": "Leader", "id": "ISS-076", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
 {"at": "2026-12-01 14:34:48", "by": "Leader", "id": "TSK-429", "action": "set", "changes": {"owner": ["[개발 35]", "[개발 36]"]}}
+{"at": "2026-12-01 14:43:51", "by": "[개발 36]", "id": "ISS-073", "action": "comment", "changes": {"comments": [null, ["7e04e4d: 알람 편집에 Crazy Mode 카드(캐치미 토글 '레벨 n', 좀비모드 > S9-2 시트 '안 함', 1~99번)와 기상 미션 카드 '미션 포기 사용하기' 토글을 넣음. 값은 전체 설정 LabSettings에 '저장' 때 씀(나가기는 버림). S4 시트는 '간격' 한 줄. 캐치미 레벨/설명 시트, PLUS 잠금(구독 미구현)은 아직 없음. Z플립5 설치함."]]}}
+{"at": "2026-12-01 14:49:10", "by": "[QA 5]", "id": "ISS-073", "action": "comment", "changes": {"comments": [null, ["Z플립5 7e04e4d 빌드 재확인 통과: Crazy Mode 카드, 캐치미 '레벨 1', 좀비모드 시트(안 함, 1~99번), 미션 포기 토글(미션 있을 때 미션 카드 맨 아래), S4 '간격' 한 줄, 저장 시 실험실 반영, 나가기 시 버림, '안 함' 저장 시 실험실 좀비모드 꺼짐. 기록 docs/exports/qa-1201/README.md, iss073.jpg"]]}}
+{"at": "2026-12-01 14:49:21", "by": "Leader", "id": "ISS-073", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-01"]}}
