@@ -1,6 +1,7 @@
 package com.lumian.morningup.core.alarm.ring
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -396,7 +397,8 @@ class RingNotifications @Inject constructor(
 
     /**
      * 알림만으로는 울림 화면이 안 뜨는 경우가 있어요(폰을 쓰는 중이면 위에서 내려오는 알림만, 일부 기기는 잠금 화면에서도).
-     * 화면을 켜고, '다른 앱 위에 표시'가 허용돼 있으면 울림 화면을 바로 맨 앞에 띄워요. 막히면 알림이 그대로 대신해요.
+     * 화면을 켜고, '다른 앱 위에 표시'가 허용돼 있거나 우리 앱이 맨 앞이면 울림 화면을 바로 맨 앞에 띄워요.
+     * 막히면 알림이 그대로 대신해요.
      */
     @Suppress("DEPRECATION")
     fun openScreenNow(): Boolean {
@@ -406,7 +408,10 @@ class RingNotifications @Inject constructor(
             PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
             "morningup:ring_screen",
         )?.acquire(SCREEN_WAKE_MILLIS)
-        if (!Settings.canDrawOverlays(context)) {
+        // ISS-070: 우리 앱 화면이 맨 앞이면 '다른 앱 위에 표시' 없이도 화면을 띄울 수 있어요. 전에는 이 권한만 봐서
+        // 앱 홈을 연 채 울리거나 W2 대답 시간이 지나 다시 울려도 알림만 남고 2분 뒤 놓친 알람이 됐어요.
+        val front = appInFront()
+        if (!Settings.canDrawOverlays(context) && !front) {
             diagnostics.record("screen_open_skipped", detail = "no_overlay")
             return false
         }
@@ -417,12 +422,19 @@ class RingNotifications @Inject constructor(
         if (screenOff) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         return try {
             context.startActivity(intent)
-            diagnostics.record("screen_opened", detail = if (screenOff) "fresh" else "")
+            diagnostics.record("screen_opened", detail = listOfNotNull("fresh".takeIf { screenOff }, "front".takeIf { front }).joinToString(" "))
             true
         } catch (e: RuntimeException) {
             diagnostics.record("screen_open_failed", detail = e.javaClass.simpleName)
             false
         }
+    }
+
+    /** 우리 앱 화면이 지금 맨 앞(사용자가 보는 중)인지. 울림 서비스만 돌 때는 맨 앞이 아니에요. 시험에서 바꿔 끼워요. */
+    internal var appInFront: () -> Boolean = {
+        val info = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(info)
+        info.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
     /**
