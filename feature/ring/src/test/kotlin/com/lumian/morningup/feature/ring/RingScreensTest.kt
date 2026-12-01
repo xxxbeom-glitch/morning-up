@@ -4,12 +4,15 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.ButtonTrick
@@ -50,6 +53,15 @@ class RingScreensTest {
         compose.onNodeWithText("알람 해제").assertDoesNotExist()
         compose.onNodeWithText("미션 시작").performClick()
         assertThat(pressed).isTrue()
+    }
+
+    @Test
+    fun ringing_startMission_isPill208x60() {
+        // ISS-072: 피그마 D0 확정 버튼은 208×60 알약이에요.
+        ringing(hasMissions = true) {}
+        compose.onNodeWithText("미션 시작")
+            .assertWidthIsEqualTo(208.dp)
+            .assertHeightIsEqualTo(60.dp)
     }
 
     /** ISS-066: 움직이는 버튼을 켜도 미루기가 눌리고, 미션 시작으로 가지 않아요. */

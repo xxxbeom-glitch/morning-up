@@ -175,7 +175,8 @@ private fun BoxScope.RingingContent(
                 MorningButton(
                     text = label,
                     onClick = onMainButton,
-                    size = MorningButtonSize.Circle,
+                    // ISS-072: 피그마 D0 확정은 208×60 알약이에요(옛 원형 112). 버튼 속이기 층은 그대로 원형이에요.
+                    size = MorningButtonSize.Pill,
                     haptic = MorningHaptic.Confirm,
                     modifier = Modifier.onGloballyPositioned { onButtonCenter(it.boundsInRoot().center) },
                 )

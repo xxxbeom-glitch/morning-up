@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.perform
@@ -31,7 +32,11 @@ import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /** 피그마 Button 크기. Large 56, Medium 48, Circle 112(원형). */
-enum class MorningButtonSize { Large, Medium, Circle }
+/** Pill은 울림 화면 D0 '미션 시작' 알약(208×60, 모서리 `radius/full`, 피그마 `114:1317`, ISS-072)이에요. */
+enum class MorningButtonSize { Large, Medium, Circle, Pill }
+
+private val PillWidth = 208.dp
+private val PillHeight = 60.dp
 
 /**
  * 칠 종류. Primary 파랑, Secondary 회색(다이얼로그 '취소', 시트 '선택 해제'), Danger 빨강(다이얼로그 '삭제', Button Alt Danger),
@@ -70,11 +75,13 @@ fun MorningButton(
         animationSpec = MorningMotion.effects(MorningMotion.EffectsFast),
         label = "buttonFill",
     )
-    val shape = if (size == MorningButtonSize.Circle) CircleShape else RoundedCornerShape(MorningDimens.radiusButton)
+    val round = size == MorningButtonSize.Circle || size == MorningButtonSize.Pill
+    val shape = if (round) CircleShape else RoundedCornerShape(MorningDimens.radiusButton)
     val sized = when (size) {
         MorningButtonSize.Large -> modifier.fillMaxWidth().height(MorningDimens.sizeButtonLg)
         MorningButtonSize.Medium -> modifier.fillMaxWidth().height(MorningDimens.sizeButton)
         MorningButtonSize.Circle -> modifier.size(MorningDimens.sizeButtonCircle)
+        MorningButtonSize.Pill -> modifier.size(PillWidth, PillHeight)
     }
     Box(
         modifier = sized
