@@ -257,7 +257,7 @@ fun EditScreen(
                     TimeWheels(state.draft, actions.onTime, timeInput)
                     RepeatCard(state.draft, actions)
                     MissionCard(state, actions, onOpenSheet = { sheet = it })
-                    SoundCard(state.draft, onOpenDetail, onOpenSheet = { sheet = it })
+                    SoundCard(state.draft, onOpenDetail, onOpenSheet = { sheet = it }, onVibrate = actions.onVibrate)
                     // 저장 버튼은 고정하지 않고 내용 맨 끝에 둬요. 끝까지 내려 봐야 보여서 아래 설정을 놓치지 않아요.
                     MorningButton(
                         text = stringResource(R.string.edit_save),
@@ -604,9 +604,17 @@ private fun MissionCard(
     }
 }
 
-/** 알람 사운드 카드(결정 97, 98): '알람음'과 '볼륨' 두 줄, 둘 다 > 줄. 볼륨 줄은 S6 볼륨 시트를 열어요. */
+/**
+ * 알람 사운드 카드(결정 97, 98, 233, 피그마 `1542:12821`): '알람음'과 '볼륨'은 > 줄, 아래 '진동'은 토글 줄(값 글 없음).
+ * 볼륨 줄은 S6 볼륨 시트를 열어요.
+ */
 @Composable
-private fun SoundCard(alarm: Alarm, onOpenDetail: (EditDetail) -> Unit, onOpenSheet: (EditSheet) -> Unit) {
+private fun SoundCard(
+    alarm: Alarm,
+    onOpenDetail: (EditDetail) -> Unit,
+    onOpenSheet: (EditSheet) -> Unit,
+    onVibrate: (Boolean) -> Unit,
+) {
     MorningSettingsCard(title = stringResource(R.string.edit_card_sound)) {
         val soundOn = alarm.soundId != Alarm.SILENT_SOUND_ID
         MorningSettingRow(
@@ -623,6 +631,12 @@ private fun SoundCard(alarm: Alarm, onOpenDetail: (EditDetail) -> Unit, onOpenSh
             state = SettingRowState.Navigate,
             onCheckedChange = {},
             onClick = { onOpenSheet(EditSheet.Volume) },
+        )
+        MorningSettingRow(
+            label = stringResource(R.string.edit_vibration_title),
+            value = null,
+            state = onOff(alarm.vibrate),
+            onCheckedChange = onVibrate,
         )
     }
 }

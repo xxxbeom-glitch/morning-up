@@ -103,8 +103,8 @@ private val ChipGap = 6.dp
 private val GentleOptions = listOf(0) + Alarm.GENTLE_SECONDS
 
 /**
- * S6 볼륨 시트(피그마 `509:202`, 결정 98): 볼륨 막대, '진동' 토글 줄(아래 글 없음),
- * '볼륨 천천히 올리기' 안 함/10초/15초/20초. 고르는 즉시 편집 중인 알람에 반영돼요.
+ * S6 볼륨 시트(피그마 `1412:11466`, 결정 233, 246): 볼륨 막대와 '볼륨 천천히 올리기' 안 함/10초/15초/20초.
+ * 진동은 알람 편집의 따로 된 토글 줄로 옮겼어요(ISS-076). 고르는 즉시 편집 중인 알람에 반영돼요.
  */
 @Composable
 internal fun VolumeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
@@ -124,13 +124,6 @@ internal fun VolumeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
             },
             modifier = Modifier.padding(vertical = MorningDimens.space8),
         )
-        MorningSettingRow(
-            label = stringResource(R.string.edit_vibration_title),
-            value = null,
-            state = if (alarm.vibrate) SettingRowState.On else SettingRowState.Off,
-            onCheckedChange = actions.onVibrate,
-            modifier = Modifier.height(SheetToggleRowHeight),
-        )
         ChoiceGroup(
             label = stringResource(R.string.edit_gentle),
             options = GentleOptions,
@@ -146,15 +139,11 @@ internal fun VolumeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
     }
 }
 
-/** 피그마 시트 안 토글 줄 높이 54. */
-private val SheetToggleRowHeight = 54.dp
-
-/** '볼륨' 줄 값: '80%, 진동, 볼륨 천천히 올리기'처럼 볼륨 다음에 켜진 것만 이어 써요(결정 98). */
+/** '볼륨' 줄 값: '80%, 볼륨 천천히 올리기'처럼 볼륨 다음에 켜진 것만 이어 써요(결정 98, 진동은 따로 된 줄, 결정 233). */
 @Composable
 internal fun volumeValue(alarm: Alarm): String {
     val parts = buildList {
         add(stringResource(R.string.edit_volume_percent, alarm.volumePercent))
-        if (alarm.vibrate) add(stringResource(R.string.edit_vibration_title))
         if (alarm.gentleWake) add(stringResource(R.string.edit_gentle))
     }
     return parts.joinToString(", ")

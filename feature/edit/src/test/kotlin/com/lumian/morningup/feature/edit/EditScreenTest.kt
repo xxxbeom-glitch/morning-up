@@ -212,18 +212,24 @@ class EditScreenTest {
     }
 
     @Test
-    fun soundCard_twoRows_volumeOpensSheet_andChipsSetGentle() {
+    fun soundCard_vibrationRow_volumeOpensSheet_andChipsSetGentle() {
         var gentle: Int? = null
         var gentleOff = false
+        var vibrate: Boolean? = null
         val draft = EditViewModel.newAlarm().copy(volumePercent = 80, vibrate = true, gentleWake = false)
         show(
             EditUiState(loading = false, draft = draft),
-            EditActions(onGentleSeconds = { gentle = it }, onGentle = { gentleOff = !it }),
+            EditActions(onGentleSeconds = { gentle = it }, onGentle = { gentleOff = !it }, onVibrate = { vibrate = it }),
         )
-        // 결정 97, 98: 카드 이름 '알람 사운드', 줄은 알람음과 볼륨 두 개, 배경 줄 없음.
+        // 결정 97, 98, 233(ISS-076): 카드 이름 '알람 사운드', 줄은 알람음, 볼륨, 진동 토글. 볼륨 값에 진동은 없어요.
         compose.onNodeWithText("알람 사운드").assertExists()
         compose.onNodeWithText("알람 화면 배경").assertDoesNotExist()
-        compose.onNodeWithText("80%, 진동").performScrollTo().performClick()
+        compose.onNodeWithText("80%, 진동").assertDoesNotExist()
+        compose.onNodeWithText("진동").performScrollTo().performClick()
+        assertThat(vibrate).isFalse()
+        compose.onNodeWithText("80%").performScrollTo().performClick()
+        // 시트 안에는 진동 줄이 없어요.
+        compose.onNode(hasText("진동") and hasAnyAncestor(hasTestTag(EDIT_SHEET_TAG))).assertDoesNotExist()
         // 시트 제목 '볼륨'이 줄 이름과 함께 두 곳에 보여요(설명 글은 TSK-285로 뺌).
         assertThat(compose.onAllNodesWithText("볼륨").fetchSemanticsNodes().size).isEqualTo(2)
         compose.onNodeWithText("10초").performClick()

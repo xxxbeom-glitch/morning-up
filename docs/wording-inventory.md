@@ -306,7 +306,7 @@
 
 | 문구 | 어떤 상황에 보이나 | 보이는 방식 | 리소스 키와 위치 |
 |---|---|---|---|
-| 진동 | S6 볼륨 시트 진동 줄, 진동 세부 화면 | 줄 이름, 화면 제목 | `edit_vibration_title` (edit:156)<br>쓰는 곳: DetailPages.kt:262, EditSheets.kt:128, EditSheets.kt:157 |
+| 진동 | S0 알람 사운드 카드 진동 토글 줄(12-01 ISS-076, 결정 233으로 S6 시트에서 옮김), 진동 세부 화면 | 줄 이름, 화면 제목 | `edit_vibration_title` (edit:156)<br>쓰는 곳: DetailPages.kt:262, EditScreen.kt SoundCard |
 | 진동 모양 | 진동 세부 화면 | 카드 제목 | `edit_vibration_pattern_title` (edit:184)<br>쓰는 곳: DetailPages.kt:263 |
 | 기본 진동 | 진동 모양 칩 | 선택 칩 | `edit_vibration_basic` (edit:157)<br>쓰는 곳: DetailPages.kt:307 |
 | 짧게 여러 번 | 진동 모양 칩 | 선택 칩 | `edit_vibration_short` (edit:158)<br>쓰는 곳: DetailPages.kt:308 |
