@@ -39,8 +39,14 @@ data class WakeCheckSettings(
         /** W3 '정말 깼어요?'까지(그리고 W3와 다음 W3 사이) 기다리는 시간(분). 결정 183부터 고르기 없이 3분이에요. */
         const val FIXED_RECHECK_WAIT_MINUTES = 3
 
-        /** S4 '간격' 1, 3, 5, 10분 후(결정 186, 결정 183의 3, 5, 10분을 바꿈). */
-        val ASK_MINUTES = listOf(1, 3, 5, 10)
+        /** S4 '간격' 카운터 맨 아래 값. 그 아래는 '안 함'(꺼짐)이에요(결정 226, ISS-074). */
+        const val MIN_ASK_MINUTES = 1
+
+        /** S4 '간격' 카운터 맨 위 값(피그마 `1406:11416`, 1~30분). */
+        const val MAX_ASK_MINUTES = 30
+
+        /** S4 '간격' 1~30분, 1분 단위(결정 226, 245. 결정 186의 1, 3, 5, 10분을 바꿈). 옛 값도 모두 들어 있어요. */
+        val ASK_MINUTES = (MIN_ASK_MINUTES..MAX_ASK_MINUTES).toList()
 
         /** 옛 '대답할 시간' 30초, 1분, 3분. 옛 저장값을 읽을 때만 써요(결정 183부터 [FIXED_ANSWER_SECONDS]). */
         val ANSWER_SECONDS = listOf(30, 60, 180)

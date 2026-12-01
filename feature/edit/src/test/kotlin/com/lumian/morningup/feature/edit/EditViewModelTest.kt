@@ -235,7 +235,7 @@ class EditViewModelTest {
             var snooze = awaitItem().draft.snooze
             assertThat(snooze.enabled).isTrue()
             assertThat(snooze.minutes).isEqualTo(10)
-            vm.setSnoozeMinutes(7)
+            vm.setSnoozeMinutes(31)
             repeat(4) { vm.stepSnoozeCount(1) }
             snooze = expectMostRecentItem().draft.snooze
             assertThat(snooze.minutes).isEqualTo(10)
@@ -244,6 +244,38 @@ class EditViewModelTest {
             assertThat(expectMostRecentItem().draft.snooze.count).isEqualTo(1)
             vm.setSnooze(false)
             assertThat(awaitItem().draft.snooze.enabled).isFalse()
+        }
+    }
+
+    @Test
+    fun offMinutesCounter_noneBelowOne_upToThirty() = runTest {
+        // 결정 215, 226(ISS-074): '간격' 카운터는 '안 함', 1~30분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요.
+        val vm = viewModel(FakeAlarmBook())
+        vm.uiState.test {
+            loaded()
+            vm.stepWakeCheckAsk(-1)
+            vm.stepWakeCheckAsk(1)
+            var check = expectMostRecentItem().draft.wakeCheck
+            assertThat(check.enabled).isTrue()
+            assertThat(check.askAfterMinutes).isEqualTo(1)
+            vm.stepWakeCheckAsk(-1)
+            assertThat(expectMostRecentItem().draft.wakeCheck.enabled).isFalse()
+            vm.stepWakeCheckAsk(1)
+            repeat(40) { vm.stepWakeCheckAsk(1) }
+            check = expectMostRecentItem().draft.wakeCheck
+            assertThat(check.askAfterMinutes).isEqualTo(30)
+            assertThat(check.enabled).isTrue()
+            // 미루기: 새 알람은 꺼짐(5분 기억). + 하면 1분으로 켜지고, 3분까지 올린 뒤 1분 아래로 내리면 꺼져요.
+            vm.stepSnoozeMinutes(1)
+            vm.stepSnoozeMinutes(1)
+            vm.stepSnoozeMinutes(1)
+            var snooze = expectMostRecentItem().draft.snooze
+            assertThat(snooze.enabled).isTrue()
+            assertThat(snooze.minutes).isEqualTo(3)
+            repeat(3) { vm.stepSnoozeMinutes(-1) }
+            snooze = expectMostRecentItem().draft.snooze
+            assertThat(snooze.enabled).isFalse()
+            assertThat(snooze.minutes).isEqualTo(1)
         }
     }
 

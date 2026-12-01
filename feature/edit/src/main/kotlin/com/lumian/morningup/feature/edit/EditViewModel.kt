@@ -301,6 +301,16 @@ class EditViewModel @Inject constructor(
         if (minutes in WakeCheckSettings.ASK_MINUTES) editCheck { it.copy(askAfterMinutes = minutes) }
     }
 
+    /** S4 '간격' 카운터(결정 226, ISS-074): '안 함', 1~30분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요. */
+    fun stepWakeCheckAsk(delta: Int) = edit {
+        val check = it.wakeCheck
+        val (on, minutes) = stepOffMinutes(
+            check.enabled, check.normalized().askAfterMinutes, delta,
+            WakeCheckSettings.MIN_ASK_MINUTES, WakeCheckSettings.MAX_ASK_MINUTES,
+        )
+        it.copy(wakeCheck = check.copy(enabled = on, askAfterMinutes = minutes))
+    }
+
     /** S4 '횟수' +, -(결정 186). 최소 1, 최대 없음. 옛 '안 함'은 1부터 시작해요. */
     fun stepRecheckCount(delta: Int) = editCheck {
         val now = it.normalized().recheckCount
@@ -316,6 +326,15 @@ class EditViewModel @Inject constructor(
     /** 미루기 시트 '간격'. 값을 고르면 미루기도 켜요. */
     fun setSnoozeMinutes(minutes: Int) {
         if (minutes in Snooze.MINUTES) editSnooze { it.copy(minutes = minutes) }
+    }
+
+    /** 미루기 시트 '간격' 카운터(결정 215, 217): '안 함', 1~30분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요. */
+    fun stepSnoozeMinutes(delta: Int) = edit {
+        val snooze = it.snooze
+        val (on, minutes) = stepOffMinutes(
+            snooze.enabled, snooze.normalized().minutes, delta, Snooze.MIN_MINUTES, Snooze.MAX_MINUTES,
+        )
+        it.copy(snooze = snooze.copy(enabled = on, minutes = minutes))
     }
 
     /** 미루기 시트 '횟수' +, -. 최소 1, 최대 없음. */
@@ -491,4 +510,14 @@ class EditViewModel @Inject constructor(
          */
         fun newAlarm(): Alarm = Alarm(time = DEFAULT_TIME, ringAgain = RingAgain(count = 0))
     }
+}
+
+/**
+ * 맨 아래 값 밑에 '안 함'(꺼짐)이 있는 '간격' 카운터 한 칸 움직이기(결정 226). 꺼져 있으면 + 만 받아 [min]으로 켜고,
+ * 켜져 있으면 [min]에서 - 로 꺼요(값은 그대로 둬요). 위로는 [max]에서 멈춰요.
+ */
+internal fun stepOffMinutes(enabled: Boolean, now: Int, delta: Int, min: Int, max: Int): Pair<Boolean, Int> = when {
+    !enabled -> if (delta > 0) true to min else false to now
+    now + delta < min -> false to now
+    else -> true to (now + delta).coerceAtMost(max)
 }

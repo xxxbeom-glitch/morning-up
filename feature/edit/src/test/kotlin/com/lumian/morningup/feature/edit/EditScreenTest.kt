@@ -14,6 +14,8 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -32,6 +34,7 @@ import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.mission.QuizCategory
 import com.lumian.morningup.core.model.RingAgain
+import com.lumian.morningup.core.model.Snooze
 import com.lumian.morningup.core.model.WakeCheck
 import org.junit.Rule
 import org.junit.Test
@@ -89,14 +92,14 @@ class EditScreenTest {
     fun ringAgainSheet_offersChoices_andWakeCheckRowOpensSheet() {
         var interval: Int? = null
         var count: Int? = -1
-        var ask: Int? = null
+        val asks = mutableListOf<Int>()
         val draft = EditViewModel.newAlarm()
         show(
             EditUiState(loading = false, draft = draft),
             EditActions(
                 onRingAgainInterval = { interval = it },
                 onRingAgainCount = { count = it },
-                onWakeCheckAsk = { ask = it },
+                onWakeCheckAskStep = { asks += it },
             ),
         )
         compose.onNodeWithText("다시 울림").performSemanticsAction(SemanticsActions.OnClick)
@@ -106,11 +109,53 @@ class EditScreenTest {
         assertThat(count).isNull()
         compose.onNodeWithText("완료").performClick()
         compose.mainClock.advanceTimeBy(1_000)
-        // 결정 180: 다시 잠들기 방지 줄 글자를 누르면 S4 시트가 열려요(시안 TSK-226).
+        // 결정 226(ISS-074): 다시 잠들기 방지 줄은 '값 + >'라 누르면 S4 시트가 열려요. 꺼진 새 알람은 시트 값이 '안 함'이고
+        // - 는 막혀 있어요. 헤더는 제목만이에요.
         compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithText("알람 해제 후 다시 잠들었는지 확인해요").assertExists()
-        compose.onNodeWithText("10분 후").performClick()
-        assertThat(ask).isEqualTo(10)
+        compose.onNodeWithText("알람 해제 후 다시 잠들었는지 확인해요").assertDoesNotExist()
+        compose.onNodeWithTag(WAKE_CHECK_ASK_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNodeWithTag(WAKE_CHECK_ASK_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(asks).containsExactly(1)
+    }
+
+    @Test
+    fun snoozeAndWakeCheckRows_areValueChevron_offShowsNone() {
+        // 결정 217, 226(ISS-074): 미루기와 다시 잠들기 방지는 토글 없는 '값 + >' 줄. 꺼져 있으면 값이 '안 함'이에요.
+        show(EditUiState(loading = false, draft = EditViewModel.newAlarm()), EditActions())
+        compose.onNodeWithText("다시 잠들기 방지").performScrollTo()
+        assertThat(compose.onAllNodesWithText("안 함").fetchSemanticsNodes()).hasSize(2)
+        compose.onAllNodes(isToggleable()).fetchSemanticsNodes().forEach { node ->
+            val text = node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString()
+            assertThat(text).doesNotContain("미루기")
+            assertThat(text).doesNotContain("다시 잠들기 방지")
+        }
+    }
+
+    @Test
+    fun snoozeSheet_none_hidesCountRow_onShowsMinutesAndCount() {
+        val steps = mutableListOf<Int>()
+        show(
+            EditUiState(loading = false, draft = EditViewModel.newAlarm()),
+            EditActions(onSnoozeMinutesStep = { steps += it }),
+        )
+        compose.onNodeWithText("미루기").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithText("간격").assertExists()
+        compose.onNodeWithText("횟수").assertDoesNotExist()
+        compose.onNodeWithTag(SNOOZE_MINUTES_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(steps).containsExactly(1)
+    }
+
+    @Test
+    fun snoozeSheet_on_showsMinutesAndCount() {
+        val draft = EditViewModel.newAlarm().copy(snooze = Snooze(enabled = true, minutes = 30, count = 3))
+        show(EditUiState(loading = false, draft = draft), EditActions())
+        compose.onNodeWithText("30분, 3번").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithContentDescription("30분").assertExists()
+        compose.onNodeWithContentDescription("3번").assertExists()
+        // 30분이 맨 위라 + 는 막혀 있어요.
+        compose.onNodeWithTag(SNOOZE_MINUTES_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
     }
 
     @Test
@@ -124,12 +169,11 @@ class EditScreenTest {
         // 실험실에서 켜면 줄 값에 횟수도 보여요.
         compose.onNodeWithText("3분 후, 횟수 1번").assertExists()
         compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        // 결정 186: 줄은 '간격'(1, 3, 5, 10분)과 '횟수'(+, -) 둘. '안 함' 칸과 3번 끝은 없어요.
+        // 결정 186, 226: 줄은 '간격' 카운터(3분)와 '횟수'(+, -) 둘.
         compose.onNodeWithText("간격").assertExists()
-        compose.onNodeWithText("1분 후").assertExists()
+        compose.onNodeWithContentDescription("3분").assertExists()
         compose.onNodeWithText("횟수").assertExists()
         compose.onNodeWithText("한 번 더 확인").assertDoesNotExist()
-        compose.onNodeWithText("안 함").assertDoesNotExist()
         compose.onNodeWithText("대답할 시간").assertDoesNotExist()
         compose.onNodeWithText("확인까지").assertDoesNotExist()
         // 1번이 최소라 - 는 막혀 있고 + 는 눌려요.
@@ -142,15 +186,16 @@ class EditScreenTest {
 
     @Test
     @Config(qualifiers = "w360dp-h748dp")
-    fun wakeCheckSheet_narrowScreen_intervalChipsAllShown() {
-        // ISS-058: Z플립5 너비에서도 간격 칩 4개가 다 보이고 '횟수' 줄 이름은 한 줄이에요.
+    fun wakeCheckSheet_narrowScreen_rowsFit() {
+        // ISS-058: Z플립5 너비에서도 '간격' 카운터가 다 보이고 '횟수' 줄 이름은 한 줄이에요.
         val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true))
         show(EditUiState(loading = false, draft = draft, labRecheck = true), EditActions())
         compose.onNodeWithText("다시 잠들기 방지").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText("횟수").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertThat(layouts.single().lineCount).isEqualTo(1)
-        listOf("1분 후", "3분 후", "5분 후", "10분 후").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        compose.onNodeWithContentDescription("3분").assertIsDisplayed()
+        compose.onNodeWithTag(WAKE_CHECK_ASK_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -182,7 +227,7 @@ class EditScreenTest {
         assertThat(compose.onAllNodesWithText("볼륨").fetchSemanticsNodes().size).isEqualTo(2)
         compose.onNodeWithText("10초").performClick()
         assertThat(gentle).isEqualTo(10)
-        compose.onNodeWithText("안 함").performClick()
+        compose.onNode(hasText("안 함") and hasAnyAncestor(hasTestTag(EDIT_SHEET_TAG))).performClick()
         assertThat(gentleOff).isTrue()
     }
 

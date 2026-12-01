@@ -112,9 +112,11 @@ fun AlarmEditRoute(
                 onRingAgain = viewModel::setRingAgain,
                 onWakeCheck = viewModel::setWakeCheck,
                 onWakeCheckAsk = viewModel::setWakeCheckAsk,
+                onWakeCheckAskStep = viewModel::stepWakeCheckAsk,
                 onRecheckStep = viewModel::stepRecheckCount,
                 onSnooze = viewModel::setSnooze,
                 onSnoozeMinutes = viewModel::setSnoozeMinutes,
+                onSnoozeMinutesStep = viewModel::stepSnoozeMinutes,
                 onSnoozeStep = viewModel::stepSnoozeCount,
                 onSoundId = viewModel::setSoundId,
                 onVibrate = viewModel::setVibrate,
@@ -162,9 +164,11 @@ data class EditActions(
     val onRingAgain: (Boolean) -> Unit = {},
     val onWakeCheck: (Boolean) -> Unit = {},
     val onWakeCheckAsk: (Int) -> Unit = {},
+    val onWakeCheckAskStep: (Int) -> Unit = {},
     val onRecheckStep: (Int) -> Unit = {},
     val onSnooze: (Boolean) -> Unit = {},
     val onSnoozeMinutes: (Int) -> Unit = {},
+    val onSnoozeMinutesStep: (Int) -> Unit = {},
     val onSnoozeStep: (Int) -> Unit = {},
     val onSoundId: (String) -> Unit = {},
     val onVibrate: (Boolean) -> Unit = {},
@@ -572,32 +576,29 @@ private fun MissionCard(
             },
             onClick = { onOpenSheet(EditSheet.RingAgain) },
         )
-        // 미루기(결정 195, 시안 TSK-281): 다시 울림 아래. 토글을 켜면 켜고 나서 시트도 바로 띄워요.
+        // 미루기(결정 195, 217, 226): 고를 값이 있어 '값 + >' 줄이에요. 끄기는 시트 '간격'의 '안 함'(피그마 `1380:10828`).
         val snooze = alarm.snooze
         MorningSettingRow(
             label = stringResource(R.string.edit_snooze),
             value = if (snooze.enabled) {
                 stringResource(R.string.edit_snooze_value, snooze.minutes, snooze.count)
             } else {
-                offValue()
+                stringResource(R.string.edit_none)
             },
-            state = onOff(snooze.enabled),
-            onCheckedChange = { on ->
-                actions.onSnooze(on)
-                if (on) onOpenSheet(EditSheet.Snooze)
-            },
+            state = SettingRowState.Navigate,
+            onCheckedChange = {},
             onClick = { onOpenSheet(EditSheet.Snooze) },
         )
-        // 결정 180: W2, W3 값은 알람마다라 S4 시트에서 정해요. 다시 울림처럼 글자 쪽은 시트를 열고,
-        // 토글을 켜면 켜고 나서 시트도 바로 띄워요.
+        // 결정 180, 226(ISS-074): W2, W3 값은 알람마다라 S4 시트에서 정해요. '값 + >' 줄이고 끄기는 시트의 '안 함'이에요.
         MorningSettingRow(
             label = stringResource(R.string.edit_wake_check),
-            value = if (alarm.wakeCheck.enabled) wakeCheckValue(alarm, state.labRecheck) else offValue(),
-            state = onOff(alarm.wakeCheck.enabled),
-            onCheckedChange = { on ->
-                actions.onWakeCheck(on)
-                if (on) onOpenSheet(EditSheet.WakeCheck)
+            value = if (alarm.wakeCheck.enabled) {
+                wakeCheckValue(alarm, state.labRecheck)
+            } else {
+                stringResource(R.string.edit_none)
             },
+            state = SettingRowState.Navigate,
+            onCheckedChange = {},
             onClick = { onOpenSheet(EditSheet.WakeCheck) },
         )
     }

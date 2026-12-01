@@ -42,7 +42,7 @@ class SnoozeTest {
 
     @Test
     fun normalized_fixesUnknownMinutes_andCountBelowOne() {
-        val s = Snooze(enabled = true, minutes = 7, count = 0).normalized()
+        val s = Snooze(enabled = true, minutes = 31, count = 0).normalized()
         assertThat(s.minutes).isEqualTo(Snooze.DEFAULT_MINUTES)
         assertThat(s.count).isEqualTo(1)
     }

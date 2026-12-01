@@ -291,11 +291,13 @@
 
 ### S4 다시 잠들기 방지와 미루기 시트
 
+12-01 ISS-074(결정 226, 215, 217, 245): 두 줄은 토글 대신 '값 + >' 줄, 시트 '간격'은 칩(1, 3, 5, 10분 후) 대신 카운터('안 함', 1~30분). 옛 S4 설명 '알람 해제 후 재수면 여부를 재확인해요'(`edit_wake_check_sheet_desc`)와 칩 값 '%1$d분 후'(`edit_minutes_after`)는 지웠어요.
+
 | 문구 | 어떤 상황에 보이나 | 보이는 방식 | 리소스 키와 위치 |
 |---|---|---|---|
-| 알람 해제 후 재수면 여부를 재확인해요 | S4 시트 제목 아래 | 시트 설명 | `edit_wake_check_sheet_desc` (edit:29)<br>쓰는 곳: EditSheets.kt:251 |
 | 간격 | S4 시트 첫 줄, 미루기 시트 첫 줄 | 줄 이름 | `edit_wake_check_ask` (edit:30)<br>쓰는 곳: EditSheets.kt:255, EditSheets.kt:278 |
-| %1$d분 후 | S4와 미루기 시트 간격 값. 예: '3분 후' | 줄 값 | `edit_minutes_after` (edit:32)<br>쓰는 곳: EditSheets.kt:258, EditSheets.kt:281 |
+| %1$d분 | S4와 미루기 시트 '간격' 카운터 값(1~30분). 예: '3분' | 카운터 값 | `edit_minutes` (edit)<br>쓰는 곳: EditSheets.kt OffMinutesRow |
+| 안 함 | S4와 미루기 시트 '간격' 카운터 맨 아래 값, 꺼졌을 때 S0 미루기, 다시 잠들기 방지 줄 값 | 카운터 값, 줄 값 | `edit_none` (edit)<br>쓰는 곳: EditSheets.kt OffMinutesRow, EditScreen.kt MissionCard |
 | 횟수 | S4와 미루기 시트 둘째 줄 | 줄 이름 | `edit_recheck` (edit:31)<br>쓰는 곳: EditSheets.kt:284, EditSheets.kt:306 |
 | %1$d번 | 같은 줄 값. 예: '1번' | 줄 값 | `edit_times` (edit:34)<br>쓰는 곳: EditSheets.kt:287, EditSheets.kt:309 |
 | 완료 | S3~S6 시트 아래 | 버튼 | `edit_done` (edit:151)<br>쓰는 곳: EditSheets.kt:68 |

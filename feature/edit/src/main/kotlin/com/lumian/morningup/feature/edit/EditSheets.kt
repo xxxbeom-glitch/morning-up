@@ -238,49 +238,75 @@ internal fun RingAgainSheetContent(alarm: Alarm, actions: EditActions, onDone: (
 /** 꺼져 있을 때 횟수 칸을 아무것도 고르지 않은 모양으로 두는 값(선택지에 없는 수). */
 private const val NOT_SELECTED = -1
 
+/** 테스트에서 다시 잠들기 방지 '간격' 줄 +, - 버튼을 찾는 이름표 앞부분. */
+const val WAKE_CHECK_ASK_TAG = "wakeCheckAsk"
+
 /**
- * S4 다시 잠들기 방지 시트, 두 줄(결정 183 A안, 결정 186). ① '간격' 1, 3, 5, 10분 후 ② '횟수' +, -(최소 1, 최대 없음).
- * ② 줄은 설정 > 실험실 '좀비모드'를 켰을 때만 보여요(결정 184, 188). 줄 아래 설명 글은 없어요(TSK-247).
- * 고르는 즉시 편집 중인 알람에 반영돼요. W2 대답할 시간 1분, W3까지 3분, W3 대답할 시간 1분은 고정이에요.
+ * S4 다시 잠들기 방지 시트(피그마 `1406:11416`, '안 함' `1406:11618`, 결정 226, 245, ISS-074). 헤더는 제목만,
+ * '간격' 카운터 하나('안 함', 1~30분). '안 함'이면 - 가 흐려지고 다시 잠들기 방지가 꺼져요.
+ * '횟수' 줄은 설정 > 실험실 '좀비모드'를 켰을 때만 보여요(결정 184, 188). 고르는 즉시 편집 중인 알람에 반영돼요.
+ * W2 대답할 시간 1분, W3까지 3분, W3 대답할 시간 1분은 고정이에요.
  */
 @Composable
 internal fun WakeCheckSheetContent(alarm: Alarm, labRecheck: Boolean, actions: EditActions, onDone: () -> Unit) {
     val check = alarm.wakeCheck
-    EditSheetFrame(
-        title = stringResource(R.string.edit_wake_check),
-        description = stringResource(R.string.edit_wake_check_sheet_desc),
-        onDone = onDone,
-    ) {
-        ChipRow(
-            label = stringResource(R.string.edit_wake_check_ask),
-            options = WakeCheckSettings.ASK_MINUTES,
-            selected = check.askAfterMinutes,
-            optionLabel = { stringResource(R.string.edit_minutes_after, it) },
-            onSelect = actions.onWakeCheckAsk,
+    EditSheetFrame(title = stringResource(R.string.edit_wake_check), description = null, onDone = onDone) {
+        OffMinutesRow(
+            on = check.enabled,
+            minutes = check.normalized().askAfterMinutes,
+            max = WakeCheckSettings.MAX_ASK_MINUTES,
+            onStep = actions.onWakeCheckAskStep,
+            tag = WAKE_CHECK_ASK_TAG,
         )
-        // 결정 184: '한 번 더 확인' 줄은 실험실에서 켰을 때만 보여요.
-        if (labRecheck) RecheckRow(check.normalized().recheckCount, actions)
+        // 결정 184: '한 번 더 확인' 줄은 실험실에서 켰을 때만 보여요. 꺼져 있으면 숨겨요.
+        if (labRecheck && check.enabled) RecheckRow(check.normalized().recheckCount, actions)
     }
+}
+
+/**
+ * '간격' 카운터 줄: 맨 아래 값 밑이 '안 함'(결정 226). 꺼져 있으면 값 '안 함', - 는 흐리게(T1-6 규칙),
+ * 위로는 [max]분에서 멈춰요. 크기는 결정 227 카운터예요.
+ */
+@Composable
+private fun OffMinutesRow(on: Boolean, minutes: Int, max: Int, onStep: (Int) -> Unit, tag: String) {
+    val label = stringResource(R.string.edit_wake_check_ask)
+    MorningValueSwitchRow(
+        label = label,
+        value = if (on) stringResource(R.string.edit_minutes, minutes) else stringResource(R.string.edit_none),
+        type = ValueSwitchType.Count,
+        canDecrease = on,
+        canIncrease = !on || minutes < max,
+        onDecrease = { onStep(-1) },
+        onIncrease = { onStep(1) },
+        decreaseDescription = stringResource(R.string.edit_mission_decrease, label),
+        increaseDescription = stringResource(R.string.edit_mission_increase, label),
+        tag = tag,
+    )
 }
 
 /** 테스트에서 미루기 '횟수' 줄 +, - 버튼을 찾는 이름표 앞부분. */
 const val SNOOZE_COUNT_TAG = "snoozeCount"
 
+/** 테스트에서 미루기 '간격' 줄 +, - 버튼을 찾는 이름표 앞부분. */
+const val SNOOZE_MINUTES_TAG = "snoozeMinutes"
+
 /**
- * S9 미루기 시트(결정 195, 시안 TSK-281). ① '간격' 1, 3, 5, 10분 후 ② '횟수' +, -(최소 1, 최대 없음).
- * 제목만으로 알 수 있어 설명 글은 없어요(결정 192, 시안). 고르는 즉시 편집 중인 알람에 반영되고 미루기도 켜져요.
+ * S9 미루기 시트(피그마 `1380:11174`, '안 함' `1380:11303`, 결정 215, 217, 245). ① '간격' 카운터('안 함', 1~30분)
+ * ② '횟수' +, -(최소 1, 최대 없음). '안 함'이면 미루기가 꺼지고 '횟수' 줄은 숨겨요. 헤더는 제목만이에요.
+ * 고르는 즉시 편집 중인 알람에 반영돼요.
  */
 @Composable
 internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
     val snooze = alarm.snooze.normalized()
     EditSheetFrame(title = stringResource(R.string.edit_snooze), description = null, onDone = onDone) {
-        ChipRow(
-            label = stringResource(R.string.edit_wake_check_ask),
-            options = Snooze.MINUTES,
-            selected = snooze.minutes,
-            optionLabel = { stringResource(R.string.edit_minutes_after, it) },
-            onSelect = actions.onSnoozeMinutes,
+        OffMinutesRow(
+            on = snooze.enabled,
+            minutes = snooze.minutes,
+            max = Snooze.MAX_MINUTES,
+            onStep = actions.onSnoozeMinutesStep,
+            tag = SNOOZE_MINUTES_TAG,
         )
+        if (!snooze.enabled) return@EditSheetFrame
         val label = stringResource(R.string.edit_recheck)
         MorningValueSwitchRow(
             label = label,

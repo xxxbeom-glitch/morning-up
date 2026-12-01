@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
@@ -47,6 +48,7 @@ import com.composables.icons.lucide.Plus
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.perform
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -55,13 +57,21 @@ import kotlinx.coroutines.launch
 /** 피그마 Value Switch Row의 Type. Level은 < >(난이도, 속도), Count는 − +(개수). */
 enum class ValueSwitchType { Level, Count }
 
-private val RowMinHeight = 56.dp
+// 결정 227(피그마 Count Stepper `1257:29055`): 줄 48, 한 덩어리 바탕(안 여백 4, 사이 8, 모서리 14) 안에 흰 버튼 32
+// (모서리 `radius/chip`, 아이콘 16), 가운데 숫자(폭 56, 15 SemiBold).
+private val RowMinHeight = 48.dp
+private val BarRadius = 14.dp
+private val BarPadding = 4.dp
 private val BoxSize = 32.dp
-private val BoxRadius = 8.dp
-private val BoxIcon = 20.dp
-private val BoxTouch = 48.dp
-private val ValueWidth = 64.dp
+private val BoxIcon = 16.dp
+private val ValueWidth = 56.dp
 private val BoxGap = 8.dp
+
+/** 누르는 곳은 버튼 32에 덩어리 안 여백 4와 사이 8의 반을 더한 40이에요. 겉모습은 피그마와 같아요. */
+private val BoxTouch = BoxSize + BarPadding * 2
+
+/** 끝 값에 닿은 쪽 아이콘 투명도(피그마 '안 함' 장, T1-6 규칙). */
+private const val DISABLED_ICON_ALPHA = 0.3f
 
 /** 꾹 누르면 처음 한 번 바뀌고, 0.4초 뒤부터 점점 빨라지며 계속 바뀌어요. */
 private const val REPEAT_START_MILLIS = 400L
@@ -74,11 +84,12 @@ const val VALUE_DEC_SUFFIX = "-dec"
 const val VALUE_INC_SUFFIX = "-inc"
 
 /**
- * 피그마 Value Switch Row(`341:1047`). 왼쪽 이름(`Body/Medium`)과 그 아래 서브(`Caption/Medium` `text/secondary`),
- * 오른쪽 박스 버튼 2개(32, 모서리 8, `background/raised`)와 가운데 값(폭 64, `Body/Medium Strong`).
+ * 피그마 Count Stepper(`1257:29055`, 결정 227). 왼쪽 이름(`Body/Medium`)과 그 아래 서브(`Caption/Medium` `text/secondary`),
+ * 오른쪽 한 덩어리 바탕(`background/raised`, 안 여백 4, 사이 8, 모서리 14) 안에 흰 버튼 2개(32, 모서리 `radius/chip`)와
+ * 가운데 값(폭 56, 15 SemiBold). 줄 높이 48.
  * - 값은 늘면 위로, 줄면 아래로 굴러 바뀌어요. 바뀔 때마다 틱, 끝 값에 닿으면 `REJECT` 한 번.
- * - 끝 값에서는 그쪽 버튼이 Disabled(아이콘만 `text/disabled`)이고 눌러도 아무 일 없어요.
- * - 꾹 누르면 점점 빨라지며 계속 바뀌어요. 박스는 32로 보이지만 누르는 곳은 48이에요.
+ * - 끝 값에서는 그쪽 버튼이 Disabled(아이콘 투명도 0.3)이고 눌러도 아무 일 없어요.
+ * - 꾹 누르면 점점 빨라지며 계속 바뀌어요. 버튼은 32로 보이지만 누르는 곳은 덩어리 안쪽까지 40이에요.
  */
 @Composable
 fun MorningValueSwitchRow(
@@ -116,7 +127,11 @@ fun MorningValueSwitchRow(
                 Text(text = sub, style = typography.captionMedium, color = colors.textSecondary)
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BoxGap)) {
+        Row(
+            modifier = Modifier.background(colors.backgroundRaised, RoundedCornerShape(BarRadius)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(BoxGap - BarPadding),
+        ) {
             BoxButton(
                 icon = if (type == ValueSwitchType.Level) Lucide.ChevronLeft else Lucide.Minus,
                 enabled = canDecrease,
@@ -130,7 +145,11 @@ fun MorningValueSwitchRow(
             )
             RollingText(
                 text = value,
-                style = typography.bodyMediumStrong.copy(textAlign = TextAlign.Center),
+                style = typography.titleMedium.copy(
+                    fontSize = ValueFontSize,
+                    letterSpacing = ValueLetterSpacing,
+                    textAlign = TextAlign.Center,
+                ),
                 color = colors.textPrimary,
                 direction = RollDirection.ByValue,
                 modifier = Modifier.width(ValueWidth),
@@ -150,7 +169,11 @@ fun MorningValueSwitchRow(
     }
 }
 
-/** 피그마 Box Button(`343:7433`). 누르는 동안 `border/default` 칠과 0.96배, 꾹 누르면 반복. */
+/** 카운터 숫자: 피그마 15 SemiBold, 글자 사이 -0.15(`Title/Medium`에서 크기만 줄임). */
+private val ValueFontSize = 15.sp
+private val ValueLetterSpacing = (-0.15).sp
+
+/** 카운터 버튼(피그마 Count Stepper의 minus, plus). 흰 칠, 누르는 동안 `control/track-off` 칠과 0.96배, 꾹 누르면 반복. */
 @Composable
 private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, tag: String, onStep: () -> Unit) {
     val colors = MorningTheme.colors
@@ -159,7 +182,7 @@ private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, 
     val step by rememberUpdatedState(onStep)
     var pressed by remember { mutableStateOf(false) }
     val fill by animateColorAsState(
-        targetValue = if (pressed && enabled) colors.controlTrackOff else colors.backgroundRaised,
+        targetValue = if (pressed && enabled) colors.controlTrackOff else colors.surfaceCard,
         animationSpec = MorningMotion.effects(MorningMotion.EffectsFast),
         label = "boxFill",
     )
@@ -209,13 +232,13 @@ private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, 
                     scaleX = scale
                     scaleY = scale
                 }
-                .background(fill, RoundedCornerShape(BoxRadius)),
+                .background(fill, RoundedCornerShape(MorningDimens.radiusChip)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (enabled) colors.textPrimary else colors.textDisabled,
+                tint = if (enabled) colors.textPrimary else colors.textPrimary.copy(alpha = DISABLED_ICON_ALPHA),
                 modifier = Modifier.size(BoxIcon),
             )
         }

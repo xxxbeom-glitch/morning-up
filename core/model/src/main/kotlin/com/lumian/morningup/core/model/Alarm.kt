@@ -39,7 +39,14 @@ data class Snooze(
     )
 
     companion object {
-        val MINUTES = listOf(1, 3, 5, 10)
+        /** 미루기 '간격' 카운터 맨 아래 값. 그 아래는 '안 함'(꺼짐)이에요(결정 215, 217). */
+        const val MIN_MINUTES = 1
+
+        /** 미루기 '간격' 카운터 맨 위 값(결정 215, 1~30분). */
+        const val MAX_MINUTES = 30
+
+        /** 미루기 '간격' 1~30분, 1분 단위(결정 215. 결정 204의 1, 3, 5, 10분을 바꿈). 옛 값도 모두 들어 있어요. */
+        val MINUTES = (MIN_MINUTES..MAX_MINUTES).toList()
         const val DEFAULT_MINUTES = 5
         const val DEFAULT_COUNT = 3
         const val MIN_COUNT = 1
@@ -48,7 +55,7 @@ data class Snooze(
 
 /**
  * 다시 잠들기 방지(W2, W3)를 이 알람에 쓸지와 그 값(결정 180, 알람마다). 알람 편집 S4 시트 두 줄에서 정해요(결정 183, 186).
- * - [askAfterMinutes]: W2 '간격'. 미션을 끝낸 뒤 W2까지예요. 1, 3, 5, 10분(결정 186).
+ * - [askAfterMinutes]: W2 '간격'. 미션을 끝낸 뒤 W2까지예요. 1~30분(결정 226, 옛 결정 186은 1, 3, 5, 10분).
  * - [answerSeconds]: W2 대답할 시간. 결정 183부터 1분 고정이라 [normalized]가 늘 1분으로 맞춰요.
  * - [recheckEnabled]: 옛 '한 번 더 확인' 끔('안 함'). 결정 186부터 켜고 끄기는 실험실 스위치가 맡아서 [normalized]가
  *   늘 켬으로 맞춰요. 옛 '안 함'은 횟수 1로 옮겨요(DB v6 → v7, Migration6To7).
