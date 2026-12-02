@@ -31,6 +31,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -205,7 +206,8 @@ class EditViewModel @Inject constructor(
     init {
         labStore?.settings?.value?.lab?.let { lab -> editor.update { it.copy(lab = lab, labOriginal = lab) } }
         viewModelScope.launch {
-            val loaded = alarmId.takeIf { it != EditRoute.NEW_ALARM }?.let { book.get(it) } ?: newAlarm()
+            val loaded = alarmId.takeIf { it != EditRoute.NEW_ALARM }?.let { book.get(it) }
+                ?: newAlarm(startTimeAt(now.now().toLocalTime()))
             editor.update {
                 it.copy(
                     loading = false,
@@ -559,9 +561,14 @@ class EditViewModel @Inject constructor(
         /**
          * 새 알람 처음 값. 미션 없음(4-1), 다시 울림 꺼짐(결정 187, 켜면 5분 3번. 옛 알람은 저장된 값 그대로),
          * 다시 잠들기 방지 꺼짐(간격과 시간은 전체 설정, 결정 145),
-         * 알람음 기본, 진동 켬, 배경 시간대 하늘. 시각은 오전 7:00.
+         * 알람음 기본, 진동 켬, 배경 시간대 하늘. 시각은 [time](처음 값 오전 7:00).
+         * 알람 편집의 새 알람은 [startTimeAt]으로 지금 시각을 넣고(알라미와 같음, TSK-432),
+         * 온보딩 첫 알람(O4-1)은 기획대로 오전 7:00 그대로예요.
          */
-        fun newAlarm(): Alarm = Alarm(time = DEFAULT_TIME, ringAgain = RingAgain(count = 0))
+        fun newAlarm(time: LocalTime = DEFAULT_TIME): Alarm = Alarm(time = time, ringAgain = RingAgain(count = 0))
+
+        /** 새 알람 처음 시각: 지금 시각을 분 단위로(초는 버림). */
+        fun startTimeAt(now: LocalTime): LocalTime = now.truncatedTo(ChronoUnit.MINUTES)
     }
 }
 

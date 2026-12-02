@@ -78,14 +78,21 @@ class EditViewModelTest {
             assertThat(state.isNew).isTrue()
             assertThat(state.changed).isFalse()
             assertThat(state.hasMissions).isFalse()
-            assertThat(state.draft.time).isEqualTo(LocalTime.of(7, 0))
+            // 처음 시각은 지금 시각(23:10)이에요(알라미와 같음, TSK-432).
+            assertThat(state.draft.time).isEqualTo(LocalTime.of(23, 10))
             // 다시 울림은 꺼진 채 시작해요(결정 187). 켜면 5분 3번이에요.
             assertThat(state.draft.ringAgain).isEqualTo(RingAgain(intervalMinutes = 5, count = 0))
             // 다시 잠들기 방지는 꺼진 채 시작해요. 간격과 시간은 설정 탭 전체 설정이에요(결정 145).
             assertThat(state.draft.wakeCheck).isEqualTo(WakeCheck(enabled = false))
-            // 23:10에 내일 07:00 → 7시간 50분 후.
-            assertThat(state.until).isEqualTo(TimeUntil(0, 7, 50))
+            // 23:10에 23:10 알람 → 지금은 지났으니 내일 같은 시각, 24시간 후.
+            assertThat(state.until).isEqualTo(TimeUntil(1, 0, 0))
         }
+    }
+
+    @Test
+    fun newAlarm_startTime_dropsSeconds() {
+        assertThat(EditViewModel.startTimeAt(LocalTime.of(8, 41, 59, 999))).isEqualTo(LocalTime.of(8, 41))
+        assertThat(EditViewModel.startTimeAt(LocalTime.of(0, 0, 1))).isEqualTo(LocalTime.MIDNIGHT)
     }
 
     @Test
