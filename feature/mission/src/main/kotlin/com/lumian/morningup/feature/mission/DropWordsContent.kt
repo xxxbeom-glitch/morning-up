@@ -58,14 +58,14 @@ private val FieldTopGap = 28.dp
 /** 단어 4줄의 위아래 여백(피그마 단어 y 28, 칸 높이 284에서 마지막 줄 아래 28). */
 private val FieldRowInset = 28.dp
 
-/** 키패드 영역 높이는 5x4(키 56, 간격 10) 그대로예요. 칸이 늘면 키가 작아져요(11-20 사용자 지시). */
-private val KeypadAreaHeight = MissionKeyHeight * 4 + MissionGap * 3
+/** 키패드 영역 높이는 5x4(키 56, 간격 8, 피그마 `364:7163` 248, ISS-110)예요. 칸이 늘면 키가 작아져요(11-20 사용자 지시). */
+private val KeypadAreaHeight = MissionKeyHeight * 4 + MorningDimens.space8 * 3
 
 /** 키 간격, 글자 크기(sp). 4열, 5열은 8, 24, 6열은 8, 22(mission-levels 키패드 표, 결정 D79 피그마 4x4, 5x4 장). */
 private data class KeyLook(val gap: Dp, val fontSp: Int)
 
-private val KeyLookWide = KeyLook(8.dp, 24)
-private val KeyLookNarrow = KeyLook(8.dp, 22)
+private val KeyLookWide = KeyLook(MorningDimens.space8, 24)
+private val KeyLookNarrow = KeyLook(MorningDimens.space8, 22)
 private const val NARROW_COLUMNS = 6
 
 private fun keyLook(columns: Int): KeyLook = if (columns >= NARROW_COLUMNS) KeyLookNarrow else KeyLookWide

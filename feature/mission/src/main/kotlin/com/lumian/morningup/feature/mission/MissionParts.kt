@@ -51,9 +51,9 @@ internal val MissionKeyRadius = MorningDimens.radiusTile
 internal val MissionGap = 10.dp
 private const val KEY_PRESS_SCALE = 0.94f
 
-/** 피그마 Mission Answer, Mission Input: 높이 64, 모서리 `radius/tile`(ISS-103). */
+/** 피그마 Mission Answer, Mission Input: 높이 64, 모서리 `radius/16`(`373:7607`, `373:7609`, ISS-103). */
 internal val MissionRowHeight = 64.dp
-internal val MissionRowRadius = MorningDimens.radiusTile
+internal val MissionRowRadius = MorningDimens.radius16
 
 /** 좌우로 짧게 흔들고 제자리로 와요(dev-plan 오답). */
 internal suspend fun Animatable<Float, AnimationVector1D>.shakeSideways(distance: Float) {

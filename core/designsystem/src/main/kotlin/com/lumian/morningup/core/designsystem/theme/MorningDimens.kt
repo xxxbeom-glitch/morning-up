@@ -39,6 +39,9 @@ object MorningDimens {
     val radiusCheckbox = dimen("radius/checkbox")
     val radiusFull = dimen("radius/full")
 
+    /** 미션 답 줄, 입력칸 모서리(피그마 `radius/16`, `373:7609`). */
+    val radius16 = dimen("radius/16")
+
     val sizeRow = dimen("size/row")
     val sizeRowPlain = dimen("size/row-plain")
     val sizeButton = dimen("size/button")

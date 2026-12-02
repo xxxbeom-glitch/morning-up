@@ -211,6 +211,7 @@ internal val DimensionTokens: Map<String, Int> = mapOf(
     "radius/chip" to 10,
     "radius/checkbox" to 6,
     "radius/full" to 999,
+    "radius/16" to 16,
     "size/row" to 36,
     "size/row-plain" to 44,
     "size/button" to 48,
