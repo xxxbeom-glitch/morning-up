@@ -36,12 +36,17 @@ fun Modifier.morningClickable(
     haptic: MorningHaptic? = MorningHaptic.Press,
     enabled: Boolean = true,
     role: Role? = Role.Button,
+    interactionSource: MutableInteractionSource? = null,
+    scaleOnPress: Boolean = true,
     onClick: () -> Unit,
 ): Modifier = composed {
-    val interactionSource = remember { MutableInteractionSource() }
+    // 부품이 눌림 상태를 따로 쓰려면(라디오 눌림, TSK-435) 자기 interactionSource를 넘겨요.
+    val ownSource = remember { MutableInteractionSource() }
+    val interactionSource = interactionSource ?: ownSource
     val view = LocalView.current
+    // 안쪽 컨트롤이 따로 눌리는 움직임을 가지면(라디오 줄) 줄 전체는 줄이지 않아요.
     this
-        .pressScale(interactionSource)
+        .then(if (scaleOnPress) Modifier.pressScale(interactionSource) else Modifier)
         .clickable(
             interactionSource = interactionSource,
             indication = null,

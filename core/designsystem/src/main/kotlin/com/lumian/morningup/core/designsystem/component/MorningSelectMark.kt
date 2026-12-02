@@ -1,17 +1,9 @@
 package com.lumian.morningup.core.designsystem.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.Check
-import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
@@ -26,26 +18,16 @@ private val OffStroke = 1.5.dp
 @Composable
 fun MorningSelectMark(selected: Boolean, modifier: Modifier = Modifier) {
     val colors = MorningTheme.colors
-    val shape = RoundedCornerShape(MorningDimens.radiusCheckbox)
-    Box(
-        modifier = modifier
-            .size(MorningDimens.sizeCheckbox)
-            .then(
-                if (selected) {
-                    Modifier.background(colors.primaryDefault, shape)
-                } else {
-                    Modifier.border(OffStroke, colors.textDisabled, shape)
-                },
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                imageVector = Lucide.Check,
-                contentDescription = null,
-                tint = colors.textInverse,
-                modifier = Modifier.size(CheckIconSize),
-            )
-        }
-    }
+    // 고를 때 칸이 움찔하고 체크가 한 획으로 그려져요(결정 241, TSK-435).
+    AnimatedCheckBox(
+        selected = selected,
+        shape = RoundedCornerShape(MorningDimens.radiusCheckbox),
+        boxSize = MorningDimens.sizeCheckbox,
+        checkSize = CheckIconSize,
+        offStrokeWidth = OffStroke,
+        fill = colors.primaryDefault,
+        check = colors.textInverse,
+        offStroke = colors.textDisabled,
+        modifier = modifier,
+    )
 }

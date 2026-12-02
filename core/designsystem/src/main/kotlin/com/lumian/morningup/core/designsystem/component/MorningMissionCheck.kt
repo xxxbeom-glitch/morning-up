@@ -1,21 +1,9 @@
 package com.lumian.morningup.core.designsystem.component
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.Check
-import com.composables.icons.lucide.Lucide
-import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 private val CheckSize = 24.dp
@@ -29,25 +17,16 @@ private val OffStroke = 1.5.dp
 @Composable
 fun MorningMissionCheck(selected: Boolean, modifier: Modifier = Modifier) {
     val colors = MorningTheme.colors
-    val fill by animateColorAsState(
-        targetValue = if (selected) colors.primaryDefault else Color.Transparent,
-        animationSpec = MorningMotion.effects(MorningMotion.EffectsFast),
-        label = "missionCheck",
+    // 고를 때 원이 움찔하고 체크가 한 획으로 그려져요(결정 241, TSK-435).
+    AnimatedCheckBox(
+        selected = selected,
+        shape = CircleShape,
+        boxSize = CheckSize,
+        checkSize = CheckIcon,
+        offStrokeWidth = OffStroke,
+        fill = colors.primaryDefault,
+        check = colors.primaryOn,
+        offStroke = colors.textDisabled,
+        modifier = modifier,
     )
-    Box(
-        modifier = modifier
-            .size(CheckSize)
-            .background(fill, CircleShape)
-            .then(if (selected) Modifier else Modifier.border(OffStroke, colors.textDisabled, CircleShape)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                imageVector = Lucide.Check,
-                contentDescription = null,
-                tint = colors.primaryOn,
-                modifier = Modifier.size(CheckIcon),
-            )
-        }
-    }
 }

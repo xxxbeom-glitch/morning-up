@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -26,11 +27,20 @@ fun MorningSettingsCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(MorningDimens.radiusCard)
+    // 카드 안 라디오들의 고른 표시 하나(결정 241, TSK-435). 라디오가 없으면 아무것도 그리지 않아요.
+    val radios = rememberRadioIndicatorState()
     Column(
         modifier = modifier
             .fillMaxWidth()
             .morningShadow(MorningShadows.card, shape)
             .background(MorningTheme.colors.surfaceCard, shape)
+            .radioIndicator(
+                state = radios,
+                fill = MorningTheme.colors.primaryDefault,
+                dot = MorningTheme.colors.primaryOn,
+                size = RadioSize,
+                dotSize = RadioDot,
+            )
             // 제목 없는 카드는 위아래 16, 양옆 24예요(피그마 T1 카드, 줄 높이 44가 위아래 여백을 채워요).
             .padding(
                 horizontal = MorningDimens.layoutCardPadding,
@@ -48,6 +58,6 @@ fun MorningSettingsCard(
                 modifier = Modifier.semantics { heading() },
             )
         }
-        content()
+        CompositionLocalProvider(LocalRadioIndicator provides radios) { content() }
     }
 }

@@ -1,5 +1,7 @@
 package com.lumian.morningup.core.designsystem.motion
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -24,6 +26,41 @@ object MorningMotion {
 
     /** 누를 때 줄어드는 배율. */
     const val PRESS_SCALE = 0.96f
+
+    // 누르는 컨트롤 움직임(결정 241, TSK-435). 값은 11-29 확정 견본 `docs/exports/tsk-327-motion/index.html`
+    // (결정함 D61, D70) 그대로예요. 견본의 스프링은 질량 1 기준 강도와 감쇠라 감쇠비 = 감쇠 / (2 × √강도)로 옮겼어요.
+
+    /** 놓을 때 튕기며 제자리(강도 300, 감쇠 18). 스위치 손잡이, 컨트롤 눌림이 돌아올 때. */
+    val ControlBouncy = SpringToken(dampingRatio = 0.52f, stiffness = 300f)
+
+    /** 튕김 적게 미끄러짐(강도 400, 감쇠 30). 라디오 고른 표시가 새 줄로 옮겨 갈 때. */
+    val ControlGlide = SpringToken(dampingRatio = 0.75f, stiffness = 400f)
+
+    /** 빠르게 튀어 커짐(강도 2000, 감쇠 50). 체크박스 칠. */
+    val ControlSnap = SpringToken(dampingRatio = 0.56f, stiffness = 2000f)
+
+    /** 견본의 cubic-bezier(.2, 0, 0, 1). */
+    val ControlEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+    /** 컨트롤이 눌리며 줄어드는 시간(라디오, 체크박스). */
+    const val CONTROL_PRESS_MILLIS = 100
+
+    /** 스위치: 누르면 손잡이가 24 → 31로 늘어나는 비율과 시간(ease-out), 바탕 칠 시간. */
+    const val SWITCH_STRETCH = 31f / 24f
+    const val SWITCH_PRESS_MILLIS = 120
+    const val SWITCH_FILL_MILLIS = 170
+
+    /** 라디오: 눌림 배율, 옮겨 가는 동안 세로로 늘고 가로로 주는 배율과 시간. */
+    const val RADIO_PRESS_SCALE = 0.82f
+    const val RADIO_STRETCH_Y = 1.4f
+    const val RADIO_STRETCH_X = 0.86f
+    const val RADIO_STRETCH_MILLIS = 420
+
+    /** 체크박스: 움찔 배율, 체크를 한 획으로 그리는 시간과 늦춤, 끌 때 시간. */
+    const val CHECK_PRESS_SCALE = 0.84f
+    const val CHECK_DRAW_MILLIS = 220
+    const val CHECK_DRAW_DELAY_MILLIS = 90
+    const val CHECK_OFF_MILLIS = 120
 
     /** 위치, 크기 움직임. '애니메이션 줄이기'면 튕김 없이 150ms로 바로 가요. */
     fun <T> spatial(token: SpringToken, reduceMotion: Boolean): FiniteAnimationSpec<T> =
