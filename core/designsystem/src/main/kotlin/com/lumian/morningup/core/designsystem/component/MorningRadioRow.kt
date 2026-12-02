@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,7 +64,8 @@ fun MorningRadio(selected: Boolean, modifier: Modifier = Modifier, pressed: Bool
         animationSpec = if (squeezed) {
             tween(MorningMotion.CONTROL_PRESS_MILLIS)
         } else {
-            MorningMotion.spatial(MorningMotion.ControlBouncy, reduceMotion)
+            // 놓을 때 튕김은 약하게(감쇠 0.75). 원이 제자리보다 크게 부풀지 않아요.
+            MorningMotion.spatial(MorningMotion.ControlGlide, reduceMotion)
         },
         label = "radioPress",
     )
@@ -74,6 +76,8 @@ fun MorningRadio(selected: Boolean, modifier: Modifier = Modifier, pressed: Bool
             scaleY = pressScale
         }
         .border(RadioOffStroke, colors.textDisabled, CircleShape)
+        // 움직임은 라디오 원 안에서만 보여요(사용자 지적 12-02: 고를 때 배경이 영역 밖으로 튀어나감).
+        .clip(CircleShape)
     if (group != null) {
         GroupedRadio(group, selected, reduceMotion, modifier.then(ring))
     } else {
@@ -100,7 +104,7 @@ private fun GroupedRadio(group: RadioIndicatorState, selected: Boolean, reduceMo
     )
 }
 
-/** 묶음 밖 라디오. 고를 때 표시가 세로로 늘었다 돌아오며 나타나요. */
+/** 묶음 밖 라디오. 고를 때 칠 원은 제자리에서 나타나고, 가운데 점만 원 안에서 세로로 살짝 늘었다 돌아와요. */
 @Composable
 private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifier) {
     val colors = MorningTheme.colors
@@ -113,7 +117,7 @@ private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifi
                 1f,
                 keyframes {
                     durationMillis = MorningMotion.RADIO_STRETCH_MILLIS
-                    MorningMotion.RADIO_STRETCH_Y at MorningMotion.RADIO_STRETCH_MILLIS / 2
+                    RadioSoftStretchY at MorningMotion.RADIO_STRETCH_MILLIS / 2
                 },
             )
         }
@@ -128,9 +132,8 @@ private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifi
         modifier.drawWithContent {
             drawContent()
             if (fillAlpha > 0f) {
-                val squeeze = 1f - (stretch.value - 1f) * RADIO_SQUEEZE_PER_STRETCH
-                scale(scaleX = squeeze, scaleY = stretch.value) {
-                    drawCircle(colors.primaryDefault.copy(alpha = fillAlpha), radius = RadioSize.toPx() / 2)
+                drawCircle(colors.primaryDefault.copy(alpha = fillAlpha), radius = RadioSize.toPx() / 2)
+                scale(scaleX = radioSoftSqueeze(stretch.value), scaleY = stretch.value) {
                     drawCircle(colors.primaryOn.copy(alpha = fillAlpha), radius = RadioDot.toPx() / 2)
                 }
             }
@@ -138,9 +141,15 @@ private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifi
     )
 }
 
-/** 세로 1.4배일 때 가로 0.86배. */
-private const val RADIO_SQUEEZE_PER_STRETCH =
-    (1f - MorningMotion.RADIO_STRETCH_X) / (MorningMotion.RADIO_STRETCH_Y - 1f)
+/**
+ * 라디오 늘어남은 견본(세로 1.4배)보다 약하게 세로 1.15배, 가로 0.95배로 해요(12-02 사용자 지적, 영역 밖으로 튀어나감).
+ * 공통 토큰 [MorningMotion.RADIO_STRETCH_Y]는 그대로 두고 라디오 부품 안에서만 줄여요.
+ */
+internal const val RadioSoftStretchY = 1.15f
+private const val RADIO_SOFT_STRETCH_X = 0.95f
+private const val RADIO_SOFT_SQUEEZE_PER_STRETCH = (1f - RADIO_SOFT_STRETCH_X) / (RadioSoftStretchY - 1f)
+
+internal fun radioSoftSqueeze(stretch: Float): Float = 1f - (stretch - 1f) * RADIO_SOFT_SQUEEZE_PER_STRETCH
 
 /**
  * 피그마 Radio Row(`148:92`). 왼쪽 라디오, 사이 `space/8`, 이름. 고른 줄은 이름이 `primary/text` 굵은 글자예요

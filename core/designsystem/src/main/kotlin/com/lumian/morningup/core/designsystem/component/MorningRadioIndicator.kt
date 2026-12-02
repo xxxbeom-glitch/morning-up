@@ -39,7 +39,7 @@ class RadioIndicatorState internal constructor(private val scope: CoroutineScope
     internal val visible: Boolean get() = shown
     internal val position: Offset get() = center.value
     internal val stretchY: Float get() = stretch.value
-    internal val stretchX: Float get() = 1f - (stretch.value - 1f) * SQUEEZE_PER_STRETCH
+    internal val stretchX: Float get() = radioSoftSqueeze(stretch.value)
 
     /** 고른 라디오가 자기 가운데(묶음 기준)를 알려요. 같은 라디오면 바로 옮기고, 다른 라디오면 움직여 가요. */
     internal fun select(key: Any, at: Offset, reduceMotion: Boolean) {
@@ -64,7 +64,7 @@ class RadioIndicatorState internal constructor(private val scope: CoroutineScope
                     1f,
                     keyframes {
                         durationMillis = MorningMotion.RADIO_STRETCH_MILLIS
-                        MorningMotion.RADIO_STRETCH_Y at MorningMotion.RADIO_STRETCH_MILLIS / 2
+                        RadioSoftStretchY at MorningMotion.RADIO_STRETCH_MILLIS / 2
                     },
                 )
             }
@@ -78,11 +78,6 @@ class RadioIndicatorState internal constructor(private val scope: CoroutineScope
             target = null
             shown = false
         }
-    }
-
-    private companion object {
-        /** 세로 1.4배일 때 가로 0.86배가 되게: (1 - 0.86) / (1.4 - 1). */
-        const val SQUEEZE_PER_STRETCH = (1f - MorningMotion.RADIO_STRETCH_X) / (MorningMotion.RADIO_STRETCH_Y - 1f)
     }
 }
 
