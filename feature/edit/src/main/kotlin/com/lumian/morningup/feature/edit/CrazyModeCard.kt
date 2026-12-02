@@ -46,6 +46,9 @@ private val HeaderFillHeight = 64.dp
 
 /** 피그마 Crazy Mode 카드 줄 높이(글 40 + 위아래 7). */
 private val CrazyRowHeight = 54.dp
+
+/** 피그마 Crazy Mode 카드 제목 줄 높이. */
+private val TitleLineHeight = 24.dp
 private const val HEADER_FILL_ALPHA = 0.12f
 
 /**
@@ -84,7 +87,10 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
-                modifier = Modifier.padding(bottom = MorningDimens.space24),
+                // 제목 줄은 피그마처럼 24 높이(글자 칸만 재면 21.7이라 S24+에서 카드가 192로 낮았어요).
+                modifier = Modifier
+                    .padding(bottom = MorningDimens.space24)
+                    .heightIn(min = TitleLineHeight),
             ) {
                 Text(
                     text = stringResource(R.string.edit_crazy_mode),
