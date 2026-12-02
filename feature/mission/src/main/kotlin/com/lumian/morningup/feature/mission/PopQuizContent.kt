@@ -142,7 +142,7 @@ private fun QuizRoundView(round: QuizRound, marked: MissionFeedback?, onAnswer: 
 private val WrongCircle = 112.dp
 private val WrongIcon = 56.dp
 private val WrongTitleSize = 28.sp
-private val WrongSubSize = 15.sp
+private val WrongSubSize = 16.sp
 private const val WRONG_SUB_ALPHA = 0.7f
 
 /** 큰 오답 표시 이름표(테스트용). */

@@ -63,27 +63,26 @@ internal suspend fun Animatable<Float, AnimationVector1D>.shakeSideways(distance
     animateTo(0f, MorningMotion.effects(MorningMotion.EffectsFast))
 }
 
-/** 미션 화면 글자(피그마 11-16 통일 규칙). 토큰 글꼴에서 크기와 굵기만 바꿔 써요. */
+/** 미션 화면 글자(피그마 11-16 통일 규칙, 5차 크기 합치기 16, 20, 24). 글꼴은 Regular~Bold 4개라 ExtraBold는 쓰지 않아요(ISS-104, 105). */
 internal object MissionText {
-    /** 분야, 동작 안내: SemiBold 15. */
+    /** 분야, 동작 안내: `Title/Medium` SemiBold 16. */
     val guide: TextStyle
-        @Composable get() = MorningTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        @Composable get() = MorningTheme.typography.titleMedium
 
     /** 보조 안내: SemiBold 14. */
     val hint: TextStyle
         @Composable get() = MorningTheme.typography.bodySmall.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
 
-    /** 퀴즈 문제: ExtraBold 24, 줄 간격 135%. */
+    /** 퀴즈 문제: `Headline/Large` Bold 24, 줄 간격 135%. */
     val question: TextStyle
         @Composable get() = MorningTheme.typography.headlineLarge.copy(
             fontSize = 24.sp,
             lineHeight = 32.4.sp,
-            fontWeight = FontWeight.ExtraBold,
         )
 
-    /** 답 줄, 키 글자: SemiBold 18 / 24. */
+    /** 답 줄, 키 글자: `Title/Large` SemiBold 20 / 24. */
     val answer: TextStyle
-        @Composable get() = MorningTheme.typography.bodyMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        @Composable get() = MorningTheme.typography.titleLarge
 
     val key: TextStyle
         @Composable get() = MorningTheme.typography.headlineNumber.copy(
@@ -91,13 +90,13 @@ internal object MissionText {
             fontWeight = FontWeight.SemiBold,
         )
 
-    /** 떨어지는 단어: Bold 18. */
+    /** 떨어지는 단어: Bold 20. */
     val word: TextStyle
-        @Composable get() = MorningTheme.typography.bodyMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        @Composable get() = MorningTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
 
-    /** 입력칸 값: Bold 22(TSK-393, 28에서 줄임). */
+    /** 입력칸 값: `Headline/Large` Bold 24(TSK-393에서 22로 줄였던 것을 5차 크기로). */
     val input: TextStyle
-        @Composable get() = MorningTheme.typography.headlineNumber.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        @Composable get() = MorningTheme.typography.headlineLarge
 }
 
 /** 피그마 Mission Input 인스턴스(TSK-393): 200x56, 모서리 16, 흰 1px 테두리(오답 빨간 2px), 커서 2x24, 간격 4. */

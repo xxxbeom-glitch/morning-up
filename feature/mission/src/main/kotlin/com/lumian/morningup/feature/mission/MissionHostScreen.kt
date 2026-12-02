@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -212,7 +211,7 @@ private fun ColumnScope.CenterMessage(text: String, check: Boolean = false) {
             }
             Text(
                 text = text,
-                style = MorningTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+                style = MorningTheme.typography.headlineLarge,
                 color = MissionColors.Text,
             )
         }

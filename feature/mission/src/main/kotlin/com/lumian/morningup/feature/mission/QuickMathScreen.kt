@@ -113,7 +113,7 @@ private fun Problem(game: QuickMathState, feedback: MissionFeedback?, wrong: Boo
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = game.problem.text,
-            style = typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold),
+            style = typography.displayMedium.copy(fontWeight = FontWeight.Bold),
             color = MissionColors.Text,
         )
         Spacer(Modifier.height(MorningDimens.space24))

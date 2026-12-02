@@ -59,11 +59,11 @@ import com.lumian.morningup.core.model.mission.ShakeCounter
 import com.lumian.morningup.feature.mission.play.MissionPlay
 import kotlinx.coroutines.launch
 
-/** 피그마 M4 `355:10569` shake count: Lucide vibrate 48, 남은 횟수 120 ExtraBold, 안내 15, 사이 8. */
+/** 피그마 M4 `355:10569` shake count: Lucide vibrate 48, 남은 횟수 120 Bold, 안내 16, 사이 8(ISS-104, 105). */
 private val VibrateIconSize = 48.dp
 private val CountSize = 120.sp
 private val CountGap = 8.dp
-private val GuideSize = 15.sp
+private val GuideSize = 16.sp
 private const val COUNT_POP_SCALE = 1.12f
 private val CountJiggle = 6.dp
 private const val NANOS_PER_MILLI = 1_000_000L
@@ -76,7 +76,7 @@ private val MotionLinesSize = 56.dp
 private val MotionLinesOffsetX = 108.dp
 private val MotionLineStroke = 5.dp
 private val IntroGap = 40.dp
-private val IntroSize = 22.sp
+private val IntroSize = 24.sp
 private val IntroLine = 32.sp
 
 /** 안내 장면 3장(-20°, 0°, +20°)을 차례로 오가는 한 바퀴 시간. */
@@ -144,7 +144,7 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
                 style = MorningTheme.typography.displayLarge.copy(
                     fontSize = CountSize,
                     lineHeight = CountSize,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                 ),
                 color = MissionColors.Text,
                 direction = RollDirection.ByValue,
