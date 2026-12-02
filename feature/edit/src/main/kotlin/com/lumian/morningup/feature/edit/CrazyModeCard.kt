@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -42,6 +43,9 @@ const val ZOMBIE_COUNT_TAG = "zombieCount"
 
 private val CardBorder = 1.5.dp
 private val HeaderFillHeight = 64.dp
+
+/** 피그마 Crazy Mode 카드 줄 높이(글 40 + 위아래 7). */
+private val CrazyRowHeight = 54.dp
 private const val HEADER_FILL_ALPHA = 0.12f
 
 /**
@@ -67,19 +71,20 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 .height(HeaderFillHeight)
                 .background(plusHorizontalBrush(HEADER_FILL_ALPHA)),
         )
+        // 피그마 `1542:12814`(TSK-433): 테두리 1.5 안쪽에서 옆 24, 위 20, 아래 16. 제목 줄 48(제목 24 + 아래 24),
+        // 줄은 54 높이로 줄 사이 간격 없이 붙어요.
         Column(
             modifier = Modifier.padding(
-                start = MorningDimens.layoutCardPadding,
-                end = MorningDimens.layoutCardPadding,
-                top = MorningDimens.space20,
-                bottom = MorningDimens.layoutCardPadding,
+                start = MorningDimens.layoutCardPadding + CardBorder,
+                end = MorningDimens.layoutCardPadding + CardBorder,
+                top = MorningDimens.space20 + CardBorder,
+                bottom = MorningDimens.space16 + CardBorder,
             ),
-            verticalArrangement = Arrangement.spacedBy(MorningDimens.space16),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
-                modifier = Modifier.padding(bottom = MorningDimens.space8),
+                modifier = Modifier.padding(bottom = MorningDimens.space24),
             ) {
                 Text(
                     text = stringResource(R.string.edit_crazy_mode),
@@ -98,6 +103,7 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 },
                 state = if (lab.trickEnabled) SettingRowState.On else SettingRowState.Off,
                 onCheckedChange = actions.onCatchMe,
+                modifier = Modifier.heightIn(min = CrazyRowHeight),
             )
             MorningSettingRow(
                 label = stringResource(R.string.edit_zombie),
@@ -109,6 +115,7 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 state = SettingRowState.Navigate,
                 onCheckedChange = {},
                 onClick = { onOpenSheet(EditSheet.Zombie) },
+                modifier = Modifier.heightIn(min = CrazyRowHeight),
             )
         }
     }
