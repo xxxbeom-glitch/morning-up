@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -36,12 +35,7 @@ import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
-import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.designsystem.theme.morningShadow
-
-/** 다이얼로그 최대 폭. 360 폭 화면에서 좌우 16을 뺀 328(11-16 카드 폭과 같게)이고, 큰 화면에서도 이 이상 넓히지 않아요. */
-private val DialogMaxWidth = 328.dp
 
 /** 나타날 때 시작 크기(dev-plan '모션과 인터랙션': 0.94배에서 1배로). */
 private const val DIALOG_START_SCALE = 0.94f
@@ -146,10 +140,10 @@ private fun DialogCard(
     val shape = RoundedCornerShape(MorningDimens.radiusCard)
     Column(
         modifier = modifier
-            .padding(horizontal = MorningDimens.layoutScreenMargin)
-            .widthIn(max = DialogMaxWidth)
+            // 결정 249: 화면 좌우 24씩 띄움(360 폭에서 312). 피그마 Dialog(`137:709`)는 그림자 없음.
+            .padding(horizontal = MorningDimens.dialogScreenMargin)
+            .widthIn(min = MorningDimens.dialogMinWidth, max = MorningDimens.dialogMaxWidth)
             .fillMaxWidth()
-            .morningShadow(MorningShadows.float, shape)
             .background(colors.backgroundElevated, shape)
             // 카드 안을 눌러도 뒤 막의 '닫기'가 불리지 않게 막아요.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}

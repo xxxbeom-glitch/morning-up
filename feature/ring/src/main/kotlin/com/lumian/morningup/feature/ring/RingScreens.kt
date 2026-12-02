@@ -58,8 +58,7 @@ import com.lumian.morningup.core.ui.rememberBackgroundPhoto
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** 피그마 W1 Wake Dialog 폭과 모서리, 위 여백, 버튼 줄 높이. */
-private val WakeCardWidth = 328.dp
+/** 피그마 W1 Wake Dialog 모서리, 위 여백, 버튼 줄 높이. 폭은 결정 249의 팝업 폭(좌우 24, 360 폭에서 312)을 따라요. */
 private val WakeCardRadius = 28.dp
 private val WakeCardTop = 36.dp
 private val WakeTitleGap = 10.dp
@@ -286,8 +285,8 @@ fun WakeUpScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(horizontal = MorningDimens.layoutScreenMargin)
-                .widthIn(max = WakeCardWidth)
+                .padding(horizontal = MorningDimens.dialogScreenMargin)
+                .widthIn(min = MorningDimens.dialogMinWidth, max = MorningDimens.dialogMaxWidth)
                 .fillMaxWidth()
                 .morningShadow(MorningShadows.float, shape)
                 .background(colors.backgroundElevated, shape),
