@@ -2274,3 +2274,11 @@
 {"at": "2026-12-02 11:52:15", "by": "[개발 41]", "id": "ISS-109", "action": "comment", "changes": {"comments": [null, ["430bdebc: 플러스 라벨 SemiBold → Regular(Badge/Plus 11/14). 글자 토큰 3개 추가는 figma-tokens.json 기준과 같이 바꿔야 해서 이번엔 안 함"]]}}
 {"at": "2026-12-02 11:52:15", "by": "[개발 41]", "id": "ISS-115", "action": "comment", "changes": {"comments": [null, ["430bdebc: 끝 값 쪽 아이콘을 textPrimary 30% → text/disabled"]]}}
 {"at": "2026-12-02 11:53:00", "by": "Leader", "id": "TSK-098", "action": "comment", "changes": {"comments": [null, ["12-02 사용자 승인: 지금 HEAD 출시판을 내부 테스트에 먼저 올리고, QA 고친 뒤 새 버전으로 다시 올려도 됨. 비공개 테스트와 스토어 양식 제출은 따로 승인. 테스터는 사용자 계정"]]}}
+{"at": "2026-12-02 11:53:03", "by": "[개발 41]", "id": "ISS-117", "action": "comment", "changes": {"comments": [null, ["고치지 않음(기획에 들어가는 길 없음): 결정 146의 'T1 맨 아래 실험실 카드'는 결정 203(설정 메인 세 층)에서 빠졌고, 결정 207에서 Crazy Mode 기능(실험실 T3 것들)은 알람 만들기, 편집 화면에서 알람마다 설정하기로 바뀜. 08774c6(ISS-077)이 확정안 1455:34400대로 실험실 진입을 지움. T3-4를 어디서 열지(편집 화면 자리, plus_label) 기획, 디자인 결정이 먼저 필요"]]}}
+{"at": "2026-12-02 11:53:04", "by": "[개발 41]", "id": "ISS-106", "action": "comment", "changes": {"comments": [null, ["고치지 않음: 구독 장, 배너, 주크박스는 피그마 장 자체가 스타일 밖 값(26/36, 36/44, 17, 15/22, 16/22)이라 앱이 장과 같음. 스타일에 맞출지 디자인 결정 필요"]]}}
+{"at": "2026-12-02 11:53:04", "by": "[개발 41]", "id": "ISS-113", "action": "comment", "changes": {"comments": [null, ["고치지 않음: MorningMotion.kt를 다른 방이 고치는 중(Leader 안내)"]]}}
+{"at": "2026-12-02 11:53:05", "by": "[개발 41]", "id": "ISS-116", "action": "comment", "changes": {"comments": [null, ["고치지 않음: MissionExample.kt는 [개발 40] 애니메이션 자리(TSK-437)와 겹침"]]}}
+{"at": "2026-12-02 11:53:05", "by": "[개발 41]", "id": "ISS-108", "action": "comment", "changes": {"comments": [null, ["고치지 않음: 스플래시는 TSK-359 검토 중"]]}}
+{"at": "2026-12-02 11:53:06", "by": "[개발 41]", "id": "ISS-112", "action": "comment", "changes": {"comments": [null, ["디자인 확인 대기(피그마 아이콘 부품에 없는 Lucide 5종). 코드는 안 바꿈"]]}}
+{"at": "2026-12-02 11:53:07", "by": "[개발 41]", "id": "TSK-435", "action": "comment", "changes": {"comments": [null, ["라디오 늘어남 1.15를 토큰으로 옮기려면 MorningMotion.kt(RADIO_STRETCH_Y 1.4, X 0.86)를 고쳐야 하는데 다른 방이 고치는 중이라 보류"]]}}
+{"at": "2026-12-02 11:54:33", "by": "Leader", "id": "ISS-094", "action": "comment", "changes": {"comments": [null, ["Leader: 줄 높이는 앱 구조(줄 40+사이 16)가 피그마(줄 54+사이 0)와 글 간격이 같아 그대로 둠. QA 8에서 화면 간격 같음 확인되면 resolve"]]}}
