@@ -239,7 +239,7 @@ internal val TextStyleTokens: Map<String, TextStyleToken> = mapOf(
     "Headline/Large" to TextStyleToken(FontWeightToken.Bold, 24, 32, -2),
     "Title/Large" to TextStyleToken(FontWeightToken.SemiBold, 20, 28, -1),
     "Title/Medium" to TextStyleToken(FontWeightToken.SemiBold, 16, 24, -1),
-    "Body/Large" to TextStyleToken(FontWeightToken.Medium, 15, 22, 0),
+    "Body/Large" to TextStyleToken(FontWeightToken.Medium, 16, 24, 0),
     "Body/Medium" to TextStyleToken(FontWeightToken.Medium, 14, 20, 0),
     "Body/Medium Strong" to TextStyleToken(FontWeightToken.SemiBold, 14, 20, 0),
     "Body/Small" to TextStyleToken(FontWeightToken.Medium, 13, 18, 0),

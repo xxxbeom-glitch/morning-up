@@ -100,7 +100,7 @@
     "Headline/Large": ["Bold", 24, 32, -2],
     "Title/Large": ["SemiBold", 20, 28, -1],
     "Title/Medium": ["SemiBold", 16, 24, -1],
-    "Body/Large": ["Medium", 15, 22, 0],
+    "Body/Large": ["Medium", 16, 24, 0],
     "Body/Medium": ["Medium", 14, 20, 0],
     "Body/Medium Strong": ["SemiBold", 14, 20, 0],
     "Body/Small": ["Medium", 13, 18, 0],

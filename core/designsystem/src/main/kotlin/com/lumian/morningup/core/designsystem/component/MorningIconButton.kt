@@ -41,7 +41,7 @@ fun MorningIconButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (active) colors.primaryDefault else colors.textPrimary,
+            tint = if (active) colors.primaryText else colors.textPrimary,
             modifier = Modifier.size(MorningDimens.iconLg),
         )
     }

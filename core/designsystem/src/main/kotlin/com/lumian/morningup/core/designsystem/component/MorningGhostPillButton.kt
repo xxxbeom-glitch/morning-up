@@ -46,6 +46,6 @@ fun MorningGhostPillButton(text: String, onClick: () -> Unit, modifier: Modifier
             .padding(horizontal = MorningDimens.space20),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, style = MorningTheme.typography.bodyMediumStrong, color = MissionColors.TextPill)
+        Text(text = text, style = MorningTheme.typography.bodyMediumStrong, color = MorningTheme.colors.textOnSky)
     }
 }

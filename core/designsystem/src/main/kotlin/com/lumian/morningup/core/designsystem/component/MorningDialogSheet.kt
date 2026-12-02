@@ -265,13 +265,16 @@ private fun DialogSheetBody(
     }
 }
 
-/** 시트 아래 글자 버튼('나중에', '다음에 하기'). `Body/Medium Strong` `text/tertiary`, 안쪽 위아래 12 좌우 16. */
+/**
+ * 시트 아래 글자 버튼('나중에', '다음에 하기'). 피그마 CTA Sub Button(`1290:29019`): `Body/Large` 16/24 `text/secondary`,
+ * 안쪽 위아래 12 좌우 16(높이 48). ISS-097.
+ */
 @Composable
 fun MorningSheetTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MorningTheme.typography.bodyMediumStrong,
-        color = MorningTheme.colors.textTertiary,
+        style = MorningTheme.typography.bodyLarge,
+        color = MorningTheme.colors.textSecondary,
         modifier = modifier
             .clip(RoundedCornerShape(MorningDimens.space8))
             .morningClickable(onClick = onClick)

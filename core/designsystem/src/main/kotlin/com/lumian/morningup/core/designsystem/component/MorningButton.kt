@@ -18,7 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -45,7 +45,11 @@ private val PillHeight = 60.dp
  */
 enum class MorningButtonStyle { Primary, Secondary, Danger, Soft, Muted }
 
-private const val DISABLED_ALPHA = 0.45f
+/**
+ * Danger, Soft 눌림 겹침 칠의 진하기. 피그마 눌림 장(`345:7611`, `345:7619`)은 겹침 칠이 100%라 Soft는 글이 안 보여서,
+ * Primary 눌림(`primary/default` → `primary/pressed`)과 비슷하게 어두워지는 12%로 둬요. 디자인 방 확인 대기.
+ */
+private const val PRESSED_OVERLAY_ALPHA = 0.12f
 
 /** 피그마 Button. 기본 칠 `primary/default`, 누르는 동안 `primary/pressed`와 0.96배. */
 @Composable
@@ -63,19 +67,32 @@ fun MorningButton(
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val (rest, down, onFill) = when (style) {
-        MorningButtonStyle.Primary -> Triple(colors.primaryDefault, colors.primaryPressed, colors.primaryOn)
-        MorningButtonStyle.Secondary -> Triple(colors.backgroundRaised, colors.controlTrackOff, colors.textBody)
-        MorningButtonStyle.Danger -> Triple(colors.statusError, colors.statusError, MorningFixedColors.DangerOn)
-        MorningButtonStyle.Soft -> Triple(colors.primarySubtle, colors.primarySubtle, colors.primaryText)
-        MorningButtonStyle.Muted -> Triple(colors.backgroundRaised, colors.backgroundRaised, colors.textDisabled)
+    // 피그마 Button(`112:55` 등)과 Button Alt(`137:639` 등) 상태별 값. 꺼짐(State=Disabled)은 모든 칠 종류가
+    // `background/raised` 칠과 `text/disabled` 글자로 같고, 흐리게 하지 않아요(ISS-087).
+    val (rest, down, onFill) = when {
+        !enabled || style == MorningButtonStyle.Muted ->
+            Triple(colors.backgroundRaised, colors.backgroundRaised, colors.textDisabled)
+        style == MorningButtonStyle.Primary -> Triple(colors.primaryDefault, colors.primaryPressed, colors.primaryOn)
+        // Secondary: 글 `text/primary`, 눌림 칠 `border/default`(ISS-088).
+        style == MorningButtonStyle.Secondary -> Triple(colors.backgroundRaised, colors.borderDefault, colors.textPrimary)
+        // Danger, Soft 눌림: 피그마는 원래 칠 위에 `text/primary`, `primary/default`를 겹쳐 어둡게 해요(ISS-089).
+        style == MorningButtonStyle.Danger -> Triple(
+            colors.statusError,
+            colors.textPrimary.copy(alpha = PRESSED_OVERLAY_ALPHA).compositeOver(colors.statusError),
+            MorningFixedColors.DangerOn,
+        )
+        else -> Triple(
+            colors.primarySubtle,
+            colors.primaryDefault.copy(alpha = PRESSED_OVERLAY_ALPHA).compositeOver(colors.primarySubtle),
+            colors.primaryText,
+        )
     }
     val fill by animateColorAsState(
         targetValue = if (pressed) down else rest,
         animationSpec = MorningMotion.effects(MorningMotion.EffectsFast),
         label = "buttonFill",
     )
-    val round = size == MorningButtonSize.Circle || size == MorningButtonSize.Pill
+    val round =size == MorningButtonSize.Circle || size == MorningButtonSize.Pill
     val shape = if (round) CircleShape else RoundedCornerShape(MorningDimens.radiusButton)
     val sized = when (size) {
         MorningButtonSize.Large -> modifier.fillMaxWidth().height(MorningDimens.sizeButtonLg)
@@ -85,7 +102,6 @@ fun MorningButton(
     }
     Box(
         modifier = sized
-            .alpha(if (enabled || style == MorningButtonStyle.Muted) 1f else DISABLED_ALPHA)
             .pressScale(interactionSource)
             .background(fill, shape)
             .clickable(

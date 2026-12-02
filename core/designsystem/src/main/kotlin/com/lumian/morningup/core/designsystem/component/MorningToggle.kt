@@ -53,7 +53,7 @@ private val MarkWidth = 1.5.dp
 private val KnobIconSize = 14.dp
 
 /** 비활성 토글 투명도(design-system 설정 줄 규칙). */
-private const val DISABLED_ALPHA = 0.45f
+private const val DISABLED_ALPHA = 0.5f
 
 /**
  * 피그마 Toggle. 켜짐 `primary/default`, 꺼짐 `control/track-off`, 손잡이 `control/knob` + `shadow/knob`.
