@@ -374,9 +374,9 @@ internal fun descriptionOf(type: MissionType): Int = when (type) {
     MissionType.ShakeShake -> R.string.edit_mission_desc_shake_shake
 }
 
-/** 미션 설정 시트 예제 영역 높이(피그마 S1-3A 등, TSK-264로 260 → 160). 흔들기는 폰 그림에 맞춰 216. */
-private val ExampleAreaHeight = 160.dp
-private val ShakeExampleHeight = 216.dp
+/** 미션 설정 시트 예제 영역 높이(피그마 S1-3A 등, TSK-375로 160 → 184, 안쪽 위아래 12씩 더 띄움). 흔들기는 폰 그림에 맞춰 240(ISS-116). */
+private val ExampleAreaHeight = 184.dp
+private val ShakeExampleHeight = 240.dp
 
 /** 미션 설정 카운터 한 줄: 이름, 고를 수 있는 값 [range], 지금 값 [value], 숫자 뒤 [unit]. */
 internal data class MissionWheel(
