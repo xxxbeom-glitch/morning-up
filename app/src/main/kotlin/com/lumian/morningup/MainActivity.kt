@@ -33,9 +33,11 @@ import com.lumian.morningup.core.model.PermissionStep
 import com.lumian.morningup.core.model.engine.AlarmRescheduler
 import com.lumian.morningup.feature.settings.OnboardingStore
 import com.lumian.morningup.ring.RingActivity
+import com.lumian.morningup.ui.ColdStartSplash
 import com.lumian.morningup.ui.MorningNavHost
 import com.lumian.morningup.ui.SystemBarIcons
 import com.lumian.morningup.ui.rememberNightByClock
+import com.lumian.morningup.ui.shouldShowColdStartSplash
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,10 +91,19 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
         // 미션 확인용 앱(11-20 사용자 지시)은 알람 예약, 울림 이어가기, 배터리 알림, 온보딩을 하지 않아요.
         if (!BuildConfig.MISSION_ONLY) startAlarmUpkeep()
+        val opensEditor = (intent?.getLongExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID, NO_ALARM) ?: NO_ALARM) != NO_ALARM
         if (savedInstanceState == null && !BuildConfig.MISSION_ONLY) readEditRequest(intent)
         // 첫 실행이면 온보딩부터(결정 131). 한 번 정하면 화면을 다시 그려도 바꾸지 않아요.
         // 온보딩 전용 확인 앱(11-19 사용자 지시)은 켤 때마다 온보딩만 보여요.
         val showOnboarding = !BuildConfig.MISSION_ONLY && (BuildConfig.ONBOARDING_ONLY || !onboarding.isDone)
+        // 런처로 새로 켤 때마다 짧은 스플래시(TSK-434). 회전, 알림에서 편집, 울림 화면에서 홈으로는 보이지 않아요.
+        val coldSplash = !BuildConfig.MISSION_ONLY && shouldShowColdStartSplash(
+            restored = savedInstanceState != null,
+            showOnboarding = showOnboarding,
+            action = intent?.action,
+            categories = intent?.categories,
+            opensEditor = opensEditor,
+        )
         // 다음에 켤 때 시스템 시작 화면 바탕: 온보딩이 남았으면 O1 남색, 아니면 창 바탕(TSK-359, values-v33).
         chooseSplashTheme(onboardingNext = showOnboarding)
         setContent {
@@ -131,6 +142,7 @@ class MainActivity : ComponentActivity() {
                             missionOnly = BuildConfig.MISSION_ONLY,
                         )
                     }
+                    ColdStartSplash(show = coldSplash)
                 }
             }
         }

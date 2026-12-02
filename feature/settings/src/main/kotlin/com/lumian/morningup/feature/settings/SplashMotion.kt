@@ -178,11 +178,12 @@ private val SceneSize: Dp = 120.dp
 
 /**
  * 바늘 넷과 번개를 그리고 움직여요. 흔들림이 시작할 때 폰을 한 번 울려요.
- * 움직임 줄이기를 켜면 다 끝난 모습만 보여 주고 울리지 않아요.
+ * 움직임 줄이기를 켜거나 [still]이면 다 끝난 모습만 보여 주고 울리지 않아요.
  */
 @Composable
-internal fun SplashMotionLogo(modifier: Modifier = Modifier) {
-    val reduceMotion = MorningTheme.reduceMotion
+internal fun SplashMotionLogo(modifier: Modifier = Modifier, still: Boolean = false) {
+    // still: 콜드 스타트 스플래시(TSK-434)는 움직임과 진동 없이 다 끝난 모습만 보여요.
+    val reduceMotion = MorningTheme.reduceMotion || still
     val context = LocalContext.current
     val unitPx = with(LocalDensity.current) { SceneSize.toPx() } / SplashMotion.SCENE_UNITS
     val needle = remember(unitPx) {
