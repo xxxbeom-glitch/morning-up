@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,6 +31,9 @@ import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import kotlin.math.roundToInt
+
+/** 띄운 시트의 닫기. [MorningSheetHeader]가 이것으로 닫기 X를 그려요(피그마 Sheet Header `close`, ISS-100). */
+val LocalSheetDismiss = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** 끌어 내려 이만큼(px) 넘기면 닫아요. */
 private const val DISMISS_DRAG_PX = 160f
@@ -91,8 +96,9 @@ fun MorningModalSheet(
                         },
                     )
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalSheetDismiss provides onDismiss) { content() }
+            }
         }
     }
 }
