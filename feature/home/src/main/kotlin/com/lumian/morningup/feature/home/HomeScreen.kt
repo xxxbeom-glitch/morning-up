@@ -478,7 +478,8 @@ private fun AlarmCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (look.selected != null) {
                 MorningSelectMark(selected = look.selected)
-                Spacer(Modifier.width(MorningDimens.space16))
+                // 피그마 Alarm Card Mode=Select: 표시(20)와 글 사이 12(ISS-098).
+                Spacer(Modifier.width(MorningDimens.space12))
             }
             Column(Modifier.weight(1f)) {
                 look.resting?.let { label ->
@@ -527,13 +528,12 @@ private fun AlarmCard(
 }
 
 private val RestButtonHeight = 36.dp
-private val RestButtonRadius = 12.dp
 
-/** H8 Rest Offer 버튼: 높이 36, 모서리 12, `primary/subtle` 바탕, `Body/Small Strong` `primary/text` 글자. */
+/** H8 Rest Offer 버튼: 높이 36, 모서리 `radius/chip`(ISS-098), `primary/subtle` 바탕, `Body/Small Strong` `primary/text` 글자. */
 @Composable
 private fun RestOfferButton(onClick: () -> Unit) {
     val colors = MorningTheme.colors
-    val shape = RoundedCornerShape(RestButtonRadius)
+    val shape = RoundedCornerShape(MorningDimens.radiusChip)
     Box(
         modifier = Modifier
             .fillMaxWidth()

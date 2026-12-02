@@ -109,7 +109,8 @@ private fun FilledSlot(type: MissionType, onClick: () -> Unit, onRemove: () -> U
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
-                .clip(MissionThumbShape)
+                // 피그마 Mission Slot thumb 64, 모서리 `radius/tile`(ISS-096).
+                .clip(RoundedCornerShape(MorningDimens.radiusTile))
                 .testTag("$MISSION_SLOT_TAG${type.name}")
                 .semantics { contentDescription = name }
                 .morningClickable(role = Role.Button, onClick = onClick),
