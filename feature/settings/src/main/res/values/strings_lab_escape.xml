@@ -4,13 +4,14 @@
     <string name="settings_lab_escape">미션 포기 사용하기</string>
     <string name="settings_lab_escape_value">미션을 못 할 때 뜨는 알림이에요</string>
     <string name="settings_lab_escape_note">사용하지 않아도 흔들기 센서가 없는 폰이나 마지막 다시 울림에서는 떠요.</string>
-    <string name="settings_lab_escape_sheet_title">미션 포기를 사용하지 않을까요?</string>
-    <string name="settings_lab_escape_sheet_desc">사용하지 않으면 몸이 아프거나 흔들 수 없을 때도 미션을 끝내야 알람이 꺼져요.</string>
-    <string name="settings_lab_escape_sheet_label">사용하지 않아도 이럴 때는 떠요</string>
-    <string name="settings_lab_escape_sheet_item1">1. 흔들기 센서가 없는 폰에서 흔들기 미션을 할 때</string>
-    <string name="settings_lab_escape_sheet_item2">2. 다시 울림이 마지막 바퀴일 때, 첫 미션에서</string>
-    <string name="settings_lab_escape_cancel">취소</string>
-    <string name="settings_lab_escape_hide">사용 안 하기</string>
+    <!-- T3-4 확인 시트 확정 장 1414:48439(TSK-437): 제목, 움직임 칸, 설명 한 줄, '끄기' 하나 -->
+    <string name="settings_lab_escape_sheet_title">\'미션 포기\'를 끌까요?</string>
+    <string name="settings_lab_escape_sheet_desc">끄면 미션을 못 할 때도 알람을 끌 수 없어요</string>
+    <string name="settings_lab_escape_hide">끄기</string>
+    <!-- T3-4 움직임 칸 안 폰 그림 글(Motion Slot 1515:15848) -->
+    <string name="lab_escape_motion_time">7:00</string>
+    <string name="lab_escape_motion_title">미션을 못 하겠으면</string>
+    <string name="lab_escape_motion_body">여기를 누르고 문장을 따라 쓰면\n미션 없이 알람이 꺼져요</string>
     <!-- 접근성 기능 때문에 움직이는 버튼이 꺼질 때 T3 움직이는 버튼 줄 둘째 줄(ISS-041) -->
     <string name="settings_lab_trick_a11y">접근성 기능이 켜져 있어 움직이는 버튼이 꺼져요</string>
 </resources>

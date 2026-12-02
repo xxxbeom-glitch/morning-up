@@ -4,10 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,7 +35,6 @@ import com.lumian.morningup.core.designsystem.component.MorningModalSheet
 import com.lumian.morningup.core.designsystem.component.MorningOverlay
 import com.lumian.morningup.core.designsystem.component.MorningSettingRow
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
-import com.lumian.morningup.core.designsystem.component.MorningSheetHeader
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.component.SettingRowState
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
@@ -316,51 +313,19 @@ private fun RecheckCard(on: Boolean, onToggle: (Boolean) -> Unit) {
     }
 }
 
-/** T3-4: 제목, 설명, '숨겨도 이럴 때는 떠요'와 두 줄, 아래 '취소'(보조)와 '숨기기'를 같은 너비로(시안 1084:13939). */
+/**
+ * T3-4 확정 장(피그마 1414:48439, TSK-437): 제목 "'미션 포기'를 끌까요?"와 닫기 X, 알림 띠가 내려오는 움직임 칸,
+ * 설명 한 줄, '끄기' 버튼 하나. 닫기 X와 바깥 누르기는 [onCancel]이에요.
+ */
 @Composable
 private fun ColumnScope.HideEscapeSheet(onCancel: () -> Unit, onHide: () -> Unit) {
-    val colors = MorningTheme.colors
-    val typography = MorningTheme.typography
-    MorningSheetHeader(
+    MotionSheetBody(
         title = stringResource(R.string.settings_lab_escape_sheet_title),
-        description = stringResource(R.string.settings_lab_escape_sheet_desc),
-        modifier = Modifier.padding(top = MorningDimens.space8),
-    )
-    Spacer(Modifier.height(MorningDimens.space16))
-    Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
-        Text(
-            text = stringResource(R.string.settings_lab_escape_sheet_label),
-            style = typography.bodyMediumStrong,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = stringResource(R.string.settings_lab_escape_sheet_item1),
-            style = typography.bodyMedium,
-            color = colors.textBody,
-        )
-        Text(
-            text = stringResource(R.string.settings_lab_escape_sheet_item2),
-            style = typography.bodyMedium,
-            color = colors.textBody,
-        )
-    }
-    Spacer(Modifier.height(MorningDimens.space24))
-    Row(
-        modifier = Modifier.fillMaxWidth().bleed(FooterBleed),
-        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
-    ) {
-        MorningButton(
-            text = stringResource(R.string.settings_lab_escape_cancel),
-            onClick = onCancel,
-            style = MorningButtonStyle.Secondary,
-            modifier = Modifier.weight(1f),
-        )
-        MorningButton(
-            text = stringResource(R.string.settings_lab_escape_hide),
-            onClick = onHide,
-            modifier = Modifier.weight(1f),
-        )
-    }
+        message = stringResource(R.string.settings_lab_escape_sheet_desc),
+        confirmLabel = stringResource(R.string.settings_lab_escape_hide),
+        onConfirm = onHide,
+        onClose = onCancel,
+    ) { EscapeBannerMotion() }
 }
 
 /** T3 '움직이는 버튼' 둘째 줄: 꺼지면 '꺼짐', 켜면 '속도 1250ms'(결정 190으로 시간 제한 없음). */

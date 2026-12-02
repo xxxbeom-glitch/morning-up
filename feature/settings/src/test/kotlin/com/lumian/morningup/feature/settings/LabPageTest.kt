@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -117,11 +118,11 @@ class LabPageTest {
         showPage()
         compose.onNodeWithText("미션 포기 사용하기").performScrollTo().performClick()
         compose.onNodeWithTag(LAB_ESCAPE_SHEET_TAG).assertExists()
-        compose.onNodeWithText("미션 포기를 사용하지 않을까요?").assertExists()
-        compose.onNodeWithText("사용하지 않아도 이럴 때는 떠요").assertExists()
-        compose.onNodeWithText("2. 다시 울림이 마지막 바퀴일 때, 첫 미션에서").assertExists()
+        compose.onNodeWithText("'미션 포기'를 끌까요?").assertExists()
+        compose.onNodeWithText("끄면 미션을 못 할 때도 알람을 끌 수 없어요").assertExists()
+        compose.onNodeWithText("미션을 못 하겠으면").assertExists()
         assertThat(calls).isEmpty()
-        compose.onNodeWithText("사용 안 하기").performClick()
+        compose.onNodeWithText("끄기").performClick()
         assertThat(calls).containsExactly("escape:true")
         compose.onNodeWithTag(LAB_ESCAPE_SHEET_TAG).assertDoesNotExist()
     }
@@ -130,7 +131,7 @@ class LabPageTest {
     fun escapeHide_cancel_keepsShowing() {
         showPage()
         compose.onNodeWithText("미션 포기 사용하기").performScrollTo().performClick()
-        compose.onNodeWithText("취소").performClick()
+        compose.onNodeWithContentDescription("닫기").performClick()
         compose.onNodeWithTag(LAB_ESCAPE_SHEET_TAG).assertDoesNotExist()
         assertThat(calls).isEmpty()
     }

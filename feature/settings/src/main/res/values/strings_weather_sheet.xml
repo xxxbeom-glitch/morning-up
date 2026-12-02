@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- P5 날씨 테마 위치 권한 시트 확정 장 1418:71916(TSK-437): 제목, 움직임 칸, 설명, '위치 권한 허용' 하나 -->
+    <string name="weather_sheet_title">날씨 테마를 켤까요?</string>
+    <string name="weather_sheet_msg">지금 있는 곳의 날씨로 하늘을 바꾸려면\n위치 권한이 필요해요.</string>
+    <string name="weather_sheet_allow">위치 권한 허용</string>
+    <!-- P5 움직임 칸 안 시스템 권한 창 흉내(Motion Slot 1515:15850) -->
+    <string name="weather_motion_ask">이르나에서 기기 위치에\n액세스하도록 허용할까요?</string>
+    <string name="weather_motion_allow">앱 사용 중에만 허용</string>
+    <string name="weather_motion_deny">허용 안 함</string>
+</resources>

@@ -8,9 +8,6 @@
     <string name="settings_alarm_try_done">%1$s에 울려요</string>
     <string name="settings_weather_motion">날씨 테마</string>
     <string name="settings_weather_motion_value">날씨에 따라 앱 화면에도 적용돼요</string>
-    <string name="ask_location">위치 권한을 허용해 주세요</string>
-    <string name="ask_location_msg">허용하지 않으면
-날씨 애니메이션이 반영되지 않아요.</string>
     <string name="settings_support">문의하기</string>
     <string name="settings_version">버전</string>
     <string name="settings_needs_attention">확인이 필요해요</string>

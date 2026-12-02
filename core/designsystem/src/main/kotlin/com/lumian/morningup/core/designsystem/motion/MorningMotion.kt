@@ -42,6 +42,9 @@ object MorningMotion {
     /** 견본의 cubic-bezier(.2, 0, 0, 1). */
     val ControlEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
+    /** 피그마 'Ease In And Out'(cubic-bezier(.42, 0, .58, 1)). Motion Slot 되풀이 움직임(TSK-437)에 써요. */
+    val EaseInOut: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+
     /** 컨트롤이 눌리며 줄어드는 시간(라디오, 체크박스). */
     const val CONTROL_PRESS_MILLIS = 100
 
