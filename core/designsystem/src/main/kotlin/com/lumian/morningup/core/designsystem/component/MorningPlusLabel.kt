@@ -35,7 +35,7 @@ fun plusHorizontalBrush(alpha: Float = 1f): Brush = Brush.horizontalGradient(
 
 /**
  * Plus 기능 이름 옆 작은 라벨(피그마 `Plus Label / Small` `1305:22786`, 결정 207, 212). 안 여백 6, 2, 모서리 6, 흰 글 11.
- * 피그마 글꼴 Cal Sans는 앱에 없어 Pretendard SemiBold로 그려요.
+ * 피그마 글꼴 Cal Sans는 앱에 없어 Pretendard로 그리고, 굵기는 피그마 `Badge/Plus` Regular 11/14를 따라요(ISS-109).
  */
 @Composable
 fun MorningPlusLabel(modifier: Modifier = Modifier) {
@@ -43,7 +43,7 @@ fun MorningPlusLabel(modifier: Modifier = Modifier) {
         text = "PLUS+",
         style = TextStyle(
             fontFamily = Pretendard,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Normal,
             fontSize = 11.sp,
             lineHeight = 14.sp,
             color = Color.White,
