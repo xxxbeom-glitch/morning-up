@@ -64,7 +64,8 @@ import kotlin.math.sin
 internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: Int, modifier: Modifier = Modifier) {
     val still = MorningTheme.reduceMotion
     val cycle = when (type) {
-        MissionType.QuickMath -> 4_000
+        // 피그마 Motion Slot 길이(TSK-437): 빠른 계산 3.2초(1515:15868), 깜짝 퀴즈 3.2초(1515:15874), 흔들기 3.6초(1515:15870).
+        MissionType.QuickMath -> 3_200
         MissionType.PopQuiz -> 3_200
         // 속도 1~4: 한 바퀴 5초(시안 D80), 3.7초, 2.7초, 2초. 빨라지면 단어가 같은 길을 더 짧게 흘러요.
         MissionType.DropWords -> listOf(5_000, 3_700, 2_700, 2_000)[(speed - 1).coerceIn(0, 3)]
@@ -74,7 +75,19 @@ internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: In
     // 멈춤이면 답을 넣은 뒤 모습이에요. Flow Words는 첫 단어를 다 쓴 1.2초 모습이에요.
     val rest = if (type == MissionType.DropWords) 0.24f else 0.85f
     val t by key(type, cycle) { loop(cycle, still, rest = rest) }
-    Box(modifier.padding(16.dp)) {
+    // 피그마 'example box': 바퀴 처음에 나타나고 끝에서 사라져요(Flow Words는 자체 흐려짐을 써요).
+    val (fadeIn, fadeOut) = when (type) {
+        MissionType.ShakeShake -> 0.06944f to 0.91667f
+        MissionType.DropWords -> 0f to 1f
+        else -> 0.07813f to 0.90625f
+    }
+    val boxAlpha = when {
+        still -> 1f
+        fadeIn > 0f && t < fadeIn -> t / fadeIn
+        t > fadeOut -> (1f - t) / (1f - fadeOut)
+        else -> 1f
+    }
+    Box(modifier.padding(16.dp).graphicsLayer { alpha = boxAlpha.coerceIn(0f, 1f) }) {
         when (type) {
             MissionType.QuickMath -> QuickMathExample(t, level)
             MissionType.PopQuiz -> PopQuizExample(t, level)
@@ -109,9 +122,10 @@ private fun QuickMathExample(t: Float, level: Int) {
     val colors = MorningTheme.colors
     val problem = example(stringArrayResource(R.array.edit_mission_examples_quick_math), level)
     val answer = MathAnswers.getOrElse(level - 1) { MathAnswers.first() }
-    // 키패드 없이(11-18 사용자 지시): 답이 한 글자씩 들어가고(0.12~0.5), 입력 칸 안 확인을 눌러 맞혀요(0.6).
-    val typed = ((t - 0.12f) / 0.38f * answer.length).toInt().coerceIn(0, answer.length)
-    val solved = t >= 0.6f
+    // 키패드 없이(11-18 사용자 지시): 답이 한 글자씩 들어가고(피그마 0.19~0.36), 입력 칸 안 확인을 눌러
+    // 0.484에 맞혀요(피그마 정답 체크가 튀어나오는 때).
+    val typed = if (t < 0.1875f) 0 else ((t - 0.1875f) / 0.17188f * (answer.length - 1) + 1f).toInt().coerceAtMost(answer.length)
+    val solved = t >= 0.48438f
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -127,7 +141,7 @@ private fun QuickMathExample(t: Float, level: Int) {
         InputBox(
             text = answer.take(typed),
             solved = solved,
-            pressingEnter = t >= 0.54f && !solved,
+            pressingEnter = t >= 0.44f && !solved,
         )
     }
 }
@@ -170,11 +184,11 @@ private fun PopQuizExample(t: Float, level: Int) {
     val colors = MorningTheme.colors
     val question = example(stringArrayResource(R.array.edit_mission_examples_pop_quiz), level)
     val options = example(stringArrayResource(R.array.edit_mission_example_quiz_options), level).split("|")
-    // 정답 자리는 단계마다 달라요. 0.4에 정답을 누르고 0.5부터 맞힌 표시예요.
+    // 정답 자리는 단계마다 달라요. 피그마처럼 0.42에 정답을 누르고 0.484부터 고른 표시예요.
     val answerAt = (level - 1) % options.size
     val shown = options.drop(1).toMutableList().apply { add(answerAt, options.first()) }
-    val tapped = t >= 0.4f
-    val solved = t >= 0.5f
+    val tapped = t >= 0.42188f
+    val solved = t >= 0.48438f
     Column(Modifier.fillMaxSize()) {
         Text(
             text = question,
@@ -322,9 +336,10 @@ private fun FlowWord(
 @Composable
 private fun ShakeExample(t: Float, count: Int) {
     val colors = MorningTheme.colors
-    val shaking = t < 0.8f
-    val done = ((t / 0.8f).coerceAtMost(1f) * count).toInt()
-    val angle = if (shaking) sin(t * 2 * PI * 9).toFloat() * 16f else 0f
+    // 피그마 흔들기(3.6초): 0.111~0.444에 좌우로 0.3초마다 한 번씩 흔들고, 0.5에 횟수가 다 차요.
+    val shaking = t >= 0.11111f && t < 0.44444f
+    val done = (((t - 0.11111f) / 0.38889f).coerceIn(0f, 1f) * count).toInt()
+    val angle = if (shaking) sin((t - 0.11111f) / 0.08333f * 2 * PI).toFloat() * 16f else 0f
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Icon(
