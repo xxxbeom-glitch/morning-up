@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -22,7 +21,6 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 private val ChoiceChipHeight = 36.dp
-private const val UNSELECTED_ALPHA = 0.5f
 
 /**
  * 피그마 Choice Chip(S6 볼륨 시트, 다시 울림 시트). 높이 36, 모서리 `radius/chip` 10(피그마 `469:761`, 12였던 것을 맞춤), 테두리 없이 칠로만 고름을 보여요.
@@ -46,7 +44,6 @@ fun MorningChoiceChip(
     Box(
         modifier = modifier
             .height(ChoiceChipHeight)
-            .alpha(if (selected) 1f else UNSELECTED_ALPHA)
             .semantics { this.selected = selected }
             .morningClickable(haptic = MorningHaptic.Tick, role = Role.RadioButton, onClick = onClick)
             .background(fill, RoundedCornerShape(MorningDimens.radiusChip)),
