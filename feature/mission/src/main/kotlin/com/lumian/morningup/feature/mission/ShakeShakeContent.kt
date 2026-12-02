@@ -38,6 +38,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorGroup
+import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -59,6 +62,10 @@ import kotlinx.coroutines.launch
 
 /** 피그마 M4 `355:10569` shake count: Lucide vibrate 48, 남은 횟수 `Mission/Count` ExtraBold 120, 안내 `Mission/Hint` 16/18, 사이 8(ISS-104, 105). */
 private val VibrateIconSize = 48.dp
+
+/** 피그마 `icon/vibrate` 48 인스턴스는 선이 3이에요. Lucide 기본(24 칸에 선 2)을 48로 키우면 4가 되어서 24 칸 기준 1.5로 맞춰요(ISS-112). */
+private const val VIBRATE_STROKE_IN_VIEWPORT = 1.5f
+private val VibrateIcon: ImageVector by lazy { Lucide.Vibrate.withStroke(VIBRATE_STROKE_IN_VIEWPORT) }
 private val CountGap = 8.dp
 private const val COUNT_POP_SCALE = 1.12f
 private val CountJiggle = 6.dp
@@ -127,7 +134,7 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
     Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
-                imageVector = Lucide.Vibrate,
+                imageVector = VibrateIcon,
                 contentDescription = null,
                 tint = MissionColors.Text,
                 modifier = Modifier.size(VibrateIconSize),
@@ -270,4 +277,33 @@ private fun shakeIntroAngle(): Float {
         label = "tilt",
     )
     return angle
+}
+
+/** 모양은 그대로 두고 선 굵기만 [width](아이콘 칸 단위)로 바꾼 아이콘. */
+private fun ImageVector.withStroke(width: Float): ImageVector {
+    val builder = ImageVector.Builder(
+        name = "${name}Stroke$width",
+        defaultWidth = defaultWidth,
+        defaultHeight = defaultHeight,
+        viewportWidth = viewportWidth,
+        viewportHeight = viewportHeight,
+    )
+    fun addAll(group: VectorGroup) {
+        group.forEach { node ->
+            when (node) {
+                is VectorPath -> builder.addPath(
+                    pathData = node.pathData,
+                    pathFillType = node.pathFillType,
+                    fill = node.fill,
+                    stroke = node.stroke,
+                    strokeLineWidth = width,
+                    strokeLineCap = node.strokeLineCap,
+                    strokeLineJoin = node.strokeLineJoin,
+                )
+                is VectorGroup -> addAll(node)
+            }
+        }
+    }
+    addAll(root)
+    return builder.build()
 }
