@@ -1,5 +1,7 @@
 package com.lumian.morningup.feature.edit
 
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -238,11 +240,22 @@ class EditScreenTest {
     }
 
     @Test
-    fun escapeRow_withMissions_togglesEscape() {
+    fun escapeRow_withMissions_offOpensHideSheet_andHideTurnsOff() {
         var used: Boolean? = null
         val withMission = EditViewModel.newAlarm().copy(missions = listOf(MissionSetting(MissionType.QuickMath)))
-        show(EditUiState(loading = false, draft = withMission), EditActions(onEscapeUsed = { used = it }))
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                EditScreen(
+                    state = EditUiState(loading = false, draft = withMission),
+                    actions = EditActions(onEscapeUsed = { used = it }),
+                    hideEscapeSheet = { _, onHide -> TextButton(onHide) { Text("시트 끄기") } },
+                )
+            }
+        }
+        // 12-02 사용자 결정(ISS-117): 끌 때는 바로 끄지 않고 T3-4 확인 시트를 먼저 열어요.
         compose.onNodeWithText("미션 포기 사용하기").performScrollTo().performClick()
+        assertThat(used).isNull()
+        compose.onNodeWithText("시트 끄기").performClick()
         assertThat(used).isFalse()
     }
 

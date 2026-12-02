@@ -43,6 +43,7 @@ import com.lumian.morningup.feature.ring.TrickPreviewRoute
 import com.lumian.morningup.feature.settings.AppInfoPage
 import com.lumian.morningup.feature.settings.DndGuideRoute
 import com.lumian.morningup.feature.settings.FaqPage
+import com.lumian.morningup.feature.settings.HideEscapeSheet
 import com.lumian.morningup.feature.settings.LabRoute
 import com.lumian.morningup.feature.settings.LicensesPage
 import com.lumian.morningup.feature.settings.PermissionBanner
@@ -363,6 +364,7 @@ fun MorningNavHost(
                         navController.navigate(MissionPreviewRoute.of(missions)) { launchSingleTop = true }
                     }
                 },
+                hideEscapeSheet = { onCancel, onHide -> HideEscapeSheet(onCancel = onCancel, onHide = onHide) },
             )
         }
         // 미리보기: 편집 화면 위에 미션 화면을 띄우고, 닫히면 편집 화면(시트)으로 돌아가요.

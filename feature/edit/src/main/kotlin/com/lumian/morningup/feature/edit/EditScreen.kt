@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -87,6 +88,7 @@ fun AlarmEditRoute(
     modifier: Modifier = Modifier,
     onOpenDetail: (EditDetail) -> Unit = {},
     onPreview: (List<MissionSetting>) -> Unit = {},
+    hideEscapeSheet: HideEscapeSheetSlot = { _, _ -> },
     viewModel: EditViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -155,8 +157,14 @@ fun AlarmEditRoute(
             if (detail in PAGE_DETAILS) viewModel.openDetail(detail) else onOpenDetail(detail)
         },
         modifier = modifier,
+        hideEscapeSheet = hideEscapeSheet,
     )
 }
+
+/**
+ * T3-4 '미션 포기'를 끌까요? 시트 내용(설정 모듈 것을 앱이 넘겨요). 첫 인자는 취소, 둘째는 '끄기'예요(ISS-117).
+ */
+typealias HideEscapeSheetSlot = @Composable ColumnScope.(onCancel: () -> Unit, onHide: () -> Unit) -> Unit
 
 /** 편집 화면이 부르는 일 묶음. */
 data class EditActions(
@@ -230,6 +238,7 @@ fun EditScreen(
     actions: EditActions,
     modifier: Modifier = Modifier,
     onOpenDetail: (EditDetail) -> Unit = {},
+    hideEscapeSheet: HideEscapeSheetSlot = { _, _ -> },
 ) {
     BackHandler(onBack = actions.onBack)
     val colors = MorningTheme.colors
@@ -340,6 +349,13 @@ fun EditScreen(
                 EditSheet.WakeCheck ->
                     WakeCheckSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.Zombie -> ZombieSheetContent(state.draft, state.lab, actions, onDone = { sheet = null })
+                EditSheet.HideEscape -> hideEscapeSheet(
+                    { sheet = null },
+                    {
+                        sheet = null
+                        actions.onEscapeUsed(false)
+                    },
+                )
                 EditSheet.MissionPick -> MissionPickSheetContent(
                     state = state,
                     onPick = { type ->
@@ -623,12 +639,13 @@ private fun MissionCard(
         )
         // 결정 213(피그마 `1542:12813`): '미션 포기 사용하기'는 무료라 Crazy Mode 밖, 기상 미션 카드 맨 아래 토글이에요.
         // 미션이 없는 알람은 포기할 미션이 없어 숨겨요. 값은 전체 설정이에요(D88).
+        // 끌 때는 바로 끄지 않고 T3-4 확인 시트를 먼저 열어요. 켜는 것은 바로 돼요(12-02 사용자 결정, ISS-117).
         if (state.hasMissions) {
             MorningSettingRow(
                 label = stringResource(R.string.edit_escape),
                 value = null,
                 state = onOff(!state.lab.escapeHidden),
-                onCheckedChange = actions.onEscapeUsed,
+                onCheckedChange = { use -> if (use) actions.onEscapeUsed(true) else onOpenSheet(EditSheet.HideEscape) },
             )
         }
     }

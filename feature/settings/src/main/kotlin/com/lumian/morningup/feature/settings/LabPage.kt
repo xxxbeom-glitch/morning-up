@@ -316,9 +316,10 @@ private fun RecheckCard(on: Boolean, onToggle: (Boolean) -> Unit) {
 /**
  * T3-4 확정 장(피그마 1414:48439, TSK-437): 제목 "'미션 포기'를 끌까요?"와 닫기 X, 알림 띠가 내려오는 움직임 칸,
  * 설명 한 줄, '끄기' 버튼 하나. 닫기 X와 바깥 누르기는 [onCancel]이에요.
+ * 알람 편집 화면 '미션 포기 사용하기' 줄을 끌 때도 이 시트를 열어요(12-02 사용자 결정, ISS-117).
  */
 @Composable
-private fun ColumnScope.HideEscapeSheet(onCancel: () -> Unit, onHide: () -> Unit) {
+fun ColumnScope.HideEscapeSheet(onCancel: () -> Unit, onHide: () -> Unit) {
     MotionSheetBody(
         title = stringResource(R.string.settings_lab_escape_sheet_title),
         message = stringResource(R.string.settings_lab_escape_sheet_desc),
