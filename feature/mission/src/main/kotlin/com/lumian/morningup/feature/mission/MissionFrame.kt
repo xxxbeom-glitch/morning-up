@@ -211,22 +211,8 @@ fun MissionTimeline(
     }
     val warning = secondsLeft in 1..WARN_FROM_SECONDS
     val fill = if (warning) MorningTheme.colors.statusError else MissionColors.TimerFill
-    val blink = rememberInfiniteTransition(label = "timelineWarn")
-    val blinkAlpha by blink.animateFloat(
-        initialValue = 1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = WARN_BLINK_MILLIS * 2
-                1f at 0
-                1f at WARN_BLINK_MILLIS - 1
-                WARN_DIM_ALPHA at WARN_BLINK_MILLIS
-                WARN_DIM_ALPHA at WARN_BLINK_MILLIS * 2 - 1
-            },
-        ),
-        label = "warnAlpha",
-    )
-    val fillAlpha = if (warning && !reduceMotion) blinkAlpha else 1f
+    // 깜빡임 시계는 경고 중이고 움직임 줄이기가 아닐 때만 돌아요(ISS-113).
+    val fillAlpha = if (warning && !reduceMotion) warnBlinkAlpha() else 1f
     val description = stringResource(R.string.mission_timer_description, secondsLeft)
     Canvas(
         modifier = modifier
@@ -338,19 +324,14 @@ fun MissionTimer(
         if (secondsLeft in 1..TICK_FROM_SECONDS) view.perform(MorningHaptic.Tick)
     }
     val breathing = secondsLeft in 1..BREATHE_FROM_SECONDS && !reduceMotion
-    val pulse = rememberInfiniteTransition(label = "timerBreath")
-    val breath by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = BREATHE_SCALE,
-        animationSpec = infiniteRepeatable(tween(BREATHE_HALF_MILLIS), RepeatMode.Reverse),
-        label = "breath",
-    )
+    // 숨쉬기 시계는 숨쉴 때만 돌아요(ISS-113).
+    val breath = if (breathing) breathScale() else 1f
     val description = stringResource(R.string.mission_timer_description, secondsLeft)
     Box(
         modifier = modifier
             .size(diameter)
             .graphicsLayer {
-                val scale = if (breathing) breath else 1f
+                val scale = breath
                 scaleX = scale
                 scaleY = scale
             }
@@ -394,3 +375,37 @@ private fun TimerArcs(fraction: Float, strokeWidth: Dp?, track: Color) {
 
 /** 남은 시간 밀리초를 [endsAt]과 [nowMillis]로 계산하는 작은 도우미(화면 루프에서 써요). */
 internal fun remainingOf(endsAt: Long?, nowMillis: Long): Long = ((endsAt ?: nowMillis) - nowMillis).coerceAtLeast(0)
+
+/** 경고 중 타임라인 깜빡임 투명도. */
+@Composable
+private fun warnBlinkAlpha(): Float {
+    val blink = rememberInfiniteTransition(label = "timelineWarn")
+    val blinkAlpha by blink.animateFloat(
+        initialValue = 1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = WARN_BLINK_MILLIS * 2
+                1f at 0
+                1f at WARN_BLINK_MILLIS - 1
+                WARN_DIM_ALPHA at WARN_BLINK_MILLIS
+                WARN_DIM_ALPHA at WARN_BLINK_MILLIS * 2 - 1
+            },
+        ),
+        label = "warnAlpha",
+    )
+    return blinkAlpha
+}
+
+/** 마지막 몇 초 숨쉬듯 커졌다 작아지는 배율. */
+@Composable
+private fun breathScale(): Float {
+    val pulse = rememberInfiniteTransition(label = "timerBreath")
+    val breath by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = BREATHE_SCALE,
+        animationSpec = infiniteRepeatable(tween(BREATHE_HALF_MILLIS), RepeatMode.Reverse),
+        label = "breath",
+    )
+    return breath
+}

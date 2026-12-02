@@ -32,6 +32,7 @@ import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
+import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -205,7 +206,11 @@ private fun FaqGroup(title: String, items: List<FaqItem>, onOpen: (FaqTarget) ->
 private fun Fold(title: String, body: String, action: String? = null, onAction: () -> Unit = {}) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
     val colors = MorningTheme.colors
-    Column(Modifier.fillMaxWidth().animateContentSize()) {
+    Column(
+        Modifier.fillMaxWidth().animateContentSize(
+            MorningMotion.spatial(MorningMotion.SpatialDefault, reduceMotion = MorningTheme.reduceMotion),
+        ),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

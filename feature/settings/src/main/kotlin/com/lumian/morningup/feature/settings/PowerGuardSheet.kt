@@ -164,8 +164,11 @@ private fun InfiniteTransition.loop(label: String, vararg frames: Pair<Int, Floa
  */
 @Composable
 private fun PowerGuardMotion() {
-    val colors = MorningTheme.colors
-    val still = MorningTheme.reduceMotion
+    // 움직임 줄이기면 반복 시계를 만들지 않고 마지막 장면에 멈춰요(ISS-113).
+    if (MorningTheme.reduceMotion) {
+        PowerGuardScene(screenAlpha = 1f, page = 1f, press = 1f, toggleOn = 1f, taps = null)
+        return
+    }
     val t = rememberInfiniteTransition(label = "powerGuardMotion")
     val screenAlpha by t.loop("screen", 0 to 0f, 250 to 1f, 3700 to 1f, 4000 to 0f)
     val press by t.loop("press", 0 to 0f, 950 to 0f, 1100 to 1f, 4000 to 1f)
@@ -173,6 +176,18 @@ private fun PowerGuardMotion() {
     val toggleOn by t.loop("toggle", 0 to 0f, 2450 to 0f, 2650 to 1f, 4000 to 1f)
     val tap1 = tapState(t, "tap1", start = 550, press = 950)
     val tap2 = tapState(t, "tap2", start = 1950, press = 2350)
+    PowerGuardScene(screenAlpha, page, press, toggleOn, taps = tap1 to tap2)
+}
+
+@Composable
+private fun PowerGuardScene(
+    screenAlpha: Float,
+    page: Float,
+    press: Float,
+    toggleOn: Float,
+    taps: Pair<TapState, TapState>?,
+) {
+    val colors = MorningTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -184,27 +199,25 @@ private fun PowerGuardMotion() {
             modifier = Modifier
                 .offset(x = ScreenLeft, y = ScreenTop)
                 .size(ScreenWidth, SlotHeight)
-                .alpha(if (still) 1f else screenAlpha)
+                .alpha(screenAlpha)
                 .clip(RoundedCornerShape(ScreenCorner))
                 .background(colors.surfaceCard),
         ) {
-            val shift = if (still) 1f else page
-            Box(Modifier.offset(x = -ScreenWidth * shift)) {
-                AccessibilityPage(pressAlpha = if (still) 1f else press)
+            Box(Modifier.offset(x = -ScreenWidth * page)) {
+                AccessibilityPage(pressAlpha = press)
                 InstalledAppsPage(
-                    toggleOn = if (still) 1f else toggleOn,
+                    toggleOn = toggleOn,
                     modifier = Modifier.offset(x = ScreenWidth),
                 )
             }
         }
-        if (!still) {
-            TapDot(tap1, x = 204.dp, y = 114.dp)
-            TapDot(tap2, x = 230.dp, y = 76.dp)
+        if (taps != null) {
+            TapDot(taps.first, x = 204.dp, y = 114.dp)
+            TapDot(taps.second, x = 230.dp, y = 76.dp)
         }
     }
 }
 
-/** 손가락 점 하나의 상태: 보임, 크기, 아래에서 올라오는 거리(0~1). */
 private class TapState(val alpha: State<Float>, val scale: State<Float>, val travel: State<Float>)
 
 @Composable

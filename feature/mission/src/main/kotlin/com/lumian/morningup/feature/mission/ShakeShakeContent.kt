@@ -170,21 +170,8 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
 @Composable
 private fun ColumnScope.ShakeIntro() {
     val reduceMotion = MorningTheme.reduceMotion
-    val tilt = rememberInfiniteTransition(label = "shakeIntro")
-    val angle by tilt.animateFloat(
-        initialValue = 0f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = TILT_STEP_MILLIS * 4
-                0f at 0
-                -TILT_DEGREES at TILT_STEP_MILLIS
-                0f at TILT_STEP_MILLIS * 2
-                TILT_DEGREES at TILT_STEP_MILLIS * 3
-            },
-        ),
-        label = "tilt",
-    )
+    // 흔들림 시계는 움직임 줄이기가 아닐 때만 돌아요(ISS-113).
+    val angle = if (reduceMotion) 0f else shakeIntroAngle()
     Box(
         modifier = Modifier.weight(1f).fillMaxWidth().testTag(SHAKE_INTRO_TAG),
         contentAlignment = Alignment.Center,
@@ -194,7 +181,7 @@ private fun ColumnScope.ShakeIntro() {
                 Canvas(
                     Modifier
                         .size(PhoneSize)
-                        .graphicsLayer { rotationZ = if (reduceMotion) 0f else angle },
+                        .graphicsLayer { rotationZ = angle },
                 ) { drawLucidePhone(MissionColors.Text, PhoneStroke.toPx()) }
                 Canvas(
                     Modifier
@@ -276,4 +263,25 @@ internal fun ShakeSensor(onShake: () -> Unit) {
         }
         onDispose { manager?.unregisterListener(listener) }
     }
+}
+
+/** 안내 장면 폰이 좌우로 기우는 각도. */
+@Composable
+private fun shakeIntroAngle(): Float {
+    val tilt = rememberInfiniteTransition(label = "shakeIntro")
+    val angle by tilt.animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = TILT_STEP_MILLIS * 4
+                0f at 0
+                -TILT_DEGREES at TILT_STEP_MILLIS
+                0f at TILT_STEP_MILLIS * 2
+                TILT_DEGREES at TILT_STEP_MILLIS * 3
+            },
+        ),
+        label = "tilt",
+    )
+    return angle
 }

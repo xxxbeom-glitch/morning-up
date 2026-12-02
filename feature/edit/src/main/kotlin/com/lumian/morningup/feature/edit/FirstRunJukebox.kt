@@ -3,7 +3,6 @@ package com.lumian.morningup.feature.edit
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -55,6 +54,7 @@ import com.composables.icons.lucide.Pause
 import com.composables.icons.lucide.Play
 import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
+import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -123,7 +123,13 @@ internal fun FirstRunJukebox(selectedId: String, onSelect: (String) -> Unit, mod
             if (reduceMotion) {
                 position = index.toFloat()
             } else {
-                animate(position, index.toFloat(), animationSpec = spring()) { value, _ -> position = value }
+                animate(
+                    initialValue = position,
+                    targetValue = index.toFloat(),
+                    animationSpec = MorningMotion.spatial(MorningMotion.SpatialDefault, reduceMotion = false),
+                ) { value, _ ->
+                    position = value
+                }
             }
             val id = tones[index].id
             onSelect(id)

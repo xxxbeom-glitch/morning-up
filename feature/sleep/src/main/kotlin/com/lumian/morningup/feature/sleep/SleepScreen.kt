@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.SoundNames
+import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -173,9 +174,14 @@ private fun GroupTabs(selected: Int, onSelect: (Int) -> Unit) {
     ) {
         SleepTracks.groups.forEachIndexed { i, group ->
             val on = i == selected
-            val textColor by animateColorAsState(if (on) colors.textPrimary else colors.textSecondary, label = "tab")
+            val textColor by animateColorAsState(
+                if (on) colors.textPrimary else colors.textSecondary,
+                animationSpec = MorningMotion.effects(MorningMotion.EffectsDefault),
+                label = "tab",
+            )
             val lineColor by animateColorAsState(
                 if (on) colors.primaryDefault else Color.Transparent,
+                animationSpec = MorningMotion.effects(MorningMotion.EffectsDefault),
                 label = "tabLine",
             )
             Column(Modifier.width(IntrinsicSize.Max).morningClickable(onClick = { onSelect(i) })) {
@@ -185,7 +191,12 @@ private fun GroupTabs(selected: Int, onSelect: (Int) -> Unit) {
                     color = textColor,
                     modifier = Modifier.padding(vertical = 10.dp),
                 )
-                Box(Modifier.fillMaxWidth().height(2.dp).background(lineColor, RoundedCornerShape(MorningDimens.radiusFull)))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(lineColor, RoundedCornerShape(MorningDimens.radiusFull)),
+                )
             }
         }
     }
