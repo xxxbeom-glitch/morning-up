@@ -396,6 +396,36 @@ class EditViewModel @Inject constructor(
         if (count in RING_AGAIN_COUNTS) edit { it.copy(ringAgain = it.ringAgain.copy(count = count)) }
     }
 
+    /**
+     * S3 '간격' 카운터(결정 232): 안 함 → 1 → 3 → 5 → 10분. 맨 아래 값 밑이 '안 함'(꺼짐, 횟수 0)이고,
+     * 꺼져 있을 때 + 를 누르면 지금 간격으로 켜져요(처음 횟수 3번). 예전에 저장한 15분은 10분 칸으로 봐요.
+     */
+    fun stepRingAgainInterval(delta: Int) = edit {
+        val ringAgain = it.ringAgain
+        val on = ringAgain.count != 0
+        val index = RING_AGAIN_INTERVALS.indexOf(ringAgain.intervalMinutes).let { i ->
+            if (i < 0) RING_AGAIN_INTERVALS.lastIndex else i
+        }
+        when {
+            !on && delta > 0 -> it.copy(ringAgain = RingAgain(RING_AGAIN_INTERVALS[index], DEFAULT_RING_AGAIN_COUNT))
+            !on -> it
+            index + delta < 0 -> it.copy(ringAgain = RingAgain(ringAgain.intervalMinutes, 0))
+            else -> {
+                val next = RING_AGAIN_INTERVALS[(index + delta).coerceAtMost(RING_AGAIN_INTERVALS.lastIndex)]
+                it.copy(ringAgain = ringAgain.copy(intervalMinutes = next))
+            }
+        }
+    }
+
+    /** S3 '횟수' 카운터(결정 232): 1 → 3 → 5번 → 무제한(맨 끝 값). 꺼져 있으면 바뀌지 않아요(줄이 숨어요). */
+    fun stepRingAgainCount(delta: Int) = edit {
+        val count = it.ringAgain.count
+        if (count == 0) return@edit it
+        val index = RING_AGAIN_COUNT_STEPS.indexOf(count).let { i -> if (i < 0) 0 else i }
+        val next = RING_AGAIN_COUNT_STEPS[(index + delta).coerceIn(0, RING_AGAIN_COUNT_STEPS.lastIndex)]
+        it.copy(ringAgain = it.ringAgain.copy(count = next))
+    }
+
     /** S6 볼륨(0~100). */
     fun setVolume(percent: Int) = edit { it.copy(volumePercent = percent.coerceIn(0, MAX_VOLUME)) }
 
@@ -544,6 +574,9 @@ class EditViewModel @Inject constructor(
         /** S3 다시 울림 시트 선택지(결정 82). 횟수 null은 '무제한'이에요. */
         val RING_AGAIN_INTERVALS = listOf(1, 3, 5, 10)
         val RING_AGAIN_COUNTS = listOf(null, 1, 3, 5)
+
+        /** S3 '횟수' 카운터 순서. 무제한(null)이 맨 끝이에요(결정 232). */
+        val RING_AGAIN_COUNT_STEPS: List<Int?> = listOf(1, 3, 5, null)
         const val MAX_VOLUME = 100
 
         /** 좀비모드 횟수 위 끝(결정 217). */

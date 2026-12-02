@@ -22,11 +22,10 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 private val ChoiceChipHeight = 36.dp
-private val ChoiceChipRadius = 12.dp
 private const val UNSELECTED_ALPHA = 0.5f
 
 /**
- * 피그마 Choice Chip(S6 볼륨 시트, 다시 울림 시트). 높이 36, 모서리 12, 테두리 없이 칠로만 고름을 보여요.
+ * 피그마 Choice Chip(S6 볼륨 시트, 다시 울림 시트). 높이 36, 모서리 `radius/chip` 10(피그마 `469:761`, 12였던 것을 맞춤), 테두리 없이 칠로만 고름을 보여요.
  * 고름: `primary/subtle` + `Body/Small Strong` `primary/text`. 안 고름: `background/raised` + `Body/Small` `text/tertiary`,
  * 칸 전체 투명도 50%. 반복 요일 칸(Day Chip, 결정 76)과 같게 맞췄어요(11-19 사용자 지적 3).
  * 너비는 쓰는 쪽이 정해요(줄 너비에 꽉 차게 나누면 `Modifier.weight(1f)`).
@@ -50,7 +49,7 @@ fun MorningChoiceChip(
             .alpha(if (selected) 1f else UNSELECTED_ALPHA)
             .semantics { this.selected = selected }
             .morningClickable(haptic = MorningHaptic.Tick, role = Role.RadioButton, onClick = onClick)
-            .background(fill, RoundedCornerShape(ChoiceChipRadius)),
+            .background(fill, RoundedCornerShape(MorningDimens.radiusChip)),
         contentAlignment = Alignment.Center,
     ) {
         Text(

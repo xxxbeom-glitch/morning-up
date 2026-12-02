@@ -384,6 +384,28 @@ class EditViewModelTest {
     }
 
     @Test
+    fun ringAgainCounters_stepThroughIntervalsAndCounts() = runTest {
+        val vm = viewModel(FakeAlarmBook())
+        vm.uiState.test {
+            loaded()
+            // 새 알람은 다시 울림 꺼짐(횟수 0). - 는 그대로, + 는 지금 간격(5분)으로 켜고 3번.
+            vm.stepRingAgainInterval(1)
+            assertThat(awaitItem().draft.ringAgain).isEqualTo(RingAgain(intervalMinutes = 5, count = 3))
+            vm.stepRingAgainInterval(1)
+            assertThat(awaitItem().draft.ringAgain.intervalMinutes).isEqualTo(10)
+            vm.stepRingAgainCount(1)
+            assertThat(awaitItem().draft.ringAgain.count).isEqualTo(5)
+            vm.stepRingAgainCount(1)
+            assertThat(awaitItem().draft.ringAgain.count).isNull()
+            vm.stepRingAgainInterval(-1)
+            vm.stepRingAgainInterval(-1)
+            vm.stepRingAgainInterval(-1)
+            vm.stepRingAgainInterval(-1)
+            assertThat(expectMostRecentItem().draft.ringAgain).isEqualTo(RingAgain(intervalMinutes = 1, count = 0))
+        }
+    }
+
+    @Test
     fun existingAlarm_keepsItsRingAgain() = runTest {
         val old = withMission.copy(ringAgain = RingAgain(intervalMinutes = 5, count = 0))
         viewModel(FakeAlarmBook(listOf(old)), id = 4).uiState.test {

@@ -88,28 +88,36 @@ class EditScreenTest {
         // 다시 울림은 페이지 대신 S3 시트가 열려요(결정 78).
         compose.onNodeWithText("다시 울림").performSemanticsAction(SemanticsActions.OnClick)
         assertThat(opened).isNull()
-        compose.onNodeWithText("해제하지 않고 두면 저절로 다시 울려요").assertExists()
+        // 결정 232: S3는 칩 대신 '간격' 카운터예요. 헤더는 제목만이라 설명 글이 없어요.
+        compose.onNodeWithTag(RING_AGAIN_INTERVAL_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("해제하지 않고 두면 저절로 다시 울려요").assertDoesNotExist()
     }
 
     @Test
-    fun ringAgainSheet_offersChoices_andWakeCheckRowOpensSheet() {
-        var interval: Int? = null
-        var count: Int? = -1
+    fun ringAgainSheet_offersCounters_andWakeCheckRowOpensSheet() {
+        val intervalSteps = mutableListOf<Int>()
+        val countSteps = mutableListOf<Int>()
         val asks = mutableListOf<Int>()
-        val draft = EditViewModel.newAlarm()
+        val draft = EditViewModel.newAlarm().copy(ringAgain = RingAgain(intervalMinutes = 5, count = null))
         show(
             EditUiState(loading = false, draft = draft),
             EditActions(
-                onRingAgainInterval = { interval = it },
-                onRingAgainCount = { count = it },
+                onRingAgainIntervalStep = { intervalSteps += it },
+                onRingAgainCountStep = { countSteps += it },
                 onWakeCheckAskStep = { asks += it },
             ),
         )
         compose.onNodeWithText("다시 울림").performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithText("1분").performClick()
-        compose.onNodeWithText("무제한").performClick()
-        assertThat(interval).isEqualTo(1)
-        assertThat(count).isNull()
+        // 결정 232: 간격, 횟수 모두 카운터. 무제한은 횟수 맨 끝 값이라 + 가 막혀요.
+        compose.onNodeWithContentDescription("5분").assertExists()
+        compose.onNodeWithContentDescription("무제한").assertExists()
+        compose.onNodeWithTag(RING_AGAIN_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNodeWithTag(RING_AGAIN_INTERVAL_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(RING_AGAIN_COUNT_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(intervalSteps).containsExactly(-1)
+        assertThat(countSteps).containsExactly(-1)
         compose.onNodeWithText("완료").performClick()
         compose.mainClock.advanceTimeBy(1_000)
         // 결정 226(ISS-074): 다시 잠들기 방지 줄은 '값 + >'라 누르면 S4 시트가 열려요. 꺼진 새 알람은 시트 값이 '안 함'이고

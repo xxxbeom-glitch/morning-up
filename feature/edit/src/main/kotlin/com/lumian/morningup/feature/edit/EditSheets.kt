@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -23,11 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.ring.VolumePreviewer
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningChoiceChip
-import com.lumian.morningup.core.designsystem.component.MorningSettingRow
+import com.lumian.morningup.core.designsystem.component.MorningSheetHeader
 import com.lumian.morningup.core.designsystem.component.MorningValueSwitchRow
 import com.lumian.morningup.core.designsystem.component.ValueSwitchType
-import com.lumian.morningup.core.designsystem.component.MorningSheetHeader
-import com.lumian.morningup.core.designsystem.component.SettingRowState
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.Alarm
@@ -149,83 +145,60 @@ internal fun volumeValue(alarm: Alarm): String {
     return parts.joinToString(", ")
 }
 
+/** 테스트에서 다시 울림 '간격', '횟수' 줄 +, - 버튼을 찾는 이름표 앞부분. */
+const val RING_AGAIN_INTERVAL_TAG = "ringAgainInterval"
+const val RING_AGAIN_COUNT_TAG = "ringAgainCount"
+
 /**
- * 피그마 S3, S4 줄: 왼쪽 이름(`Body/Medium` `text/body`), 오른쪽 Choice Chip(너비 60, 사이 6). 위아래 8(결정 81).
- * 이름은 늘 한 줄이에요. 칩이 4개라 좁은 화면(Z플립5)에서 자리가 모자라면 칩만 조금 줄어요(ISS-058).
+ * S3 다시 울림 시트(피그마 옛 S3 카운터 `1410:11419` 5분 3번, `1410:11624` 무제한, `1536:54662` 안 함, 결정 232, 245, 260).
+ * 칩 대신 미루기 시트와 같은 카운터 두 줄이에요. 헤더는 제목만. ① '간격' 안 함/1/3/5/10분 ② '횟수' 1/3/5번/무제한.
+ * '안 함'이면 다시 울림이 꺼지고 '횟수' 줄은 숨겨요. 고르는 즉시 편집 중인 알람에 반영돼요.
  */
-@Composable
-internal fun <T> ChipRow(
-    label: String,
-    options: List<T>,
-    selected: T?,
-    optionLabel: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MorningDimens.space8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MorningTheme.typography.bodyMedium,
-            color = MorningTheme.colors.textBody,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(end = MorningDimens.space12),
-        )
-        Row(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(ChipGap, Alignment.End),
-        ) {
-            options.forEach { option ->
-                MorningChoiceChip(
-                    label = optionLabel(option),
-                    selected = option == selected,
-                    onClick = { onSelect(option) },
-                    modifier = Modifier.weight(1f, fill = false).width(RowChipWidth),
-                )
-            }
-        }
-    }
-}
-
-private val RowChipWidth = 60.dp
-
-/** S3 다시 울림 시트(피그마 `461:7911`, 결정 82): 간격 1/3/5/10분, 횟수 무제한/1/3/5회. */
 @Composable
 internal fun RingAgainSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
     val ringAgain = alarm.ringAgain
     val on = ringAgain.count != 0
-    EditSheetFrame(
-        title = stringResource(R.string.edit_ring_again),
-        description = stringResource(R.string.edit_ring_again_sheet_desc),
-        onDone = onDone,
-    ) {
-        ChipRow(
-            label = stringResource(R.string.edit_ring_again_interval_title),
-            options = EditViewModel.RING_AGAIN_INTERVALS,
-            selected = ringAgain.intervalMinutes.takeIf { on },
-            optionLabel = { stringResource(R.string.edit_ring_again_interval_option, it) },
-            onSelect = actions.onRingAgainInterval,
-        )
-        ChipRow(
-            label = stringResource(R.string.edit_ring_again_count_title),
-            options = EditViewModel.RING_AGAIN_COUNTS,
-            selected = if (on) ringAgain.count else NOT_SELECTED,
-            optionLabel = { c ->
-                if (c == null) {
-                    stringResource(R.string.edit_ring_again_unlimited)
-                } else {
-                    stringResource(R.string.edit_ring_again_count_sheet, c)
-                }
+    val intervalIndex = EditViewModel.RING_AGAIN_INTERVALS.indexOf(ringAgain.intervalMinutes)
+    EditSheetFrame(title = stringResource(R.string.edit_ring_again), description = null, onDone = onDone) {
+        val intervalLabel = stringResource(R.string.edit_ring_again_interval_title)
+        MorningValueSwitchRow(
+            label = intervalLabel,
+            value = if (on) {
+                stringResource(R.string.edit_minutes, ringAgain.intervalMinutes)
+            } else {
+                stringResource(R.string.edit_none)
             },
-            onSelect = actions.onRingAgainCount,
+            type = ValueSwitchType.Count,
+            canDecrease = on,
+            canIncrease = !on || intervalIndex in 0 until EditViewModel.RING_AGAIN_INTERVALS.lastIndex,
+            onDecrease = { actions.onRingAgainIntervalStep(-1) },
+            onIncrease = { actions.onRingAgainIntervalStep(1) },
+            decreaseDescription = stringResource(R.string.edit_mission_decrease, intervalLabel),
+            increaseDescription = stringResource(R.string.edit_mission_increase, intervalLabel),
+            tag = RING_AGAIN_INTERVAL_TAG,
+        )
+        if (!on) return@EditSheetFrame
+        val countLabel = stringResource(R.string.edit_ring_again_count_title)
+        val count = ringAgain.count
+        val countIndex = EditViewModel.RING_AGAIN_COUNT_STEPS.indexOf(count)
+        MorningValueSwitchRow(
+            label = countLabel,
+            value = if (count == null) {
+                stringResource(R.string.edit_ring_again_unlimited)
+            } else {
+                stringResource(R.string.edit_times, count)
+            },
+            type = ValueSwitchType.Count,
+            canDecrease = countIndex != 0,
+            canIncrease = count != null,
+            onDecrease = { actions.onRingAgainCountStep(-1) },
+            onIncrease = { actions.onRingAgainCountStep(1) },
+            decreaseDescription = stringResource(R.string.edit_mission_decrease, countLabel),
+            increaseDescription = stringResource(R.string.edit_mission_increase, countLabel),
+            tag = RING_AGAIN_COUNT_TAG,
         )
     }
 }
-
-/** 꺼져 있을 때 횟수 칸을 아무것도 고르지 않은 모양으로 두는 값(선택지에 없는 수). */
-private const val NOT_SELECTED = -1
 
 /** 테스트에서 다시 잠들기 방지 '간격' 줄 +, - 버튼을 찾는 이름표 앞부분. */
 const val WAKE_CHECK_ASK_TAG = "wakeCheckAsk"
