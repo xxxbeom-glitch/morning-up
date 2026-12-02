@@ -320,7 +320,7 @@ private val FarSpacing = (-0.15).sp
 private const val CARD_SHADOW_ALPHA = 0.14f
 private val WaveHeight = 24.dp
 private val BarWidth = 3.dp
-private val BarRadius = 2.dp
+private val BarRadius = MorningDimens.radiusFull
 
 /** 안 들은 파형 막대. 맞는 변수가 없어 피그마 값 그대로예요(design-system.md 11-29 '고정값으로 남긴 것'). */
 private val WaveOff = Color(0xFFC9D1DE)

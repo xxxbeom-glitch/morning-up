@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
 
 /** 피그마 M3 치수. */
 private val KeyHeight = 56.dp
-private val KeyRadius = 14.dp
+private val KeyRadius = MorningDimens.radiusTile
 private val KeyGap = 10.dp
 private const val KEY_COLUMNS = 3
 

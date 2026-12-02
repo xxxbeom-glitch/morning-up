@@ -276,7 +276,7 @@ fun MorningSheetTextButton(text: String, onClick: () -> Unit, modifier: Modifier
         style = MorningTheme.typography.bodyLarge,
         color = MorningTheme.colors.textSecondary,
         modifier = modifier
-            .clip(RoundedCornerShape(MorningDimens.space8))
+            .clip(RoundedCornerShape(MorningDimens.radiusButton))
             .morningClickable(onClick = onClick)
             .padding(horizontal = MorningDimens.space16, vertical = MorningDimens.space12),
     )

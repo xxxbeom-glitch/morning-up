@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.designsystem.motion.morningClickable
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.SleepGroup
 import com.lumian.morningup.core.model.SleepTrack
@@ -184,7 +185,7 @@ private fun GroupTabs(selected: Int, onSelect: (Int) -> Unit) {
                     color = textColor,
                     modifier = Modifier.padding(vertical = 10.dp),
                 )
-                Box(Modifier.fillMaxWidth().height(2.dp).background(lineColor, RoundedCornerShape(1.dp)))
+                Box(Modifier.fillMaxWidth().height(2.dp).background(lineColor, RoundedCornerShape(MorningDimens.radiusFull)))
             }
         }
     }
@@ -229,7 +230,7 @@ private fun SleepTile(track: SleepTrack, modifier: Modifier = Modifier, onClick:
     Box(
         modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .drawBehind { drawPaletteBlobs(track.palette.map { Color(it) }) }
             .morningClickable(onClick = onClick)
             .testTag("$SLEEP_TILE_TAG${track.id}"),

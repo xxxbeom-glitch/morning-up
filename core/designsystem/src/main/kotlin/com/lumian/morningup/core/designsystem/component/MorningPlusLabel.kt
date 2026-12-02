@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.Pretendard
 
@@ -48,7 +49,7 @@ fun MorningPlusLabel(modifier: Modifier = Modifier) {
             color = Color.White,
         ),
         modifier = modifier
-            .background(PlusLabelBrush, RoundedCornerShape(6.dp))
+            .background(PlusLabelBrush, RoundedCornerShape(MorningDimens.radiusCheckbox))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

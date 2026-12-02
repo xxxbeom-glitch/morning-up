@@ -39,20 +39,21 @@ import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.perform
 import com.lumian.morningup.core.designsystem.theme.MissionColors
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /** 흔들기 왕복 수(세 번, 약 0.3초). */
 private const val SHAKE_STEPS = 4
 
-/** 미션 키 공통: 높이 56, 모서리 14, 누르면 0.94배. */
+/** 미션 키 공통: 높이 56, 모서리 `radius/tile`(ISS-103), 누르면 0.94배. */
 internal val MissionKeyHeight = 56.dp
-internal val MissionKeyRadius = 14.dp
+internal val MissionKeyRadius = MorningDimens.radiusTile
 internal val MissionGap = 10.dp
 private const val KEY_PRESS_SCALE = 0.94f
 
-/** 피그마 Mission Answer, Mission Input: 높이 64, 모서리 16. */
+/** 피그마 Mission Answer, Mission Input: 높이 64, 모서리 `radius/tile`(ISS-103). */
 internal val MissionRowHeight = 64.dp
-internal val MissionRowRadius = 16.dp
+internal val MissionRowRadius = MorningDimens.radiusTile
 
 /** 좌우로 짧게 흔들고 제자리로 와요(dev-plan 오답). */
 internal suspend fun Animatable<Float, AnimationVector1D>.shakeSideways(distance: Float) {

@@ -73,7 +73,7 @@ private const val COLUMNS = 3
 /** 피그마 S8 타일 96 x 168. */
 private const val TILE_RATIO = 96f / 168f
 private const val PHOTO_SCRIM = 0.25f
-private val TileShape = RoundedCornerShape(16.dp)
+private val TileShape = RoundedCornerShape(MorningDimens.radiusTile)
 private val MarkInset = 8.dp
 private val UnderlineHeight = 2.dp
 
