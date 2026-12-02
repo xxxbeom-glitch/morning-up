@@ -51,5 +51,5 @@ fun OnboardingSplash(modifier: Modifier = Modifier, still: Boolean = false) {
     }
 }
 
-/** 움직임 칸. 피그마 장면 480 × 0.25. 빛 번짐과 흔들림은 칸 밖으로 그려요. */
-private val SplashSceneSize = 120.dp
+/** 움직임 칸. 피그마 장면 480 × 0.375(ISS-108). 빛 번짐과 흔들림은 칸 밖으로 그려요. */
+private val SplashSceneSize = 180.dp

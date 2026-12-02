@@ -44,9 +44,6 @@ const val ZOMBIE_COUNT_TAG = "zombieCount"
 private val CardBorder = 1.5.dp
 private val HeaderFillHeight = 64.dp
 
-/** 피그마 Crazy Mode 카드 줄 높이(글 40 + 위아래 7). */
-private val CrazyRowHeight = 54.dp
-
 /** 피그마 Crazy Mode 카드 제목 줄 높이. */
 private val TitleLineHeight = 24.dp
 private const val HEADER_FILL_ALPHA = 0.12f
@@ -109,7 +106,6 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 },
                 state = if (lab.trickEnabled) SettingRowState.On else SettingRowState.Off,
                 onCheckedChange = actions.onCatchMe,
-                modifier = Modifier.heightIn(min = CrazyRowHeight),
             )
             MorningSettingRow(
                 label = stringResource(R.string.edit_zombie),
@@ -121,7 +117,6 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 state = SettingRowState.Navigate,
                 onCheckedChange = {},
                 onClick = { onOpenSheet(EditSheet.Zombie) },
-                modifier = Modifier.heightIn(min = CrazyRowHeight),
             )
         }
     }

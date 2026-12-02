@@ -19,6 +19,12 @@ object MorningDimens {
     val space40 = dimen("space/40")
     val space48 = dimen("space/48")
 
+    /** 미션 단어 칸 위아래(피그마 `space/28`, M1 `372:7154`). */
+    val space28 = dimen("space/28")
+
+    /** 미션 키 높이(피그마 `size/mission-key-h`, `373:7596`). */
+    val sizeMissionKeyH = dimen("size/mission-key-h")
+
     val layoutScreenMargin = dimen("layout/screen-margin")
     val layoutCardGap = dimen("layout/card-gap")
     val layoutCardPadding = dimen("layout/card-padding")
@@ -44,6 +50,9 @@ object MorningDimens {
 
     val sizeRow = dimen("size/row")
     val sizeRowPlain = dimen("size/row-plain")
+
+    /** 두 줄(이름과 값) 줄 높이 54(피그마 Setting Row Show Value=Yes `112:105`). */
+    val sizeRowTall = dimen("size/row-tall")
     val sizeButton = dimen("size/button")
     val sizeButtonLg = dimen("size/button-lg")
     val sizeButtonCircle = dimen("size/button-circle")
@@ -59,4 +68,9 @@ object MorningDimens {
     val iconSm = dimen("icon/sm")
     val iconMd = dimen("icon/md")
     val iconLg = dimen("icon/lg")
+
+    /** 시간 드럼롤 칸 폭(피그마 S0 `1692:13081`): 오전오후 76(오른쪽 16 띄움), 시와 분 60, 쌍점 28. */
+    val sizeDrumrollAmpmW = dimen("size/drumroll-ampm-w")
+    val sizeDrumrollNumberW = dimen("size/drumroll-number-w")
+    val sizeDrumrollColonW = dimen("size/drumroll-colon-w")
 }

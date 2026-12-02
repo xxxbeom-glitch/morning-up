@@ -66,17 +66,17 @@ internal object SplashMotion {
     const val SHAKE_START = 1_180
     const val SHAKE_MILLIS = 380
 
-    /** 장면 칸 한 변(피그마 단위). 120dp예요. */
+    /** 장면 칸 한 변(피그마 단위). 180dp예요(11-29 확정 배율 0.375, ISS-108). */
     const val SCENE_UNITS = 480f
 
-    /** 피그마 1단위 = 0.25dp. */
-    const val DP_PER_UNIT = 0.25f
+    /** 피그마 1단위 = 0.375dp(11-29 확정 규칙, ISS-108). */
+    const val DP_PER_UNIT = 0.375f
 
     /** 바늘 SVG 왼쪽 위 모서리 자리(장면 3, 4의 바깥 끝 자리). */
     const val NEEDLE_LEFT = -220.335f
     const val NEEDLE_SIZE = 185f
 
-    /** 장면 1, 2에서 바늘이 가운데 쪽으로 들어가 있는 거리(x, y 각각). 대각선으로 약 21dp예요. */
+    /** 장면 1, 2에서 바늘이 가운데 쪽으로 들어가 있는 거리(x, y 각각). 대각선으로 약 32dp예요. */
     const val NEEDLE_INSET = 59.4f
 
     /** 번개 SVG 왼쪽 위 모서리 자리와 크기. */
@@ -173,8 +173,8 @@ internal object SplashMotion {
     private const val BOLT_SCALE_FROM = 0.3f
 }
 
-/** 장면 칸 한 변. 피그마 480 × 0.25. */
-private val SceneSize: Dp = 120.dp
+/** 장면 칸 한 변. 피그마 480 × 0.375. */
+private val SceneSize: Dp = 180.dp
 
 /**
  * 바늘 넷과 번개를 그리고 움직여요. 흔들림이 시작할 때 폰을 한 번 울려요.

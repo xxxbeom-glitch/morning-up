@@ -325,28 +325,29 @@ private fun PhoneBody(clockNew: Float, alarmRise: Float, alarmAlpha: Float) {
 }
 
 /**
- * 폰 속 알람 화면: 지금 울림 화면 D0(`RingSky` 아침 하늘 `sky/2 → sky/5 → 바탕`, 날짜 `text/body`,
- * 시각 `text/primary`, 알약 '미션 시작')을 폰 크기로 줄인 모습이에요(ISS-082). 날짜는 오늘이에요.
+ * 폰 속 알람 화면(피그마 O2-2 `I1517:20538;632:6966`): 빨강 `art/system/F2555A → B3242A` 바탕에 날짜
+ * `text/on-sky-soft`, 시각 `text/on-sky`, 알약 '미션 시작'(ISS-134, 피그마가 최종이라 ISS-082의 하늘색을 되돌림).
+ * 날짜는 오늘이에요.
  */
 @Composable
 private fun AlarmScreen(modifier: Modifier) {
     val colors = MorningTheme.colors
     val resources = LocalContext.current.resources
     val today = remember { LocalDate.now() }
-    Box(modifier.background(Brush.verticalGradient(listOf(colors.sky2, colors.sky5, colors.backgroundBase)))) {
+    Box(modifier.background(Brush.verticalGradient(listOf(T.PhoneAlarmTop, T.PhoneAlarmBottom)))) {
         FigmaText(
             AlarmText.dateLong(resources, today),
             T.AlarmDate,
             T.ALARM_DATE_SIZE,
             FontWeight.Medium,
-            colors.textBody,
+            colors.textOnSkySoft,
         )
         FigmaText(
             stringResource(R.string.first_run_motion_time),
             T.AlarmTime,
             T.ALARM_TIME_SIZE,
             FontWeight.Bold,
-            colors.textPrimary,
+            colors.textOnSky,
         )
         Box(Modifier.figma(T.AlarmButton).background(colors.primaryDefault, CircleShape)) {
             FigmaText(

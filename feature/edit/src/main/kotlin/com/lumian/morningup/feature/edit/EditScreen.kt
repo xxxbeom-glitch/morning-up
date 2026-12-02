@@ -71,9 +71,15 @@ enum class EditDetail { Mission, Preview, RingAgain, PowerOff, Sound, Vibration,
 
 private const val HOURS_HALF_DAY = 12
 private const val MINUTES_PER_HOUR = 60
-private val PeriodWidth = 96.dp
-private val NumberWidth = 72.dp
-private val ColonWidth = 24.dp
+
+// 피그마 S0 드럼롤(`1692:13081`): 오전오후 76(글 칸 60 + 오른쪽 16), 시 60, 쌍점 28, 분 60, 사이 0(ISS-121).
+private val PeriodWidth = MorningDimens.sizeDrumrollAmpmW
+private val PeriodEndGap = MorningDimens.space16
+private val NumberWidth = MorningDimens.sizeDrumrollNumberW
+private val ColonWidth = MorningDimens.sizeDrumrollColonW
+
+/** 피그마 쌍점 줄 아래 여백 6(`1690:8248`). 변수 없는 값이에요. */
+private val ColonLift = 6.dp
 
 /**
  * 알람 편집 S0. [onSaved]는 저장한 알람 id를, [onClose]는 저장 없이 닫을 때 불러요.
@@ -433,7 +439,6 @@ internal fun TimeWheels(
     alarm: Alarm,
     onTime: (Int, Int) -> Unit,
     input: TimeInputState,
-    bandAlpha: Float = 1f,
 ) {
     val resources = alarmResources()
     val periods = remember(resources) {
@@ -451,9 +456,13 @@ internal fun TimeWheels(
     val imeVisible = WindowInsets.isImeVisible
     var imeSeen by remember { mutableStateOf(false) }
     LaunchedEffect(imeVisible, editing) {
-        if (editing == null) imeSeen = false
-        else if (imeVisible) imeSeen = true
-        else if (imeSeen) input.finish()
+        if (editing == null) {
+            imeSeen = false
+        } else if (imeVisible) {
+            imeSeen = true
+        } else if (imeSeen) {
+            input.finish()
+        }
     }
     fun commit(field: TimeField, text: String) {
         when (field) {
@@ -472,7 +481,7 @@ internal fun TimeWheels(
                 .fillMaxWidth()
                 .height(WheelItemHeight)
                 .background(
-                    MorningTheme.colors.surfaceCard.copy(alpha = bandAlpha),
+                    MorningTheme.colors.surfaceCard,
                     RoundedCornerShape(MorningDimens.radiusTile),
                 ),
         )
@@ -481,10 +490,11 @@ internal fun TimeWheels(
                 items = periods,
                 selectedIndex = if (pm) 1 else 0,
                 onSelect = { onTime(to24(hour12, it == 1), minute) },
-                width = PeriodWidth,
+                width = PeriodWidth - PeriodEndGap,
                 contentDescription = stringResource(R.string.edit_period),
+                compactText = true,
             )
-            Spacer(Modifier.width(MorningDimens.space8))
+            Spacer(Modifier.width(PeriodEndGap))
             Box(modifier = Modifier.width(NumberWidth), contentAlignment = Alignment.Center) {
                 MorningWheelPicker(
                     items = hours,
@@ -522,8 +532,8 @@ internal fun TimeWheels(
                             },
                             color = if (centered) MorningTheme.colors.textPrimary else MorningTheme.colors.textDisabled,
                             textAlign = TextAlign.Center,
-                            // 쌍점은 숫자 가운데보다 살짝 아래로 보여서 4 올려요(데모와 같음).
-                            modifier = Modifier.fillMaxWidth().padding(bottom = MorningDimens.space4),
+                            // 쌍점은 숫자 가운데보다 살짝 아래로 보여서 6 올려요(피그마 `1690:8248` 아래 6).
+                            modifier = Modifier.fillMaxWidth().padding(bottom = ColonLift),
                         )
                     }
                 }
@@ -555,7 +565,8 @@ internal fun TimeWheels(
 @Composable
 private fun RepeatCard(alarm: Alarm, actions: EditActions) {
     val resources = alarmResources()
-    MorningSettingsCard(title = stringResource(R.string.edit_card_repeat)) {
+    // 피그마 `1542:12345`: 반복 카드는 머리, 요일, 공휴일 줄 사이 12예요.
+    MorningSettingsCard(title = stringResource(R.string.edit_card_repeat), itemSpacing = MorningDimens.space12) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

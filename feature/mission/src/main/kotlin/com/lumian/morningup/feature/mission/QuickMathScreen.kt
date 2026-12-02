@@ -2,7 +2,6 @@ package com.lumian.morningup.feature.mission
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -30,15 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Delete
 import com.composables.icons.lucide.Lucide
@@ -58,8 +53,9 @@ import com.lumian.morningup.feature.mission.play.MissionPlay
 import kotlinx.coroutines.delay
 
 /** 피그마 M3 치수. */
-private val KeyHeight = 56.dp
+private val KeyHeight = MissionKeyHeight
 private val KeyRadius = MorningDimens.radiusTile
+
 /** 키 사이 8(피그마 `351:10645`, ISS-110). */
 private val KeyGap = MorningDimens.space8
 private const val KEY_COLUMNS = 3
@@ -114,7 +110,8 @@ private fun Problem(game: QuickMathState, feedback: MissionFeedback?, wrong: Boo
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = game.problem.text,
-            style = typography.displayMedium.copy(fontWeight = FontWeight.Bold),
+            // 피그마 `Mission/Problem` ExtraBold 40/48, 자간 0(`351:10574`, ISS-104, 105).
+            style = typography.missionProblem,
             color = MissionColors.Text,
         )
         Spacer(Modifier.height(MorningDimens.space24))
@@ -165,9 +162,15 @@ private fun KeyCell(key: MathKey, onClick: () -> Unit, modifier: Modifier = Modi
     val rest = when (key) {
         is MathKey.Digit, MathKey.Dot -> MissionColors.Fill
         MathKey.Delete -> MissionColors.FillWeak
-        MathKey.Confirm -> MissionColors.TimerFill
+        MathKey.Confirm -> MissionColors.KeyConfirm
     }
-    val fill = if (pressed && key !is MathKey.Confirm) MissionColors.FillPressed else rest
+    // 눌림 칠: 글자 18%, 지우기 14%, 확인 흰 80%(`393:7925`, `393:7927`, `393:7929`, ISS-120).
+    val pressedFill = when (key) {
+        is MathKey.Digit, MathKey.Dot -> MissionColors.FillPressed
+        MathKey.Delete -> MissionColors.KeyDeletePressed
+        MathKey.Confirm -> MissionColors.KeyConfirmPressed
+    }
+    val fill = if (pressed) pressedFill else rest
     val description = when (key) {
         is MathKey.Digit -> key.value.toString()
         MathKey.Dot -> stringResource(R.string.mission_math_dot)
@@ -197,26 +200,26 @@ private fun KeyCell(key: MathKey, onClick: () -> Unit, modifier: Modifier = Modi
             ) { digit ->
                 Text(
                     text = digit.toString(),
-                    style = MorningTheme.typography.headlineNumber,
+                    style = MorningTheme.typography.missionKey,
                     color = MissionColors.Text,
                 )
             }
             MathKey.Dot -> Text(
                 text = ".",
-                style = MorningTheme.typography.headlineNumber,
+                style = MorningTheme.typography.missionKey,
                 color = MissionColors.Text,
             )
             MathKey.Delete -> Icon(
                 imageVector = Lucide.Delete,
                 contentDescription = null,
                 tint = MissionColors.Text,
-                modifier = Modifier.size(MorningDimens.iconMd),
+                modifier = Modifier.size(MorningDimens.iconLg),
             )
             MathKey.Confirm -> Icon(
                 imageVector = Lucide.Check,
                 contentDescription = null,
                 tint = MissionColors.OnConfirm,
-                modifier = Modifier.size(MorningDimens.iconMd),
+                modifier = Modifier.size(MorningDimens.iconLg),
             )
         }
     }

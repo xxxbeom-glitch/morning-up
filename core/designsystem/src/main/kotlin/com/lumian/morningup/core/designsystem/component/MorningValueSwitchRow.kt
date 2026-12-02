@@ -84,7 +84,7 @@ const val VALUE_INC_SUFFIX = "-inc"
  * 오른쪽 한 덩어리 바탕(`background/raised`, 안 여백 4, 사이 8, 모서리 14) 안에 흰 버튼 2개(32, 모서리 `radius/chip`)와
  * 가운데 값(폭 56, 15 SemiBold). 줄 높이 48.
  * - 값은 늘면 위로, 줄면 아래로 굴러 바뀌어요. 바뀔 때마다 틱, 끝 값에 닿으면 `REJECT` 한 번.
- * - 끝 값에서는 그쪽 버튼이 Disabled(아이콘 `text/disabled`, ISS-115)이고 눌러도 아무 일 없어요.
+ * - 끝 값에서는 그쪽 버튼이 Disabled(아이콘 `text/primary` 투명도 0.3, 피그마 Count Stepper, ISS-115)이고 눌러도 아무 일 없어요.
  * - 꾹 누르면 점점 빨라지며 계속 바뀌어요. 버튼은 32로 보이지만 누르는 곳은 덩어리 안쪽까지 40이에요.
  */
 @Composable
@@ -228,9 +228,12 @@ private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, 
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (enabled) colors.textPrimary else colors.textDisabled,
+                tint = if (enabled) colors.textPrimary else colors.textPrimary.copy(alpha = DISABLED_ICON_ALPHA),
                 modifier = Modifier.size(BoxIcon),
             )
         }
     }
 }
+
+/** 피그마 Count Stepper 끝 값 아이콘 투명도(`text/primary` 0.3). */
+private const val DISABLED_ICON_ALPHA = 0.3f

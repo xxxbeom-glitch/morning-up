@@ -5,20 +5,18 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,12 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
@@ -45,8 +46,8 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 /** 흔들기 왕복 수(세 번, 약 0.3초). */
 private const val SHAKE_STEPS = 4
 
-/** 미션 키 공통: 높이 56, 모서리 `radius/tile`(ISS-103), 누르면 0.94배. */
-internal val MissionKeyHeight = 56.dp
+/** 미션 키 공통: 높이 `size/mission-key-h` 56, 모서리 `radius/tile`(ISS-103), 누르면 0.94배. */
+internal val MissionKeyHeight = MorningDimens.sizeMissionKeyH
 internal val MissionKeyRadius = MorningDimens.radiusTile
 internal val MissionGap = 10.dp
 private const val KEY_PRESS_SCALE = 0.94f
@@ -63,53 +64,60 @@ internal suspend fun Animatable<Float, AnimationVector1D>.shakeSideways(distance
     animateTo(0f, MorningMotion.effects(MorningMotion.EffectsFast))
 }
 
-/** 미션 화면 글자(피그마 11-16 통일 규칙, 5차 크기 합치기 16, 20, 24). 글꼴은 Regular~Bold 4개라 ExtraBold는 쓰지 않아요(ISS-104, 105). */
+/**
+ * 미션 화면 글자. 피그마 `Mission` 글자 스타일은 글자 토큰(`MorningTheme.typography.mission*`)을 그대로 쓰고(자간 0, ISS-105),
+ * 스타일 없이 숫자로 있는 퀴즈 글(`341:7653`, `341:7654`, `373:7608`)만 여기서 만들어요. 줄 높이 AUTO는 글꼴 기본값이에요.
+ */
 internal object MissionText {
-    /** 분야, 동작 안내: `Title/Medium` SemiBold 16. */
+    /** 퀴즈 분야: SemiBold 15, 줄 높이 130%, 자간 0(`341:7653`). */
     val guide: TextStyle
-        @Composable get() = MorningTheme.typography.titleMedium
+        @Composable get() = MorningTheme.typography.missionHint.copy(
+            fontSize = 15.sp,
+            lineHeight = 19.5.sp,
+        )
 
     /** 보조 안내: SemiBold 14. */
     val hint: TextStyle
         @Composable get() = MorningTheme.typography.bodySmall.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
 
-    /** 퀴즈 문제: `Headline/Large` Bold 24, 줄 간격 135%. */
+    /** 퀴즈 문제: ExtraBold 24, 줄 높이 135%, 자간 0(`341:7654`, ISS-104). */
     val question: TextStyle
-        @Composable get() = MorningTheme.typography.headlineLarge.copy(
-            fontSize = 24.sp,
+        @Composable get() = MorningTheme.typography.missionLabel.copy(
+            fontWeight = FontWeight.ExtraBold,
             lineHeight = 32.4.sp,
         )
 
-    /** 답 줄, 키 글자: `Title/Large` SemiBold 20 / 24. */
+    /** 퀴즈 답 줄: SemiBold 18, 줄 높이 AUTO, 자간 0(`373:7608`, `393:7933`). */
     val answer: TextStyle
-        @Composable get() = MorningTheme.typography.titleLarge
-
-    val key: TextStyle
-        @Composable get() = MorningTheme.typography.headlineNumber.copy(
-            fontSize = 24.sp,
-            fontWeight = FontWeight.SemiBold,
+        @Composable get() = MorningTheme.typography.missionKey.copy(
+            fontSize = 18.sp,
+            lineHeight = TextUnit.Unspecified,
         )
 
-    /** 떨어지는 단어: Bold 20. */
-    val word: TextStyle
-        @Composable get() = MorningTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+    /** 키 글자: `Mission/Key` SemiBold 24/32(`373:7597`). */
+    val key: TextStyle
+        @Composable get() = MorningTheme.typography.missionKey
 
-    /** 입력칸 값: `Headline/Large` Bold 24(TSK-393에서 22로 줄였던 것을 5차 크기로). */
+    /** 흘러가는 단어: `Mission/Word` Bold 20/28(`383:7648`). */
+    val word: TextStyle
+        @Composable get() = MorningTheme.typography.missionWord
+
+    /** 입력칸 값: 화면 인스턴스 `Mission/Label` Bold 24/32(`373:7661`). */
     val input: TextStyle
-        @Composable get() = MorningTheme.typography.headlineLarge
+        @Composable get() = MorningTheme.typography.missionLabel
 }
 
-/** 피그마 Mission Input 인스턴스(TSK-393): 200x56, 모서리 16, 흰 1px 테두리(오답 빨간 2px), 커서 2x24, 간격 4. */
+/** 피그마 Mission Input 인스턴스(TSK-393, `373:7661`): 200x56, 모서리 16, 흰 1px 테두리(오답 빨간 2px), 커서 2x28 둥근 끝(ISS-120), 간격 4. */
 private val InputWidth = 200.dp
 private val InputHeight = 56.dp
 private val InputBorder = 1.dp
 private val WrongBorder = 2.dp
 private val InputCursorWidth = 2.dp
-private val InputCursorHeight = 24.dp
-private val InputCursorGap = 4.dp
+private val InputCursorHeight = 28.dp
+private val InputCursorGap = MorningDimens.space4
 
 /**
- * 미션 입력칸(TSK-393, 결정 254 묶음). 흰 10% 칠에 흰 1px 테두리, 가운데 값(Bold 22)과 흰 커서. 엔터 버튼은 없고
+ * 미션 입력칸(TSK-393, 결정 254 묶음). 흰 10% 칠에 흰 1px 테두리, 가운데 값(`Mission/Label` Bold 24)과 흰 커서. 엔터 버튼은 없고
  * 정답을 치는 순간 저절로 넘어가요. [wrong]이면(결정 93) 테두리 2px와 값 글자만 `status/error`로 바꿔요.
  * 값이 비면 [placeholder]를 흐리게 보여 줘요(없으면 커서만). 화면 가운데에 놓는 건 부르는 쪽이에요.
  */
@@ -146,19 +154,25 @@ internal fun MissionInputField(
             )
             if (!wrong) {
                 if (value.isNotEmpty()) Spacer(Modifier.width(InputCursorGap))
-                Box(Modifier.width(InputCursorWidth).height(InputCursorHeight).background(MissionColors.Text))
+                Box(
+                    Modifier
+                        .width(InputCursorWidth)
+                        .height(InputCursorHeight)
+                        .background(MissionColors.Text, RoundedCornerShape(MorningDimens.radiusFull)),
+                )
             }
         }
     }
 }
 
-/** 미션 키 한 칸(흰색 10% 칠, 눌림 18%, 0.94배, `KEYBOARD_TAP`). */
+/** 미션 키 한 칸(흰색 10% 칠, 눌림 [pressedFill] 기본 18%, 지우기 키는 14%, 0.94배, `KEYBOARD_TAP`). */
 @Composable
 internal fun MissionKeyBox(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     rest: Color = MissionColors.Fill,
+    pressedFill: Color = MissionColors.FillPressed,
     height: Dp = MissionKeyHeight,
     radius: Dp = MissionKeyRadius,
     content: @Composable () -> Unit,
@@ -179,7 +193,7 @@ internal fun MissionKeyBox(
                 scaleX = scale
                 scaleY = scale
             }
-            .background(if (pressed) MissionColors.FillPressed else rest, RoundedCornerShape(radius))
+            .background(if (pressed) pressedFill else rest, RoundedCornerShape(radius))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
                 view.perform(MorningHaptic.KeyTap)
                 onClick()

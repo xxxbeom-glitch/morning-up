@@ -76,11 +76,15 @@ internal object FirstRunMotionTokens {
     const val FULL_END_HOLD = 1_200L
     const val FULL_DISSOLVE = 400
 
-    // 피그마에 원색으로 칠한 폰 부품(변수에 연결되지 않은 값). 알람 화면은 울림 화면 색 토큰을 써요.
+    // 피그마에 원색으로 칠한 폰 부품(`art/device/*`, `art/system/*`).
     val PhoneBezelColor = Color(0xFFC6CBD4)
     val PhoneButtonColor = Color(0xFFB4BAC6)
     val PhoneScreenColor = Color(0xFF09090B)
     val PhoneIslandColor = Color(0xFF000000)
+
+    /** 폰 속 알람 화면 바탕 `art/system/F2555A` → `art/system/B3242A`(위에서 아래, `I1517:20538;632:6966`, ISS-134). */
+    val PhoneAlarmTop = Color(0xFFF2555A)
+    val PhoneAlarmBottom = Color(0xFFB3242A)
 
     // ---- 등장(O2-3, O2-4, O4-1a 같음): 0.2초 쉬고 GENTLE 0.6초로 16 아래에서 떠오르며 나타나요.
     const val ENTER_WAIT = 200L

@@ -25,11 +25,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,9 +60,6 @@ import com.lumian.morningup.core.model.PermissionReport
 private val BottomNavSpace = 120.dp
 private val ChevronSize = MorningDimens.iconSm
 private val NavRowGap = 5.dp
-
-/** 피그마 T1 두 줄짜리 Setting Row 높이(라벨과 설명, 위아래 7). 편집 화면 줄은 그대로 둬요. */
-internal val SettingsToggleRowHeight = 54.dp
 
 /**
  * T1 설정(피그마 `1455:34400`, 결정 203, 224, ISS-077). 맨 위 구독 배너, 그 아래 카드 셋:
@@ -297,7 +301,8 @@ private fun PermissionNavRow(report: PermissionReport, onOpen: () -> Unit) {
 /**
  * 피그마 Nav Row. 한 줄 44(`size/row-plain`), 오른쪽에 값과 chevron-right 16(사이 5).
  * [desc]가 있으면 라벨 아래 작은 설명을 달고 두 줄 높이가 돼요(방해 금지 모드 줄).
- * [valueError]면 값 글자가 빨강이에요. [onClick]이 없으면 화살표 없이 값만 보여요(버전).
+ * [valueError]면 값 앞에 triangle-alert-filled 16(`status/error`)을 달아요(피그마 Show Alert, ISS-131).
+ * [onClick]이 없으면 화살표 없이 값만 보여요(버전).
  */
 @Composable
 internal fun NavRow(
@@ -316,7 +321,7 @@ internal fun NavRow(
                 if (desc == null) {
                     Modifier.height(MorningDimens.sizeRowPlain)
                 } else {
-                    Modifier.heightIn(min = SettingsToggleRowHeight)
+                    Modifier.heightIn(min = MorningDimens.sizeRowTall)
                 },
             )
             .then(if (onClick != null) Modifier.morningClickable(haptic = null, onClick = onClick) else Modifier),
@@ -329,11 +334,15 @@ internal fun NavRow(
                 Text(text = desc, style = MorningTheme.typography.captionMedium, color = colors.textSecondary)
             }
         }
+        if (valueError) {
+            val alert = remember(colors.statusError) { triangleAlertFilled(colors.statusError) }
+            Icon(alert, null, Modifier.size(AlertIconSize), tint = Color.Unspecified)
+        }
         if (value != null) {
             Text(
                 text = value,
                 style = MorningTheme.typography.captionMedium,
-                color = if (valueError) colors.statusError else colors.textSecondary,
+                color = colors.textSecondary,
             )
         }
         if (onClick != null) {
@@ -347,3 +356,40 @@ internal fun NavRow(
         }
     }
 }
+
+private val AlertIconSize = MorningDimens.iconSm
+
+/**
+ * 피그마 `icon/triangle-alert-filled`(Nav Row `350:1019`). Lucide triangle-alert의 삼각형을 칠하고
+ * 안쪽 느낌표 두 획만 흰색으로 둔 모양이에요(경로는 피그마 내보내기 그대로).
+ */
+private fun triangleAlertFilled(fill: Color): ImageVector = ImageVector.Builder(
+    name = "TriangleAlertFilled",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(
+        fill = SolidColor(fill),
+        stroke = SolidColor(fill),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(21.73f, 18f)
+        lineTo(13.73f, 4f)
+        arcToRelative(2f, 2f, 0f, false, false, -3.48f, 0f)
+        lineTo(2.25f, 18f)
+        arcTo(2f, 2f, 0f, false, false, 4f, 21f)
+        horizontalLineTo(20f)
+        arcToRelative(2f, 2f, 0f, false, false, 1.73f, -3f)
+        close()
+    }
+    path(stroke = SolidColor(Color.White), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+        moveTo(12f, 9f)
+        verticalLineTo(13f)
+        moveTo(12f, 17f)
+        horizontalLineTo(12.01f)
+    }
+}.build()

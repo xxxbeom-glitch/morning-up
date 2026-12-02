@@ -16,11 +16,74 @@
     <string name="settings_feedback_none">없음</string>
 
     <!-- 설정 '권한' 한 화면(결정 126, 130 보충) -->
-    <string name="permission_title">권한</string>
-    <string name="permission_required">필수 권한</string>
-    <string name="permission_optional">선택 권한</string>
-    <string name="permission_other">기타</string>
-    <string name="permission_support">그래도 알람이 안 울리면 문의하기</string>
+    <string name="permission_support">문의하기</string>
+    <!-- T2 알람 권한 체크하기 접는 카드(피그마 1583:20251, 1583:20316, 1366:10870, 1378:10798, 1378:10880, 1378:10962) -->
+    <string name="t2_required">알람 필수 권한</string>
+    <string name="t2_dnd">방해 금지 모드에서 허용하기</string>
+    <string name="t2_sleep_mode">수면 모드 앱 사용 제한에 추가하기</string>
+    <string name="t2_battery">배터리 사용 제한 해제하기</string>
+    <string name="t2_power_saving">절전 예외 앱에 추가하기</string>
+    <string name="t2_volume">알람 음량 확인하기</string>
+    <string name="t2_dnd_step1">\'알람 및 소리\'를 눌러 주세요.</string>
+    <string name="t2_dnd_step2">\'알람\'을 켜 주세요.</string>
+    <string name="t2_dnd_open">방해 금지 설정 열기</string>
+    <string name="t2_sleep_step1">\'모드 및 루틴 &gt; 모드 &gt; 수면\'을 눌러 주세요.</string>
+    <string name="t2_sleep_step2">\'앱 사용 제한\'에 이르나를 추가해 주세요.</string>
+    <string name="t2_battery_step1">\'배터리\'를 눌러 주세요.</string>
+    <string name="t2_battery_step2">\'제한 없음\'을 골라 주세요.</string>
+    <string name="t2_battery_open">배터리 설정 열기</string>
+    <string name="t2_power_saving_step1">\'절전 예외 앱\'을 눌러 주세요.</string>
+    <string name="t2_power_saving_step2">이르나를 추가해 주세요.</string>
+    <string name="t2_volume_step1">\'음량\'을 눌러 주세요.</string>
+    <string name="t2_volume_step2">\'알람\' 볼륨을 올려 주세요.</string>
+    <string name="t2_volume_open">소리 및 진동 열기</string>
+    <string name="t2_expanded">펼쳐짐</string>
+    <string name="t2_collapsed">접힘</string>
+    <!-- T2-2 알람 필수 권한 시트(피그마 1414:48525, 1414:48657, 1414:48793) -->
+    <string name="t2s_allow">허용하기</string>
+    <string name="t2s_open_settings">설정 열기</string>
+    <string name="t2s_notifications_step1">\'허용하기\'를 눌러 주세요.</string>
+    <string name="t2s_notifications_step2">알림 창에서 \'허용\'을 눌러 주세요.</string>
+    <string name="t2s_open_step1">\'설정 열기\'를 눌러 주세요.</string>
+    <string name="t2s_full_screen_step2">\'권한 허용\'을 켜 주세요.</string>
+    <string name="t2s_overlay_step2">목록에서 \'이르나\'를 켜 주세요.</string>
+    <string name="t2s_back_step3">\'뒤로 가기\'를 눌러 앱으로 돌아와 주세요.</string>
+    <!-- T2-2, T2 움직임 칸 안 폰 화면 흉내 글(피그마 Motion Slot 1515:15842~15860, 1583:20169) -->
+    <string name="t2m_notifications_ask">이르나에서 알림을 보내도록\n허용할까요?</string>
+    <string name="t2m_allow">허용</string>
+    <string name="t2m_deny">허용 안 함</string>
+    <string name="t2m_app_name">이르나</string>
+    <string name="t2m_permission_allow">권한 허용</string>
+    <string name="t2m_calculator">계산기</string>
+    <string name="t2m_memo">메모</string>
+    <string name="t2m_calendar">캘린더</string>
+    <string name="t2m_notifications">알림</string>
+    <string name="t2m_permissions">권한</string>
+    <string name="t2m_battery">배터리</string>
+    <string name="t2m_unrestricted">제한 없음</string>
+    <string name="t2m_optimized">최적화</string>
+    <string name="t2m_restricted">제한</string>
+    <string name="t2m_dnd">방해 금지</string>
+    <string name="t2m_schedule">일정</string>
+    <string name="t2m_alarms_sounds">알람 및 소리</string>
+    <string name="t2m_app_notifications">앱 알림</string>
+    <string name="t2m_alarms">알람</string>
+    <string name="t2m_media_sound">미디어 소리</string>
+    <string name="t2m_touch_sound">터치음</string>
+    <string name="t2m_power_saving_apps">절전 앱</string>
+    <string name="t2m_power_saving_except">절전 예외 앱</string>
+    <string name="t2m_unused_apps">사용 안 하는 앱</string>
+    <string name="t2m_add_app">앱 추가</string>
+    <string name="t2m_sound_vibration">소리 및 진동</string>
+    <string name="t2m_sound_mode">소리 모드</string>
+    <string name="t2m_ringtone">벨소리</string>
+    <string name="t2m_volume">음량</string>
+    <string name="t2m_media">미디어</string>
+    <string name="t2m_sleep">수면</string>
+    <string name="t2m_on_time">켜는 시간</string>
+    <string name="t2m_app_limit">앱 사용 제한</string>
+    <string name="t2m_camera">카메라</string>
+    <string name="t2m_gallery">갤러리</string>
     <string name="permission_location">위치</string>
     <string name="permission_location_desc">날씨에 맞춰 하늘을 바꿔요</string>
     <string name="permission_find_in_list">목록에서 \'이르나\'를 찾아 켜 주세요</string>
@@ -113,6 +176,7 @@
     <string name="settings_faq">자주 묻는 질문</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="licenses_card">사용한 오픈소스</string>
+    <string name="licenses_card_desc">이르나는 아래 오픈소스의 도움을 받았어요</string>
     <!-- O1 스플래시(결정 131) -->
     <string name="onboarding_splash_desc" translatable="false">이르나</string>
     <string name="onboarding_skip">건너뛰기</string>
@@ -189,11 +253,12 @@
     <string name="settings_privacy">개인정보 처리방침</string>
     <string name="dnd_switch_title">알람이 울리는 동안만 허용</string>
     <string name="dnd_switch_desc">방해 금지 모드여도 알람 소리를 내요</string>
-    <string name="faq_group_not_ringing">알람이 울리지 않을 때</string>
+    <string name="faq_group_not_ringing">알람 문제</string>
     <string name="faq_group_permissions">권한</string>
     <string name="faq_group_features">기능</string>
-    <string name="faq_open_permissions">권한 화면 열기</string>
+    <string name="faq_open_permissions">알람 권한 체크하기 열기</string>
     <string name="faq_open_dnd">방해 금지 모드에서 허용하기 열기</string>
+    <string name="faq_q_mark" translatable="false">Q.</string>
     <string name="faq_not_found">답을 못 찾았어요</string>
     <string name="faq_a1_q">알람이 아예 울리지 않았어요</string>
     <string name="faq_a1_a">이 순서로 확인해 주세요.\n1. 설정 \'권한 점검\'에서 필수 권한이 모두 켜져 있는지\n2. 배터리 사용이 \'제한 없음\'인지\n3. 삼성 폰이면 \'절전 예외 앱\'에 이르나가 있는지\n다 켜져 있으면 설정의 \'알람 미리 울려 보기\'로 1분 뒤에 울려 보세요.</string>

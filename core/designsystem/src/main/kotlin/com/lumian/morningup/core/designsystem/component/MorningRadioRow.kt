@@ -10,10 +10,14 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -23,17 +27,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
@@ -42,12 +51,18 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 internal val RadioSize = 20.dp
-internal val RadioDot = 8.dp
-private val RadioOffStroke = 1.5.dp
+internal val RadioDot = 10.dp
+internal val RadioStroke = 2.dp
 
 /**
- * 피그마 Radio(`148:69`). 지름 20. 고르면 `primary/default` 칠 원 안에 흰 점, 안 고르면 `text/disabled` 선 원
- * (라디오 부품 모양 그대로. 줄 자체에는 배경 칠이 없어요).
+ * 라디오 줄을 담은 판의 좌우 안 여백(카드 24, 시트 24). 피그마 Radio Row는 판 끝에서 끝까지 펴지고 안에 좌우 24를
+ * 두므로, 줄이 이만큼 양옆으로 넓어져요(ISS-127). 판이 아니면 0이에요.
+ */
+internal val LocalRowBleed = staticCompositionLocalOf { 0.dp }
+
+/**
+ * 피그마 Radio(`148:69`). 지름 20, 선 2(`stroke/2`). 고르면 `primary/default` 테두리 원 안에 `primary/default` 점 10,
+ * 안 고르면 `control/track-off` 테두리 원(ISS-127. 줄 자체에는 배경 칠이 없어요).
  *
  * 움직임(결정 241, 견본 라디오 B, TSK-435): 누르면 원이 0.82배로 움찔하고, 묶음([MorningSettingsCard]) 안에서는
  * 고른 표시 하나가 새 줄로 미끄러져 가요([RadioIndicatorState]). 묶음 밖(목록 속)에서는 고를 때 표시가 세로로 늘었다
@@ -75,7 +90,7 @@ fun MorningRadio(selected: Boolean, modifier: Modifier = Modifier, pressed: Bool
             scaleX = pressScale
             scaleY = pressScale
         }
-        .border(RadioOffStroke, colors.textDisabled, CircleShape)
+        .border(RadioStroke, colors.controlTrackOff, CircleShape)
         // 움직임은 라디오 원 안에서만 보여요(사용자 지적 12-02: 고를 때 배경이 영역 밖으로 튀어나감).
         .clip(CircleShape)
     if (group != null) {
@@ -104,7 +119,7 @@ private fun GroupedRadio(group: RadioIndicatorState, selected: Boolean, reduceMo
     )
 }
 
-/** 묶음 밖 라디오. 고를 때 칠 원은 제자리에서 나타나고, 가운데 점만 원 안에서 세로로 살짝 늘었다 돌아와요. */
+/** 묶음 밖 라디오. 고를 때 파란 테두리는 제자리에서 나타나고, 가운데 점만 원 안에서 세로로 살짝 늘었다 돌아와요. */
 @Composable
 private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifier) {
     val colors = MorningTheme.colors
@@ -132,9 +147,14 @@ private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifi
         modifier.drawWithContent {
             drawContent()
             if (fillAlpha > 0f) {
-                drawCircle(colors.primaryDefault.copy(alpha = fillAlpha), radius = RadioSize.toPx() / 2)
+                val stroke = RadioStroke.toPx()
+                drawCircle(
+                    colors.primaryDefault.copy(alpha = fillAlpha),
+                    radius = (RadioSize.toPx() - stroke) / 2,
+                    style = Stroke(stroke),
+                )
                 scale(scaleX = radioSoftSqueeze(stretch.value), scaleY = stretch.value) {
-                    drawCircle(colors.primaryOn.copy(alpha = fillAlpha), radius = RadioDot.toPx() / 2)
+                    drawCircle(colors.primaryDefault.copy(alpha = fillAlpha), radius = RadioDot.toPx() / 2)
                 }
             }
         },
@@ -148,8 +168,9 @@ private const val RADIO_SOFT_SQUEEZE_PER_STRETCH =
 internal fun radioSoftSqueeze(stretch: Float): Float = 1f - (stretch - 1f) * RADIO_SOFT_SQUEEZE_PER_STRETCH
 
 /**
- * 피그마 Radio Row(`148:92`). 왼쪽 라디오, 사이 `space/8`, 이름. 고른 줄은 이름이 `primary/text` 굵은 글자예요
- * (설정 줄 값 글자의 파란색 금지와는 다른 부품). 카드 안에서는 줄 높이 `size/row` 36이에요.
+ * 피그마 Radio Row(`148:92`). 높이 `size/row-plain` 44, 좌우 24, 모서리 `radius/tile`. 왼쪽 라디오, 사이 `space/8`, 이름.
+ * 고른 줄은 이름이 `primary/text` 굵은 글자예요(설정 줄 값 글자의 파란색 금지와는 다른 부품).
+ * 카드나 시트 안에서는 판의 좌우 여백만큼 양옆으로 넓어져 판 끝에서 끝까지 펴져요([LocalRowBleed], ISS-127).
  */
 @Composable
 fun MorningRadioRow(
@@ -162,10 +183,13 @@ fun MorningRadioRow(
     val typography = MorningTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val bleed = LocalRowBleed.current
     Row(
         modifier = modifier
+            .bleedHorizontally(bleed)
             .fillMaxWidth()
-            .height(MorningDimens.sizeRow)
+            .height(MorningDimens.sizeRowPlain)
+            .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .semantics { this.selected = selected }
             .morningClickable(
                 haptic = MorningHaptic.Tick,
@@ -178,11 +202,26 @@ fun MorningRadioRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
     ) {
+        Spacer(Modifier.width(MorningDimens.space24 - MorningDimens.space8))
         MorningRadio(selected = selected, pressed = pressed)
         Text(
             text = label,
             style = if (selected) typography.bodyMediumStrong else typography.bodyMedium,
             color = if (selected) colors.primaryText else colors.textPrimary,
+            modifier = Modifier.weight(1f).padding(end = MorningDimens.space24),
         )
+    }
+}
+
+/** 판 안 여백 [bleed]만큼 양옆으로 넓혀 그려요. 자리 크기는 그대로라 옆 줄에 영향이 없어요. */
+private fun Modifier.bleedHorizontally(bleed: Dp): Modifier = if (bleed == 0.dp) {
+    this
+} else {
+    layout { measurable, constraints ->
+        val extra = (bleed * 2).roundToPx()
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth + extra else constraints.maxWidth
+        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        val ownWidth = constraints.constrainWidth(placeable.width - extra)
+        layout(ownWidth, placeable.height) { placeable.place(-extra / 2, 0) }
     }
 }

@@ -2,7 +2,6 @@ package com.lumian.morningup.feature.mission
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -26,7 +25,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +36,6 @@ import com.lumian.morningup.core.designsystem.motion.perform
 import com.lumian.morningup.core.designsystem.theme.FixedFontScale
 import com.lumian.morningup.core.designsystem.theme.MissionColors
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.mission.DropKeypadLayout
 import com.lumian.morningup.core.model.mission.DropWordsSpeed
 import com.lumian.morningup.core.model.mission.FallingWord
@@ -53,10 +50,10 @@ const val DROP_INPUT_TAG = "dropInput"
 const val DROP_FIELD_TAG = "dropField"
 
 /** 피그마 M1 play area `372:7154`: 막대 아래 28 띄워 둬요. */
-private val FieldTopGap = 28.dp
+private val FieldTopGap = MorningDimens.space28
 
 /** 단어 4줄의 위아래 여백(피그마 단어 y 28, 칸 높이 284에서 마지막 줄 아래 28). */
-private val FieldRowInset = 28.dp
+private val FieldRowInset = MorningDimens.space28
 
 /** 키패드 영역 높이는 5x4(키 56, 간격 8, 피그마 `364:7163` 248, ISS-110)예요. 칸이 늘면 키가 작아져요(11-20 사용자 지시). */
 private val KeypadAreaHeight = MissionKeyHeight * 4 + MorningDimens.space8 * 3
@@ -245,6 +242,7 @@ private fun SyllableRows(
                             description = deleteLabel,
                             onClick = onDelete,
                             rest = MissionColors.FillWeak,
+                            pressedFill = MissionColors.KeyDeletePressed,
                             height = keyHeight,
                             radius = MissionKeyRadius,
                             modifier = Modifier.weight(1f).testTag(DROP_DELETE_TAG),
@@ -253,7 +251,8 @@ private fun SyllableRows(
                                 imageVector = Lucide.Delete,
                                 contentDescription = null,
                                 tint = MissionColors.Text,
-                                modifier = Modifier.size(MorningDimens.iconMd),
+                                // 피그마 Mission Key 지우기 아이콘 `icon/lg` 24(`373:7599`, ISS-120).
+                                modifier = Modifier.size(MorningDimens.iconLg),
                             )
                         }
                     } else {

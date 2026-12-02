@@ -1,8 +1,6 @@
 package com.lumian.morningup.feature.ring
 
 import androidx.compose.foundation.Image
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.X
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -15,18 +13,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -38,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningButtonSize
 import com.lumian.morningup.core.designsystem.component.MorningIconButton
@@ -54,7 +57,10 @@ import com.lumian.morningup.core.model.DayPart
 import com.lumian.morningup.core.model.WeatherKind
 import com.lumian.morningup.core.ui.AlarmBackgrounds
 import com.lumian.morningup.core.ui.AlarmText
+import com.lumian.morningup.core.ui.HomeSkyScene
+import com.lumian.morningup.core.ui.HomeWeatherFrontLayer
 import com.lumian.morningup.core.ui.rememberBackgroundPhoto
+import com.lumian.morningup.core.ui.rememberSoftOvals
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -66,19 +72,49 @@ private val WakeMessageGap = 28.dp
 private val WakeButtonHeight = 56.dp
 private val DividerHeight = 1.dp
 
+/** W1 뒤 홈 하늘 높이(피그마 Home Sky 360x420). */
+private val WakeSkyHeight = 420.dp
+
 /**
- * 울림 화면 하늘(D0, W1 뒤, W2의 Ring Plain). 아침은 `sky/2 → sky/5 → 바탕`, 밤은 `sky/night-top → night-bottom`.
- * 해, 달, 날씨 장면은 7단계예요.
+ * 울림 화면 하늘(D0, W2의 피그마 `Ring Plain` `269:9011`). 아침은 `sky/2 → sky/5 → 바탕` 위에 빛 덩어리
+ * (320x320, x20 y400, `sky/4` 80%, 흐림 60), 밤은 `sky/night-top → night-bottom`(빛 덩어리 0%)이에요(ISS-124).
  */
 @Composable
 fun RingSky(dayPart: DayPart, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit = {}) {
     val colors = MorningTheme.colors
+    val soft = rememberSoftOvals()
     val brush = when (dayPart) {
         DayPart.Night -> Brush.verticalGradient(listOf(colors.skyNightTop, colors.skyNightBottom))
         DayPart.Morning -> Brush.verticalGradient(listOf(colors.sky2, colors.sky5, colors.backgroundBase))
     }
-    Box(modifier = modifier.fillMaxSize().background(brush), content = content)
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(brush)
+            .drawBehind {
+                if (dayPart == DayPart.Morning) {
+                    soft.draw(
+                        this,
+                        colors.sky4,
+                        Offset(size.width * RING_GLOW_X / RING_W, size.height * RING_GLOW_Y / RING_H),
+                        Size(size.width * RING_GLOW_SIZE / RING_W, size.width * RING_GLOW_SIZE / RING_W),
+                        RingGlowBlur.toPx(),
+                        RING_GLOW_ALPHA,
+                    )
+                }
+            },
+        content = content,
+    )
 }
+
+/** 피그마 Ring Plain 칸(360x800)과 아침 빛 덩어리 자리. */
+private const val RING_W = 360f
+private const val RING_H = 800f
+private const val RING_GLOW_X = 20f
+private const val RING_GLOW_Y = 400f
+private const val RING_GLOW_SIZE = 320f
+private const val RING_GLOW_ALPHA = 0.8f
+private val RingGlowBlur = 60.dp
 
 /**
  * D0 알람 울림. 하늘, 날짜, 시각, 원형 버튼. 미루기를 켰고 횟수가 남았으면([snoozeMinutes]) 버튼 아래 작은 글자 버튼
@@ -241,29 +277,43 @@ private fun BoxScope.RingColumn(
 /** 테스트에서 D0 미루기 버튼을 찾는 이름표. */
 const val SNOOZE_BUTTON_TAG = "ringSnooze"
 
-/** '미션 시작' 아래 16dp의 작은 글자 버튼 'n분 뒤 다시'(시안 TSK-281). 누르는 칸은 글자보다 넓게 잡아요. */
+/**
+ * '미션 시작' 아래 12의 미루기 알약 'n분 뒤 다시'(피그마 D0 `Button/스누즈` `1578:12707`, 밤 `1578:12710`, ISS-119).
+ * 208×60, 모서리 `radius/full`, 칠 `button/snooze-bg`(밤 `button/snooze-bg-night`), 글 `Title/Medium`
+ * `text/primary`(밤 `text/on-sky`). 밤 하늘과 어두운 배경은 다크 테마라 그 칠을 써요.
+ */
 @Composable
 private fun SnoozeButton(minutes: Int, active: Boolean, onClick: () -> Unit) {
-    Spacer(Modifier.height(MorningDimens.space4))
-    Text(
-        text = stringResource(R.string.ring_snooze, minutes),
-        style = MorningTheme.typography.bodySmall,
-        color = MorningTheme.colors.textBody,
+    val colors = MorningTheme.colors
+    Spacer(Modifier.height(MorningDimens.space12))
+    Box(
         modifier = if (active) {
             Modifier
                 .testTag(SNOOZE_BUTTON_TAG)
+                .size(SnoozeWidth, SnoozeHeight)
+                .clip(CircleShape)
+                .background(if (colors.isDark) MorningFixedColors.SnoozeBgNight else MorningFixedColors.SnoozeBg)
                 .morningClickable(haptic = MorningHaptic.Press, onClick = onClick)
         } else {
-            Modifier.alpha(0f).clearAndSetSemantics {}
-        }.padding(horizontal = MorningDimens.space16, vertical = SnoozeTouchPadding),
-    )
+            Modifier.size(SnoozeWidth, SnoozeHeight).alpha(0f).clearAndSetSemantics {}
+        }.padding(horizontal = MorningDimens.space16),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.ring_snooze, minutes),
+            style = MorningTheme.typography.titleMedium,
+            color = if (colors.isDark) colors.textOnSky else colors.textPrimary,
+        )
+    }
 }
 
-private val SnoozeTouchPadding = 12.dp
+private val SnoozeWidth = 208.dp
+private val SnoozeHeight = 60.dp
 
 /**
- * W1 해제 완료. 하늘 위에 딤을 깔고 가운데 카드(인사, 한마디, '확인').
- * 피그마는 홈 위에 딤이지만, 잠금 화면 위 액티비티라 홈 대신 같은 하늘을 깔아요.
+ * W1 해제 완료. 홈 하늘 위에 딤을 깔고 가운데 카드(인사, 한마디, '확인').
+ * 피그마는 홈(`Home Sky` + `Home Weather Front`, `269:9568` 아침 비, `269:9938` 밤 맑음 등) 위에 딤이에요.
+ * 잠금 화면 위 액티비티라 알람 목록은 없이 홈과 같은 하늘과 날씨만 깔아요(ISS-125). [time]이 없으면 지금 시각이에요.
  */
 @Composable
 fun WakeUpScreen(
@@ -271,12 +321,16 @@ fun WakeUpScreen(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     weather: WeatherKind? = null,
+    time: LocalTime? = null,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
     val morning = dayPart == DayPart.Morning
     val shape = RoundedCornerShape(WakeCardRadius)
-    RingSky(dayPart, modifier) {
+    val skyTime = time ?: remember { LocalTime.now() }
+    Box(modifier.fillMaxSize().background(colors.backgroundBase)) {
+        HomeSkyScene(time = skyTime, height = WakeSkyHeight, weather = weather)
+        HomeWeatherFrontLayer(time = skyTime, weather = weather)
         Box(
             Modifier
                 .fillMaxSize()

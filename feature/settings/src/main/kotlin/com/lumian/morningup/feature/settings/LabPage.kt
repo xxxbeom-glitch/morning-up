@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -219,7 +218,6 @@ fun LabScreen(
                         if (on) sheet = LabSheet.Trick
                     },
                     onClick = { sheet = LabSheet.Trick },
-                    modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
                 )
             }
             Text(
@@ -284,7 +282,6 @@ private fun EscapeCard(use: Boolean, onToggle: (Boolean) -> Unit) {
             state = if (use) SettingRowState.On else SettingRowState.Off,
             onCheckedChange = onToggle,
             onClick = { onToggle(!use) },
-            modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
         )
     }
     Text(
@@ -308,7 +305,6 @@ private fun RecheckCard(on: Boolean, onToggle: (Boolean) -> Unit) {
             state = if (on) SettingRowState.On else SettingRowState.Off,
             onCheckedChange = onToggle,
             onClick = { onToggle(!on) },
-            modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
         )
     }
 }

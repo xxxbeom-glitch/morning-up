@@ -79,8 +79,8 @@ private val NoteMarkGap = 4.dp
 /** 토스트는 시트 '다음'/'완료' 버튼 위에 떠요(보관 PL-T1 `737:12181`: 화면 아래 시스템 바 48 위로 72). */
 private val ToastAboveButton = 72.dp
 
-/** 2단계는 버튼 아래 '다음에 하기' 줄(44)과 사이(4)가 더 있어 버튼 위 8을 지키려면 120이에요(피그마 PL2-3 Bottom CTA 128). */
-private val ToastAboveDoneButton = 120.dp
+/** 2단계는 버튼 아래 '다음에 하기' 줄(44)과 사이(8, 피그마 1418:14802)가 더 있어 버튼 위 8을 지키려면 124예요. */
+private val ToastAboveDoneButton = 124.dp
 
 /** 토스트는 3초 보여요(결정 128). */
 private const val TOAST_MILLIS = 3_000L
@@ -273,7 +273,8 @@ internal fun PermissionStepContent(
                         bottom = MorningDimens.space8,
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MorningDimens.space4),
+                // 버튼과 '다음에 하기' 사이 8(피그마 1418:14802, ISS-129).
+                verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
             ) {
                 if (shown == PermissionStep.Required) {
                     val ready = report.allGranted(PermissionStep.Required)

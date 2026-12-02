@@ -62,6 +62,7 @@ private const val LOOP_REPEAT = 1000
  * [onCenterTap]을 주면 가운데 줄 숫자를 눌렀을 때 불러요(숫자로 직접 고치기, 11-19 사용자 지시 5). 스크롤은 그대로예요.
  * 미션 설정 시트(TSK-264)는 칸 높이 [itemHeight] 56, 숫자 뒤 작은 [unit](`Title/Medium` 16), 가운데 줄 뒤 [bandColor] 띠를 써요.
  * 시각 드럼롤은 기본값 그대로라 바뀌지 않아요.
+ * [compactText]면 글자가 `Headline/Number` 28(위아래 줄 `Headline/Number Muted`)이에요. 오전/오후 칸(피그마 `1690:8226`, ISS-121).
  */
 @Composable
 fun MorningWheelPicker(
@@ -77,6 +78,7 @@ fun MorningWheelPicker(
     itemHeight: Dp = WheelItemHeight,
     unit: String? = null,
     bandColor: Color = Color.Unspecified,
+    compactText: Boolean = false,
 ) {
     val size = items.size
     val count = if (looping) size * LOOP_REPEAT else size + 2
@@ -160,7 +162,12 @@ fun MorningWheelPicker(
                             if (unit == null) {
                                 Text(
                                     text = items[value],
-                                    style = if (centered) typography.displayMedium else typography.displayMediumMuted,
+                                    style = when {
+                                        compactText && centered -> typography.headlineNumber
+                                        compactText -> typography.headlineNumberMuted
+                                        centered -> typography.displayMedium
+                                        else -> typography.displayMediumMuted
+                                    },
                                     color = color,
                                     textAlign = textAlign,
                                     modifier = Modifier.fillMaxWidth(),

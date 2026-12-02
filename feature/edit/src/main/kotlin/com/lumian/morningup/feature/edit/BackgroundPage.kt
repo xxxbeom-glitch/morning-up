@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,11 +71,14 @@ import kotlinx.coroutines.withContext
 
 private const val COLUMNS = 3
 
-/** 피그마 S8 타일 96 x 168. */
-private const val TILE_RATIO = 96f / 168f
+/** 피그마 Background Tile(`121:298`) 썸네일 88 x 128. */
+private const val TILE_RATIO = 88f / 128f
 private const val PHOTO_SCRIM = 0.25f
-private val TileShape = RoundedCornerShape(MorningDimens.radiusTile)
-private val MarkInset = 8.dp
+
+/** 시간대 하늘 미리보기 Sky Background 가운데 색 위치(`119:1232`). */
+private const val SKY_MID_STOP = 0.5f
+private val TileShape = RoundedCornerShape(MorningDimens.radiusChip)
+private val MarkInset = 6.dp
 private val UnderlineHeight = 2.dp
 
 /**
@@ -199,11 +203,18 @@ fun BackgroundPage(
 
 @Composable
 internal fun NamedTile(bg: AlarmBackground, selected: Boolean, onClick: () -> Unit) {
+    val colors = MorningTheme.colors
+    // '시간대 하늘'은 피그마 bg-preview/하늘(`121:270`)처럼 sky/2 → sky/5 → background/base 세 단계예요.
+    val brush = if (bg.id == null) {
+        Brush.verticalGradient(0f to colors.sky2, SKY_MID_STOP to colors.sky5, 1f to colors.backgroundBase)
+    } else {
+        Brush.verticalGradient(listOf(bg.top, bg.bottom))
+    }
     TileFrame(name = stringResource(bg.name), selected = selected, onClick = onClick) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(bg.top, bg.bottom))),
+                .background(brush),
             contentAlignment = Alignment.Center,
         ) {
             PreviewClock(dark = bg.darkText)
@@ -234,7 +245,10 @@ private fun PhotoTile(id: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** 타일 틀. 이름은 화면 읽기에만 쓰고, 고르면 오른쪽 위에 Select Mark를 칠로 보여요(테두리 없음). */
+/**
+ * 타일 틀(피그마 Background Tile `121:298`). 썸네일 아래 8에 이름 글자,
+ * 고르면 썸네일 오른쪽 위 6에 원 체크 20을 칠로 보여요(테두리 없음).
+ */
 @Composable
 private fun TileFrame(
     name: String,
@@ -242,32 +256,47 @@ private fun TileFrame(
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    Box(
+    val colors = MorningTheme.colors
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(TILE_RATIO)
-            .clip(TileShape)
             .semantics { this.selected = selected }
             .clickable(role = Role.RadioButton, onClickLabel = name, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
     ) {
-        content()
-        if (selected) {
-            MorningSelectMark(
-                selected = true,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(MarkInset),
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(TILE_RATIO)
+                .clip(TileShape),
+        ) {
+            content()
+            if (selected) {
+                MorningSelectMark(
+                    selected = true,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(MarkInset),
+                )
+            }
         }
+        Text(
+            text = name,
+            style = if (selected) MorningTheme.typography.captionStrong else MorningTheme.typography.captionMedium,
+            color = if (selected) colors.primaryText else colors.textSecondary,
+            maxLines = 1,
+        )
     }
 }
 
-/** 타일 가운데 '오전 6:30'. 밝은 배경에는 진한 글자, 어두운 배경에는 흰 글자. */
+/** 타일 가운데 '06:30'(피그마 `123:1939` Title/Medium). 밝은 배경에는 진한 글자, 어두운 배경에는 흰 글자. */
 @Composable
 private fun PreviewClock(dark: Boolean) {
     Text(
         text = stringResource(R.string.edit_background_preview_time),
-        style = MorningTheme.typography.bodyMediumStrong,
+        style = MorningTheme.typography.titleMedium,
         // 앱 다크 모드와 상관없이 타일 밝기를 따라요.
         color = remember(dark) { if (dark) lightMorningColors().textPrimary else darkMorningColors().textPrimary },
     )

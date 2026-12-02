@@ -229,7 +229,6 @@ fun SupportPage(
                     value = stringResource(R.string.support_log_desc),
                     state = if (form.withLog) SettingRowState.On else SettingRowState.Off,
                     onCheckedChange = { onForm(form.copy(withLog = it)) },
-                    modifier = Modifier.heightIn(min = SettingsToggleRowHeight),
                 )
                 LinkText(stringResource(R.string.support_log_view), onViewLog)
             }

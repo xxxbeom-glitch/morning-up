@@ -154,7 +154,8 @@ private fun TimeStep(alarm: Alarm, onTime: (Int, Int) -> Unit, input: TimeInputS
             .padding(start = MorningDimens.space16, end = MorningDimens.space16, top = TimeTopGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TimeWheels(alarm, onTime, input, bandAlpha = TIME_BAND_ALPHA)
+        // 피그마 Picker Band `surface/card` 100%(`1483:49523`, ISS-121).
+        TimeWheels(alarm, onTime, input)
     }
 }
 
@@ -185,7 +186,6 @@ private fun ColumnScope.MissionStep(state: FirstRunUiState, onSelect: (MissionTy
                     enabled = usable,
                     onClick = { onSelect(type) },
                     contentPadding = CardPadding,
-                    thumbGap = MorningDimens.space12,
                 )
                 if (!usable) {
                     Box(
@@ -254,7 +254,6 @@ private fun NoMissionCard(selected: Boolean, onClick: () -> Unit) {
 
 /** 피그마 O4-1: 드럼롤이 제목 아래 이만큼(y 250). 드럼롤 칸 안쪽 여백을 뺀 값이에요. */
 private val TimeTopGap = 98.dp
-private const val TIME_BAND_ALPHA = 0.6f
 
 private val CardPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 private val NoMissionThumb = 56.dp

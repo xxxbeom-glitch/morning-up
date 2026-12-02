@@ -1,4 +1,4 @@
-package com.lumian.morningup.feature.home
+package com.lumian.morningup.core.ui
 
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -6,14 +6,13 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** TSK-211, 결정 173: 다크 모드 홈 별 무작위 반짝임. */
+/** TSK-211, 결정 173: 다크 모드 홈 별 무작위 반짝임. 개수는 피그마 `star field` 34개(ISS-124). */
 class HomeSkyStarsTest {
 
     @Test
-    fun starCount_isWithinRange_andChangesWithRandom() {
+    fun starCount_matchesFigmaStarField() {
         val counts = (0 until 50).map { randomStars(Random(it)).size }
-        assertTrue(counts.all { it in 24..40 })
-        assertTrue(counts.toSet().size > 1)
+        assertTrue(counts.all { it == 34 })
     }
 
     @Test

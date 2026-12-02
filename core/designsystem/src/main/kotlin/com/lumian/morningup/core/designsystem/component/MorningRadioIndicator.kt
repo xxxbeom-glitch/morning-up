@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -90,13 +91,14 @@ internal fun rememberRadioIndicatorState(): RadioIndicatorState {
     return remember(scope) { RadioIndicatorState(scope) }
 }
 
-/** 묶음이 고른 표시(칠 원 + 가운데 점)를 내용 위에 그리고, 자기 자리를 라디오들에 알려요. */
+/** 묶음이 고른 표시(테두리 원 + 가운데 점, 피그마 Radio `148:64`)를 내용 위에 그리고, 자기 자리를 라디오들에 알려요. */
 internal fun Modifier.radioIndicator(
     state: RadioIndicatorState,
-    fill: Color,
+    ring: Color,
     dot: Color,
     size: Dp,
     dotSize: Dp,
+    stroke: Dp,
 ): Modifier = this
     .onGloballyPositioned { state.host = it }
     .drawWithContent {
@@ -104,7 +106,8 @@ internal fun Modifier.radioIndicator(
         if (state.visible) {
             val at = state.position
             scale(scaleX = state.stretchX, scaleY = state.stretchY, pivot = at) {
-                drawCircle(fill, radius = size.toPx() / 2, center = at)
+                val width = stroke.toPx()
+                drawCircle(ring, radius = (size.toPx() - width) / 2, center = at, style = Stroke(width))
                 drawCircle(dot, radius = dotSize.toPx() / 2, center = at)
             }
         }

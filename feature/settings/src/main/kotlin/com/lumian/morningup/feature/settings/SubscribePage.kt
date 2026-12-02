@@ -1,5 +1,7 @@
 package com.lumian.morningup.feature.settings
 
+import android.graphics.Matrix
+import android.graphics.SweepGradient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,6 +71,34 @@ private val CtaShadow = Shadow(
     alpha = 0.06f,
     offset = DpOffset(0.dp, (-4).dp),
 )
+
+/**
+ * 월 구독 카드 테두리(피그마 `1455:34033` 각도 그라데이션, ISS-133). 오른쪽(3시)에서 시계 방향으로
+ * plus-button-2 0, -3 0.33, -4 0.60, -1 0.82, -2 1. 피그마처럼 카드 가로세로 비율로 눌린 각도예요.
+ */
+private val PlanBorderBrush: Brush = object : ShaderBrush() {
+    override fun createShader(size: Size): Shader {
+        val shader = SweepGradient(
+            0f,
+            0f,
+            intArrayOf(
+                MorningFixedColors.PlusButton2.toArgb(),
+                MorningFixedColors.PlusButton3.toArgb(),
+                MorningFixedColors.PlusButton4.toArgb(),
+                MorningFixedColors.PlusButton1.toArgb(),
+                MorningFixedColors.PlusButton2.toArgb(),
+            ),
+            floatArrayOf(0f, 0.33f, 0.6f, 0.82f, 1f),
+        )
+        shader.setLocalMatrix(
+            Matrix().apply {
+                setScale(size.width, size.height)
+                postTranslate(size.width / 2f, size.height / 2f)
+            },
+        )
+        return shader
+    }
+}
 
 /** 아래 고정 칸 높이(위 14, 안내 18, 사이 10, 버튼 56, 아래 20). 스크롤 끝 여백으로도 써요. */
 private val CtaAreaHeight = 118.dp
@@ -148,7 +182,7 @@ fun SubscribePage(
     }
 }
 
-/** 월 구독 카드(고름). 흰 카드, 깊은 보라 테두리 1.5, 위로 걸친 '14일 무료 체험' 배지. */
+/** 월 구독 카드(고름). 흰 카드, 각도 그라데이션 테두리 1.5, 위로 걸친 '14일 무료 체험' 배지. */
 @Composable
 private fun MonthlyPlan() {
     val colors = MorningTheme.colors
@@ -158,7 +192,7 @@ private fun MonthlyPlan() {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.surfaceCard, shape)
-                .border(PlanBorder, MorningFixedColors.PlusButton2, shape)
+                .border(PlanBorder, PlanBorderBrush, shape)
                 .padding(
                     start = MorningDimens.space20,
                     end = MorningDimens.space20,
@@ -266,7 +300,7 @@ private fun RefundInfo(onTerms: (() -> Unit)?, onPrivacy: (() -> Unit)?) {
         verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Lucide.Info, null, Modifier.size(InfoIcon), tint = colors.textSecondary)
+            Icon(Lucide.Info, null, Modifier.size(InfoIcon), tint = colors.textTertiary)
             Text(
                 text = stringResource(R.string.subscribe_refund_title),
                 style = MorningTheme.typography.captionStrong.copy(lineHeight = 18.sp, letterSpacing = (-0.12).sp),

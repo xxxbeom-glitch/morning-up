@@ -84,12 +84,14 @@
   "dimension": {
     "space/4": 4, "space/8": 8, "space/12": 12, "space/16": 16, "space/20": 20,
     "space/24": 24, "space/32": 32, "space/40": 40, "space/48": 48,
+    "space/28": 28, "size/mission-key-h": 56,
     "layout/screen-margin": 16, "layout/card-gap": 12, "layout/card-padding": 24, "layout/header-top": 72,
     "radius/card": 20, "radius/tile": 12, "radius/button": 12, "radius/chip": 10, "radius/checkbox": 6, "radius/full": 999, "radius/16": 16,
     "size/row": 36, "size/row-plain": 44, "size/button": 48, "size/button-lg": 56, "size/button-circle": 112,
     "size/chip": 36, "size/icon-box": 40, "size/checkbox": 20,
     "size/switch-w": 48, "size/switch-h": 28, "size/switch-sm-w": 36, "size/switch-sm-h": 20, "size/switch-inset": 3,
-    "icon/sm": 16, "icon/md": 20, "icon/lg": 24
+    "icon/sm": 16, "icon/md": 20, "icon/lg": 24,
+    "size/row-tall": 54, "size/drumroll-ampm-w": 76, "size/drumroll-number-w": 60, "size/drumroll-colon-w": 28
   },
   "text": {
     "Display/Large": ["SemiBold", 72, 80, -2],
@@ -109,7 +111,14 @@
     "Caption/Medium": ["Medium", 12, 16, 0],
     "Caption/Strong": ["SemiBold", 12, 16, 0],
     "Control/Value": ["SemiBold", 15, 24, -1],
-    "Badge/Plus": ["Regular", 11, 14, 0]
+    "Badge/Plus": ["Regular", 11, 14, 0],
+    "Mission/Word": ["Bold", 20, 28, 0],
+    "Mission/Label": ["Bold", 24, 32, 0],
+    "Mission/Key": ["SemiBold", 24, 32, 0],
+    "Mission/Problem": ["ExtraBold", 40, 48, 0],
+    "Mission/Count": ["ExtraBold", 120, 120, 0],
+    "Mission/Hint": ["SemiBold", 16, 18, 0],
+    "Mission/Input Large": ["Bold", 28, 36, 0]
   },
   "shadow": {
     "shadow/card": ["#1A1F26", 5, 0, 2, 12, 0],

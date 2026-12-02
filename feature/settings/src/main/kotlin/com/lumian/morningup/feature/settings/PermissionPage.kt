@@ -10,67 +10,46 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Shield
 import com.lumian.morningup.core.alarm.PermissionSettings
-import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
-import com.lumian.morningup.core.designsystem.component.MorningToggle
-import com.lumian.morningup.core.designsystem.component.MorningToggleSize
+import com.lumian.morningup.core.designsystem.component.MorningModalSheet
+import com.lumian.morningup.core.designsystem.component.MorningSheetTextButton
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
-import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
-import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionReport
 
-private val IconCircle = 40.dp
-private val IconTextGap = 12.dp
-
-/** 피그마 T2-A(388:7368) 줄 높이 64(줄 사이 0), 카드 제목 칸 32(제목 24 + 아래 8), 마지막 카드 아래 40. */
-private val RowHeight = 64.dp
-private val CardTitleBottom = 8.dp
+/** 피그마 T2(1583:20251) 맨 아래 40. */
 private val PageBottom = 40.dp
-private val ChevronSize = MorningDimens.iconSm
 
 /**
  * 권한 줄 받침 색. 피그마 '권한' 화면(구역 `781:18261`)에 변수 없이 칠해진 값이라 여기 모아 둬요.
@@ -178,7 +157,7 @@ internal fun spec(permission: AlarmPermission): RowSpec = when (permission) {
 fun PermissionRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenDndGuide: (() -> Unit)? = null,
+    @Suppress("UNUSED_PARAMETER") onOpenDndGuide: (() -> Unit)? = null,
     onOpenSupport: (() -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -190,8 +169,8 @@ fun PermissionRoute(
         showSamsungSleep = PermissionSettings.isSamsung,
         showExactAlarm = exactAlarmRowVisible(Build.VERSION.SDK_INT),
         onBack = onBack,
-        // '방해 금지 모드 예외' 줄은 T2-1 안내 화면으로 가요(permission-matrix R2, 결정 표 4번).
-        onOpen = { if (it == AlarmPermission.DoNotDisturb && onOpenDndGuide != null) onOpenDndGuide() else open(it) },
+        // 방해 금지 안내가 T2 접는 카드 안으로 들어와서(TSK-440) 카드 버튼이 바로 폰 설정을 열어요.
+        onOpen = { open(it) },
         onOpenSamsungSleep = { PermissionSettings.open(context, PermissionSettings.samsungSleepIntent()) },
         modifier = modifier,
         onOpenSupport = onOpenSupport,
@@ -279,10 +258,26 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+/** T2 접는 카드 이름(한 번에 하나만 펼쳐요). */
+private object Section {
+    const val REQUIRED = "required"
+    const val DND = "dnd"
+    const val SLEEP_MODE = "sleepMode"
+    const val BATTERY = "battery"
+    const val POWER_SAVING = "powerSaving"
+    const val VOLUME = "volume"
+}
+
+/** T2-2 안내 시트 태그(시험용). */
+internal const val STEP_SHEET_TAG = "t2StepSheet"
+
 /**
- * '권한' 화면 카드 셋: '필수 권한'(알림, 전체 화면 알림, 다른 앱 위에 표시), '선택 권한'(배터리, 위치),
- * '기타'(방해 금지 모드 예외, 알람 음량 화살표, 절전 예외 앱(삼성만) 화살표).
- * [showExactAlarm]이면 필수 카드 끝에 '정확한 알람' 줄을 더해요(안드로이드 12만, TSK-177 답 8). 13 이상은 설치 때 받아 줄이 없어요(결정 133).
+ * T2 '알람 권한 체크하기'(피그마 1583:20251, TSK-440, ISS-129). 접는 카드가 위 16, 좌우 16, 사이 12로 서고,
+ * 맨 아래 '문의하기' 글 버튼이 있어요. 처음엔 '알람 필수 권한'만 펼쳐져 있고, 한 번에 하나만 펼쳐요.
+ * 필수 권한 줄(알림, 전체 화면 알림, 다른 앱 위에 표시)이 꺼진 채 누르면 T2-2 안내 시트를 먼저 띄우고,
+ * 시트 버튼을 누르면 그 권한의 폰 설정이나 시스템 창으로 가요. 켜진 줄과 '정확한 알람'은 바로 가요.
+ * [showExactAlarm]이면 필수 카드 끝에 '정확한 알람' 줄을 더해요(안드로이드 12만, TSK-177 답 8).
+ * '수면 모드'와 '절전 예외 앱' 카드는 삼성 폰([showSamsungSleep])에서만 보여요. 위치 줄은 피그마 T2에 없어 뺐어요.
  */
 @Composable
 fun PermissionPage(
@@ -295,163 +290,155 @@ fun PermissionPage(
     showExactAlarm: Boolean = false,
     onOpenSupport: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MorningTheme.colors.backgroundBase)
-            .statusBarsPadding(),
-    ) {
-        // 제목 줄은 위에 고정하고, 카드만 그 아래에서 스크롤돼요.
-        MorningTopBar(
-            title = stringResource(R.string.permission_title),
-            onBack = onBack,
-            backContentDescription = stringResource(R.string.settings_back),
-        )
+    var expanded by rememberSaveable { mutableStateOf<String?>(Section.REQUIRED) }
+    var sheetFor by rememberSaveable { mutableStateOf<AlarmPermission?>(null) }
+    // 닫히는 동안에도 시트 내용이 남아 있게 마지막 것을 기억해요.
+    var lastSheet by remember { mutableStateOf<StepSheetSpec?>(null) }
+    sheetFor?.let { permission -> stepSheetFor(permission)?.let { lastSheet = it } }
+    val toggle: (String) -> Unit = { key -> expanded = if (expanded == key) null else key }
+    val openRequired: (AlarmPermission) -> Unit = { permission ->
+        if (!report.isGranted(permission) && stepSheetFor(permission) != null) {
+            sheetFor = permission
+        } else {
+            onOpen(permission)
+        }
+    }
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                // 끝까지 내렸을 때 마지막 카드 아래 40이 시스템 내비게이션 바 위로 보이게 해요.
-                .navigationBarsPadding()
-                .padding(
-                    start = MorningDimens.layoutScreenMargin,
-                    end = MorningDimens.layoutScreenMargin,
-                    top = MorningDimens.space16,
-                    bottom = PageBottom,
-                ),
-            verticalArrangement = Arrangement.spacedBy(MorningDimens.layoutCardGap),
+                .fillMaxSize()
+                .background(MorningTheme.colors.backgroundBase)
+                .statusBarsPadding(),
         ) {
-            PermissionCard(R.string.permission_required) {
-                ToggleRow(AlarmPermission.Notifications, report, onOpen)
-                ToggleRow(AlarmPermission.FullScreen, report, onOpen)
-                ToggleRow(AlarmPermission.Overlay, report, onOpen)
-                if (showExactAlarm) ToggleRow(AlarmPermission.ExactAlarm, report, onOpen)
-            }
-            PermissionCard(R.string.permission_optional) {
-                ToggleRow(AlarmPermission.Battery, report, onOpen)
-                ToggleRow(AlarmPermission.Location, report, onOpen)
-            }
-            PermissionCard(R.string.permission_other) {
-                ToggleRow(AlarmPermission.DoNotDisturb, report, onOpen)
-                // 알람 음량은 켜짐, 꺼짐이 없는 기기 볼륨이라 화살표로 두고 줄 전체를 누르면 소리 설정으로 가요(결정 126).
-                ArrowRow(spec(AlarmPermission.AlarmVolume)) { onOpen(AlarmPermission.AlarmVolume) }
+            // 제목 줄은 위에 고정하고, 카드만 그 아래에서 스크롤돼요.
+            MorningTopBar(
+                title = stringResource(R.string.settings_permissions),
+                onBack = onBack,
+                backContentDescription = stringResource(R.string.settings_back),
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    // 끝까지 내렸을 때 맨 아래 40이 시스템 내비게이션 바 위로 보이게 해요.
+                    .navigationBarsPadding()
+                    .padding(
+                        start = MorningDimens.layoutScreenMargin,
+                        end = MorningDimens.layoutScreenMargin,
+                        top = MorningDimens.space16,
+                        bottom = PageBottom,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(MorningDimens.layoutCardGap),
+            ) {
+                AccordionCard(
+                    title = stringResource(R.string.t2_required),
+                    expanded = expanded == Section.REQUIRED,
+                    onToggle = { toggle(Section.REQUIRED) },
+                ) {
+                    CompactPermissionRow(AlarmPermission.Notifications, report) {
+                        openRequired(AlarmPermission.Notifications)
+                    }
+                    CompactPermissionRow(AlarmPermission.FullScreen, report) {
+                        openRequired(AlarmPermission.FullScreen)
+                    }
+                    CompactPermissionRow(AlarmPermission.Overlay, report) { openRequired(AlarmPermission.Overlay) }
+                    if (showExactAlarm) {
+                        CompactPermissionRow(AlarmPermission.ExactAlarm, report) { onOpen(AlarmPermission.ExactAlarm) }
+                    }
+                }
+                AccordionCard(
+                    title = stringResource(R.string.t2_dnd),
+                    expanded = expanded == Section.DND,
+                    onToggle = { toggle(Section.DND) },
+                ) {
+                    GuideContent(
+                        steps = listOf(R.string.t2_dnd_step1, R.string.t2_dnd_step2),
+                        motion = { DndGuideMotion() },
+                        buttonLabel = R.string.t2_dnd_open,
+                        onButton = { onOpen(AlarmPermission.DoNotDisturb) },
+                    )
+                }
                 if (showSamsungSleep) {
-                    ArrowRow(
-                        RowSpec(
-                            R.string.permission_samsung_sleep,
-                            R.string.permission_samsung_sleep_desc,
-                            RowIcon.Drawn(R.drawable.ic_permission_samsung_sleep),
-                            PermissionTint.SamsungSleep,
-                        ),
-                        onOpenSamsungSleep,
+                    AccordionCard(
+                        title = stringResource(R.string.t2_sleep_mode),
+                        expanded = expanded == Section.SLEEP_MODE,
+                        onToggle = { toggle(Section.SLEEP_MODE) },
+                    ) {
+                        // 피그마 T2 수면 모드 카드에는 버튼이 없어요.
+                        GuideContent(
+                            steps = listOf(R.string.t2_sleep_step1, R.string.t2_sleep_step2),
+                            motion = { SleepModeGuideMotion() },
+                        )
+                    }
+                }
+                AccordionCard(
+                    title = stringResource(R.string.t2_battery),
+                    expanded = expanded == Section.BATTERY,
+                    onToggle = { toggle(Section.BATTERY) },
+                ) {
+                    GuideContent(
+                        steps = listOf(R.string.t2_battery_step1, R.string.t2_battery_step2),
+                        motion = { BatteryGuideMotion() },
+                        buttonLabel = R.string.t2_battery_open,
+                        onButton = { onOpen(AlarmPermission.Battery) },
+                    )
+                }
+                if (showSamsungSleep) {
+                    AccordionCard(
+                        title = stringResource(R.string.t2_power_saving),
+                        expanded = expanded == Section.POWER_SAVING,
+                        onToggle = { toggle(Section.POWER_SAVING) },
+                    ) {
+                        GuideContent(
+                            steps = listOf(R.string.t2_power_saving_step1, R.string.t2_power_saving_step2),
+                            motion = { PowerSavingGuideMotion() },
+                            buttonLabel = R.string.t2_battery_open,
+                            onButton = onOpenSamsungSleep,
+                        )
+                    }
+                }
+                AccordionCard(
+                    title = stringResource(R.string.t2_volume),
+                    expanded = expanded == Section.VOLUME,
+                    onToggle = { toggle(Section.VOLUME) },
+                ) {
+                    GuideContent(
+                        steps = listOf(R.string.t2_volume_step1, R.string.t2_volume_step2),
+                        motion = { VolumeGuideMotion() },
+                        buttonLabel = R.string.t2_volume_open,
+                        onButton = { onOpen(AlarmPermission.AlarmVolume) },
+                    )
+                }
+                // 맨 아래 '문의하기'(피그마 contact, 위 8). '오류 신고'가 골라진 채 T7-1이 열려요(TSK-294).
+                if (onOpenSupport != null) {
+                    MorningSheetTextButton(
+                        text = stringResource(R.string.permission_support),
+                        onClick = onOpenSupport,
+                        modifier = Modifier
+                            .padding(top = MorningDimens.space8)
+                            .align(Alignment.CenterHorizontally),
                     )
                 }
             }
-            // 맨 아래 '그래도 알람이 안 울리면 문의하기'(plan-11-support 들어오는 곳, TSK-294). '오류 신고'가 골라진 채 T7-1이 열려요.
-            if (onOpenSupport != null) {
-                MorningSettingsCard(title = null) {
-                    NavRows {
-                        NavRow(label = stringResource(R.string.permission_support), onClick = onOpenSupport)
-                    }
-                }
-            }
         }
-    }
-}
-
-/** 피그마 card/필수 권한 등: 흰 카드, 위 24, 아래 16, 양옆 24, 제목 칸 32, 줄(64) 사이 0. */
-@Composable
-private fun PermissionCard(title: Int, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(MorningDimens.radiusCard)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .morningShadow(MorningShadows.card, shape)
-            .background(MorningTheme.colors.surfaceCard, shape)
-            .padding(
-                start = MorningDimens.layoutCardPadding,
-                end = MorningDimens.layoutCardPadding,
-                top = MorningDimens.layoutCardPadding,
-                bottom = MorningDimens.space16,
-            ),
-    ) {
-        Text(
-            text = stringResource(title),
-            style = MorningTheme.typography.titleMedium,
-            color = MorningTheme.colors.textPrimary,
-            modifier = Modifier
-                .padding(bottom = CardTitleBottom)
-                .semantics { heading() },
-        )
-        content()
-    }
-}
-
-@Composable
-private fun ToggleRow(permission: AlarmPermission, report: PermissionReport, onOpen: (AlarmPermission) -> Unit) {
-    val granted = report.isGranted(permission)
-    val state = stringResource(if (granted) R.string.permission_granted else R.string.permission_not_granted)
-    RowFrame(
-        spec = spec(permission),
-        onClick = { onOpen(permission) },
-        modifier = Modifier.semantics { stateDescription = state },
-    ) {
-        MorningToggle(
-            checked = granted,
-            onCheckedChange = { onOpen(permission) },
-            size = MorningToggleSize.Small,
-        )
-    }
-}
-
-/** 상태가 없는 줄(알람 음량, 삼성 '절전 예외 앱'). 토글 대신 화살표로 기기 화면만 열어요. */
-@Composable
-private fun ArrowRow(spec: RowSpec, onClick: () -> Unit) {
-    RowFrame(spec = spec, onClick = onClick) {
-        Icon(Lucide.ChevronRight, null, Modifier.size(ChevronSize), tint = MorningTheme.colors.textTertiary)
-    }
-}
-
-@Composable
-private fun RowFrame(
-    spec: RowSpec,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: @Composable () -> Unit,
-) {
-    val colors = MorningTheme.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = RowHeight)
-            .morningClickable(haptic = null, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(IconTextGap),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(IconCircle)
-                .background(spec.tint, CircleShape),
-            contentAlignment = Alignment.Center,
+        MorningModalSheet(
+            visible = sheetFor != null,
+            onDismiss = { sheetFor = null },
+            tag = STEP_SHEET_TAG,
         ) {
-            when (val icon = spec.icon) {
-                is RowIcon.Drawn -> Image(painterResource(icon.res), contentDescription = null)
-                is RowIcon.Line -> Icon(icon.vector, null, Modifier.size(MorningDimens.iconSm), tint = MorningFixedColors.White)
+            val spec = lastSheet
+            if (spec != null) {
+                StepSheetBody(
+                    spec = spec,
+                    onConfirm = {
+                        val permission = sheetFor
+                        sheetFor = null
+                        if (permission != null) onOpen(permission)
+                    },
+                    onClose = { sheetFor = null },
+                )
             }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(spec.title),
-                style = MorningTheme.typography.bodyMediumStrong,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(spec.description),
-                style = MorningTheme.typography.captionMedium,
-                color = colors.textSecondary,
-            )
-        }
-        trailing()
     }
 }
 

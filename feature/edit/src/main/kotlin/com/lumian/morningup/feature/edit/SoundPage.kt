@@ -93,9 +93,8 @@ fun SoundPage(
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
+            // 피그마 S5(`1509:24849`): 목록은 좌우 여백 없이 Radio Row(좌우 24)가 끝까지 펴지고, 묶음 이름만 좌우 24예요.
             contentPadding = PaddingValues(
-                start = MorningDimens.space24,
-                end = MorningDimens.space24,
                 // 피그마: 탭 줄 아래 8 + 목록 위 24.
                 top = MorningDimens.space32,
                 // 앱이 화면 끝까지 그려서, 아래 내비게이션 줄 높이만큼 더 띄워야 마지막 줄이 가려지지 않아요.
@@ -109,6 +108,8 @@ fun SoundPage(
                         style = MorningTheme.typography.bodySmallStrong,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(
+                            start = MorningDimens.space24,
+                            end = MorningDimens.space24,
                             top = if (groupIndex == 0) 0.dp else MorningDimens.space40,
                         ),
                     )
@@ -122,7 +123,6 @@ fun SoundPage(
                                 onSelect(tone.id)
                                 previewer.preview(tone.id, volumePercent)
                             },
-                            modifier = Modifier.height(MorningDimens.sizeRowPlain),
                         )
                     }
                 }

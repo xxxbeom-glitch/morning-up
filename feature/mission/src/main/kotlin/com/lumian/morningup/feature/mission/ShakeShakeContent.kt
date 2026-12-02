@@ -43,9 +43,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Vibrate
 import com.lumian.morningup.core.designsystem.component.RollDirection
@@ -59,16 +57,14 @@ import com.lumian.morningup.core.model.mission.ShakeCounter
 import com.lumian.morningup.feature.mission.play.MissionPlay
 import kotlinx.coroutines.launch
 
-/** 피그마 M4 `355:10569` shake count: Lucide vibrate 48, 남은 횟수 120 Bold, 안내 16, 사이 8(ISS-104, 105). */
+/** 피그마 M4 `355:10569` shake count: Lucide vibrate 48, 남은 횟수 `Mission/Count` ExtraBold 120, 안내 `Mission/Hint` 16/18, 사이 8(ISS-104, 105). */
 private val VibrateIconSize = 48.dp
-private val CountSize = 120.sp
 private val CountGap = 8.dp
-private val GuideSize = 16.sp
 private const val COUNT_POP_SCALE = 1.12f
 private val CountJiggle = 6.dp
 private const val NANOS_PER_MILLI = 1_000_000L
 
-/** 피그마 M4 안내 `1583:38343`~`38392`: 240 장면 안 Lucide smartphone 160(선 8), 오른쪽 흔들림 선, 아래 40 띄워 안내 22 Bold. */
+/** 피그마 M4 안내 `1583:38343`~`38392`: 240 장면 안 Lucide smartphone 160(선 8), 오른쪽 흔들림 선, 아래 40 띄워 안내 `Mission/Label`(`1583:38368`). */
 private val SceneSize = 240.dp
 private val PhoneSize = 160.dp
 private val PhoneStroke = 8.dp
@@ -76,8 +72,6 @@ private val MotionLinesSize = 56.dp
 private val MotionLinesOffsetX = 108.dp
 private val MotionLineStroke = 5.dp
 private val IntroGap = 40.dp
-private val IntroSize = 24.sp
-private val IntroLine = 32.sp
 
 /** 안내 장면 3장(-20°, 0°, +20°)을 차례로 오가는 한 바퀴 시간. */
 private const val TILT_DEGREES = 20f
@@ -141,11 +135,7 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
             Spacer(Modifier.height(CountGap))
             RollingText(
                 text = play.game.remaining.toString(),
-                style = MorningTheme.typography.displayLarge.copy(
-                    fontSize = CountSize,
-                    lineHeight = CountSize,
-                    fontWeight = FontWeight.Bold,
-                ),
+                style = MorningTheme.typography.missionCount,
                 color = MissionColors.Text,
                 direction = RollDirection.ByValue,
                 modifier = Modifier
@@ -159,7 +149,7 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
             Spacer(Modifier.height(CountGap))
             Text(
                 text = stringResource(R.string.mission_shake_guide),
-                style = MissionText.guide.copy(fontSize = GuideSize),
+                style = MorningTheme.typography.missionHint,
                 color = MissionColors.TextGuide,
             )
         }
@@ -192,11 +182,7 @@ private fun ColumnScope.ShakeIntro() {
             Spacer(Modifier.height(IntroGap))
             Text(
                 text = stringResource(R.string.mission_shake_intro),
-                style = MorningTheme.typography.headlineLarge.copy(
-                    fontSize = IntroSize,
-                    lineHeight = IntroLine,
-                    fontWeight = FontWeight.Bold,
-                ),
+                style = MorningTheme.typography.missionLabel,
                 color = MissionColors.Text,
             )
         }

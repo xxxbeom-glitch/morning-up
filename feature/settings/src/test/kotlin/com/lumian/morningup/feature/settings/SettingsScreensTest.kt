@@ -2,6 +2,7 @@ package com.lumian.morningup.feature.settings
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -163,19 +164,19 @@ class SettingsScreensTest {
         }
     }
 
-    /** TSK-294: T2 맨 아래 '그래도 알람이 안 울리면 문의하기'. 길이 없으면 줄도 없어요. */
+    /** TSK-294: T2 맨 아래 '문의하기'(피그마 contact). 길이 없으면 버튼도 없어요. */
     @Test
     fun page_bottomSupportRow_opensSupport() {
         var opened = 0
         setPage(report(AlarmPermission.Battery), samsung = false, onOpenSupport = { opened++ })
-        compose.onNodeWithText("그래도 알람이 안 울리면 문의하기").performScrollTo().performClick()
+        compose.onNodeWithText("문의하기").performScrollTo().performClick()
         assertThat(opened).isEqualTo(1)
     }
 
     @Test
     fun page_withoutSupport_hidesSupportRow() {
         setPage(report(AlarmPermission.Battery), samsung = false)
-        compose.onNodeWithText("그래도 알람이 안 울리면 문의하기").assertDoesNotExist()
+        compose.onNodeWithText("문의하기").assertDoesNotExist()
     }
 
     @Test
@@ -192,25 +193,85 @@ class SettingsScreensTest {
             .containsExactly(false, true, true, false).inOrder()
     }
 
+    /** TSK-440: 피그마 T2(1583:20251) 접는 카드 순서. 처음엔 필수 카드만 펼쳐져 있어요. 위치 줄은 없어요. */
     @Test
-    fun page_threeCards_noExactAlarm() {
+    fun page_accordionCards_requiredOpenFirst() {
         setPage(report(AlarmPermission.ExactAlarm), samsung = true)
-        compose.onNodeWithText("필수 권한").assertExists()
-        compose.onNodeWithText("선택 권한").assertExists()
-        compose.onNodeWithText("기타").performScrollTo().assertExists()
+        compose.onNodeWithText("알람 권한 체크하기").assertExists()
+        listOf(
+            "알람 필수 권한",
+            "방해 금지 모드에서 허용하기",
+            "수면 모드 앱 사용 제한에 추가하기",
+            "배터리 사용 제한 해제하기",
+            "절전 예외 앱에 추가하기",
+            "알람 음량 확인하기",
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
         compose.onNodeWithText("다른 앱 위에 표시").assertExists()
-        compose.onNodeWithText("위치").assertExists()
-        compose.onNodeWithText("절전 예외 앱에 추가").performScrollTo().assertExists()
+        compose.onNodeWithText("위치").assertDoesNotExist()
         compose.onNodeWithText("정확한 알람").assertDoesNotExist()
+        // 다른 카드 안내는 접혀 있어요.
+        compose.onNodeWithText("배터리 설정 열기").assertDoesNotExist()
     }
 
+    /** 삼성 폰이 아니면 수면 모드와 절전 예외 카드가 없어요. */
     @Test
-    fun page_rowsOpenTheirSetting() {
+    fun page_notSamsung_hidesSamsungCards() {
+        setPage(report(), samsung = false)
+        compose.onNodeWithText("수면 모드 앱 사용 제한에 추가하기").assertDoesNotExist()
+        compose.onNodeWithText("절전 예외 앱에 추가하기").assertDoesNotExist()
+    }
+
+    /** 카드를 펼치면 다른 카드는 접히고, 안내 버튼이 그 권한의 설정을 열어요. */
+    @Test
+    fun page_cardsOpenOneAtATime_buttonsOpenTheirSetting() {
         val opened = mutableListOf<AlarmPermission>()
         setPage(report(), samsung = false) { opened += it }
-        compose.onNodeWithText("절전 예외 앱에 추가").assertDoesNotExist()
-        compose.onNodeWithText("배터리 사용 제한 없음").performScrollTo().performClick()
-        compose.onNodeWithText("알람 음량").performScrollTo().performClick()
-        assertThat(opened).containsExactly(AlarmPermission.Battery, AlarmPermission.AlarmVolume).inOrder()
+        compose.onNodeWithText("배터리 사용 제한 해제하기").performScrollTo().performClick()
+        compose.onNodeWithText("다른 앱 위에 표시").assertDoesNotExist()
+        compose.onNodeWithText("배터리 설정 열기").performScrollTo().performClick()
+        compose.onNodeWithText("알람 음량 확인하기").performScrollTo().performClick()
+        compose.onNodeWithText("배터리 설정 열기").assertDoesNotExist()
+        compose.onNodeWithText("소리 및 진동 열기").performScrollTo().performClick()
+        compose.onNodeWithText("방해 금지 모드에서 허용하기").performScrollTo().performClick()
+        compose.onNodeWithText("방해 금지 설정 열기").performScrollTo().performClick()
+        assertThat(opened)
+            .containsExactly(AlarmPermission.Battery, AlarmPermission.AlarmVolume, AlarmPermission.DoNotDisturb)
+            .inOrder()
+    }
+
+    /** 펼친 카드 머리를 다시 누르면 접혀요. */
+    @Test
+    fun page_tapOpenCard_collapses() {
+        setPage(report(), samsung = false)
+        compose.onNodeWithText("다른 앱 위에 표시").assertExists()
+        compose.onNodeWithText("알람 필수 권한").performClick()
+        compose.onNodeWithText("다른 앱 위에 표시").assertDoesNotExist()
+    }
+
+    /** ISS-129: 꺼진 필수 권한을 누르면 T2-2 안내 시트가 먼저 뜨고, 시트 버튼을 누르면 그때 설정을 열어요. */
+    @Test
+    fun page_requiredOff_showsStepSheetThenOpens() {
+        val opened = mutableListOf<AlarmPermission>()
+        setPage(report(AlarmPermission.Overlay), samsung = false) { opened += it }
+        compose.onNodeWithText("다른 앱 위에 표시").performClick()
+        assertThat(opened).isEmpty()
+        compose.onNodeWithTag(STEP_SHEET_TAG).assertExists()
+        compose.onNodeWithText("목록에서 '이르나'를 켜 주세요.").assertExists()
+        compose.onNodeWithText("설정 열기").performClick()
+        assertThat(opened).containsExactly(AlarmPermission.Overlay)
+        compose.onNodeWithTag(STEP_SHEET_TAG).assertDoesNotExist()
+    }
+
+    /** 이미 켜진 필수 권한은 시트 없이 바로 열어요. 시트 닫기 X는 아무것도 열지 않아요. */
+    @Test
+    fun page_requiredOn_opensDirectly_sheetCloseOpensNothing() {
+        val opened = mutableListOf<AlarmPermission>()
+        setPage(report(AlarmPermission.Notifications), samsung = false) { opened += it }
+        compose.onNodeWithText("전체 화면 알림").performClick()
+        assertThat(opened).containsExactly(AlarmPermission.FullScreen)
+        compose.onNodeWithText("알림").performClick()
+        compose.onNodeWithText("허용하기").assertExists()
+        compose.onNodeWithContentDescription("닫기").performClick()
+        assertThat(opened).containsExactly(AlarmPermission.FullScreen)
     }
 }

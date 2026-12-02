@@ -1,10 +1,7 @@
 package com.lumian.morningup.feature.mission
 
-import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
-import com.lumian.morningup.core.ui.AlarmText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -26,11 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.X
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,8 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,14 +37,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.perform
 import com.lumian.morningup.core.designsystem.theme.MissionColors
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.mission.QuizCategory
 import com.lumian.morningup.core.model.mission.QuizRound
+import com.lumian.morningup.core.ui.AlarmText
 import com.lumian.morningup.feature.mission.play.FeedbackKind
 import com.lumian.morningup.feature.mission.play.MissionFeedback
 import com.lumian.morningup.feature.mission.play.MissionPlay
@@ -138,11 +135,11 @@ private fun QuizRoundView(round: QuizRound, marked: MissionFeedback?, onAnswer: 
     }
 }
 
-/** 피그마 M2-1 오답(결정 93): 112 빨간 원 안 흰 X 56, '틀렸어요' 28 Bold, '괜찮아요, 새 문제가 나와요' 15 흰 70%. */
+/** 피그마 M2-1 오답(결정 93): 112 빨간 원 안 흰 X 56, '틀렸어요' Bold 28 자간 0(`494:8244`), 아래 글 Medium 15(`494:8245`) 흰 70%. 줄 높이는 둘 다 AUTO. */
 private val WrongCircle = 112.dp
 private val WrongIcon = 56.dp
 private val WrongTitleSize = 28.sp
-private val WrongSubSize = 16.sp
+private val WrongSubSize = 15.sp
 private const val WRONG_SUB_ALPHA = 0.7f
 
 /** 큰 오답 표시 이름표(테스트용). */
@@ -168,13 +165,16 @@ private fun WrongMark() {
         Spacer(Modifier.height(MorningDimens.space20))
         Text(
             text = stringResource(R.string.mission_wrong_title),
-            style = MorningTheme.typography.headlineLarge.copy(fontSize = WrongTitleSize, fontWeight = FontWeight.Bold),
+            style = MorningTheme.typography.missionLabel.copy(
+                fontSize = WrongTitleSize,
+                lineHeight = TextUnit.Unspecified,
+            ),
             color = MissionColors.Text,
         )
         Spacer(Modifier.height(MorningDimens.space8))
         Text(
             text = stringResource(R.string.mission_wrong_sub),
-            style = MorningTheme.typography.bodyMedium.copy(fontSize = WrongSubSize),
+            style = MorningTheme.typography.bodyMedium.copy(fontSize = WrongSubSize, lineHeight = TextUnit.Unspecified),
             color = MorningFixedColors.White.copy(alpha = WRONG_SUB_ALPHA),
         )
     }

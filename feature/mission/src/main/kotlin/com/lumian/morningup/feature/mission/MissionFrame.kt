@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -136,9 +136,7 @@ fun MissionFrame(
  * 상태 글 `Mission/Label`(Bold 24, 줄 간격 32) 흰색 가운데.
  */
 private val TimelineHeight = 4.dp
-private val HeaderGap = 20.dp
-private val HeaderStatusSize = 24.sp
-private val HeaderStatusLine = 32.sp
+private val HeaderGap = MorningDimens.space20
 
 /** 10초 남으면 남은 부분이 빨강, 0.5초마다 불투명도 100%와 40%를 오가요(결정 254). */
 private const val WARN_FROM_SECONDS = 10
@@ -163,11 +161,8 @@ private fun MissionHeader(status: String?, remainingMillis: Long?, onClose: (() 
             Spacer(Modifier.height(HeaderGap))
             Text(
                 text = status,
-                style = MorningTheme.typography.headlineLarge.copy(
-                    fontSize = HeaderStatusSize,
-                    lineHeight = HeaderStatusLine,
-                    fontWeight = FontWeight.Bold,
-                ),
+                // 피그마 `Mission/Label` Bold 24/32, 자간 0(`373:7575`, ISS-105).
+                style = MorningTheme.typography.missionLabel,
                 color = MissionColors.Text,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

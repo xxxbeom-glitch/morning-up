@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -36,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -58,10 +58,11 @@ import com.lumian.morningup.core.designsystem.component.MorningIconButton
 import com.lumian.morningup.core.designsystem.component.MorningModalSheet
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
 import com.lumian.morningup.core.designsystem.motion.morningClickable
-import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.SleepTrack
 import com.lumian.morningup.core.model.SleepTracks
+import com.lumian.morningup.core.ui.SoftOvals
+import com.lumian.morningup.core.ui.rememberSoftOvals
 
 private const val INHALE_MILLIS = 4_000
 private const val EXHALE_MILLIS = 6_000
@@ -117,8 +118,10 @@ internal fun SleepPlayerScreen(
     onTimer: (Int?) -> Unit,
 ) {
     val playing = playback?.playing == true
-    val palette = remember(track.id) { track.palette.map { Color(it) } }
-    val glow = remember(palette) { lerp(palette[0], Color.White, 0.5f) }
+    val art = remember(track.id) { sleepArt(track.id) }
+    // 숨 빛: 피그마는 빗소리만 `#A0CDF0`이라 다른 소리는 첫 얼룩 색을 같은 만큼 밝게 써요.
+    val glow = remember(art) { art.breath ?: lerp(art.shader[0], Color.White, BREATH_LIGHTEN) }
+    val soft = rememberSoftOvals()
     var sheet by remember { mutableStateOf(false) }
     // 재생 중에도 닫기, 버튼, 글자, 칩은 늘 보여요(11-19 사용자 결정으로 숨기지 않음, 결정 32를 바꿈).
     val breath by breathState(still = MorningTheme.reduceMotion || !playing)
@@ -126,11 +129,10 @@ internal fun SleepPlayerScreen(
         Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    listOf(lerp(palette[0], Color.Black, 0.3f), lerp(palette[1], Color.Black, 0.75f), NightBase),
-                ),
+                // 피그마 Z2 바탕: `art/sleep-thumb` 끝 색 0 → 시작 색 0.5 → `art/sleep/090D18` 1.
+                Brush.verticalGradient(listOf(art.thumb.second, art.thumb.first, NightBase)),
             )
-            .drawBehind { drawPlayerGlows(palette, breath) },
+            .drawBehind { drawPlayerGlows(soft, art, breath) },
     ) {
         MorningIconButton(
             icon = Lucide.X,
@@ -159,7 +161,13 @@ internal fun SleepPlayerScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    stringResource(R.string.sleep_meta, SleepTracks.groupOf(track.id)?.let { stringResource(SoundNames.sleepGroup(it.key)) }.orEmpty(), track.minutes),
+                    stringResource(
+                        R.string.sleep_meta,
+                        SleepTracks.groupOf(track.id)?.let {
+                            stringResource(SoundNames.sleepGroup(it.key))
+                        }.orEmpty(),
+                        track.minutes,
+                    ),
                     style = MorningTheme.typography.bodySmall,
                     color = MorningTheme.colors.textSecondary,
                 )
@@ -195,17 +203,32 @@ private fun breathState(still: Boolean): State<Float> {
     )
 }
 
-/** 배경 빛 덩어리: 위 오른쪽 소리 셋째 색, 아래 왼쪽 둘째 색, 가운데 첫째 색(숨에 맞춰 살짝 움직여요). */
-private fun DrawScope.drawPlayerGlows(palette: List<Color>, breath: Float) {
-    listOf(
-        Triple(Offset(0.85f, 0.12f + 0.02f * breath), 0.7f, palette[2].copy(alpha = 0.40f)),
-        Triple(Offset(0.12f, 0.82f - 0.02f * breath), 0.75f, palette[1].copy(alpha = 0.45f)),
-        Triple(Offset(0.5f, 0.45f), 0.6f, palette[0].copy(alpha = 0.22f)),
-    ).forEach { (p, r, c) ->
-        val center = Offset(size.width * p.x, size.height * p.y)
-        val radius = size.width * r
-        drawCircle(Brush.radialGradient(listOf(c, c.copy(alpha = 0f)), center, radius), radius, center)
-    }
+private const val BREATH_LIGHTEN = 0.3f
+
+/**
+ * 피그마 Z2 커버 빛 3개(모두 100%): `cover light` 첫 얼룩 색 320x320 (140,-120) 흐림 100,
+ * `cover deep` 셋째 색 360x320 (-140,560) 흐림 110, `cover lilac` 둘째 색 240x240 (200,320) 흐림 110.
+ * 위아래 둘은 숨에 맞춰 살짝 움직여요.
+ */
+private fun DrawScope.drawPlayerGlows(soft: SoftOvals, art: SleepArt, breath: Float) {
+    val unit = size.width / 360f
+    val yUnit = size.height / 800f
+    val shift = 16f * breath
+    soft.draw(
+        this,
+        art.shader[0],
+        Offset(140f * unit, (-120f + shift) * yUnit),
+        Size(320f * unit, 320f * unit),
+        100.dp.toPx(),
+    )
+    soft.draw(
+        this,
+        art.shader[2],
+        Offset(-140f * unit, (560f - shift) * yUnit),
+        Size(360f * unit, 320f * unit),
+        110.dp.toPx(),
+    )
+    soft.draw(this, art.shader[1], Offset(200f * unit, 320f * yUnit), Size(240f * unit, 240f * unit), 110.dp.toPx())
 }
 
 private fun DrawScope.drawBreath(glow: Color, breath: Float) {
@@ -268,9 +291,10 @@ private fun TimerChip(playback: SleepPlayback?, onClick: () -> Unit, modifier: M
         modifier
             .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(percent = 50))
             .morningClickable(enabled = playback != null, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            // 피그마 Z2 칩: 왼쪽 16, 오른쪽 20, 위아래 10, 사이 8.
+            .padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(
             Lucide.Timer,
@@ -279,7 +303,6 @@ private fun TimerChip(playback: SleepPlayback?, onClick: () -> Unit, modifier: M
             modifier = Modifier.size(20.dp),
         )
         Text(label, style = MorningTheme.typography.bodyMediumStrong, color = MorningTheme.colors.textPrimary)
-        Spacer(Modifier.width(2.dp))
     }
 }
 
@@ -296,7 +319,6 @@ private fun TimerSheet(visible: Boolean, current: Int?, onDismiss: () -> Unit, o
         )
         SleepTracks.TIMER_MINUTES.forEach { minutes ->
             MorningRadioRow(
-                modifier = Modifier.height(MorningDimens.sizeRowPlain),
                 label = if (minutes == null) {
                     stringResource(R.string.sleep_timer_option_off)
                 } else {

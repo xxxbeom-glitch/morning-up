@@ -2,35 +2,41 @@ package com.lumian.morningup.feature.settings
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
+import com.lumian.morningup.core.designsystem.component.MorningTabChip
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
@@ -80,27 +86,18 @@ private fun InfoFrame(title: String, onBack: () -> Unit, modifier: Modifier, con
 }
 
 /**
- * T5 오픈소스 라이선스(피그마 `141:1818`). 카드 하나에 제목과 설명 한 줄, 그 아래 Nav Row로 이름과 라이선스 값을
+ * T5 오픈소스 라이선스(피그마 `141:1818`). 카드 하나에 제목과 설명 한 줄(Card Header Subtitle), 그 아래 Nav Row로 이름과 라이선스 값을
  * 적어요. 줄을 누르면 그 라이선스 전문을 브라우저로 열어요.
  */
 @Composable
 fun LicensesPage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    val colors = MorningTheme.colors
     InfoFrame(stringResource(R.string.settings_licenses), onBack, modifier) {
-        // 제목 없는 카드(위아래 16)에 머리말 위아래 8을 더해 피그마처럼 위 24에서 제목이 시작하고 머리말 높이가 54예요.
-        MorningSettingsCard(title = null) {
-            Column(
-                Modifier
-                    .padding(vertical = MorningDimens.space8)
-                    .semantics(mergeDescendants = true) { heading() },
-            ) {
-                Text(
-                    stringResource(R.string.licenses_card),
-                    style = MorningTheme.typography.titleMedium,
-                    color = colors.textPrimary,
-                )
-            }
+        // 피그마 Card Header Type=Subtitle(`1686:20425`): 제목 Title/Medium, 아래 4에 설명 Body/Small text/secondary.
+        MorningSettingsCard(
+            title = stringResource(R.string.licenses_card),
+            subtitle = stringResource(R.string.licenses_card_desc),
+        ) {
             NavRows {
                 Licenses.forEach { (name, license, url) ->
                     NavRow(label = name, value = license, onClick = { runCatching { uriHandler.openUri(url) } })
@@ -148,10 +145,24 @@ private val FaqFeatures = listOf(
     FaqItem(R.string.faq_c7_q, R.string.faq_c7_a),
 )
 
+/** T6 위 탭 세 개(알람 문제, 권한, 기능). */
+private enum class FaqTab(val title: Int, val items: List<FaqItem>) {
+    NotRinging(R.string.faq_group_not_ringing, FaqNotRinging),
+    Permissions(R.string.faq_group_permissions, FaqPermissions),
+    Features(R.string.faq_group_features, FaqFeatures),
+}
+
+private val FaqCardShape = RoundedCornerShape(MorningDimens.radiusCard)
+private val FaqLineButtonShape = RoundedCornerShape(MorningDimens.radiusButton)
+private val FaqOpenBorder = 1.dp
+private val FaqTabPaddingVertical = 6.dp
+private val FaqCardPaddingVertical = 6.dp
+private val FaqQuestionPaddingVertical = 14.dp
+
 /**
- * T6 자주 묻는 질문(피그마 `1209:30595`, TSK-288). 세 묶음(알람이 울리지 않을 때, 권한, 기능) 24개.
- * 권한과 관계있는 답 아래에는 '권한 화면 열기'(T2), 방해 금지 답에는 T2-1 글자 버튼이 있어요.
- * 맨 아래 '답을 못 찾았어요'는 문의하기로 가요.
+ * T6 자주 묻는 질문(피그마 `1455:51623`, TSK-288, ISS-131). 위에 Tab Chip 3개(알람 문제, 권한, 기능)로 묶음을 고르고,
+ * 아래는 질문마다 카드 한 장이에요. 질문은 'Q.' + Title/Medium, 펼치면 카드 테두리가 primary 1이 되고
+ * 답 아래 테두리 버튼('알람 권한 체크하기 열기', T2-1)이 있어요. 맨 아래 '답을 못 찾았어요'는 문의하기로 가요.
  */
 @Composable
 fun FaqPage(
@@ -168,11 +179,59 @@ fun FaqPage(
             FaqTarget.None -> Unit
         }
     }
-    InfoFrame(stringResource(R.string.settings_faq), onBack, modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space24)) {
-            FaqGroup(stringResource(R.string.faq_group_not_ringing), FaqNotRinging, open)
-            FaqGroup(stringResource(R.string.faq_group_permissions), FaqPermissions, open)
-            FaqGroup(stringResource(R.string.faq_group_features), FaqFeatures, open)
+    var tab by rememberSaveable { mutableStateOf(FaqTab.NotRinging) }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MorningTheme.colors.backgroundBase)
+            .statusBarsPadding(),
+    ) {
+        MorningTopBar(
+            title = stringResource(R.string.settings_faq),
+            onBack = onBack,
+            backContentDescription = stringResource(R.string.settings_back),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MorningDimens.layoutScreenMargin, vertical = FaqTabPaddingVertical),
+            horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
+        ) {
+            FaqTab.entries.forEach { entry ->
+                MorningTabChip(
+                    label = stringResource(entry.title),
+                    selected = tab == entry,
+                    onClick = { tab = entry },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = MorningDimens.layoutScreenMargin,
+                    end = MorningDimens.layoutScreenMargin,
+                    top = MorningDimens.space16,
+                    bottom = MorningDimens.space32,
+                ),
+            verticalArrangement = Arrangement.spacedBy(MorningDimens.space12),
+        ) {
+            tab.items.forEach { item ->
+                key(item.question) {
+                    FaqCard(
+                        question = stringResource(item.question),
+                        answer = stringResource(item.answer),
+                        action = when (item.target) {
+                            FaqTarget.Permissions -> stringResource(R.string.faq_open_permissions)
+                            FaqTarget.DndGuide -> stringResource(R.string.faq_open_dnd)
+                            FaqTarget.None -> null
+                        },
+                        onAction = { open(item.target) },
+                    )
+                }
+            }
             MorningSettingsCard(title = null) {
                 NavRows { NavRow(label = stringResource(R.string.faq_not_found), onClick = onNotFound) }
             }
@@ -180,50 +239,46 @@ fun FaqPage(
     }
 }
 
+/** 질문 카드 한 장(피그마 `card/…` + FAQ Question `1686:20468`). 누르면 펼치고 접어요. */
 @Composable
-private fun FaqGroup(title: String, items: List<FaqItem>, onOpen: (FaqTarget) -> Unit) {
-    SettingsGroup(title) {
-        MorningSettingsCard(title = null) {
-            Column {
-                items.forEach { item ->
-                    Fold(
-                        title = stringResource(item.question),
-                        body = stringResource(item.answer),
-                        action = when (item.target) {
-                            FaqTarget.Permissions -> stringResource(R.string.faq_open_permissions)
-                            FaqTarget.DndGuide -> stringResource(R.string.faq_open_dnd)
-                            FaqTarget.None -> null
-                        },
-                        onAction = { onOpen(item.target) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Fold(title: String, body: String, action: String? = null, onAction: () -> Unit = {}) {
-    var open by rememberSaveable(title) { mutableStateOf(false) }
+private fun FaqCard(question: String, answer: String, action: String?, onAction: () -> Unit) {
+    var open by rememberSaveable(question) { mutableStateOf(false) }
     val colors = MorningTheme.colors
+    val typography = MorningTheme.typography
     Column(
-        Modifier.fillMaxWidth().animateContentSize(
-            MorningMotion.spatial(MorningMotion.SpatialDefault, reduceMotion = MorningTheme.reduceMotion),
-        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surfaceCard, FaqCardShape)
+            .border(FaqOpenBorder, if (open) colors.primaryDefault else Color.Transparent, FaqCardShape)
+            .clip(FaqCardShape)
+            .animateContentSize(
+                MorningMotion.spatial(MorningMotion.SpatialDefault, reduceMotion = MorningTheme.reduceMotion),
+            )
+            .padding(vertical = FaqCardPaddingVertical),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .morningClickable(haptic = null, role = Role.Button) { open = !open }
-                .padding(vertical = MorningDimens.space12),
+                .padding(
+                    start = MorningDimens.space24,
+                    end = MorningDimens.space24,
+                    top = FaqQuestionPaddingVertical,
+                    // 펼치면 질문과 답 사이 12(피그마 faq 틀 gap 12), 접으면 아래 14.
+                    bottom = if (open) MorningDimens.space12 else FaqQuestionPaddingVertical,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = title,
-                style = MorningTheme.typography.bodyMediumStrong,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
+            Row(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.faq_q_mark),
+                    style = typography.titleMedium,
+                    color = colors.textPrimary,
+                )
+                Spacer(Modifier.width(MorningDimens.space4))
+                Text(text = question, style = typography.titleMedium, color = colors.textPrimary)
+            }
+            Spacer(Modifier.width(MorningDimens.space12))
             Icon(
                 Lucide.ChevronDown,
                 null,
@@ -232,21 +287,27 @@ private fun Fold(title: String, body: String, action: String? = null, onAction: 
             )
         }
         if (open) {
-            Text(
-                text = body,
-                style = MorningTheme.typography.bodySmall,
-                color = colors.textSecondary,
-                modifier = Modifier.padding(bottom = MorningDimens.space12),
-            )
-            if (action != null) {
-                Text(
-                    text = action,
-                    style = MorningTheme.typography.bodySmallStrong,
-                    color = colors.primaryText,
-                    modifier = Modifier
-                        .morningClickable(haptic = null, role = Role.Button, onClick = onAction)
-                        .padding(bottom = MorningDimens.space12),
-                )
+            Column(
+                modifier = Modifier.padding(
+                    start = MorningDimens.space24,
+                    end = MorningDimens.space24,
+                    bottom = FaqQuestionPaddingVertical,
+                ),
+                verticalArrangement = Arrangement.spacedBy(MorningDimens.space16),
+            ) {
+                Text(text = answer, style = typography.bodySmall, color = colors.textSecondary)
+                if (action != null) {
+                    Text(
+                        text = action,
+                        style = typography.bodySmallStrong,
+                        color = colors.textPrimary,
+                        modifier = Modifier
+                            .clip(FaqLineButtonShape)
+                            .border(FaqOpenBorder, colors.borderDefault, FaqLineButtonShape)
+                            .morningClickable(haptic = null, role = Role.Button, onClick = onAction)
+                            .padding(horizontal = MorningDimens.space12, vertical = MorningDimens.space8),
+                    )
+                }
             }
         }
     }

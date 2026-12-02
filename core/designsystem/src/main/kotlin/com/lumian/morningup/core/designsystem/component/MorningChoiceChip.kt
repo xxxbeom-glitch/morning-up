@@ -36,8 +36,8 @@ private val ChoiceChipHeight = 36.dp
 /**
  * 피그마 Choice Chip(S6 볼륨 시트, 다시 울림 시트). 높이 36, 모서리 `radius/chip` 10(피그마 `469:761`, 12였던 것을 맞춤), 테두리 없이 칠로만 고름을 보여요.
  * 고름: `primary/subtle` + `Body/Small Strong` `primary/text`. 안 고름: `background/raised` + `Body/Small` `text/tertiary`,
- * 칸 전체 투명도 50%. 반복 요일 칸(Day Chip, 결정 76)과 같게 맞췄어요(11-19 사용자 지적 3).
- * 너비는 쓰는 쪽이 정해요(줄 너비에 꽉 차게 나누면 `Modifier.weight(1f)`).
+ * 투명도 1. 안 여백 좌우 `space/12`(ISS-128). 너비는 글에 맞추고, 쓰는 쪽이 넓힐 수 있어요
+ * (줄 너비에 꽉 차게 나누면 `Modifier.weight(1f)`).
  */
 @Composable
 fun MorningChoiceChip(
@@ -57,7 +57,8 @@ fun MorningChoiceChip(
             .height(ChoiceChipHeight)
             .semantics { this.selected = selected }
             .morningClickable(haptic = MorningHaptic.Tick, role = Role.RadioButton, onClick = onClick)
-            .background(fill, RoundedCornerShape(MorningDimens.radiusChip)),
+            .background(fill, RoundedCornerShape(MorningDimens.radiusChip))
+            .padding(horizontal = MorningDimens.space12),
         contentAlignment = Alignment.Center,
     ) {
         Text(

@@ -58,6 +58,9 @@ private val BadgeTouch = 28.dp
 private val BadgeIcon = 12.dp
 private val AddIcon = MorningDimens.iconLg
 private val PickThumb = 48.dp
+
+/** 피그마 Mission List Row(`524:12116`) 이름과 설명 사이. */
+private val PickNameGap = 2.dp
 private val ChevronSize = MorningDimens.iconMd
 private const val DISABLED_ALPHA = 0.45f
 
@@ -204,12 +207,14 @@ private fun MissionPickRow(type: MissionType, enabled: Boolean, onClick: () -> U
                 style = MorningTheme.typography.bodyMediumStrong,
                 color = colors.textPrimary,
             )
+            Spacer(Modifier.height(PickNameGap))
             Text(
                 text = stringResource(descriptionOf(type)),
                 style = MorningTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
         }
+        Spacer(Modifier.width(MorningDimens.space16))
         Icon(
             imageVector = Lucide.ChevronRight,
             contentDescription = null,

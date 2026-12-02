@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,8 @@ fun MorningSheetSurface(modifier: Modifier = Modifier, content: @Composable Colu
                 .background(MorningTheme.colors.controlTrackOff, RoundedCornerShape(MorningDimens.radiusFull))
                 .align(Alignment.CenterHorizontally),
         )
-        content()
+        // 라디오 줄처럼 판 끝까지 펴지는 줄은 좌우 24만큼 넓어져요(피그마 Z2-1, T1-7 Radio Row, ISS-127).
+        CompositionLocalProvider(LocalRowBleed provides MorningDimens.space24) { content() }
         Spacer(Modifier.height(MorningDimens.space32))
     }
 }

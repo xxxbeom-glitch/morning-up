@@ -53,7 +53,9 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -309,7 +311,8 @@ private fun Header(
             .then(if (banner == null) Modifier.statusBarsPadding() else Modifier)
             .padding(
                 top = if (banner == null) MorningDimens.layoutHeaderTop else MorningDimens.space20,
-                bottom = MorningDimens.space32,
+                // 피그마 Next Alarm Header Type=Banner(`285:7041`)는 아래 25, Default는 32예요(ISS-130).
+                bottom = if (banner == null) MorningDimens.space32 else BannerHeaderBottom,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -473,7 +476,13 @@ private fun AlarmCard(
                 },
                 onClick = onClick,
             )
-            .padding(MorningDimens.layoutCardPadding),
+            // 피그마 Alarm Card State=Rest Offer(`266:7323`)는 아래만 20이에요(ISS-130).
+            .padding(
+                start = MorningDimens.layoutCardPadding,
+                end = MorningDimens.layoutCardPadding,
+                top = MorningDimens.layoutCardPadding,
+                bottom = if (look.restOffer) MorningDimens.space20 else MorningDimens.layoutCardPadding,
+            ),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (look.selected != null) {
@@ -515,7 +524,8 @@ private fun AlarmCard(
                 MorningToggle(
                     checked = look.shownOn,
                     onCheckedChange = onToggle,
-                    knobIcons = true,
+                    // 피그마 Alarm Card 토글은 Icon=No(`112:126`, ISS-130).
+                    knobIcons = false,
                     modifier = Modifier.semantics { contentDescription = time },
                 )
             }
@@ -528,6 +538,9 @@ private fun AlarmCard(
 }
 
 private val RestButtonHeight = 36.dp
+
+/** 피그마 Next Alarm Header Type=Banner 아래 여백(`285:7041`). 변수 없는 값이에요. */
+private val BannerHeaderBottom = 25.dp
 
 /** H8 Rest Offer 버튼: 높이 36, 모서리 `radius/chip`(ISS-098), `primary/subtle` 바탕, `Body/Small Strong` `primary/text` 글자. */
 @Composable
@@ -557,11 +570,12 @@ private fun RestOfferButton(onClick: () -> Unit) {
 @Composable
 private fun ListActions(onAdd: () -> Unit, extra: HomeExtraActions, allOff: Boolean) {
     var menuOpen by remember { mutableStateOf(false) }
+    // 피그마 List Actions Mode=Default(`285:7101`): 화면 여백 16 안에서 오른쪽 끝에 붙고 두 버튼 사이 4(ISS-130).
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MorningDimens.space4),
-        horizontalArrangement = Arrangement.End,
+            .padding(horizontal = MorningDimens.layoutScreenMargin),
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space4, Alignment.End),
     ) {
         MorningIconButton(Lucide.Plus, stringResource(R.string.home_add), onAdd)
         Box {
@@ -569,22 +583,35 @@ private fun ListActions(onAdd: () -> Unit, extra: HomeExtraActions, allOff: Bool
             // 팝업은 따로 뜨는 창이라 시안 폭 맞춤 밀도를 안에 다시 넘겨요.
             val density = LocalDensity.current
             // 피그마 H3(`138:230`): 더보기 버튼 오른쪽 위에 맞춰 버튼을 덮고, 글자만 있는 줄 두 개.
+            // 그림자는 피그마 Popup Menu 값(0/4, 흐림 20, #1A1F26 14%)이에요(ISS-130). Material 판은 투명하게 두고
+            // 그 안에 그림자 자리([MenuShadowRoom])를 비운 뒤 우리 판을 그려요. 판 위치는 그 자리만큼 옮겨 맞춰요.
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
-                // 메뉴 오른쪽 끝을 화면 여백 16에 맞춰요(더보기 버튼 끝은 화면 끝에서 4라 12 당겨요).
-                offset = DpOffset(-MenuEndInset, -MoreButtonSize),
-                shape = RoundedCornerShape(MorningDimens.radiusTile),
-                containerColor = MorningTheme.colors.surfaceCard,
+                // 더보기 버튼 끝이 화면 여백 16에 있어 메뉴 오른쪽 끝도 거기에 맞춰요.
+                offset = DpOffset(MenuShadowRoom, -(MoreButtonSize + MenuShadowRoom + MorningDimens.space8)),
+                shape = RectangleShape,
+                containerColor = Color.Transparent,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
             ) {
                 CompositionLocalProvider(LocalDensity provides density) {
-                    MenuRow(stringResource(if (allOff) R.string.home_menu_all_on else R.string.home_menu_all_off)) {
-                        menuOpen = false
-                        if (allOff) extra.onAllOn() else extra.onAllOff()
-                    }
-                    MenuRow(stringResource(R.string.home_menu_select)) {
-                        menuOpen = false
-                        extra.onStartSelection()
+                    val menuShape = RoundedCornerShape(MorningDimens.radiusTile)
+                    Column(
+                        Modifier
+                            .padding(MenuShadowRoom)
+                            .morningShadow(MenuShadow, menuShape)
+                            .background(MorningTheme.colors.surfaceCard, menuShape)
+                            .padding(vertical = MorningDimens.space8),
+                    ) {
+                        MenuRow(stringResource(if (allOff) R.string.home_menu_all_on else R.string.home_menu_all_off)) {
+                            menuOpen = false
+                            if (allOff) extra.onAllOn() else extra.onAllOff()
+                        }
+                        MenuRow(stringResource(R.string.home_menu_select)) {
+                            menuOpen = false
+                            extra.onStartSelection()
+                        }
                     }
                 }
             }
@@ -597,7 +624,18 @@ private val MenuRowHeight = 48.dp
 
 /** 더보기 아이콘 버튼 크기(Icon Button Large). 메뉴를 이만큼 올려 버튼을 덮어요. */
 private val MoreButtonSize = 48.dp
-private val MenuEndInset = 12.dp
+
+/** 피그마 Popup Menu 그림자(`138:230`): 0/4, 흐림 20, #1A1F26 14%. 효과 스타일에 없는 값이에요. */
+private val MenuShadow = Shadow(
+    radius = 20.dp,
+    color = MorningShadows.float.color,
+    alpha = MENU_SHADOW_ALPHA,
+    offset = DpOffset(0.dp, 4.dp),
+)
+private const val MENU_SHADOW_ALPHA = 0.14f
+
+/** 메뉴 판 둘레에 그림자가 잘리지 않게 비우는 자리(흐림 20 + 아래 4). */
+private val MenuShadowRoom = 24.dp
 
 /** 피그마 H3 Menu Item: 아이콘 없이 `Body/Medium` `text/body` 글자, 높이 48, 좌우 16. */
 @Composable
@@ -650,7 +688,8 @@ private fun SelectActions(allSelected: Boolean, onSelectAll: () -> Unit, onCance
             .fillMaxWidth()
             .height(SelectRowHeight)
             .padding(start = MorningDimens.layoutScreenMargin + MorningDimens.layoutCardPadding)
-            .padding(end = MorningDimens.layoutScreenMargin),
+            // 피그마 List Actions Mode=Select(`285:7108`) 오른쪽 안 여백 8(ISS-130).
+            .padding(end = MorningDimens.layoutScreenMargin + MorningDimens.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -688,6 +727,7 @@ private fun SelectActions(allSelected: Boolean, onSelectAll: () -> Unit, onCance
 
 private val ActionItemWidth = 56.dp
 private val ActionItemHeight = 48.dp
+private val ActionItemGap = 2.dp
 private const val DISABLED_ALPHA = 0.4f
 
 /**
@@ -738,7 +778,8 @@ private fun RowScope.ActionItem(icon: ImageVector, label: String, enabled: Boole
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .morningClickable(haptic = MorningHaptic.Tick, role = Role.Button, enabled = enabled, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        // 피그마 Action Bar Item(`189:1414`): 아이콘과 글 사이 2(ISS-130).
+        verticalArrangement = Arrangement.spacedBy(ActionItemGap, Alignment.CenterVertically),
     ) {
         Icon(icon, null, Modifier.size(MorningDimens.iconMd), tint = colors.textPrimary)
         Text(label, style = MorningTheme.typography.captionMedium, color = colors.textPrimary, maxLines = 1)
@@ -800,14 +841,15 @@ private fun EmptyHome(
             Box(
                 modifier = Modifier
                     .size(EmptyIconBox)
-                    .background(colors.surfaceCard, CircleShape),
+                    // 피그마 H1(`138:113`, `138:114`): 원 `primary/subtle`, 아이콘 28 `primary/text`(ISS-130).
+                    .background(colors.primarySubtle, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Lucide.AlarmClock,
                     contentDescription = null,
-                    tint = colors.primaryDefault,
-                    modifier = Modifier.size(MorningDimens.iconLg),
+                    tint = colors.primaryText,
+                    modifier = Modifier.size(EmptyIconSize),
                 )
             }
             Spacer(Modifier.height(MorningDimens.space16))
@@ -829,6 +871,7 @@ private fun EmptyHome(
 }
 
 private val EmptyIconBox = 64.dp
+private val EmptyIconSize = 28.dp
 private val EmptyButtonWidth = 160.dp
 
 /** 쉬는 날 토스트 글(결정 175). 다음 울림이 멀면 날짜로 보여요. */

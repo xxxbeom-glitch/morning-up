@@ -31,6 +31,12 @@ object MorningFixedColors {
      */
     val DangerOn = Color(0xFFFFFFFF)
 
+    /** D0 미루기 알약 칠(`button/snooze-bg` #191B1E 10%, 피그마 `1578:12707`). */
+    val SnoozeBg = Color(0x1A191B1E)
+
+    /** 밤 D0 미루기 알약 칠(`button/snooze-bg-night` #F2F5FA 20%, 피그마 `1578:12710`). */
+    val SnoozeBgNight = Color(0x33F2F5FA)
+
     /** Plus(구독) 기능 색(`fixed/plus-violet`, `plus-indigo`, `plus-red`). Crazy Mode 카드 테두리와 PLUS+ 라벨에 써요. */
     val PlusViolet = Color(0xFFD15EFF)
     val PlusIndigo = Color(0xFF584FD9)

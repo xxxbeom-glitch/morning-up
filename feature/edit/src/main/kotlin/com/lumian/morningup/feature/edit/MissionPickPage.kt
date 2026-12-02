@@ -115,8 +115,7 @@ fun MissionPickPage(state: EditUiState, actions: EditActions, modifier: Modifier
                         selected = !state.hasMissions,
                         onClick = { actions.onMissions(false) },
                         modifier = Modifier
-                            .background(colors.backgroundElevated, RoundedCornerShape(MorningDimens.radiusTile))
-                            .padding(horizontal = MorningDimens.space16),
+                            .background(colors.backgroundElevated, RoundedCornerShape(MorningDimens.radiusTile)),
                     )
                 }
                 items(state.missionOrder, key = { it.name }) { type ->
@@ -145,7 +144,7 @@ internal fun MissionCard(
     modifier: Modifier = Modifier,
     showCheck: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(MorningDimens.space16),
-    thumbGap: Dp = MorningDimens.space16,
+    thumbGap: Dp = MorningDimens.space12,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -224,11 +223,11 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
         color = MorningTheme.colors.textPrimary,
         modifier = Modifier.padding(top = MorningDimens.space4, bottom = MorningDimens.space8),
     )
-    // 결정 87: 머리 아래 예제 영역(TSK-264로 높이 160, 흔들기만 그림에 맞춰 216). 미션 화면을 덩어리로 그린 스켈레톤 예제가 움직여요(11-18 사용자 지시).
+    // 결정 87: 머리 아래 예제 영역(피그마 size/example-h: 수학, 단어 184, 퀴즈 160, 흔들기 240). 미션 화면을 줄인 예제가 움직여요(11-18 사용자 지시).
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (setting.type == MissionType.ShakeShake) ShakeExampleHeight else ExampleAreaHeight)
+            .height(exampleHeight(setting.type))
             .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .background(MorningTheme.colors.backgroundRaised)
             .testTag(SHEET_EXAMPLE_TAG),
@@ -356,8 +355,8 @@ private const val CATEGORY_NOTICE_MILLIS = 2_000L
 private val CategoryNoticeOffset = 64.dp
 const val SHEET_CATEGORY_TAG = "missionSheetCategory"
 
-/** 미션 섬네일 모서리. 크기와 상관없이 한 변의 22%예요(TSK-233: 56은 12, 40은 9). */
-internal val MissionThumbShape = RoundedCornerShape(percent = 22)
+/** 미션 섬네일 모서리. 피그마 Mission Card, Mission List Row thumb는 `radius/chip` 10이에요. */
+internal val MissionThumbShape = RoundedCornerShape(MorningDimens.radiusChip)
 
 /** 미션 섬네일 도형 아이콘(TSK-233, 벡터). Light와 Dark 모두 같은 그림이에요. */
 internal fun thumbOf(type: MissionType): Int = when (type) {
@@ -374,9 +373,16 @@ internal fun descriptionOf(type: MissionType): Int = when (type) {
     MissionType.ShakeShake -> R.string.edit_mission_desc_shake_shake
 }
 
-/** 미션 설정 시트 예제 영역 높이(피그마 S1-3A 등, TSK-375로 160 → 184, 안쪽 위아래 12씩 더 띄움). 흔들기는 폰 그림에 맞춰 240(ISS-116). */
+/** 미션 설정 시트 예제 영역 높이(피그마 size/example-h 184, 퀴즈 S1-6A `1290:29291` 160, 흔들기 240, ISS-116). */
 private val ExampleAreaHeight = 184.dp
+private val QuizExampleHeight = 160.dp
 private val ShakeExampleHeight = 240.dp
+
+private fun exampleHeight(type: MissionType) = when (type) {
+    MissionType.ShakeShake -> ShakeExampleHeight
+    MissionType.PopQuiz -> QuizExampleHeight
+    MissionType.QuickMath, MissionType.DropWords -> ExampleAreaHeight
+}
 
 /** 미션 설정 카운터 한 줄: 이름, 고를 수 있는 값 [range], 지금 값 [value], 숫자 뒤 [unit]. */
 internal data class MissionWheel(
@@ -392,12 +398,20 @@ internal data class MissionWheel(
 internal fun missionWheelsOf(setting: MissionSetting, actions: EditActions): List<MissionWheel> {
     val range = MissionSetting.rangeOf(setting.type)
     val level = MissionWheel(
-        R.string.edit_mission_level, R.string.edit_mission_unit_level, range.levels, setting.level, SHEET_LEVEL_TAG,
+        R.string.edit_mission_level,
+        R.string.edit_mission_unit_level,
+        range.levels,
+        setting.level,
+        SHEET_LEVEL_TAG,
         actions.onMissionLevel,
     )
     val speed = MissionWheel(
-        R.string.edit_mission_speed, R.string.edit_mission_unit_level, MissionSetting.SPEEDS, setting.speed,
-        SHEET_SPEED_TAG, actions.onMissionSpeed,
+        R.string.edit_mission_speed,
+        R.string.edit_mission_unit_level,
+        MissionSetting.SPEEDS,
+        setting.speed,
+        SHEET_SPEED_TAG,
+        actions.onMissionSpeed,
     )
     val (countLabel, countUnit) = when (setting.type) {
         MissionType.DropWords -> R.string.edit_mission_words to R.string.edit_mission_unit_words
@@ -406,7 +420,12 @@ internal fun missionWheelsOf(setting: MissionSetting, actions: EditActions): Lis
             R.string.edit_mission_questions to R.string.edit_mission_unit_questions
     }
     val count = MissionWheel(
-        countLabel, countUnit, range.counts, setting.count, SHEET_COUNT_TAG, actions.onMissionCount,
+        countLabel,
+        countUnit,
+        range.counts,
+        setting.count,
+        SHEET_COUNT_TAG,
+        actions.onMissionCount,
     )
     return when (setting.type) {
         MissionType.ShakeShake -> listOf(count)

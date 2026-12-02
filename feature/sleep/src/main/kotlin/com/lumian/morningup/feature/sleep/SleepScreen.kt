@@ -44,9 +44,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,10 +59,10 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.SleepGroup
 import com.lumian.morningup.core.model.SleepTrack
 import com.lumian.morningup.core.model.SleepTracks
+import com.lumian.morningup.core.ui.SoftOvals
+import com.lumian.morningup.core.ui.rememberSoftOvals
 import kotlinx.coroutines.launch
 
-/** Z1 바탕 빛 덩어리(남색, 보라, 자두). */
-private val LoungeGlows = listOf(Color(0xFF2B3F8C), Color(0xFF4A2F7A), Color(0xFF1F4C6E))
 private const val DRIFT_MILLIS = 14_000
 
 /** 묶음 제목 이름표(테스트용). `"$SLEEP_GROUP_TAG$index"`. */
@@ -92,11 +92,12 @@ fun SleepScreen(onOpenTrack: (String) -> Unit, modifier: Modifier = Modifier) {
         derivedStateOf { headerIndexes.indexOfLast { it <= listState.firstVisibleItemIndex }.coerceAtLeast(0) }
     }
     val t by driftState(MorningTheme.reduceMotion)
+    val soft = rememberSoftOvals()
     Box(
         modifier
             .fillMaxSize()
-            .background(colors.backgroundBase)
-            .drawBehind { drawLoungeGlows(t) },
+            .background(Brush.verticalGradient(0f to LoungeTop, LOUNGE_MID to LoungeBottom, 1f to LoungeBottom))
+            .drawBehind { drawLoungeGlows(soft, t) },
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             // 위 여백 24+8(11-18 사용자 요청: 홈 말고 모든 화면 위 여백을 늘림)
@@ -126,13 +127,13 @@ fun SleepScreen(onOpenTrack: (String) -> Unit, modifier: Modifier = Modifier) {
                 groups.forEachIndexed { index, group -> groupSection(index, group, onOpenTrack) }
             }
         }
-        // 아래 하단 메뉴 뒤로 목록이 자연스럽게 사라져요.
+        // 아래 하단 메뉴 뒤로 목록이 자연스럽게 사라져요(피그마 `bottom fade` 360x140, `art/sleep/0E0C13` 0 → 92% → 100%).
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(140.dp)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, colors.backgroundBase))),
+                .background(Brush.verticalGradient(*LoungeFade.toTypedArray())),
         )
     }
 }
@@ -148,18 +149,25 @@ private fun driftState(still: Boolean): State<Float> {
     )
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLoungeGlows(t: Float) {
-    listOf(
-        Triple(Offset(0.15f + 0.08f * t, 0.12f + 0.04f * t), 0.75f, LoungeGlows[0]),
-        Triple(Offset(0.9f - 0.06f * t, 0.42f + 0.05f * t), 0.65f, LoungeGlows[1]),
-        Triple(Offset(0.25f + 0.05f * t, 0.88f - 0.06f * t), 0.7f, LoungeGlows[2]),
-    ).forEach { (p, r, c) ->
-        val center = Offset(size.width * p.x, size.height * p.y)
-        val radius = size.width * r
-        drawCircle(
-            Brush.radialGradient(listOf(c.copy(alpha = 0.45f), c.copy(alpha = 0f)), center, radius),
-            radius,
-            center,
+/** 떠다니는 폭(피그마 360 기준). 0.5에서 피그마 자리 그대로예요. */
+private const val DRIFT = 24f
+private const val LOUNGE_W = 360f
+private const val LOUNGE_H = 800f
+
+/** 피그마 Z1 빛 덩어리 3개(남색, 보라, 자두, 100%, 흐림 90/100/110)를 천천히 떠다니게 그려요(ISS-118). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLoungeGlows(soft: SoftOvals, t: Float) {
+    val unit = size.width / LOUNGE_W
+    val yUnit = size.height / LOUNGE_H
+    val d = (t - 0.5f) * DRIFT
+    LoungeGlows.forEachIndexed { i, g ->
+        val dx = if (i == 1) -d else d
+        val dy = if (i == 2) -d / 2 else d / 2
+        soft.draw(
+            this,
+            g.color,
+            Offset((g.x + dx) * unit, (g.y + dy) * yUnit),
+            Size(g.w * unit, g.h * unit),
+            g.blur.dp.toPx(),
         )
     }
 }
@@ -229,20 +237,30 @@ private fun LazyListScope.groupSection(index: Int, group: SleepGroup, onOpenTrac
     }
 }
 
-/** 썸네일 아래 어두운 그라데이션(글자가 읽히게). */
-private val TileShade = listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))
+/** 피그마 타일 `bottom shade`는 150 중 위 60부터 아래 끝까지예요. */
+private const val TILE_SHADE_TOP = 60f / 150f
 
 /**
- * 썸네일(피그마 360 폭에서 150 정사각형, 모서리 12). 트랙 제목(두 줄까지)과 재생 시간은 썸네일 안 아래에
- * 어두운 그라데이션과 함께 둬요(결정 104).
+ * 썸네일(피그마 360 폭에서 150 정사각형). 그림은 피그마 `art/sleep-thumb`, `art/shader` 색 그대로([SleepArts]).
+ * 트랙 제목(두 줄까지)과 재생 시간은 썸네일 안 아래에 `bottom shade`와 함께 둬요(결정 104).
  */
 @Composable
 private fun SleepTile(track: SleepTrack, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val soft = rememberSoftOvals()
+    val art = remember(track.id) { sleepArt(track.id) }
     Box(
         modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(MorningDimens.radiusTile))
-            .drawBehind { drawPaletteBlobs(track.palette.map { Color(it) }) }
+            .drawBehind {
+                drawTileArt(art, soft)
+                val top = size.height * TILE_SHADE_TOP
+                drawRect(
+                    Brush.verticalGradient(TileShade, startY = top, endY = size.height),
+                    topLeft = Offset(0f, top),
+                    size = Size(size.width, size.height - top),
+                )
+            }
             .morningClickable(onClick = onClick)
             .testTag("$SLEEP_TILE_TAG${track.id}"),
     ) {
@@ -250,7 +268,6 @@ private fun SleepTile(track: SleepTrack, modifier: Modifier = Modifier, onClick:
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(TileShade))
                 .padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
         ) {
             Text(
@@ -268,20 +285,5 @@ private fun SleepTile(track: SleepTrack, modifier: Modifier = Modifier, onClick:
                 color = MorningTheme.colors.textTertiary,
             )
         }
-    }
-}
-
-/** 썸네일 B+: 바탕 2색 그라데이션 위에 소리 색 3개를 흐리게 섞어요. */
-internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPaletteBlobs(palette: List<Color>) {
-    val (c0, c1, c2) = palette
-    drawRect(Brush.linearGradient(listOf(lerp(c0, Color.Black, 0.35f), lerp(c1, Color.Black, 0.45f))))
-    listOf(
-        Triple(c0, Offset(0.2f, 0.25f), 0.75f),
-        Triple(c1, Offset(0.85f, 0.45f), 0.65f),
-        Triple(c2, Offset(0.35f, 0.9f), 0.7f),
-    ).forEach { (c, at, a) ->
-        val center = Offset(size.width * at.x, size.height * at.y)
-        val r = size.width * 0.62f
-        drawCircle(Brush.radialGradient(listOf(c.copy(alpha = a), c.copy(alpha = 0f)), center, r), r, center)
     }
 }

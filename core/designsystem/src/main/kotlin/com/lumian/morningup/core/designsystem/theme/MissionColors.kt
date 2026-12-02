@@ -70,11 +70,20 @@ object MissionColors {
     /** 단어가 떨어지는 칸 흰색 5%. */
     val FillFaint = Color.White.copy(alpha = 0.05f)
 
-    /** 누른 키(10%보다 한 단계 진하게). */
+    /** 누른 키(`mission/key-pressed-bg`, 10%보다 한 단계 진하게). */
     val FillPressed = Color.White.copy(alpha = 0.18f)
 
-    /** 확인 키 흰 칠 위의 어두운 아이콘. */
-    val OnConfirm = Color(0xFF0A0D15)
+    /** 누른 지우기 키(`mission/key-delete-pressed-bg` 흰 14%, `393:7927`, ISS-120). */
+    val KeyDeletePressed = Color.White.copy(alpha = 0.14f)
+
+    /** 확인 키 칠(`mission/key-confirm-bg` 흰 100%). */
+    val KeyConfirm = Color.White
+
+    /** 누른 확인 키(`mission/key-confirm-pressed-bg` 흰 80%, `393:7929`, ISS-120). */
+    val KeyConfirmPressed = Color.White.copy(alpha = 0.80f)
+
+    /** 확인 키 흰 칠 위의 어두운 아이콘(`mission/on-confirm` #14202E, `373:7604`, ISS-120). */
+    val OnConfirm = Color(0xFF14202E)
 
     /** 정답 표시(`status/success` #00C281 10% 칠, dev-plan 정답 움직임). 미션 화면은 모드와 상관없어 값으로 둬요. */
     val Success = Color(0xFF00C281).copy(alpha = 0.10f)

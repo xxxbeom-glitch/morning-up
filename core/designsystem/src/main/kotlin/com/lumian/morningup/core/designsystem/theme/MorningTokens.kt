@@ -6,7 +6,7 @@ package com.lumian.morningup.core.designsystem.theme
  * src/test/resources/figma-tokens.json도 피그마에서 다시 읽어 같이 고쳐요(FigmaTokenParityTest).
  */
 
-internal enum class FontWeightToken { Regular, Medium, SemiBold, Bold }
+internal enum class FontWeightToken { Regular, Medium, SemiBold, Bold, ExtraBold }
 
 internal data class TextStyleToken(
     val weight: FontWeightToken,
@@ -201,6 +201,8 @@ internal val DimensionTokens: Map<String, Int> = mapOf(
     "space/32" to 32,
     "space/40" to 40,
     "space/48" to 48,
+    "space/28" to 28,
+    "size/mission-key-h" to 56,
     "layout/screen-margin" to 16,
     "layout/card-gap" to 12,
     "layout/card-padding" to 24,
@@ -228,9 +230,13 @@ internal val DimensionTokens: Map<String, Int> = mapOf(
     "icon/sm" to 16,
     "icon/md" to 20,
     "icon/lg" to 24,
+    "size/row-tall" to 54,
+    "size/drumroll-ampm-w" to 76,
+    "size/drumroll-number-w" to 60,
+    "size/drumroll-colon-w" to 28,
 )
 
-/** 글자 스타일 13개. 순서는 (굵기, 크기 sp, 줄 높이 sp, 자간 %). 글꼴은 모두 Pretendard. */
+/** 글자 스타일 25개. 순서는 (굵기, 크기 sp, 줄 높이 sp, 자간 %). 글꼴은 모두 Pretendard. */
 internal val TextStyleTokens: Map<String, TextStyleToken> = mapOf(
     "Display/Large" to TextStyleToken(FontWeightToken.SemiBold, 72, 80, -2),
     "Display/Large 12h" to TextStyleToken(FontWeightToken.SemiBold, 64, 80, -2),
@@ -250,6 +256,13 @@ internal val TextStyleTokens: Map<String, TextStyleToken> = mapOf(
     "Caption/Strong" to TextStyleToken(FontWeightToken.SemiBold, 12, 16, 0),
     "Control/Value" to TextStyleToken(FontWeightToken.SemiBold, 15, 24, -1),
     "Badge/Plus" to TextStyleToken(FontWeightToken.Regular, 11, 14, 0),
+    "Mission/Word" to TextStyleToken(FontWeightToken.Bold, 20, 28, 0),
+    "Mission/Label" to TextStyleToken(FontWeightToken.Bold, 24, 32, 0),
+    "Mission/Key" to TextStyleToken(FontWeightToken.SemiBold, 24, 32, 0),
+    "Mission/Problem" to TextStyleToken(FontWeightToken.ExtraBold, 40, 48, 0),
+    "Mission/Count" to TextStyleToken(FontWeightToken.ExtraBold, 120, 120, 0),
+    "Mission/Hint" to TextStyleToken(FontWeightToken.SemiBold, 16, 18, 0),
+    "Mission/Input Large" to TextStyleToken(FontWeightToken.Bold, 28, 36, 0),
 )
 
 /** 그림자 스타일 3개. 순서는 (색, 투명도 %, x, y, 번짐, 퍼짐). */

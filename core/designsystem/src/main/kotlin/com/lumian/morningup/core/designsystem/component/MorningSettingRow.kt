@@ -28,7 +28,8 @@ private val ChevronSize = MorningDimens.iconMd
 enum class SettingRowState { On, Off, Disabled, Navigate }
 
 /**
- * 피그마 Setting Row. 왼쪽 라벨(`Body/Medium` `text/body`)과 그 아래 4 띄운 값, 오른쪽 작은 토글.
+ * 피그마 Setting Row(`112:105`). 왼쪽 라벨(`Body/Medium` `text/body`)과 그 아래 4 띄운 값, 오른쪽 작은 토글.
+ * 줄 높이는 값이 있으면 `size/row-tall` 54(위아래 8), 없으면 `size/row-plain` 44(위아래 12)예요(ISS-094).
  * 값 글자는 켜지면 `text/secondary`, 꺼지면 `text/disabled`이고 파란색은 쓰지 않아요.
  * 줄 어디를 눌러도 반응해요. [onClick]이 있으면 하위 설정 화면을 열고, 없으면 토글을 바꿔요.
  * [toggleLocked]면 토글만 투명도 0.45로 잠겨 누를 수 없고, 라벨과 값은 그대로예요(T1 '한 번 더 확인', 결정 146).
@@ -51,7 +52,7 @@ fun MorningSettingRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = MorningDimens.sizeRow)
+            .heightIn(min = if (value != null) MorningDimens.sizeRowTall else MorningDimens.sizeRowPlain)
             .morningClickable(enabled = enabled, haptic = null) {
                 if (onClick != null) {
                     onClick()
