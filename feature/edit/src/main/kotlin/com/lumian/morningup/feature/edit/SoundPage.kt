@@ -6,12 +6,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,12 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,16 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
+import com.lumian.morningup.core.designsystem.component.MorningTabChip
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -137,7 +131,7 @@ fun SoundPage(
     }
 }
 
-/** 언더라인 탭 줄. 누르면 그 묶음으로 스크롤하고, 지금 보이는 묶음의 탭이 켜져요. */
+/** 테두리선 버튼형 탭 줄. 누르면 그 묶음으로 스크롤하고, 지금 보이는 묶음의 탭이 켜져요. */
 @Composable
 internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, listState: LazyListState) {
     val colors = MorningTheme.colors
@@ -158,43 +152,24 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
             }
         }
     }
-    // 피그마 S5-2 탭 줄: 칸 높이 48(위 14, 글자 20, 사이 12, 밑줄 2), 칸 안 좌우 4, 칸 사이 24, 아래 1 구분선.
+    // 피그마 S5-2 탭 줄(11-29 테두리선 버튼형): `Tab Chip` 높이 36, 사이 8, 좌우 24, 위아래 8, 아래 1 구분선(ISS-091).
     Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = MorningDimens.space24),
-            horizontalArrangement = Arrangement.spacedBy(MorningDimens.space24),
+                .padding(horizontal = MorningDimens.space24, vertical = MorningDimens.space8),
+            horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
         ) {
             groups.forEachIndexed { index, group ->
-                val on = index == current
-                Column(
-                    modifier = Modifier
-                        .width(IntrinsicSize.Max)
-                        .semantics { selected = on }
-                        .clickable(role = Role.Tab) {
-                            tapped = index
-                            scope.launch { listState.animateScrollToItem(headerIndexes[index]) }
-                        }
-                        .padding(start = TabSidePadding, end = TabSidePadding, top = TabTopPadding),
-                ) {
-                    Text(
-                        text = stringResource(SoundNames.ringtoneGroup(group.key)),
-                        style = with(MorningTheme.typography) { if (on) bodyMediumStrong else bodyMedium },
-                        color = if (on) colors.textPrimary else colors.textSecondary,
-                    )
-                    Spacer(Modifier.height(MorningDimens.space12))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(TabUnderline)
-                            .background(
-                                color = if (on) colors.primaryDefault else Color.Transparent,
-                                shape = RoundedCornerShape(topStart = 1.dp, topEnd = 1.dp),
-                            ),
-                    )
-                }
+                MorningTabChip(
+                    label = stringResource(SoundNames.ringtoneGroup(group.key)),
+                    selected = index == current,
+                    onClick = {
+                        tapped = index
+                        scope.launch { listState.animateScrollToItem(headerIndexes[index]) }
+                    },
+                )
             }
         }
         Box(
@@ -205,7 +180,3 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
         )
     }
 }
-
-private val TabSidePadding = 4.dp
-private val TabTopPadding = 14.dp
-private val TabUnderline = 2.dp
