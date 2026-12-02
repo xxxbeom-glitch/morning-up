@@ -2266,3 +2266,4 @@
 {"at": "2026-12-02 11:46:29", "by": "[출시 1]", "id": "TSK-442", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-12-02"]}}
 {"at": "2026-12-02 11:49:10", "by": "Leader", "id": "TSK-079", "action": "set", "changes": {"status": ["todo", "done"]}}
 {"at": "2026-12-02 11:49:11", "by": "Leader", "id": "TSK-079", "action": "comment", "changes": {"comments": [null, ["12-02 사용자 '판매선언 했자나'. 이미 끝남"]]}}
+{"at": "2026-12-02 11:51:03", "by": "Leader", "id": "TSK-098", "action": "comment", "changes": {"comments": [null, ["12-02 사용자: 비공개 테스트 전에 내 폰에서 플레이로 받아 배포판 설치 확인 필요. 순서: 내부 테스트 업로드(승인 뒤) → 사용자 계정 내부 테스터 → S24+ 설치 확인 → 비공개 테스트"]]}}
