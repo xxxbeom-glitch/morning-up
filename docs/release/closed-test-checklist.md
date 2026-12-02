@@ -22,7 +22,7 @@
 |---|---|---|---|
 | 패키지 이름 `com.lumian.irnaclock` | 됨 | `app/build.gradle.kts` `applicationId`. 출시판은 접미사 없음(debug만 `.debug`) | 첫 업로드 뒤에는 못 바꿔요 |
 | 앱 이름 '이르나' | 됨 | `app/src/main/res/values/strings.xml` `app_name` | 영어 이름(`values-en`)은 TSK-273 검토 중 |
-| versionCode 1, versionName 0.1.0 | 됨 | `gradle/libs.versions.toml` | 올릴 때마다 versionCode를 1씩 올려요 |
+| versionCode 1, versionName 0.1.0 | 됨 | `gradle/libs.versions.toml` | 올릴 때마다 `gradle/libs.versions.toml` 6줄 `versionCode`를 1씩 올려요(QA 고친 판은 2). 7줄 `versionName`도 같이(예: 0.1.1). 한 번 올린 번호는 다시 못 써요 |
 | targetSdk 36, compileSdk 36, minSdk 26 | 됨 | `gradle/libs.versions.toml` | 플레이 요구치: 2026-08-31부터 새 앱과 업데이트는 API 36 이상. 맞아요 |
 | R8 코드 줄이기, 리소스 줄이기 | 됨 | `app/build.gradle.kts` release `isMinifyEnabled`, `isShrinkResources` | 출시판이 실제로 켜지는지는 폰 설치 확인이 남아요(아래 4절) |
 | 디버그 전용 입구 빼기 | 됨 | adb 명령 받는 곳 `DebugCommandReceiver`, `AlarmTestCases`는 `app/src/debug`에만 있어요. 테마 바꾸기, 시험 무음(`RingMute`)은 `BuildConfig.DEBUG`일 때만 | 없음 |
