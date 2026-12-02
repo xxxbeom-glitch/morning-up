@@ -2282,3 +2282,6 @@
 {"at": "2026-12-02 11:53:06", "by": "[개발 41]", "id": "ISS-112", "action": "comment", "changes": {"comments": [null, ["디자인 확인 대기(피그마 아이콘 부품에 없는 Lucide 5종). 코드는 안 바꿈"]]}}
 {"at": "2026-12-02 11:53:07", "by": "[개발 41]", "id": "TSK-435", "action": "comment", "changes": {"comments": [null, ["라디오 늘어남 1.15를 토큰으로 옮기려면 MorningMotion.kt(RADIO_STRETCH_Y 1.4, X 0.86)를 고쳐야 하는데 다른 방이 고치는 중이라 보류"]]}}
 {"at": "2026-12-02 11:54:33", "by": "Leader", "id": "ISS-094", "action": "comment", "changes": {"comments": [null, ["Leader: 줄 높이는 앱 구조(줄 40+사이 16)가 피그마(줄 54+사이 0)와 글 간격이 같아 그대로 둠. QA 8에서 화면 간격 같음 확인되면 resolve"]]}}
+{"at": "2026-12-02 11:55:27", "by": "[디자인 82]", "id": "TSK-441", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-12-02"]}}
+{"at": "2026-12-02 11:55:42", "by": "Leader", "id": "TSK-441", "action": "set", "changes": {"status": ["doing", "cancelled"]}}
+{"at": "2026-12-02 11:55:42", "by": "Leader", "id": "TSK-441", "action": "comment", "changes": {"comments": [null, ["12-02 사용자 '피그마가 최종이잖아'. 피그마를 앱에 맞추지 않음. 앱 칩 투명도를 피그마 1로 바꾸는 일은 [개발 41]"]]}}
