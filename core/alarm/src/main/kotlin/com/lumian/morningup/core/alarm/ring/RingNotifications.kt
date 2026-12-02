@@ -206,7 +206,34 @@ class RingNotifications @Inject constructor(
         manager.cancel(ALERT_NOTIFICATION_ID)
         manager.notify(ALERT_NOTIFICATION_ID, notification)
         diagnostics.record("ring_alert_posted", detail = phase?.name.orEmpty())
+        watchAlert()
     }
+
+    /**
+     * ISS-071: 깨우기 알림(ID 4)은 상주 알림(ID 1)과 제목, 글이 같아 알림창에 같은 알림이 두 개로 보였어요.
+     * 깨우기 알림은 화면을 띄우는 데만 쓰이니, 울림 화면이 맨 앞에 뜬 것을 보면 지워 하나만 남겨요.
+     * 아직 안 떴으면(배너를 눌러야 열리면) 그대로 두고 조금 뒤 다시 봐요. 다시 울릴 때는 [alertRinging]이 새로 올려요(결정 73).
+     */
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var alertChecks = 0
+    private val alertCheck = object : Runnable {
+        override fun run() {
+            if (appInFront()) {
+                manager.cancel(ALERT_NOTIFICATION_ID)
+                diagnostics.record("ring_alert_cleared", detail = "screen_in_front checks=$alertChecks")
+            } else if (++alertChecks < ALERT_MAX_CHECKS) {
+                mainHandler.postDelayed(this, ALERT_CHECK_MILLIS)
+            }
+        }
+    }
+
+    private fun watchAlert() {
+        mainHandler.removeCallbacks(alertCheck)
+        alertChecks = 0
+        mainHandler.postDelayed(alertCheck, ALERT_CHECK_MILLIS)
+    }
+
+    private fun stopWatchingAlert() = mainHandler.removeCallbacks(alertCheck)
 
     private fun ringBuilder(channel: String, phase: RingPhase?): NotificationCompat.Builder {
         val title = when (phase) {
@@ -350,7 +377,10 @@ class RingNotifications @Inject constructor(
             return
         }
         // 깨우기 알림은 울림(D0)이나 W2 동안만 남기고, 미션을 시작하거나 쉬면 지워요.
-        if (phase != RingPhase.Ringing && phase?.isAsking != true) manager.cancel(ALERT_NOTIFICATION_ID)
+        if (phase != RingPhase.Ringing && phase?.isAsking != true) {
+            stopWatchingAlert()
+            manager.cancel(ALERT_NOTIFICATION_ID)
+        }
         if (isWaiting(phase)) {
             manager.notify(WAITING_NOTIFICATION_ID, ringing(phase, phaseEndsAt, hasMission, snoozed))
         } else {
@@ -361,6 +391,7 @@ class RingNotifications @Inject constructor(
 
     fun cancelRinging() {
         shown = null
+        stopWatchingAlert()
         manager.cancel(RING_NOTIFICATION_ID)
         manager.cancel(ESCAPE_NOTIFICATION_ID)
         manager.cancel(WAITING_NOTIFICATION_ID)
@@ -533,7 +564,6 @@ class RingNotifications @Inject constructor(
         const val CHANNEL_FALLBACK = "ringing_fallback"
         const val CHANNEL_ESCAPE = "mission_escape"
 
-
         /** 쉬는 중 알림을 눌러 울림 화면을 열었다는 표시. 쉬는 동안에도 울림 화면을 보여 줘요. */
         const val EXTRA_FROM_REST = "from_rest"
 
@@ -558,6 +588,10 @@ class RingNotifications @Inject constructor(
         private const val FORCE_STOPPED_NOTIFICATION_ID = 7
         private const val MISSED_NOTIFICATION_BASE = 1000
         private const val SCREEN_WAKE_MILLIS = 10_000L
+
+        /** 울림 화면이 떴는지 보는 간격과 횟수(ISS-071). 한 번 울리는 2분 동안 봐요. */
+        internal const val ALERT_CHECK_MILLIS = 3_000L
+        private const val ALERT_MAX_CHECKS = 40
         private const val NOON = 12
         private const val REQUEST_ESCAPE_OPEN = 50
         private const val REQUEST_ESCAPE_DISMISSED = 51

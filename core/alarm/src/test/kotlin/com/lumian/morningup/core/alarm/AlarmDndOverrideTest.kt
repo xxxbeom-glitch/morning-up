@@ -127,6 +127,34 @@ class AlarmDndOverrideTest {
     }
 
     @Test
+    fun android15_leftoverAppRule_noAccess_flaggedThenClearedWhenAccessReturns() {
+        // ISS-059: 옛 판이 남긴 앱 규칙(알람만 허용)이 켜진 채 접근 권한이 꺼져 있으면 앱이 끌 수 없어요.
+        // 그냥 지나치지 말고 기록하고 표시해 두고, 권한이 돌아온 뒤(앱으로 돌아올 때) 다시 불리면 꺼요.
+        control.canOverride = false
+        control.access = false
+        control.now = NotificationManager.INTERRUPTION_FILTER_ALARMS
+        override.recoverLeftover()
+        assertThat(control.now).isEqualTo(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+        assertThat(override.leftoverNeedsAccess.value).isTrue()
+        assertThat(events).contains(AlarmDndOverride.EVENT_LEFTOVER_NO_ACCESS)
+
+        control.access = true
+        override.recoverLeftover()
+        assertThat(control.now).isEqualTo(NotificationManager.INTERRUPTION_FILTER_ALL)
+        assertThat(override.leftoverNeedsAccess.value).isFalse()
+    }
+
+    @Test
+    fun noAccess_dndNotAlarmsOnly_notFlagged() {
+        // 알람만 허용 상태가 아니면 남은 규칙이 없다고 보고 표시하지 않아요(사용자가 켠 다른 방해 금지는 건드리지 않아요).
+        control.canOverride = false
+        control.access = false
+        override.recoverLeftover()
+        assertThat(override.leftoverNeedsAccess.value).isFalse()
+        assertThat(control.changes).isEmpty()
+    }
+
+    @Test
     fun normalRelease_noLeftoverOnNextStart() {
         override.setEnabled(true)
         override.hold()
@@ -150,6 +178,8 @@ class AlarmDndOverrideTest {
         override fun filter() = now
 
         override fun setFilter(filter: Int) {
+            // 실제 폰처럼 접근 권한이 없으면 막혀요.
+            if (!access) throw SecurityException("no policy access")
             changes += filter
             now = filter
         }

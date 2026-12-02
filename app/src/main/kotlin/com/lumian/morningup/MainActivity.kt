@@ -190,6 +190,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         permissions.refresh()
+        // 방해 금지 접근 권한을 켜고 돌아오면 남아 있던 '알람만 허용'을 바로 꺼요(ISS-059). 앱을 새로 열 때만 하던 일이에요.
+        dndOverride.recoverLeftover()
         if (!BuildConfig.MISSION_ONLY && silencedRings.takePending()) silencedRingNotice.value = true
     }
 

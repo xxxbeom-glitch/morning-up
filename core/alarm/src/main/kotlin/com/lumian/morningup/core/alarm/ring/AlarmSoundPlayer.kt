@@ -62,8 +62,14 @@ class AlarmSoundPlayer @Inject constructor(
 
     private var soundId: String? = null
 
-    /** 이 알람에서 다시 울림 사이에 쉰 횟수. 이어폰, 블루투스 길을 정할 때 써요([AlarmOutputRoute]). */
+    /** 이 울림 세션에서 다시 울림 사이에 쉰 횟수와 마지막 울림인지. 이어폰, 블루투스 길을 정할 때 써요([AlarmOutputRoute]). */
     private var restsDone = 0
+    private var lastRing = false
+
+    /** 마지막 울림에서 이어폰으로 울리다 폰 스피커로 바꿔요(ISS-063). */
+    private val speakerSwitch = Runnable {
+        synchronized(this) { player?.let(route::toSpeaker) }
+    }
     private var pattern: VibrationPattern = VibrationPattern.Basic
 
     /** S7 부드럽게 깨우기: 소리를 처음 켠 때와 끝까지 올리는 데 걸리는 시간. 0이면 바로 제 볼륨이에요. */
@@ -89,9 +95,11 @@ class AlarmSoundPlayer @Inject constructor(
         pattern: VibrationPattern = VibrationPattern.Basic,
         gentleSeconds: Int = 0,
         restsDone: Int = 0,
+        lastRing: Boolean = false,
     ) {
         if (player == null && tone == null) {
             this.restsDone = restsDone
+            this.lastRing = lastRing
             if (!volumeHeld) {
                 volumeHeld = true
                 dnd.hold()
@@ -133,6 +141,7 @@ class AlarmSoundPlayer @Inject constructor(
     @Synchronized
     fun stop() {
         handler.removeCallbacks(rampStep)
+        handler.removeCallbacks(speakerSwitch)
         rampMillis = 0
         requested = null
         calls.stop()
@@ -181,7 +190,10 @@ class AlarmSoundPlayer @Inject constructor(
             diagnostics.record("sound_failed")
             startTone()
         }
-        created?.let { route.apply(it, restsDone) }
+        created?.let { route.apply(it, restsDone, lastRing) }?.let { delay ->
+            handler.removeCallbacks(speakerSwitch)
+            handler.postDelayed(speakerSwitch, delay)
+        }
         player = created
         return created
     }

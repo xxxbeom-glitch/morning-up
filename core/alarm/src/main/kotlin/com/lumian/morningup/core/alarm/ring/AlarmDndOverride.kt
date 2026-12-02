@@ -77,9 +77,23 @@ class AlarmDndOverride internal constructor(
      * 앱 시작 때 한 번. 지난번에 바꾸고 되돌리지 못한 방해 금지를 돌려요. 안드로이드 15부터는 예전 판이 남긴 앱 규칙을
      * 꺼요(앱 규칙만 꺼지고 사용자가 켠 방해 금지는 그대로예요).
      */
+    private val leftoverNeedsAccessState = MutableStateFlow(false)
+
+    /**
+     * 지난번에 바꾼 '알람만 허용'(안드로이드 15부터는 옛 판이 남긴 앱 규칙)이 아직 켜져 있는데 방해 금지 접근 권한이 꺼져
+     * 있어 앱이 끌 수 없는 상태(ISS-059). 안드로이드는 권한 없이 방해 금지를 바꾸지 못하게 막아요. 화면에서 권한을 켜도록
+     * 안내할 때 써요. 권한을 켜고 앱으로 돌아오면 [recoverLeftover]가 끄고 false가 돼요.
+     */
+    val leftoverNeedsAccess: StateFlow<Boolean> = leftoverNeedsAccessState.asStateFlow()
+
     @Synchronized
     fun recoverLeftover() {
-        if (holders > 0 || !control.accessGranted()) return
+        if (holders > 0) return
+        if (!control.accessGranted()) {
+            noteLeftoverWithoutAccess()
+            return
+        }
+        leftoverNeedsAccessState.value = false
         val active = prefs.getBoolean(KEY_ACTIVE, false)
         if (!control.canOverride()) {
             if (active || !prefs.getBoolean(KEY_APP_RULE_CLEARED, false)) {
@@ -100,6 +114,37 @@ class AlarmDndOverride internal constructor(
             record(EVENT_LEFTOVER, "$ALARMS_ONLY->$from")
         }
         clearActive()
+    }
+
+    /**
+     * 권한이 없을 때. 전에는 조용히 멈춰서 폰이 '알람만 허용'에 머문 까닭이 기록에도 남지 않았어요(ISS-059).
+     * 남은 것이 있어 보이면(저장된 표시가 있거나 15 이상에서 아직 한 번도 끄지 못함) 지금 '알람만 허용'일 때만 남은 것으로 봐요.
+     * 끄기를 한 번 시도해 보고(막히면 기록만), 표시를 남겨 둬요. 저장된 표시는 지우지 않아 권한이 돌아오면 그때 꺼요.
+     */
+    private fun noteLeftoverWithoutAccess() {
+        val pending = prefs.getBoolean(KEY_ACTIVE, false) ||
+            (!control.canOverride() && !prefs.getBoolean(KEY_APP_RULE_CLEARED, false))
+        val stuck = pending && control.filter() == ALARMS_ONLY
+        if (!stuck) {
+            leftoverNeedsAccessState.value = false
+            return
+        }
+        val target = if (control.canOverride()) prefs.getInt(KEY_SAVED, ALL) else ALL
+        val result = runCatching { control.setFilter(target) }
+        if (result.isSuccess && control.filter() != ALARMS_ONLY) {
+            record(EVENT_LEFTOVER, "no_access_ok")
+            prefs.edit {
+                if (!control.canOverride()) putBoolean(KEY_APP_RULE_CLEARED, true)
+                remove(KEY_ACTIVE)
+                remove(KEY_SAVED)
+            }
+            leftoverNeedsAccessState.value = false
+            return
+        }
+        if (!leftoverNeedsAccessState.value) {
+            record(EVENT_LEFTOVER_NO_ACCESS, result.exceptionOrNull()?.javaClass?.simpleName ?: "still_alarms_only")
+        }
+        leftoverNeedsAccessState.value = true
     }
 
     private var holders = 0
@@ -166,6 +211,7 @@ class AlarmDndOverride internal constructor(
         const val EVENT_NO_ACCESS = "dnd_no_access"
         const val EVENT_UNSUPPORTED = "dnd_cannot_override"
         const val EVENT_LEFTOVER = "dnd_leftover_restored"
+        const val EVENT_LEFTOVER_NO_ACCESS = "dnd_leftover_no_access"
     }
 }
 
