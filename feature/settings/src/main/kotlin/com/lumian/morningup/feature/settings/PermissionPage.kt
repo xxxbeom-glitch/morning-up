@@ -43,6 +43,7 @@ import com.lumian.morningup.core.alarm.PermissionSettings
 import com.lumian.morningup.core.designsystem.component.MorningModalSheet
 import com.lumian.morningup.core.designsystem.component.MorningSheetTextButton
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
+import com.lumian.morningup.core.designsystem.component.filledWithStroke
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.AlarmPermission
@@ -75,6 +76,9 @@ internal data class RowSpec(val title: Int, val description: Int, val icon: RowI
  * 줄 아이콘. 피그마 T2-A(388:7368)와 H2-11(정확한 알람, 1540:12679)의 채움 모양을 옮긴 그림([Drawn], 16, 방해 금지만 18.3)이고,
  * 피그마에 채움 모양이 없는 전원 종료 방지만 Lucide 선 아이콘([Line], `icon/sm` 16)이에요(ISS-107).
  */
+/** 피그마 세트 `icon/shield-filled`(`402:11209`): Lucide shield를 칠 + 선 2로(ISS-112). */
+private val ShieldFilled: ImageVector by lazy { Lucide.Shield.filledWithStroke() }
+
 internal sealed interface RowIcon {
     data class Drawn(@DrawableRes val res: Int) : RowIcon
 
@@ -142,7 +146,7 @@ internal fun spec(permission: AlarmPermission): RowSpec = when (permission) {
         RowSpec(
             R.string.permission_power,
             R.string.permission_power_desc,
-            RowIcon.Line(Lucide.Shield),
+            RowIcon.Line(ShieldFilled),
             PermissionTint.PowerGuard,
         )
 }

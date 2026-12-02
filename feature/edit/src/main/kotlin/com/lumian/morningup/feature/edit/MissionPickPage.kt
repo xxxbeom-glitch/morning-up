@@ -338,10 +338,9 @@ private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory
                                         onToggle(category)
                                     }
                                 },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.width(QuizChipWidth),
                             )
                         }
-                        repeat(QUIZ_CHIPS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -358,6 +357,9 @@ private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory
 }
 
 private const val CATEGORY_NOTICE_MILLIS = 2_000L
+
+/** 피그마 S1-6A `1290:29174` 분야 칩: 폭 72 고정, 사이 8, 왼쪽 정렬. 넓은 폰에서도 늘어나지 않아요(ISS-128). */
+private val QuizChipWidth = 72.dp
 
 /** 피그마 S1-6A 분야 칩 한 줄 개수(`row 1`, `row 2`). */
 private const val QUIZ_CHIPS_PER_ROW = 4

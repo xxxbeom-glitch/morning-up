@@ -54,6 +54,7 @@ import com.composables.icons.lucide.Play
 import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
 import com.lumian.morningup.core.designsystem.component.fillOnly
+import com.lumian.morningup.core.designsystem.component.filledWithStroke
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
@@ -293,7 +294,7 @@ private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = if (playing) PauseFilled else Lucide.Play,
+            imageVector = if (playing) PauseFilled else PlayFilled,
             contentDescription = null,
             tint = colors.primaryOn,
             modifier = Modifier.size(PlayIconSize),
@@ -332,6 +333,9 @@ private val PlayIconSize = 14.dp
 
 /** 피그마 `icon/pause-filled`(`1789:46100`, 14, `primary/on`): Lucide pause를 선 없이 채운 모양(ISS-112). */
 private val PauseFilled: ImageVector by lazy { Lucide.Pause.fillOnly() }
+
+/** 피그마 세트 `icon/play`(`137:494`): Lucide play를 칠 + 선 2로(ISS-112). */
+private val PlayFilled: ImageVector by lazy { Lucide.Play.filledWithStroke() }
 
 /** 피그마 `waveform`(1459:33470) 막대 높이 41개. */
 private val WaveBars = listOf(

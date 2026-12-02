@@ -79,7 +79,7 @@ private val BreathRings = listOf(
 
 private data class BreathRing(val small: Float, val large: Float, val alpha: Float, val blur: Float)
 
-/** 피그마 Z2: 상태 표시줄 아래 168에서 숨 고리 칸(320)이 시작하고, 그 아래 12에 제목이 와요. */
+/** 피그마 Z2 `220:3350`(breath y 220 - 상태 표시줄 52): 상태 표시줄 아래 168에서 숨 고리 칸(320)이 시작하고, 그 아래 12에 제목이 와요. */
 private val BreathTop = 168.dp
 private val BreathBox = 320.dp
 private val TitleGap = MorningDimens.space12

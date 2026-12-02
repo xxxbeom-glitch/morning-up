@@ -23,6 +23,14 @@ fun ImageVector.fillOnly(): ImageVector = rebuild("FillOnly") {
     PathStyle(fill = SolidColor(Color.Black), stroke = null, strokeWidth = 0f)
 }
 
+/**
+ * Lucide 아이콘의 선은 그대로 두고 안쪽도 같은 색으로 칠해요(피그마 `icon/shield-filled`, `icon/play`처럼 칠 + 선 2).
+ * 색은 Icon의 tint가 덮어써요.
+ */
+fun ImageVector.filledWithStroke(): ImageVector = rebuild("Filled") { node ->
+    PathStyle(fill = SolidColor(Color.Black), stroke = SolidColor(Color.Black), strokeWidth = node.strokeLineWidth)
+}
+
 private class PathStyle(
     val fill: Brush?,
     val stroke: Brush?,

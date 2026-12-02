@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -30,7 +29,7 @@ private const val BG_TOP_ALPHA = 0.24f
 private const val BG_END_STOP = 0.6f
 
 /** 피그마 온보딩 장의 제목 자리: 상태 바(52) 아래 60(y 112). */
-val MorningOnboardingTitleTop = 60.dp
+val MorningOnboardingTitleTop = MorningDimens.space60
 
 /**
  * 온보딩 공통 틀(피그마 `확정 / 1 온보딩 (O)`, 기준 O4-3, 결정함 D75). 맨 뒤 `Onboarding Background` 그라데이션,

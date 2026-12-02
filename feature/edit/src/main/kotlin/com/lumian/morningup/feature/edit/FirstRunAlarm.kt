@@ -252,9 +252,9 @@ private fun NoMissionCard(selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** 피그마 O4-1: 드럼롤이 제목 아래 이만큼(y 250). 드럼롤 칸 안쪽 여백을 뺀 값이에요. */
+/** 피그마 O4-1 `1479:12470`: 드럼롤이 제목 아래 이만큼(y 250). 드럼롤 칸 안쪽 여백을 뺀 값이에요. */
 private val TimeTopGap = 98.dp
 
-private val CardPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+private val CardPadding = PaddingValues(horizontal = MorningDimens.space16, vertical = MorningDimens.space12)
 private val NoMissionThumb = 56.dp
 private val NoMissionNameGap = MorningDimens.space2

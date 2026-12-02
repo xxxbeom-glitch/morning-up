@@ -60,7 +60,7 @@ import com.lumian.morningup.core.model.PermissionReport
  */
 
 /** 접는 카드 머리 줄 아래 12 + 카드 아래 8(펼친 내용 아래 12와 합쳐 카드 아래 20). */
-private val CardBottomRest = 8.dp
+private val CardBottomRest = MorningDimens.space8
 
 /** Permission Row Compact: 높이 20, 상태 칸 44(왼쪽 4). */
 private val CompactRowHeight = 20.dp

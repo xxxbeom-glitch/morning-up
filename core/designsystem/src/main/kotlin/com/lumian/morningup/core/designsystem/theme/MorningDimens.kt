@@ -54,7 +54,7 @@ object MorningDimens {
      * 화면 가운데 팝업(Dialog `137:709`, Wake Dialog `286:7376`)의 좌우 여백. 화면 폭에서 양옆 24씩 빼요
      * (360 폭이면 312). 결정 249(11-28, Material 3 기준). 최소 280, 최대 560.
      */
-    val dialogScreenMargin = 24.dp
+    val dialogScreenMargin = dimen("space/24")
     val dialogMinWidth = 280.dp
     val dialogMaxWidth = 560.dp
 

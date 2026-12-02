@@ -116,4 +116,4 @@ fun MorningSheetHeader(title: String, description: String? = null, modifier: Mod
 
 /** 피그마 Sheet Header 닫기 원 32. 제목(줄 28)은 원 가운데에 맞춰 2 내려요(제목 y 34, 원 y 32). */
 private val SheetCloseSize = 32.dp
-private val SheetTitleNudge = 2.dp
+private val SheetTitleNudge = MorningDimens.space2

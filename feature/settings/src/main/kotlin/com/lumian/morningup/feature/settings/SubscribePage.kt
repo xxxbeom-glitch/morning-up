@@ -58,7 +58,9 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 private val HeroHeight = 380.dp
 private val PlanBorder = 1.5.dp
-private val BadgeOverlap = 16.5.dp
+
+/** 피그마 T1-9 `1455:34014`: '14일 무료 체험' 배지(높이 30)가 월 구독 카드 위로 15 걸쳐요(배지 y -15). 카드는 간격 40 바로 아래예요. */
+private val BadgeOverlap = 15.dp
 private val CtaButtonHeight = 56.dp
 private val CtaNoteIcon = 14.dp
 private val InfoIcon = MorningDimens.iconSm
@@ -100,7 +102,7 @@ private val PlanBorderBrush: Brush = object : ShaderBrush() {
     }
 }
 
-/** 아래 고정 칸 높이(위 14, 안내 18, 사이 10, 버튼 56, 아래 20). 스크롤 끝 여백으로도 써요. */
+/** 피그마 T1-9 `1455:34014` bottom/cta 높이 118. 아래 고정 칸 높이(위 14, 안내 18, 사이 10, 버튼 56, 아래 20). 스크롤 끝 여백으로도 써요. */
 private val CtaAreaHeight = 118.dp
 
 /** 아래 칸 각도형 그라데이션 순서(피그마 `1455:34084`, 90도에서 시작). */
@@ -187,7 +189,7 @@ fun SubscribePage(
 private fun MonthlyPlan() {
     val colors = MorningTheme.colors
     val shape = RoundedCornerShape(MorningDimens.radiusCard)
-    Box(Modifier.fillMaxWidth().padding(top = BadgeOverlap)) {
+    Box(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

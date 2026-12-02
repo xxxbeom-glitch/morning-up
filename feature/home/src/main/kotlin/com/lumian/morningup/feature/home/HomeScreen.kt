@@ -635,7 +635,7 @@ private val MenuShadow = Shadow(
 private const val MENU_SHADOW_ALPHA = 0.14f
 
 /** 메뉴 판 둘레에 그림자가 잘리지 않게 비우는 자리(흐림 20 + 아래 4). */
-private val MenuShadowRoom = 24.dp
+private val MenuShadowRoom = MorningDimens.space24
 
 /** 피그마 H3 Menu Item: 아이콘 없이 `Body/Medium` `text/body` 글자, 높이 48, 좌우 16. */
 @Composable

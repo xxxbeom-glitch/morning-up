@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumian.morningup.core.alarm.SoundNames
@@ -78,8 +77,8 @@ private val PeriodEndGap = MorningDimens.space16
 private val NumberWidth = MorningDimens.sizeDrumrollNumberW
 private val ColonWidth = MorningDimens.sizeDrumrollColonW
 
-/** 피그마 쌍점 줄 아래 여백 6(`1690:8248`). 변수 없는 값이에요. */
-private val ColonLift = 6.dp
+/** 피그마 쌍점 줄 아래 여백 `space/6`(`1690:8248`). */
+private val ColonLift = MorningDimens.space6
 
 /**
  * 알람 편집 S0. [onSaved]는 저장한 알람 id를, [onClose]는 저장 없이 닫을 때 불러요.

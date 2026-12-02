@@ -404,7 +404,7 @@ private const val FLOW_SECOND_AT = 2.0f
 private val FlowSpeedPerSecond = 45.dp
 
 /** 흐르는 칸(피그마 '흐르는 단어' y 6, 높이 98)과 두 줄 자리(y 27, 50), 답 칸 위 간격 6. */
-private val FlowTop = 6.dp
+private val FlowTop = MorningDimens.space6
 private val FlowHeight = 98.dp
 private val FlowFirstLane = 27.dp
 private val FlowSecondLane = 50.dp
@@ -493,7 +493,7 @@ private fun FlowWord(
 }
 
 /** 피그마 '흔들리는 폰' 200x140(위 32), 폰 60x104(모서리 14, 선 3), 화면 44x72(모서리 6), 버튼 8, 잔상 ±14°, 흔들림 선 17x44. */
-private val ShakeSceneTop = 32.dp
+private val ShakeSceneTop = MorningDimens.space32
 private val ShakeSceneWidth = 200.dp
 private val ShakeSceneHeight = 140.dp
 private val PhoneWidth = 60.dp
@@ -510,6 +510,8 @@ private val ShakeLineHeight = 44.dp
 private val ShakeLineLeftX = 14.dp
 private val ShakeLineRightX = 170.dp
 private val ShakeLineY = 52.dp
+
+/** 피그마 S1-4A 예제 `1515:15870`의 '예제 횟수' y 184(위치). */
 private val ShakeCountTop = 184.dp
 
 /**

@@ -66,7 +66,7 @@ import java.time.LocalTime
 
 /** 피그마 W1 Wake Dialog 모서리, 위 여백, 버튼 줄 높이. 폭은 결정 249의 팝업 폭(좌우 24, 360 폭에서 312)을 따라요. */
 private val WakeCardRadius = 28.dp
-private val WakeCardTop = 36.dp
+private val WakeCardTop = MorningDimens.space36
 private val WakeTitleGap = MorningDimens.space10
 private val WakeMessageGap = MorningDimens.space28
 private val WakeButtonHeight = 56.dp

@@ -126,9 +126,15 @@ fun SleepScreen(onOpenTrack: (String) -> Unit, modifier: Modifier = Modifier) {
             }
             // 탭 줄 아래 화면 너비 구분선 1(피그마 Z1 탭 줄 `538:11922`의 아래 선, border/default).
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.borderDefault))
+            // 목록 여백은 피그마 Z1 `220:1529` list(스크롤) 위 24, 좌우 24, 아래 space/120이에요(ISS-110).
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 140.dp),
+                contentPadding = PaddingValues(
+                    start = MorningDimens.space24,
+                    end = MorningDimens.space24,
+                    top = MorningDimens.space24,
+                    bottom = MorningDimens.space120,
+                ),
             ) {
                 groups.forEachIndexed { index, group -> groupSection(index, group, onOpenTrack) }
             }
@@ -229,7 +235,7 @@ private fun LazyListScope.groupSection(index: Int, group: SleepGroup, onOpenTrac
             style = MorningTheme.typography.bodySmallStrong,
             color = MorningTheme.colors.textSecondary,
             modifier = Modifier
-                .padding(top = if (index == 0) 0.dp else 40.dp, bottom = 16.dp)
+                .padding(top = if (index == 0) 0.dp else MorningDimens.space40, bottom = MorningDimens.space16)
                 .testTag("$SLEEP_GROUP_TAG$index"),
         )
     }
