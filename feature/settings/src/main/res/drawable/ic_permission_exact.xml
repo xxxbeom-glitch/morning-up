@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 피그마 H2-11 정확한 알람 줄 아이콘 alarm-clock-filled(1540:12679 안)를 그대로 옮긴 채움 모양. 시곗바늘은 받침 색 #3FA9F5(ISS-107). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:pathData="M7.99996 14.0007C10.9455 14.0007 13.3333 11.6128 13.3333 8.66732C13.3333 5.7218 10.9455 3.33398 7.99996 3.33398C5.05444 3.33398 2.66663 5.7218 2.66663 8.66732C2.66663 11.6128 5.05444 14.0007 7.99996 14.0007Z"
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8 6V8.66667L9.33333 10"
+        android:strokeColor="#FF3FA9F5"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M3.33337 2L1.33337 4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.6666 4L12.6666 2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4.25329 12.4668L2.66663 14.0001"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M11.76 12.4473L13.3333 14.0006"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

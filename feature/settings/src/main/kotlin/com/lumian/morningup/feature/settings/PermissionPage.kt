@@ -46,7 +46,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.AlarmClock
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Shield
@@ -57,6 +56,7 @@ import com.lumian.morningup.core.designsystem.component.MorningToggleSize
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
@@ -64,14 +64,13 @@ import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionReport
 
 private val IconCircle = 40.dp
-private val IconSize = 20.dp
 private val IconTextGap = 12.dp
 
 /** 피그마 T2-A(388:7368) 줄 높이 64(줄 사이 0), 카드 제목 칸 32(제목 24 + 아래 8), 마지막 카드 아래 40. */
 private val RowHeight = 64.dp
 private val CardTitleBottom = 8.dp
 private val PageBottom = 40.dp
-private val ChevronSize = 16.dp
+private val ChevronSize = MorningDimens.iconSm
 
 /**
  * 권한 줄 받침 색. 피그마 '권한' 화면(구역 `781:18261`)에 변수 없이 칠해진 값이라 여기 모아 둬요.
@@ -83,7 +82,7 @@ internal object PermissionTint {
     val SamsungSleep = Color(0xFFF5A524)
     val DoNotDisturb = Color(0xFF9B7BEA)
     val Volume = Color(0xFFEE6FA6)
-    val Exact = Color(0xFF0B6CF0)
+    val Exact = Color(0xFF3FA9F5)
     val Notifications = Color(0xFFF2675A)
     val FullScreen = Color(0xFF6D7CF2)
     val Overlay = Color(0xFF4C8DF0)
@@ -94,8 +93,8 @@ internal object PermissionTint {
 internal data class RowSpec(val title: Int, val description: Int, val icon: RowIcon, val tint: Color)
 
 /**
- * 줄 아이콘. 화면에 보이는 줄은 피그마 T2-A(388:7368)의 채움 모양을 옮긴 그림([Drawn], 16, 방해 금지만 18.3)이고,
- * '권한' 화면에 줄이 없는 정확한 알람, 전원 종료 방지만 Lucide 선 아이콘([Line], 20)이에요.
+ * 줄 아이콘. 피그마 T2-A(388:7368)와 H2-11(정확한 알람, 1540:12679)의 채움 모양을 옮긴 그림([Drawn], 16, 방해 금지만 18.3)이고,
+ * 피그마에 채움 모양이 없는 전원 종료 방지만 Lucide 선 아이콘([Line], `icon/sm` 16)이에요(ISS-107).
  */
 internal sealed interface RowIcon {
     data class Drawn(@DrawableRes val res: Int) : RowIcon
@@ -157,7 +156,7 @@ internal fun spec(permission: AlarmPermission): RowSpec = when (permission) {
         RowSpec(
             R.string.permission_exact,
             R.string.permission_exact_desc,
-            RowIcon.Line(Lucide.AlarmClock),
+            RowIcon.Drawn(R.drawable.ic_permission_exact),
             PermissionTint.Exact,
         )
     AlarmPermission.PowerGuard ->
@@ -437,7 +436,7 @@ private fun RowFrame(
         ) {
             when (val icon = spec.icon) {
                 is RowIcon.Drawn -> Image(painterResource(icon.res), contentDescription = null)
-                is RowIcon.Line -> Icon(icon.vector, null, Modifier.size(IconSize), tint = Color.White)
+                is RowIcon.Line -> Icon(icon.vector, null, Modifier.size(MorningDimens.iconSm), tint = MorningFixedColors.White)
             }
         }
         Column(Modifier.weight(1f)) {
