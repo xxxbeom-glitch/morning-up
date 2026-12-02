@@ -2,6 +2,7 @@
 
 package com.lumian.morningup.feature.edit
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
@@ -32,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -90,10 +92,13 @@ internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: In
         else -> 3.2f
     }
     val now = t * slotSeconds
+    // 단어 받기는 시트를 처음 열 때만 0.25초 EASE_OUT으로 나타나요. 5초 한 바퀴가 다시 돌 때는 칸이 깜빡이지 않아요(ISS-123, 12-02 사용자 결정).
+    val firstShow = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { firstShow.animateTo(1f, tween(250, easing = FigmaEaseOut)) }
     val boxAlpha = when {
         still -> 1f
+        type == MissionType.DropWords -> firstShow.value
         now < 0.25f -> FigmaEaseOut.transform(now / 0.25f)
-        type == MissionType.DropWords -> 1f
         now > slotSeconds - 0.3f -> 1f - FigmaEaseIn.transform((now - (slotSeconds - 0.3f)) / 0.3f)
         else -> 1f
     }
