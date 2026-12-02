@@ -1,4 +1,4 @@
-# 이르나 업로드 키 만들기 (TSK-442). 사용자가 직접 실행해요.
+﻿# 이르나 업로드 키 만들기 (TSK-442). 사용자가 직접 실행해요.
 # 비밀번호는 실행 중에 직접 쳐요. 이 파일과 저장소에는 비밀번호가 남지 않아요.
 # 결과: C:\Users\<사용자>\.irna-signing\irna-upload.jks, keystore.properties
 #       같은 폴더를 E:\claude-backup\irna-signing\ 에 백업 복사
