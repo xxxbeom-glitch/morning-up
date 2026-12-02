@@ -31,7 +31,7 @@ import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionBanner
 
-private val BannerIcon = 20.dp
+private val BannerIcon = MorningDimens.iconMd
 
 /** 피그마 H2-1 버튼 안쪽 여백(좌우 14, 위아래 6). */
 private val ActionPaddingH = 14.dp

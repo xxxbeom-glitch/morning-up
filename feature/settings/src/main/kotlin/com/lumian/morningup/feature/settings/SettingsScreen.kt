@@ -51,7 +51,7 @@ import com.lumian.morningup.core.model.PermissionReport
 
 /** 하단 메뉴가 덮는 높이. 마지막 카드와 메뉴 사이 24를 더해요(design-system T1). */
 private val BottomNavSpace = 120.dp
-private val ChevronSize = 16.dp
+private val ChevronSize = MorningDimens.iconSm
 private val NavRowGap = 5.dp
 
 /** 피그마 T1 두 줄짜리 Setting Row 높이(라벨과 설명, 위아래 7). 편집 화면 줄은 그대로 둬요. */

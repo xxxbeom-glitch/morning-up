@@ -8,7 +8,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 private val CheckSize = 24.dp
-private val CheckIcon = 16.dp
+private val CheckIcon = MorningDimens.iconSm
 private val OffStroke = 1.5.dp
 
 /**

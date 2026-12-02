@@ -37,7 +37,7 @@ import com.lumian.morningup.core.ui.alarmResources
 import java.time.LocalTime
 import kotlinx.coroutines.delay
 
-private val BannerIcon = 20.dp
+private val BannerIcon = MorningDimens.iconMd
 private val TextGap = 2.dp
 
 /**

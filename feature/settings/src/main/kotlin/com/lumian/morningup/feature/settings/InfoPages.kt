@@ -37,7 +37,7 @@ import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
-private val ChevronSize = 16.dp
+private val ChevronSize = MorningDimens.iconSm
 private const val OPEN_ROTATION = 180f
 
 private const val APACHE_2 = "https://www.apache.org/licenses/LICENSE-2.0"

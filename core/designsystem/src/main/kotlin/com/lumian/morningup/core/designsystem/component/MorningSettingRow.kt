@@ -13,14 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
-private val ChevronSize = 20.dp
+private val ChevronSize = MorningDimens.iconMd
 
 /**
  * 피그마 Setting Row State. Disabled(`405:753`)는 라벨과 값 모두 흐리고 토글을 누를 수 없어요.

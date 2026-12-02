@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.composables.icons.lucide.Lock
 import com.composables.icons.lucide.Lucide
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.Pretendard
@@ -289,7 +290,7 @@ private fun PhoneBody(clockNew: Float, alarmRise: Float, alarmAlpha: Float) {
             Icon(
                 imageVector = Lucide.Lock,
                 contentDescription = null,
-                tint = Color.White,
+                tint = MorningFixedColors.White,
                 modifier = Modifier.size(T.PhoneLock.w.dp),
             )
         }
@@ -299,7 +300,7 @@ private fun PhoneBody(clockNew: Float, alarmRise: Float, alarmAlpha: Float) {
                 T.PhoneClock,
                 T.PHONE_CLOCK_SIZE,
                 FontWeight.Bold,
-                Color.White,
+                MorningFixedColors.White,
             )
         }
         Box(Modifier.graphicsLayer { alpha = clockNew }) {
@@ -308,7 +309,7 @@ private fun PhoneBody(clockNew: Float, alarmRise: Float, alarmAlpha: Float) {
                 T.PhoneClock,
                 T.PHONE_CLOCK_SIZE,
                 FontWeight.Bold,
-                Color.White,
+                MorningFixedColors.White,
             )
         }
         if (alarmAlpha > 0f) {

@@ -54,8 +54,8 @@ private const val BLUR_SPREAD = 36f
 
 /** 볼륨 빛: 위 흰 30%, 45~55% 투명, 아래 검정 22%. */
 private val VolumeLight = Brush.verticalGradient(
-    0f to Color.White.copy(alpha = 0.30f),
-    0.45f to Color.White.copy(alpha = 0f),
+    0f to MorningFixedColors.White.copy(alpha = 0.30f),
+    0.45f to MorningFixedColors.White.copy(alpha = 0f),
     0.55f to Color.Black.copy(alpha = 0f),
     1f to Color.Black.copy(alpha = 0.22f),
 )
@@ -88,18 +88,18 @@ internal fun SubscriptionBanner(onStart: () -> Unit, modifier: Modifier = Modifi
                 Text(
                     text = stringResource(R.string.subscribe_banner_title),
                     style = BannerTextStyle(),
-                    color = Color.White,
+                    color = MorningFixedColors.White,
                 )
                 Text(
                     text = stringResource(R.string.subscribe_banner_sub),
                     style = BannerTextStyle(),
-                    color = Color.White.copy(alpha = SUBTITLE_ALPHA),
+                    color = MorningFixedColors.White.copy(alpha = SUBTITLE_ALPHA),
                 )
             }
             Box(
                 modifier = Modifier
                     .size(PillWidth, PillHeight)
-                    .background(Color.White, RoundedCornerShape(percent = 50)),
+                    .background(MorningFixedColors.White, RoundedCornerShape(percent = 50)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

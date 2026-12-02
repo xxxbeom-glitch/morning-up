@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Smartphone
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.MissionType
 import kotlin.math.PI
@@ -174,7 +176,12 @@ private fun InputBox(text: String, solved: Boolean, pressingEnter: Boolean, modi
                 .background(if (solved || pressingEnter) colors.primaryDefault else colors.controlTrackOff),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Lucide.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Icon(
+                Lucide.Check,
+                contentDescription = null,
+                tint = MorningFixedColors.White,
+                modifier = Modifier.size(MorningDimens.iconSm),
+            )
         }
     }
 }

@@ -4,6 +4,9 @@ import androidx.compose.ui.graphics.Color
 
 /** 모드와 상관없는 고정 색(design-system '예외'). 화면 코드에 원색을 직접 쓰지 않고 여기 것을 써요. */
 object MorningFixedColors {
+    /** 피그마 `fixed/white`. 고정 색 그림, 받침 위 흰 아이콘과 글(두 모드 같음, ISS-111). */
+    val White = Color(0xFFFFFFFF)
+
     /** 시트, 다이얼로그 뒤 막: #14202E 55%(TSK-369, ISS-102). */
     val Scrim = Color(0x8C14202E)
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /**
@@ -140,11 +141,11 @@ internal fun SplashHandwritingLogo(modifier: Modifier = Modifier) {
                     val p = SplashHandwriting.progress(slots, i, elapsed.value)
                     when {
                         p <= 0f -> Unit
-                        p >= 1f -> drawPath(path, Color.White, style = pen)
+                        p >= 1f -> drawPath(path, MorningFixedColors.White, style = pen)
                         else -> {
                             segment.reset()
                             measure.getSegment(0f, measure.length * p, segment, true)
-                            drawPath(segment, Color.White, style = pen)
+                            drawPath(segment, MorningFixedColors.White, style = pen)
                         }
                     }
                 }

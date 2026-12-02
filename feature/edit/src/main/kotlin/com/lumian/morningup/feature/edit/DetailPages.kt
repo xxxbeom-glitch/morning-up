@@ -62,7 +62,7 @@ private const val OFF_ALPHA = 0.45f
 private const val VOLUME_STEP = 5
 private val KnobSize = 24.dp
 private val TrackHeight = 6.dp
-private val VolumeIconSize = 20.dp
+private val VolumeIconSize = MorningDimens.iconMd
 private val PercentWidth = 32.dp
 
 /**

@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -60,9 +59,9 @@ private val BadgeSize = 20.dp
 private val BadgeTouch = 28.dp
 private val BadgeIcon = 12.dp
 private val BadgeRing = 1.5.dp
-private val AddIcon = 24.dp
+private val AddIcon = MorningDimens.iconLg
 private val PickThumb = 48.dp
-private val ChevronSize = 20.dp
+private val ChevronSize = MorningDimens.iconMd
 private const val DISABLED_ALPHA = 0.45f
 
 /**
@@ -135,7 +134,7 @@ private fun FilledSlot(type: MissionType, onClick: () -> Unit, onRemove: () -> U
                 Icon(
                     imageVector = Lucide.X,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = MorningFixedColors.White,
                     modifier = Modifier.size(BadgeIcon),
                 )
             }

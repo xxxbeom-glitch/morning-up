@@ -53,7 +53,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 private val HandleWidth = 36.dp
 private val HandleHeight = 4.dp
 private val CloseSize = 32.dp
-private val CloseIconSize = 16.dp
+private val CloseIconSize = MorningDimens.iconSm
 
 /** Motion Slot P6(`1515:15852`): 칸 높이 200, 안쪽 폰 화면 248x200(왼쪽 32, 위 26, 모서리 16). */
 private val SlotHeight = 200.dp

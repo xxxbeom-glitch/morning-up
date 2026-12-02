@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,7 +50,7 @@ private val PlanBorder = 1.5.dp
 private val BadgeOverlap = 16.5.dp
 private val CtaButtonHeight = 56.dp
 private val CtaNoteIcon = 14.dp
-private val InfoIcon = 16.dp
+private val InfoIcon = MorningDimens.iconSm
 private val BulletDot = 4.dp
 
 /** 아래 고정 칸 높이(위 14, 안내 18, 사이 10, 버튼 56, 아래 20). 스크롤 끝 여백으로도 써요. */
@@ -202,7 +201,7 @@ private fun MonthlyPlan() {
             Text(
                 text = stringResource(R.string.subscribe_trial_badge),
                 style = MorningTheme.typography.bodySmallStrong.copy(fontWeight = FontWeight.Bold),
-                color = Color.White,
+                color = MorningFixedColors.White,
             )
         }
     }
@@ -339,18 +338,18 @@ private fun CtaArea(onStart: () -> Unit, modifier: Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MorningDimens.space4),
         ) {
-            Icon(Lucide.Check, null, Modifier.size(CtaNoteIcon), tint = Color.White)
+            Icon(Lucide.Check, null, Modifier.size(CtaNoteIcon), tint = MorningFixedColors.White)
             Text(
                 text = stringResource(R.string.subscribe_cta_note),
                 style = MorningTheme.typography.bodySmallStrong,
-                color = Color.White,
+                color = MorningFixedColors.White,
             )
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(CtaButtonHeight)
-                .background(Color.White, RoundedCornerShape(MorningDimens.radiusButton))
+                .background(MorningFixedColors.White, RoundedCornerShape(MorningDimens.radiusButton))
                 .morningClickable(role = Role.Button, onClick = onStart)
                 .testTag(SUBSCRIBE_CTA_TAG),
             contentAlignment = Alignment.Center,

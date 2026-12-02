@@ -1,5 +1,6 @@
 package com.lumian.morningup.feature.mission
 
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.ui.AlarmText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -161,7 +161,7 @@ private fun WrongMark() {
             Icon(
                 imageVector = Lucide.X,
                 contentDescription = null,
-                tint = Color.White,
+                tint = MorningFixedColors.White,
                 modifier = Modifier.size(WrongIcon),
             )
         }
@@ -175,7 +175,7 @@ private fun WrongMark() {
         Text(
             text = stringResource(R.string.mission_wrong_sub),
             style = MorningTheme.typography.bodyMedium.copy(fontSize = WrongSubSize),
-            color = Color.White.copy(alpha = WRONG_SUB_ALPHA),
+            color = MorningFixedColors.White.copy(alpha = WRONG_SUB_ALPHA),
         )
     }
 }

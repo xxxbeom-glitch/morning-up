@@ -55,11 +55,12 @@ import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /** 피그마 Sheet Header 닫기 32(아이콘 16). */
 private val CloseSize = 32.dp
-private val CloseIconSize = 16.dp
+private val CloseIconSize = MorningDimens.iconSm
 
 /** Motion Slot 칸 기본 높이 200(T2-2, T3-4, P5, P6 같음), 모서리 `radius/card`. */
 internal val MotionSlotHeight = 200.dp
@@ -256,7 +257,7 @@ private fun StatusBar() {
         Text(
             text = stringResource(R.string.lab_escape_motion_time),
             style = deviceText(11f, 13f, FontWeight.SemiBold),
-            color = Color.White,
+            color = MorningFixedColors.White,
             modifier = Modifier.offset(x = 22.dp, y = 10.dp),
         )
         Box(
@@ -269,13 +270,13 @@ private fun StatusBar() {
             Modifier
                 .offset(x = 172.dp, y = 13.dp)
                 .size(14.dp, 7.dp)
-                .background(Color.White, RoundedCornerShape(1.5.dp)),
+                .background(MorningFixedColors.White, RoundedCornerShape(1.5.dp)),
         )
         Box(
             Modifier
                 .offset(x = 190.dp, y = 12.dp)
                 .size(20.dp, 9.dp)
-                .background(Color.White, RoundedCornerShape(2.5.dp)),
+                .background(MorningFixedColors.White, RoundedCornerShape(2.5.dp)),
         )
     }
 }

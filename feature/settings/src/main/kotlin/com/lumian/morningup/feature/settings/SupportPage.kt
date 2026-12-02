@@ -410,7 +410,7 @@ private fun PhotoRow(photos: List<Uri>, onAdd: (List<Uri>) -> Unit, onRemove: (U
                     .semantics { contentDescription = addLabel },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Lucide.ImagePlus, null, Modifier.size(MorningDimens.space24), tint = colors.textSecondary)
+                Icon(Lucide.ImagePlus, null, Modifier.size(MorningDimens.iconLg), tint = colors.textSecondary)
             }
         }
     }
