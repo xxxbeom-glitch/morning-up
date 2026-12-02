@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Lucide
@@ -63,7 +62,7 @@ private val RowMinHeight = 48.dp
 private val BarRadius = 14.dp
 private val BarPadding = 4.dp
 private val BoxSize = 32.dp
-private val BoxIcon = 16.dp
+private val BoxIcon = MorningDimens.iconSm
 private val ValueWidth = 56.dp
 private val BoxGap = 8.dp
 
@@ -142,11 +141,7 @@ fun MorningValueSwitchRow(
             )
             RollingText(
                 text = value,
-                style = typography.titleMedium.copy(
-                    fontSize = ValueFontSize,
-                    letterSpacing = ValueLetterSpacing,
-                    textAlign = TextAlign.Center,
-                ),
+                style = typography.controlValue.copy(textAlign = TextAlign.Center),
                 color = colors.textPrimary,
                 direction = RollDirection.ByValue,
                 modifier = Modifier.width(ValueWidth),
@@ -167,8 +162,6 @@ fun MorningValueSwitchRow(
 }
 
 /** 카운터 숫자: 피그마 15 SemiBold, 글자 사이 -0.15(`Title/Medium`에서 크기만 줄임). */
-private val ValueFontSize = 15.sp
-private val ValueLetterSpacing = (-0.15).sp
 
 /** 카운터 버튼(피그마 Count Stepper의 minus, plus). 흰 칠, 누르는 동안 `control/track-off` 칠과 0.96배, 꾹 누르면 반복. */
 @Composable

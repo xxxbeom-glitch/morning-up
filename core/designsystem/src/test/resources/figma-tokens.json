@@ -97,6 +97,7 @@
     "Display/Medium": ["SemiBold", 40, 48, -2],
     "Display/Medium Muted": ["Regular", 40, 48, -2],
     "Headline/Number": ["SemiBold", 28, 36, -2],
+    "Headline/Number Muted": ["Regular", 28, 36, -2],
     "Headline/Large": ["Bold", 24, 32, -2],
     "Title/Large": ["SemiBold", 20, 28, -1],
     "Title/Medium": ["SemiBold", 16, 24, -1],
@@ -106,7 +107,9 @@
     "Body/Small": ["Medium", 13, 18, 0],
     "Body/Small Strong": ["SemiBold", 13, 18, 0],
     "Caption/Medium": ["Medium", 12, 16, 0],
-    "Caption/Strong": ["SemiBold", 12, 16, 0]
+    "Caption/Strong": ["SemiBold", 12, 16, 0],
+    "Control/Value": ["SemiBold", 15, 24, -1],
+    "Badge/Plus": ["Regular", 11, 14, 0]
   },
   "shadow": {
     "shadow/card": ["#1A1F26", 5, 0, 2, 12, 0],

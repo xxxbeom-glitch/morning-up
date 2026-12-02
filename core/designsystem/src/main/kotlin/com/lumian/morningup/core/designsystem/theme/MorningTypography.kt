@@ -45,7 +45,7 @@ internal fun textStyle(name: String): TextStyle {
 
 private const val PERCENT = 100f
 
-/** 피그마 글자 스타일 15개. 이름은 피그마 이름의 낙타 표기예요(`Body/Medium Strong` → `bodyMediumStrong`). */
+/** 피그마 글자 스타일 18개(ISS-109에서 Headline/Number Muted, Control/Value, Badge/Plus 더함). 이름은 피그마 이름의 낙타 표기예요(`Body/Medium Strong` → `bodyMediumStrong`). */
 @Immutable
 data class MorningTypography(
     val displayLarge: TextStyle = textStyle("Display/Large"),
@@ -53,6 +53,7 @@ data class MorningTypography(
     val displayMedium: TextStyle = textStyle("Display/Medium"),
     val displayMediumMuted: TextStyle = textStyle("Display/Medium Muted"),
     val headlineNumber: TextStyle = textStyle("Headline/Number"),
+    val headlineNumberMuted: TextStyle = textStyle("Headline/Number Muted"),
     val headlineLarge: TextStyle = textStyle("Headline/Large"),
     val titleLarge: TextStyle = textStyle("Title/Large"),
     val titleMedium: TextStyle = textStyle("Title/Medium"),
@@ -63,4 +64,7 @@ data class MorningTypography(
     val bodySmallStrong: TextStyle = textStyle("Body/Small Strong"),
     val captionMedium: TextStyle = textStyle("Caption/Medium"),
     val captionStrong: TextStyle = textStyle("Caption/Strong"),
+    val controlValue: TextStyle = textStyle("Control/Value"),
+    /** 피그마 글꼴은 Cal Sans지만 앱에 없어 Pretendard로 그려요. */
+    val badgePlus: TextStyle = textStyle("Badge/Plus"),
 )

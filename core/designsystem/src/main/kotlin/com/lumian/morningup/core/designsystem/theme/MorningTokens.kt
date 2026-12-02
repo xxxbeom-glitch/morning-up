@@ -236,6 +236,7 @@ internal val TextStyleTokens: Map<String, TextStyleToken> = mapOf(
     "Display/Medium" to TextStyleToken(FontWeightToken.SemiBold, 40, 48, -2),
     "Display/Medium Muted" to TextStyleToken(FontWeightToken.Regular, 40, 48, -2),
     "Headline/Number" to TextStyleToken(FontWeightToken.SemiBold, 28, 36, -2),
+    "Headline/Number Muted" to TextStyleToken(FontWeightToken.Regular, 28, 36, -2),
     "Headline/Large" to TextStyleToken(FontWeightToken.Bold, 24, 32, -2),
     "Title/Large" to TextStyleToken(FontWeightToken.SemiBold, 20, 28, -1),
     "Title/Medium" to TextStyleToken(FontWeightToken.SemiBold, 16, 24, -1),
@@ -246,6 +247,8 @@ internal val TextStyleTokens: Map<String, TextStyleToken> = mapOf(
     "Body/Small Strong" to TextStyleToken(FontWeightToken.SemiBold, 13, 18, 0),
     "Caption/Medium" to TextStyleToken(FontWeightToken.Medium, 12, 16, 0),
     "Caption/Strong" to TextStyleToken(FontWeightToken.SemiBold, 12, 16, 0),
+    "Control/Value" to TextStyleToken(FontWeightToken.SemiBold, 15, 24, -1),
+    "Badge/Plus" to TextStyleToken(FontWeightToken.Regular, 11, 14, 0),
 )
 
 /** 그림자 스타일 3개. 순서는 (색, 투명도 %, x, y, 번짐, 퍼짐). */
