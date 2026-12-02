@@ -1,0 +1,4 @@
+rotation start: accel=0 user=0
+자동 절전 예외 앱 처음 개수: 0 (이르나 없음)
+rotation end: accel=0 user=0
+끝: 이르나 빼서 자동 절전 예외 앱 0개로 되돌림, 홈으로 나옴
