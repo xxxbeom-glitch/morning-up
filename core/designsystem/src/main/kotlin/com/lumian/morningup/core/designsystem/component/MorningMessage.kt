@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -42,7 +43,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val MessageMinHeight = 48.dp
+/** 피그마 Snackbar(`137:693`) 328×52: 안쪽 16, 글 20 한 줄이면 52예요(ISS-092). */
+private val MessageMinHeight = 52.dp
 
 /** 이만큼 옆으로 밀면 스낵바를 닫아요. */
 private val SwipeDismissDistance = 96.dp
@@ -53,7 +55,7 @@ fun MorningToast(text: String, modifier: Modifier = Modifier) {
     MessageBody(modifier) {
         Text(
             text = text,
-            style = MorningTheme.typography.bodySmall,
+            style = MorningTheme.typography.bodyMedium,
             color = MorningTheme.colors.textInverse,
             modifier = Modifier.weight(1f),
         )
@@ -91,24 +93,26 @@ fun MorningSnackbar(
     ) {
         Text(
             text = text,
-            style = MorningTheme.typography.bodySmall,
+            style = MorningTheme.typography.bodyMedium,
             color = MorningTheme.colors.textInverse,
             modifier = Modifier.weight(1f),
         )
+        // 피그마 Snackbar: 되돌리기 `Body/Medium Strong` `sky/2`, 글과 사이 12.
         Text(
             text = actionLabel,
-            style = MorningTheme.typography.bodySmallStrong,
-            color = MorningTheme.colors.primaryIconSubtle,
+            style = MorningTheme.typography.bodyMediumStrong,
+            color = MorningTheme.colors.sky2,
             modifier = Modifier
                 .morningClickable(haptic = MorningHaptic.Press, onClick = onAction)
-                .padding(vertical = MorningDimens.space8, horizontal = MorningDimens.space4),
+                .padding(vertical = MorningDimens.space8),
         )
     }
 }
 
 @Composable
 private fun MessageBody(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    val shape = RoundedCornerShape(MorningDimens.radiusChip)
+    // 피그마 Snackbar 모서리 `radius/button`(12).
+    val shape = RoundedCornerShape(MorningDimens.radiusButton)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -116,7 +120,8 @@ private fun MessageBody(modifier: Modifier = Modifier, content: @Composable RowS
             .morningShadow(MorningShadows.float, shape)
             .background(MorningTheme.colors.textPrimary, shape)
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = MorningDimens.space16, vertical = MorningDimens.space8),
+            .padding(horizontal = MorningDimens.space16),
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )

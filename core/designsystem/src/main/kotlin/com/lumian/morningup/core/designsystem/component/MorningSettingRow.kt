@@ -65,7 +65,8 @@ fun MorningSettingRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = MorningDimens.space12),
+                // 피그마 Setting Row(`112:105`): 글과 토글, '>' 사이 16(ISS-094).
+                .padding(end = MorningDimens.space16),
         ) {
             Text(
                 text = label,
