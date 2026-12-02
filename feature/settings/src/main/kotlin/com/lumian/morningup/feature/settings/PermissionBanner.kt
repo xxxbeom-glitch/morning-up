@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.PermissionSettings
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
@@ -32,11 +33,15 @@ import com.lumian.morningup.core.model.PermissionBanner
 
 private val BannerIcon = 20.dp
 
+/** 피그마 H2-1 버튼 안쪽 여백(좌우 14, 위아래 6). */
+private val ActionPaddingH = 14.dp
+private val ActionPaddingV = 6.dp
+
 /** 피그마 Permission Banner 제목과 설명 사이 2. */
 private val TextGap = 2.dp
 
-/** 배너 문구(결정 120): 제목, 설명, 오른쪽 글자 버튼. */
-private data class BannerTexts(val title: Int, val description: Int, val action: Int)
+/** 배너 문구(결정 120): 제목, 설명(H2-1처럼 없을 수 있음), 오른쪽 버튼. */
+private data class BannerTexts(val title: Int, val description: Int?, val action: Int)
 
 private fun texts(banner: PermissionBanner): BannerTexts = when (banner) {
     PermissionBanner.BatteryRestricted ->
@@ -46,7 +51,7 @@ private fun texts(banner: PermissionBanner): BannerTexts = when (banner) {
     PermissionBanner.ExactAlarm ->
         BannerTexts(R.string.banner_exact, R.string.banner_exact_desc, R.string.banner_turn_on)
     PermissionBanner.NotificationsAndOverlay ->
-        BannerTexts(R.string.banner_both, R.string.banner_both_desc, R.string.banner_turn_on)
+        BannerTexts(R.string.banner_both, null, R.string.banner_turn_on)
     PermissionBanner.Notifications ->
         BannerTexts(R.string.banner_notifications, R.string.banner_notifications_desc, R.string.banner_turn_on)
     PermissionBanner.Overlay ->
@@ -59,7 +64,8 @@ private fun texts(banner: PermissionBanner): BannerTexts = when (banner) {
 
 /**
  * H2 권한 경고 배너(피그마 H2-1 `686:11729`, H2-2 `686:11777`, H2-3 `686:11825`, H2-5 `686:11921`, 다크 `816:10092` 줄).
- * 홈 맨 위 흰 카드(`surface/card`, 모서리 `radius/card`)에 빨간 칠 경고 삼각형, 제목, 설명, 오른쪽 '켜기'(배터리는 '풀기').
+ * 홈 맨 위 흰 카드(`surface/card`, 모서리 `radius/card`)에 빨간 칠 원 경고(icon/circle-alert-filled, TSK-367, 383), 제목, 설명,
+ * 오른쪽 파란 버튼 '켜기'(배터리는 '풀기', 방해 금지는 '보기'). 모든 띠가 H2-1 버튼형이에요(TSK-386, ISS-101).
  * 배너 어디를 눌러도 나중용 권한 시트 PL2를 열어요([onClick], 결정 120, 129 보충 5). 시트가 없는 배너는
  * [openBannerTarget]으로 기기 설정을 열어요. 더 걸린 것이 있으면 설명 끝에 '그 밖에 n개 더'([more], 시안 H2-6).
  */
@@ -79,27 +85,32 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
     ) {
-        // 피그마 icon/triangle-alert: status/error 칠 삼각형 안에 카드색 느낌표.
+        // 피그마 icon/circle-alert-filled: `status/error-fill` 칠 원 안에 `status/on-error` 느낌표.
         Box(Modifier.size(BannerIcon)) {
             Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = colors.statusError)
-            Icon(painterResource(R.drawable.ic_banner_alert_mark), null, tint = colors.surfaceCard)
+            Icon(painterResource(R.drawable.ic_banner_alert_mark), null, tint = MorningFixedColors.DangerOn)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TextGap)) {
             Text(stringResource(title), style = MorningTheme.typography.bodyMediumStrong, color = colors.textPrimary)
-            Text(
-                if (more > 0) {
-                    stringResource(R.string.banner_more, stringResource(description), more)
-                } else {
-                    stringResource(description)
-                },
-                style = MorningTheme.typography.captionMedium,
-                color = colors.textSecondary,
-            )
+            val sub = when {
+                description != null && more > 0 -> stringResource(R.string.banner_more, stringResource(description), more)
+                description != null -> stringResource(description)
+                more > 0 -> stringResource(R.string.banner_more_only, more)
+                else -> null
+            }
+            if (sub != null) {
+                Text(sub, style = MorningTheme.typography.captionMedium, color = colors.textSecondary, maxLines = 1)
+            }
         }
+        // 피그마 H2-1 button/켜기(`1537:20021`): 높이 32, 안쪽 위아래 6 좌우 14, 모서리 `radius/chip`,
+        // `primary/default` 칠, `Body/Medium Strong` `primary/on`. 누르면 배너 전체와 같은 일을 해요.
         Text(
             text = stringResource(action),
             style = MorningTheme.typography.bodyMediumStrong,
-            color = colors.primaryText,
+            color = colors.primaryOn,
+            modifier = Modifier
+                .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
+                .padding(horizontal = ActionPaddingH, vertical = ActionPaddingV),
         )
     }
 }

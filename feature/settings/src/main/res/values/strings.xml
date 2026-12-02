@@ -52,13 +52,12 @@
 
     <string name="banner_turn_on">켜기</string>
     <string name="banner_both">알람이 울려도 화면이 안 떠요</string>
-    <string name="banner_both_desc">알림과 \'다른 앱 위에 표시\'를 켜 주세요. 미션을 못 할 때 해제하는 길도 알림으로 와요</string>
     <string name="banner_notifications">알림이 꺼져 있어요</string>
-    <string name="banner_notifications_desc">알람 화면이 안 뜰 수 있어요.\n미션을 못 할 때 해제하는 길도 알림으로 와요</string>
+    <string name="banner_notifications_desc">알람 화면과 \'미션 포기\' 알림이 안 뜰 수 있어요</string>
     <string name="banner_overlay">\'다른 앱 위에 표시\'가 꺼져 있어요</string>
     <string name="banner_overlay_desc">홈 버튼을 누르면 알람 화면이 사라질 수 있어요</string>
     <string name="banner_full_screen">\'전체 화면 알림\'이 꺼져 있어요</string>
-    <string name="banner_full_screen_desc">잠금 화면에서 알람 화면이 바로 안 뜰 수 있어요</string>
+    <string name="banner_full_screen_desc">잠금 화면에서 알람 창이 바로 안 뜰 수 있어요</string>
     <string name="banner_battery">배터리 사용 제한이 켜져 있어요</string>
     <string name="banner_battery_desc">절전 때문에 알람이 울리지 않을 수 있어요</string>
     <string name="banner_release">풀기</string>
@@ -66,12 +65,13 @@
     <string name="banner_view">보기</string>
     <string name="banner_restricted">배터리가 \'제한\'으로 되어 있어요</string>
     <string name="banner_restricted_desc">알람이 울리지 않을 수 있어요</string>
-    <string name="banner_silenced">방해 금지 모드가 알람 소리를 막아요</string>
+    <string name="banner_silenced">방해 금지가 알람 소리를 막아요</string>
     <string name="banner_silenced_desc">\'알람\' 허용을 켜 주세요</string>
     <string name="banner_exact">알람이 몇 분 늦게 울릴 수 있어요</string>
     <string name="banner_exact_desc">\'정확한 알람\'을 켜 주세요</string>
     <!-- 배너 설명 끝에 붙는 나머지 수 -->
     <string name="banner_more">%1$s. 그 밖에 %2$d개 더</string>
+    <string name="banner_more_only">그 밖에 %1$d개 더</string>
     <!-- 나중용 권한 시트 PL2(결정 127 시트 문구, 129 보충 5, 132) -->
     <string name="pl_required_title">원활한 앱 사용을 위해\n아래 권한을 허용해 주세요</string>
     <string name="pl_optional_title">함께 켜 두면 좋은 권한이에요</string>
