@@ -59,7 +59,7 @@ private val AddIcon = MorningDimens.iconLg
 private val PickThumb = 48.dp
 
 /** 피그마 Mission List Row(`524:12116`) 이름과 설명 사이. */
-private val PickNameGap = 2.dp
+private val PickNameGap = MorningDimens.space2
 private val ChevronSize = MorningDimens.iconMd
 private const val DISABLED_ALPHA = 0.45f
 

@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.AlarmClock
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Timer
@@ -38,7 +37,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.delay
 
 private val BannerIcon = MorningDimens.iconMd
-private val TextGap = 2.dp
+private val TextGap = MorningDimens.space2
 
 /**
  * H0 위쪽 띠에 무엇을 보일지. 울림 단계는 한 번에 하나라 띠도 하나예요.

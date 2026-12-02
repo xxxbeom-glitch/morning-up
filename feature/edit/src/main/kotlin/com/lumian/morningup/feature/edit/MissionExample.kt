@@ -158,7 +158,7 @@ private val AnswerWidth = 160.dp
 private val AnswerHeight = 48.dp
 private val AnswerRadius = MorningDimens.radiusTile
 private val CaretWidth = 2.dp
-private val CaretGap = 2.dp
+private val CaretGap = MorningDimens.space2
 
 /** 예제 글자(피그마 S1-3A, S1-4A, S1-6A, `Example` 글자 스타일). 줄 높이 AUTO는 글꼴 기본값이에요. */
 private object ExampleText {
@@ -311,8 +311,8 @@ private fun AnswerBox(
 }
 
 /** 퀴즈 보기 안쪽 여백(피그마 위아래 10, 좌우 16, `1290:29295`). */
-private val OptionPaddingV = 10.dp
-private val OptionPaddingH = 16.dp
+private val OptionPaddingV = MorningDimens.space10
+private val OptionPaddingH = MorningDimens.space16
 private val TapDotSize = 32.dp
 
 /**
@@ -408,7 +408,7 @@ private val FlowTop = 6.dp
 private val FlowHeight = 98.dp
 private val FlowFirstLane = 27.dp
 private val FlowSecondLane = 50.dp
-private val FlowAnswerGap = 6.dp
+private val FlowAnswerGap = MorningDimens.space6
 
 /**
  * M1 Flow Words 예제(결정 D80, 시안 TSK-422 `1696:8245`). 배경 없는 칸에서 단어가 한 번에 하나씩 일정한 속도로

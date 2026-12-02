@@ -22,6 +22,23 @@ object MorningDimens {
     /** 미션 단어 칸 위아래(피그마 `space/28`, M1 `372:7154`). */
     val space28 = dimen("space/28")
 
+    /** 12-02 [디자인 83]이 피그마 남은 간격을 값 그대로 묶으려고 더한 변수(ISS-110). 4의 배수 밖 값도 피그마와 같은 이름으로 써요. */
+    val space2 = dimen("space/2")
+    val space6 = dimen("space/6")
+
+    /** 피그마 `space/4-9` 4.9(옛 홈 0.7배 축소 미리보기 알람 줄 사이). */
+    val space4Point9 = dimen("space/4-9")
+    val space5 = dimen("space/5")
+    val space7 = dimen("space/7")
+    val space10 = dimen("space/10")
+    val space14 = dimen("space/14")
+    val space18 = dimen("space/18")
+    val space25 = dimen("space/25")
+    val space26 = dimen("space/26")
+    val space36 = dimen("space/36")
+    val space60 = dimen("space/60")
+    val space120 = dimen("space/120")
+
     /** 미션 키 높이(피그마 `size/mission-key-h`, `373:7596`). */
     val sizeMissionKeyH = dimen("size/mission-key-h")
 

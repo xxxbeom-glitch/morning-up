@@ -200,10 +200,10 @@ internal fun EscapeBannerMotion() {
         // 폰 윗부분 248x220(위 20, 모서리 36), 안쪽 화면 232x212(사방 8, 모서리 29). 칸 아래로 넘친 부분은 잘려요.
         Box(
             modifier = Modifier
-                .padding(top = 20.dp)
+                .padding(top = MorningDimens.space20)
                 .size(248.dp, 220.dp)
                 .background(DeviceBody, RoundedCornerShape(36.dp))
-                .padding(8.dp)
+                .padding(MorningDimens.space8)
                 .clip(RoundedCornerShape(29.dp))
                 .background(DeviceScreen),
         ) {
@@ -217,8 +217,8 @@ internal fun EscapeBannerMotion() {
                         translationY = (if (still) 0f else drop) * density
                     }
                     .background(DeviceCard, RoundedCornerShape(16.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(MorningDimens.space12),
+                verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
@@ -226,14 +226,14 @@ internal fun EscapeBannerMotion() {
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(MorningDimens.space6))
                     Text(
                         text = stringResource(R.string.power_motion_app_name),
                         style = deviceText(9f, 12f, FontWeight.Medium),
                         color = DeviceText,
                     )
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space2)) {
                     Text(
                         text = stringResource(R.string.lab_escape_motion_title),
                         style = deviceText(11f, 15f, FontWeight.SemiBold),

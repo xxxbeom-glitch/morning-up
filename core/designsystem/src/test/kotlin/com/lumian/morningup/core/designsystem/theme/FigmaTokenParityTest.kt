@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -40,7 +41,7 @@ class FigmaTokenParityTest {
     @Test
     fun dimensions_matchFigma() {
         val json = figma.getValue("dimension").jsonObject
-        assertThat(DimensionTokens).isEqualTo(json.mapValues { it.value.jsonPrimitive.int })
+        assertThat(DimensionTokens).isEqualTo(json.mapValues { it.value.jsonPrimitive.float })
     }
 
     @Test

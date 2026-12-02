@@ -57,9 +57,9 @@ import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionReport
 
 /** 하단 메뉴가 덮는 높이. 마지막 카드와 메뉴 사이 24를 더해요(design-system T1). */
-private val BottomNavSpace = 120.dp
+private val BottomNavSpace = MorningDimens.space120
 private val ChevronSize = MorningDimens.iconSm
-private val NavRowGap = 5.dp
+private val NavRowGap = MorningDimens.space5
 
 /**
  * T1 설정(피그마 `1455:34400`, 결정 203, 224, ISS-077). 맨 위 구독 배너, 그 아래 카드 셋:

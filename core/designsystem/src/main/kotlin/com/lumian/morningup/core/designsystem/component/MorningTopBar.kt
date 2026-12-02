@@ -21,7 +21,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 private val TopBarHeight = 56.dp
 
 /** 아이콘 버튼(48) 안에서 아이콘(24)이 화면 왼쪽 16에 오도록 버튼을 4 들여요. */
-private val BackButtonInset = 4.dp
+private val BackButtonInset = MorningDimens.space4
 
 /** 피그마 Top Bar(Type: Back, Title Only). 높이 56, 상태 표시줄 바로 아래, 제목은 가운데 `Title/Medium`. [backIcon]은 T1-9처럼 X로 바꿀 때 써요. */
 @Composable

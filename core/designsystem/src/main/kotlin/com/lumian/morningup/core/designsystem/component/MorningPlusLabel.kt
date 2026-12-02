@@ -17,7 +17,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.R
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
@@ -82,7 +81,7 @@ fun MorningPlusLabel(modifier: Modifier = Modifier) {
         modifier = modifier
             .clearAndSetSemantics { text = AnnotatedString(PLUS_LABEL_TEXT) }
             .background(PlusLabelBrush, RoundedCornerShape(MorningDimens.radiusCheckbox))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = MorningDimens.space6, vertical = MorningDimens.space2),
     )
 }
 

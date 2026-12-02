@@ -257,4 +257,4 @@ private val TimeTopGap = 98.dp
 
 private val CardPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 private val NoMissionThumb = 56.dp
-private val NoMissionNameGap = 2.dp
+private val NoMissionNameGap = MorningDimens.space2

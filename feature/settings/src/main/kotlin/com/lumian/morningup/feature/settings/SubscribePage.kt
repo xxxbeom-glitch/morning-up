@@ -196,7 +196,7 @@ private fun MonthlyPlan() {
                 .padding(
                     start = MorningDimens.space20,
                     end = MorningDimens.space20,
-                    top = 26.dp,
+                    top = MorningDimens.space26,
                     bottom = MorningDimens.space20,
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -212,13 +212,19 @@ private fun MonthlyPlan() {
                 color = colors.textSecondary,
                 modifier = Modifier.weight(1f),
             )
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(MorningDimens.space2),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(MorningDimens.space6),
+                ) {
                     Text(
                         text = stringResource(R.string.subscribe_first_month),
                         style = MorningTheme.typography.titleMedium.copy(lineHeight = 22.sp, letterSpacing = 0.sp),
                         color = colors.textBody,
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        modifier = Modifier.padding(bottom = MorningDimens.space8),
                     )
                     Text(
                         text = stringResource(R.string.subscribe_first_price),
@@ -243,7 +249,7 @@ private fun MonthlyPlan() {
                 .align(Alignment.TopEnd)
                 .offset(x = (-20).dp, y = -BadgeOverlap)
                 .background(MorningFixedColors.PlusBadge, RoundedCornerShape(percent = 50))
-                .padding(horizontal = 14.dp, vertical = 6.dp),
+                .padding(horizontal = MorningDimens.space14, vertical = MorningDimens.space6),
         ) {
             Text(
                 text = stringResource(R.string.subscribe_trial_badge),
@@ -262,7 +268,7 @@ private fun YearlyPlan() {
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.backgroundRaised, RoundedCornerShape(MorningDimens.radiusCard))
-            .padding(horizontal = MorningDimens.space20, vertical = 18.dp),
+            .padding(horizontal = MorningDimens.space20, vertical = MorningDimens.space18),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -274,7 +280,7 @@ private fun YearlyPlan() {
         Box(
             Modifier
                 .background(colors.surfaceCard, RoundedCornerShape(percent = 50))
-                .padding(horizontal = 10.dp, vertical = MorningDimens.space4),
+                .padding(horizontal = MorningDimens.space10, vertical = MorningDimens.space4),
         ) {
             Text(
                 text = stringResource(R.string.subscribe_coming_soon),
@@ -296,10 +302,13 @@ private fun RefundInfo(onTerms: (() -> Unit)?, onPrivacy: (() -> Unit)?) {
             .fillMaxWidth()
             .background(colors.backgroundRaised, shape)
             .border(1.dp, colors.borderDefault, shape)
-            .padding(horizontal = MorningDimens.space16, vertical = 14.dp),
+            .padding(horizontal = MorningDimens.space16, vertical = MorningDimens.space14),
         verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MorningDimens.space6),
+        ) {
             Icon(Lucide.Info, null, Modifier.size(InfoIcon), tint = colors.textTertiary)
             Text(
                 text = stringResource(R.string.subscribe_refund_title),
@@ -318,7 +327,7 @@ private fun RefundInfo(onTerms: (() -> Unit)?, onPrivacy: (() -> Unit)?) {
                 Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
                     Box(
                         Modifier
-                            .padding(top = 7.dp)
+                            .padding(top = MorningDimens.space7)
                             .size(BulletDot)
                             .background(colors.textTertiary, CircleShape),
                     )
@@ -376,11 +385,11 @@ private fun CtaArea(onStart: () -> Unit, modifier: Modifier) {
             .padding(
                 start = MorningDimens.space16,
                 end = MorningDimens.space16,
-                top = 14.dp,
+                top = MorningDimens.space14,
                 bottom = MorningDimens.space20,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(MorningDimens.space10),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

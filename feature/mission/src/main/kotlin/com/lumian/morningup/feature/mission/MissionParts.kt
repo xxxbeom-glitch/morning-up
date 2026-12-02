@@ -49,7 +49,7 @@ private const val SHAKE_STEPS = 4
 /** 미션 키 공통: 높이 `size/mission-key-h` 56, 모서리 `radius/tile`(ISS-103), 누르면 0.94배. */
 internal val MissionKeyHeight = MorningDimens.sizeMissionKeyH
 internal val MissionKeyRadius = MorningDimens.radiusTile
-internal val MissionGap = 10.dp
+internal val MissionGap = MorningDimens.space10
 private const val KEY_PRESS_SCALE = 0.94f
 
 /** 피그마 Mission Answer, Mission Input: 높이 64, 모서리 `radius/16`(`373:7607`, `373:7609`, ISS-103). */

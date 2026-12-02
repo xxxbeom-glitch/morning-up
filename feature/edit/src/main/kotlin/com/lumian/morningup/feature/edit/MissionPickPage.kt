@@ -71,7 +71,7 @@ const val SHEET_COUNT_TAG = "sheetCount"
 
 /** 피그마 Mission Card: 높이 88(안쪽 16 + 56), 썸네일 56 모서리 12, 카드 사이 8. */
 /** 이름과 설명 사이(데모와 같음). */
-private val NameGap = 2.dp
+private val NameGap = MorningDimens.space2
 private val ThumbSize = 56.dp
 private val PreviewButtonWidth = 106.dp
 private const val DISABLED_ALPHA = 0.45f

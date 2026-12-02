@@ -58,6 +58,7 @@ import com.lumian.morningup.core.designsystem.component.MorningIconButton
 import com.lumian.morningup.core.designsystem.component.MorningModalSheet
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
 import com.lumian.morningup.core.designsystem.motion.morningClickable
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.SleepTrack
 import com.lumian.morningup.core.model.SleepTracks
@@ -81,7 +82,7 @@ private data class BreathRing(val small: Float, val large: Float, val alpha: Flo
 /** 피그마 Z2: 상태 표시줄 아래 168에서 숨 고리 칸(320)이 시작하고, 그 아래 12에 제목이 와요. */
 private val BreathTop = 168.dp
 private val BreathBox = 320.dp
-private val TitleGap = 12.dp
+private val TitleGap = MorningDimens.space12
 
 /** 들숨 때 버튼 뒤로 퍼지는 물결 2겹의 끝 지름. */
 private val Ripples = listOf(380f, 460f)
@@ -138,7 +139,7 @@ internal fun SleepPlayerScreen(
             icon = Lucide.X,
             contentDescription = stringResource(R.string.sleep_close),
             onClick = onBack,
-            modifier = Modifier.statusBarsPadding().padding(start = 8.dp, top = 8.dp),
+            modifier = Modifier.statusBarsPadding().padding(start = MorningDimens.space8, top = MorningDimens.space8),
         )
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
@@ -150,7 +151,7 @@ internal fun SleepPlayerScreen(
             }
             Spacer(Modifier.height(TitleGap))
             Column(
-                Modifier.padding(horizontal = 24.dp),
+                Modifier.padding(horizontal = MorningDimens.space24),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -159,7 +160,7 @@ internal fun SleepPlayerScreen(
                     color = MorningTheme.colors.textPrimary,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(MorningDimens.space4))
                 Text(
                     stringResource(
                         R.string.sleep_meta,
@@ -174,7 +175,7 @@ internal fun SleepPlayerScreen(
             }
             Spacer(Modifier.weight(1f))
             TimerChip(playback, onClick = { sheet = true })
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(MorningDimens.space48))
         }
         TimerSheet(visible = sheet, current = playback?.timerMinutes, onDismiss = { sheet = false }) {
             onTimer(it)
@@ -292,9 +293,14 @@ private fun TimerChip(playback: SleepPlayback?, onClick: () -> Unit, modifier: M
             .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(percent = 50))
             .morningClickable(enabled = playback != null, onClick = onClick)
             // 피그마 Z2 칩: 왼쪽 16, 오른쪽 20, 위아래 10, 사이 8.
-            .padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+            .padding(
+                start = MorningDimens.space16,
+                end = MorningDimens.space20,
+                top = MorningDimens.space10,
+                bottom = MorningDimens.space10,
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
     ) {
         Icon(
             Lucide.Timer,
@@ -315,7 +321,7 @@ private fun TimerSheet(visible: Boolean, current: Int?, onDismiss: () -> Unit, o
             style = MorningTheme.typography.titleMedium,
             color = MorningTheme.colors.textPrimary,
             // 피그마 Z2-1(`313:6996`): Sheet Header 아래 16 + 목록 위 8, 줄 높이 `size/row-plain` 44, 목록 아래 32.
-            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
+            modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space24),
         )
         SleepTracks.TIMER_MINUTES.forEach { minutes ->
             MorningRadioRow(
@@ -328,6 +334,6 @@ private fun TimerSheet(visible: Boolean, current: Int?, onDismiss: () -> Unit, o
                 onClick = { onPick(minutes) },
             )
         }
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(MorningDimens.space32))
     }
 }

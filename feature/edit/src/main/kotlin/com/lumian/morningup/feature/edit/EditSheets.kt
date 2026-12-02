@@ -93,7 +93,7 @@ internal fun <T> ChoiceGroup(
     }
 }
 
-private val ChipGap = 6.dp
+private val ChipGap = MorningDimens.space6
 
 /** '볼륨 천천히 올리기' 선택지. 0은 '안 함'(꺼짐). */
 private val GentleOptions = listOf(0) + Alarm.GENTLE_SECONDS

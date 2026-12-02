@@ -199,7 +199,7 @@ private fun WheelNumberWithUnit(number: String, unit: String, centered: Boolean,
     }
 }
 
-private val UnitGap = 4.dp
+private val UnitGap = MorningDimens.space4
 
 /** 목록 칸 [index]에 그릴 값. 끝없이 돌지 않는 목록은 위아래 빈 칸이 하나씩 있어요. */
 private fun itemValue(index: Int, size: Int, looping: Boolean): Int? = when {

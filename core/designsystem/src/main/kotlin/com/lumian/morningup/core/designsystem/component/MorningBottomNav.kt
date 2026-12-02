@@ -154,7 +154,7 @@ private fun AlertBubble(text: String, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .height(BubbleHeight)
                 .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
-                .padding(horizontal = MorningDimens.space8 + 2.dp, vertical = MorningDimens.space4),
+                .padding(horizontal = MorningDimens.space8 + MorningDimens.space2, vertical = MorningDimens.space4),
         )
         Canvas(Modifier.size(TailWidth, TailHeight)) {
             val path = Path().apply {

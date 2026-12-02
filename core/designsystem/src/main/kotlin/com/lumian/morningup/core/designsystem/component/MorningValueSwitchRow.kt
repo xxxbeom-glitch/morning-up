@@ -60,11 +60,11 @@ enum class ValueSwitchType { Level, Count }
 // (모서리 `radius/chip`, 아이콘 16), 가운데 숫자(폭 56, 15 SemiBold).
 private val RowMinHeight = 48.dp
 private val BarRadius = 14.dp
-private val BarPadding = 4.dp
+private val BarPadding = MorningDimens.space4
 private val BoxSize = 32.dp
 private val BoxIcon = MorningDimens.iconSm
 private val ValueWidth = 56.dp
-private val BoxGap = 8.dp
+private val BoxGap = MorningDimens.space8
 
 /** 누르는 곳은 버튼 32에 덩어리 안 여백 4와 사이 8의 반을 더한 40이에요. 겉모습은 피그마와 같아요. */
 private val BoxTouch = BoxSize + BarPadding * 2

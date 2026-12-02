@@ -29,18 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.VectorGroup
-import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -48,13 +44,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Smartphone
 import com.composables.icons.lucide.Vibrate
 import com.lumian.morningup.core.designsystem.component.RollDirection
 import com.lumian.morningup.core.designsystem.component.RollingText
+import com.lumian.morningup.core.designsystem.component.withStroke
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.perform
 import com.lumian.morningup.core.designsystem.theme.MissionColors
+import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.mission.ShakeCounter
 import com.lumian.morningup.feature.mission.play.MissionPlay
@@ -66,7 +65,7 @@ private val VibrateIconSize = 48.dp
 /** 피그마 `icon/vibrate` 48 인스턴스는 선이 3이에요. Lucide 기본(24 칸에 선 2)을 48로 키우면 4가 되어서 24 칸 기준 1.5로 맞춰요(ISS-112). */
 private const val VIBRATE_STROKE_IN_VIEWPORT = 1.5f
 private val VibrateIcon: ImageVector by lazy { Lucide.Vibrate.withStroke(VIBRATE_STROKE_IN_VIEWPORT) }
-private val CountGap = 8.dp
+private val CountGap = MorningDimens.space8
 private const val COUNT_POP_SCALE = 1.12f
 private val CountJiggle = 6.dp
 private const val NANOS_PER_MILLI = 1_000_000L
@@ -74,25 +73,20 @@ private const val NANOS_PER_MILLI = 1_000_000L
 /** 피그마 M4 안내 `1583:38343`~`38392`: 240 장면 안 Lucide smartphone 160(선 8), 오른쪽 흔들림 선, 아래 40 띄워 안내 `Mission/Label`(`1583:38368`). */
 private val SceneSize = 240.dp
 private val PhoneSize = 160.dp
-private val PhoneStroke = 8.dp
+
+/** 피그마 `icon/smartphone` 160 인스턴스(`1789:46043`)는 선 8이에요. 24 칸 기준 1.2로 맞춰요(ISS-112). */
+private const val PHONE_STROKE_IN_VIEWPORT = 1.2f
+private val PhoneIcon: ImageVector by lazy { Lucide.Smartphone.withStroke(PHONE_STROKE_IN_VIEWPORT) }
 private val MotionLinesSize = 56.dp
 private val MotionLinesOffsetX = 108.dp
 private val MotionLineStroke = 5.dp
-private val IntroGap = 40.dp
+private val IntroGap = MorningDimens.space40
 
 /** 안내 장면 3장(-20°, 0°, +20°)을 차례로 오가는 한 바퀴 시간. */
 private const val TILT_DEGREES = 20f
 private const val TILT_STEP_MILLIS = 350
 
 /** Lucide smartphone 원본 좌표(24 칸): 몸통 x 5, y 2, 14×20, 모서리 2, 점 (12, 18). */
-private const val LUCIDE_GRID = 24f
-private const val PHONE_X = 5f
-private const val PHONE_Y = 2f
-private const val PHONE_W = 14f
-private const val PHONE_H = 20f
-private const val PHONE_R = 2f
-private const val PHONE_DOT_X = 12f
-private const val PHONE_DOT_Y = 18f
 
 /** 흔들림 선 두 개(안쪽, 바깥) 반지름 비율과 벌어진 각도. */
 private const val INNER_LINE = 0.28f
@@ -175,11 +169,14 @@ private fun ColumnScope.ShakeIntro() {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(SceneSize), contentAlignment = Alignment.Center) {
-                Canvas(
-                    Modifier
+                Icon(
+                    imageVector = PhoneIcon,
+                    contentDescription = null,
+                    tint = MissionColors.Text,
+                    modifier = Modifier
                         .size(PhoneSize)
                         .graphicsLayer { rotationZ = angle },
-                ) { drawLucidePhone(MissionColors.Text, PhoneStroke.toPx()) }
+                )
                 Canvas(
                     Modifier
                         .offset(x = MotionLinesOffsetX)
@@ -194,23 +191,6 @@ private fun ColumnScope.ShakeIntro() {
             )
         }
     }
-}
-
-/**
- * Lucide smartphone 아이콘을 같은 좌표로 그려요. 라이브러리 아이콘은 선 굵기가 2칸으로 고정이라 160에서 선 8(피그마)을
- * 맞추려고 같은 모양을 굵기만 바꿔 그려요.
- */
-private fun DrawScope.drawLucidePhone(color: Color, stroke: Float) {
-    val unit = size.minDimension / LUCIDE_GRID
-    val style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(PHONE_X * unit, PHONE_Y * unit),
-        size = Size(PHONE_W * unit, PHONE_H * unit),
-        cornerRadius = CornerRadius(PHONE_R * unit),
-        style = style,
-    )
-    drawCircle(color = color, radius = stroke / 2f, center = Offset(PHONE_DOT_X * unit, PHONE_DOT_Y * unit))
 }
 
 /** 폰 오른쪽 흔들림 선 두 줄(피그마 `motion lines`). */
@@ -277,33 +257,4 @@ private fun shakeIntroAngle(): Float {
         label = "tilt",
     )
     return angle
-}
-
-/** 모양은 그대로 두고 선 굵기만 [width](아이콘 칸 단위)로 바꾼 아이콘. */
-private fun ImageVector.withStroke(width: Float): ImageVector {
-    val builder = ImageVector.Builder(
-        name = "${name}Stroke$width",
-        defaultWidth = defaultWidth,
-        defaultHeight = defaultHeight,
-        viewportWidth = viewportWidth,
-        viewportHeight = viewportHeight,
-    )
-    fun addAll(group: VectorGroup) {
-        group.forEach { node ->
-            when (node) {
-                is VectorPath -> builder.addPath(
-                    pathData = node.pathData,
-                    pathFillType = node.pathFillType,
-                    fill = node.fill,
-                    stroke = node.stroke,
-                    strokeLineWidth = width,
-                    strokeLineCap = node.strokeLineCap,
-                    strokeLineJoin = node.strokeLineJoin,
-                )
-                is VectorGroup -> addAll(node)
-            }
-        }
-    }
-    addAll(root)
-    return builder.build()
 }

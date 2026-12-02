@@ -95,7 +95,7 @@ private const val SKY_GLOW_H = 120f
 private const val SKY_GLOW_BLUR = 60f
 private const val SKY_GLOW_ALPHA = 0.8f
 private val TileShape = RoundedCornerShape(MorningDimens.radiusChip)
-private val MarkInset = 6.dp
+private val MarkInset = MorningDimens.space6
 private val UnderlineHeight = 2.dp
 
 /**

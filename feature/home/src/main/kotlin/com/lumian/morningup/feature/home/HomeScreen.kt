@@ -727,7 +727,7 @@ private fun SelectActions(allSelected: Boolean, onSelectAll: () -> Unit, onCance
 
 private val ActionItemWidth = 56.dp
 private val ActionItemHeight = 48.dp
-private val ActionItemGap = 2.dp
+private val ActionItemGap = MorningDimens.space2
 private const val DISABLED_ALPHA = 0.4f
 
 /**
@@ -811,7 +811,7 @@ private fun DaysRow(days: Set<DayOfWeek>, ringsToday: Boolean) {
 }
 
 /** 알람 카드 요일 글자 사이(TSK-259). 8은 넓어 보여서 조금 좁혔어요. */
-private val DayGap = 5.dp
+private val DayGap = MorningDimens.space5
 
 /** H1 빈 홈. 플러스와 더보기를 숨기고 가운데 안내와 '알람 만들기'만 둬요. */
 @Composable

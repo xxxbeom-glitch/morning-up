@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.PermissionSettings
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
@@ -34,11 +33,11 @@ import com.lumian.morningup.core.model.PermissionBanner
 private val BannerIcon = MorningDimens.iconMd
 
 /** 피그마 H2-1 버튼 안쪽 여백(좌우 14, 위아래 6). */
-private val ActionPaddingH = 14.dp
-private val ActionPaddingV = 6.dp
+private val ActionPaddingH = MorningDimens.space14
+private val ActionPaddingV = MorningDimens.space6
 
 /** 피그마 Permission Banner 제목과 설명 사이 2. */
-private val TextGap = 2.dp
+private val TextGap = MorningDimens.space2
 
 /** 배너 문구(결정 120): 제목, 설명(H2-1처럼 없을 수 있음), 오른쪽 버튼. */
 private data class BannerTexts(val title: Int, val description: Int?, val action: Int)
@@ -93,7 +92,11 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TextGap)) {
             Text(stringResource(title), style = MorningTheme.typography.bodyMediumStrong, color = colors.textPrimary)
             val sub = when {
-                description != null && more > 0 -> stringResource(R.string.banner_more, stringResource(description), more)
+                description != null && more > 0 -> stringResource(
+                    R.string.banner_more,
+                    stringResource(description),
+                    more,
+                )
                 description != null -> stringResource(description)
                 more > 0 -> stringResource(R.string.banner_more_only, more)
                 else -> null

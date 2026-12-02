@@ -101,20 +101,26 @@ fun SleepScreen(onOpenTrack: (String) -> Unit, modifier: Modifier = Modifier) {
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             // 위 여백 24+8(11-18 사용자 요청: 홈 말고 모든 화면 위 여백을 늘림)
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 32.dp)) {
+            Column(
+                Modifier.padding(
+                    start = MorningDimens.space24,
+                    end = MorningDimens.space24,
+                    top = MorningDimens.space32,
+                ),
+            ) {
                 Text(
                     stringResource(R.string.sleep_title),
                     style = MorningTheme.typography.headlineLarge,
                     color = colors.textPrimary,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(MorningDimens.space4))
                 Text(
                     stringResource(R.string.sleep_subtitle),
                     style = MorningTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                 )
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(MorningDimens.space24))
             GroupTabs(selected = tab) { i ->
                 scope.launch { listState.animateScrollToItem(headerIndexes[i]) }
             }
@@ -177,8 +183,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLoungeGlows(sof
 private fun GroupTabs(selected: Int, onSelect: (Int) -> Unit) {
     val colors = MorningTheme.colors
     Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = MorningDimens.space24),
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space24),
     ) {
         SleepTracks.groups.forEachIndexed { i, group ->
             val on = i == selected
@@ -197,7 +203,7 @@ private fun GroupTabs(selected: Int, onSelect: (Int) -> Unit) {
                     stringResource(SoundNames.sleepGroup(group.key)),
                     style = if (on) MorningTheme.typography.bodyMediumStrong else MorningTheme.typography.bodyMedium,
                     color = textColor,
-                    modifier = Modifier.padding(vertical = 10.dp),
+                    modifier = Modifier.padding(vertical = MorningDimens.space10),
                 )
                 Box(
                     Modifier
@@ -228,7 +234,10 @@ private fun LazyListScope.groupSection(index: Int, group: SleepGroup, onOpenTrac
         )
     }
     items(group.tracks.chunked(GRID_COLUMNS), key = { row -> "row_${row.first().id}" }) { row ->
-        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = MorningDimens.space12),
+            horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
+        ) {
             row.forEach { track ->
                 SleepTile(track, Modifier.weight(1f)) { onOpenTrack(track.id) }
             }
@@ -268,7 +277,12 @@ private fun SleepTile(track: SleepTrack, modifier: Modifier = Modifier, onClick:
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
+                .padding(
+                    start = MorningDimens.space12,
+                    end = MorningDimens.space12,
+                    top = MorningDimens.space24,
+                    bottom = MorningDimens.space12,
+                ),
         ) {
             Text(
                 stringResource(SoundNames.sleepTrack(track.id)),
@@ -278,7 +292,7 @@ private fun SleepTile(track: SleepTrack, modifier: Modifier = Modifier, onClick:
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(MorningDimens.space2))
             Text(
                 stringResource(R.string.sleep_minutes, track.minutes),
                 style = MorningTheme.typography.captionMedium,

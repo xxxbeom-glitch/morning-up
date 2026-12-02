@@ -156,9 +156,9 @@ private enum class FaqTab(val title: Int, val items: List<FaqItem>) {
 private val FaqCardShape = RoundedCornerShape(MorningDimens.radiusCard)
 private val FaqLineButtonShape = RoundedCornerShape(MorningDimens.radiusButton)
 private val FaqOpenBorder = 1.dp
-private val FaqTabPaddingVertical = 6.dp
-private val FaqCardPaddingVertical = 6.dp
-private val FaqQuestionPaddingVertical = 14.dp
+private val FaqTabPaddingVertical = MorningDimens.space6
+private val FaqCardPaddingVertical = MorningDimens.space6
+private val FaqQuestionPaddingVertical = MorningDimens.space14
 
 /**
  * T6 자주 묻는 질문(피그마 `1455:51623`, TSK-288, ISS-131). 위에 Tab Chip 3개(알람 문제, 권한, 기능)로 묶음을 고르고,
