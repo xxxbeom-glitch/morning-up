@@ -46,8 +46,8 @@ private val PillHeight = 60.dp
 enum class MorningButtonStyle { Primary, Secondary, Danger, Soft, Muted }
 
 /**
- * Danger, Soft 눌림 겹침 칠의 진하기. 피그마 눌림 장(`345:7611`, `345:7619`)은 겹침 칠이 100%라 Soft는 글이 안 보여서,
- * Primary 눌림(`primary/default` → `primary/pressed`)과 비슷하게 어두워지는 12%로 둬요. 디자인 방 확인 대기.
+ * Soft 눌림 겹침 칠의 진하기. 피그마 Soft 눌림 장(`345:7619`)은 `primary/default` 100% 칠이라 `primary/text` 글이
+ * 안 보여서, 디자인 방 확인 전까지 12%로 둬요(ISS-089).
  */
 private const val PRESSED_OVERLAY_ALPHA = 0.12f
 
@@ -75,12 +75,8 @@ fun MorningButton(
         style == MorningButtonStyle.Primary -> Triple(colors.primaryDefault, colors.primaryPressed, colors.primaryOn)
         // Secondary: 글 `text/primary`, 눌림 칠 `border/default`(ISS-088).
         style == MorningButtonStyle.Secondary -> Triple(colors.backgroundRaised, colors.borderDefault, colors.textPrimary)
-        // Danger, Soft 눌림: 피그마는 원래 칠 위에 `text/primary`, `primary/default`를 겹쳐 어둡게 해요(ISS-089).
-        style == MorningButtonStyle.Danger -> Triple(
-            colors.statusError,
-            colors.textPrimary.copy(alpha = PRESSED_OVERLAY_ALPHA).compositeOver(colors.statusError),
-            MorningFixedColors.DangerOn,
-        )
+        // Danger 눌림: 피그마 눌림 장(`345:7611`)대로 `text/primary` 100% 칠, 흰 글(ISS-089).
+        style == MorningButtonStyle.Danger -> Triple(colors.statusError, colors.textPrimary, MorningFixedColors.DangerOn)
         else -> Triple(
             colors.primarySubtle,
             colors.primaryDefault.copy(alpha = PRESSED_OVERLAY_ALPHA).compositeOver(colors.primarySubtle),
@@ -92,7 +88,7 @@ fun MorningButton(
         animationSpec = MorningMotion.effects(MorningMotion.EffectsFast),
         label = "buttonFill",
     )
-    val round =size == MorningButtonSize.Circle || size == MorningButtonSize.Pill
+    val round = size == MorningButtonSize.Circle || size == MorningButtonSize.Pill
     val shape = if (round) CircleShape else RoundedCornerShape(MorningDimens.radiusButton)
     val sized = when (size) {
         MorningButtonSize.Large -> modifier.fillMaxWidth().height(MorningDimens.sizeButtonLg)
