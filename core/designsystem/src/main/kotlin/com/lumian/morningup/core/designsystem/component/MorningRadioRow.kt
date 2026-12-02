@@ -117,7 +117,7 @@ private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifi
                 1f,
                 keyframes {
                     durationMillis = MorningMotion.RADIO_STRETCH_MILLIS
-                    RadioSoftStretchY at MorningMotion.RADIO_STRETCH_MILLIS / 2
+                    MorningMotion.RADIO_STRETCH_Y at MorningMotion.RADIO_STRETCH_MILLIS / 2
                 },
             )
         }
@@ -141,13 +141,9 @@ private fun LoneRadio(selected: Boolean, reduceMotion: Boolean, modifier: Modifi
     )
 }
 
-/**
- * 라디오 늘어남은 견본(세로 1.4배)보다 약하게 세로 1.15배, 가로 0.95배로 해요(12-02 사용자 지적, 영역 밖으로 튀어나감).
- * 공통 토큰 [MorningMotion.RADIO_STRETCH_Y]는 그대로 두고 라디오 부품 안에서만 줄여요.
- */
-internal const val RadioSoftStretchY = 1.15f
-private const val RADIO_SOFT_STRETCH_X = 0.95f
-private const val RADIO_SOFT_SQUEEZE_PER_STRETCH = (1f - RADIO_SOFT_STRETCH_X) / (RadioSoftStretchY - 1f)
+/** 라디오 늘어남: 세로 [MorningMotion.RADIO_STRETCH_Y]만큼 늘 때 가로는 [MorningMotion.RADIO_STRETCH_X]까지 줄어요. */
+private const val RADIO_SOFT_SQUEEZE_PER_STRETCH =
+    (1f - MorningMotion.RADIO_STRETCH_X) / (MorningMotion.RADIO_STRETCH_Y - 1f)
 
 internal fun radioSoftSqueeze(stretch: Float): Float = 1f - (stretch - 1f) * RADIO_SOFT_SQUEEZE_PER_STRETCH
 

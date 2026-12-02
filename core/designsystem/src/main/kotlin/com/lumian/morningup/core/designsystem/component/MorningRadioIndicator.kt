@@ -64,7 +64,7 @@ class RadioIndicatorState internal constructor(private val scope: CoroutineScope
                     1f,
                     keyframes {
                         durationMillis = MorningMotion.RADIO_STRETCH_MILLIS
-                        RadioSoftStretchY at MorningMotion.RADIO_STRETCH_MILLIS / 2
+                        MorningMotion.RADIO_STRETCH_Y at MorningMotion.RADIO_STRETCH_MILLIS / 2
                     },
                 )
             }

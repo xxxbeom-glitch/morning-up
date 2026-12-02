@@ -53,10 +53,13 @@ object MorningMotion {
     const val SWITCH_PRESS_MILLIS = 120
     const val SWITCH_FILL_MILLIS = 170
 
-    /** 라디오: 눌림 배율, 옮겨 가는 동안 세로로 늘고 가로로 주는 배율과 시간. */
+    /**
+     * 라디오: 눌림 배율, 옮겨 가는 동안 세로로 늘고 가로로 주는 배율과 시간. 견본(세로 1.4, 가로 0.86)보다 약하게
+     * 세로 1.15, 가로 0.95로 해요(12-02 사용자 지적 '영역 밖으로 튀어나감', TSK-435).
+     */
     const val RADIO_PRESS_SCALE = 0.82f
-    const val RADIO_STRETCH_Y = 1.4f
-    const val RADIO_STRETCH_X = 0.86f
+    const val RADIO_STRETCH_Y = 1.15f
+    const val RADIO_STRETCH_X = 0.95f
     const val RADIO_STRETCH_MILLIS = 420
 
     /** 체크박스: 움찔 배율, 체크를 한 획으로 그리는 시간과 늦춤, 끌 때 시간. */
