@@ -16,9 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.designsystem.theme.morningShadow
 
 private val HandleWidth = 36.dp
 private val HandleHeight = 4.dp
@@ -33,7 +31,6 @@ fun MorningSheetSurface(modifier: Modifier = Modifier, content: @Composable Colu
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .morningShadow(MorningShadows.float, shape)
             .background(MorningTheme.colors.backgroundElevated, shape)
             .navigationBarsPadding()
             .padding(horizontal = MorningDimens.space24),

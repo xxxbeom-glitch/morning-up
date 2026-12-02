@@ -25,14 +25,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Check
@@ -52,6 +57,14 @@ private val CtaButtonHeight = 56.dp
 private val CtaNoteIcon = 14.dp
 private val InfoIcon = MorningDimens.iconSm
 private val BulletDot = 4.dp
+
+/** 아래 고정 칸 그림자(피그마 `1455:34084`: 위로 4, 흐림 16, `#1A1F26` 6%, 효과 스타일 밖 값). */
+private val CtaShadow = Shadow(
+    radius = 16.dp,
+    color = Color(0xFF1A1F26),
+    alpha = 0.06f,
+    offset = DpOffset(0.dp, (-4).dp),
+)
 
 /** 아래 고정 칸 높이(위 14, 안내 18, 사이 10, 버튼 56, 아래 20). 스크롤 끝 여백으로도 써요. */
 private val CtaAreaHeight = 118.dp
@@ -320,6 +333,7 @@ private fun CtaArea(onStart: () -> Unit, modifier: Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .dropShadow(RectangleShape, CtaShadow)
             .drawBehind {
                 // 각도형 그라데이션은 3시 방향(피그마 'from 90deg')에서 시계 방향으로 돌아요.
                 drawRect(Brush.sweepGradient(*CtaSweep, center = Offset(size.width / 2f, size.height / 2f)))

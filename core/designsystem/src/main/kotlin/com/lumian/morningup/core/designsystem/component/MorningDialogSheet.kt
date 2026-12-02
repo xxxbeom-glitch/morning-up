@@ -42,9 +42,7 @@ import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
-import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.designsystem.theme.morningShadow
 
 /** 피그마 Dialog Sheet(709:17634) 그림 칸 120, 모서리 28. */
 private val PictureSize = 120.dp
@@ -186,7 +184,6 @@ private fun BlockingSheetFrame(
                 modifier = Modifier
                     .testTag(tag)
                     .fillMaxWidth()
-                    .morningShadow(MorningShadows.float, shape)
                     .background(colors.backgroundElevated, shape)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                     .navigationBarsPadding(),
