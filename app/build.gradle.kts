@@ -1,9 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.morningup.android.application)
     alias(libs.plugins.morningup.android.compose)
     alias(libs.plugins.morningup.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// 출시 서명 설정 파일(저장소 밖). 키: storeFile, storePassword, keyAlias, keyPassword
+val releaseSigningProps: Properties? =
+    File(System.getProperty("user.home"), ".irna-signing/keystore.properties")
+        .takeIf { it.isFile }
+        ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
     namespace = "com.lumian.morningup"
@@ -14,6 +22,17 @@ android {
         // 수면 라운지(잠들기 탭 Z1, Z2) 스위치. MVP에서는 꺼요(결정 140, 141). 코드는 지우지 않고 숨겨요.
         // 되살릴 때: 이 값을 true로, app/src/main/AndroidManifest.xml의 tools:node="remove" 두 줄을 지워요.
         buildConfigField("boolean", "SLEEP_LOUNGE", "false")
+    }
+
+    if (releaseSigningProps != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseSigningProps.getProperty("storeFile"))
+                storePassword = releaseSigningProps.getProperty("storePassword")
+                keyAlias = releaseSigningProps.getProperty("keyAlias")
+                keyPassword = releaseSigningProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -59,7 +78,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // 출시 서명 키는 아직 없어요. 출시를 정할 때 keystore.properties로 붙여요(dev-plan 0단계).
+            // 출시 서명(TSK-442): 저장소 밖 ~/.irna-signing/keystore.properties가 있을 때만 서명해요.
+            // 키 파일과 비밀번호는 저장소에 넣지 않아요. 파일이 없으면 서명 없는 AAB가 나와요.
+            if (releaseSigningProps != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 

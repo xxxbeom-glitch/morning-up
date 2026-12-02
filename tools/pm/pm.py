@@ -78,7 +78,7 @@ KO_AREA = {"ops": "운영", "plan": "기획", "design": "디자인", "dev": "개
            "marketing": "마케팅", "qa": "QA", "research": "리서치"}
 ROLE_OF_AREA = {"plan": "기획", "design": "디자인", "dev": "개발", "marketing": "마케팅", "qa": "QA", "research": "리서치"}
 
-ACTOR_RE = re.compile(r"^(Leader|사용자|\[(기획|디자인|개발|마케팅|QA|리서치) \d+(-\d+)?\])$")
+ACTOR_RE = re.compile(r"^(Leader|사용자|\[(기획|디자인|개발|출시|마케팅|QA|리서치) \d+(-\d+)?\])$")
 
 
 def die(msg, code=2):
