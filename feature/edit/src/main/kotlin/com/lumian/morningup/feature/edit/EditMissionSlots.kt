@@ -2,7 +2,6 @@ package com.lumian.morningup.feature.edit
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,6 @@ import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningSheetHeader
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
@@ -53,12 +51,11 @@ const val MISSION_PICK_ROW_TAG = "missionPickRow"
 
 /**
  * Remove Badge: 칸 안쪽 오른쪽 위(위 4, 오른쪽 4), 20 원, X 12. 누르는 자리는 28로 조금 넓혀요.
- * 어떤 그림 위에서도 보이게 진한 원(`RemoveBadgeFill`) + 흰 둘레 1.5 + 흰 Lucide x예요(11-19 사용자 지적 6).
+ * 피그마 Remove Badge대로 `text/body` 칠 원, 테두리 없음, `text/inverse` Lucide x예요(12-02 사용자 '피그마가 최종', ISS-096).
  */
 private val BadgeSize = 20.dp
 private val BadgeTouch = 28.dp
 private val BadgeIcon = 12.dp
-private val BadgeRing = 1.5.dp
 private val AddIcon = MorningDimens.iconLg
 private val PickThumb = 48.dp
 private val ChevronSize = MorningDimens.iconMd
@@ -127,14 +124,13 @@ private fun FilledSlot(type: MissionType, onClick: () -> Unit, onRemove: () -> U
             Box(
                 modifier = Modifier
                     .size(BadgeSize)
-                    .background(MorningFixedColors.RemoveBadgeFill, CircleShape)
-                    .border(BadgeRing, MorningFixedColors.RemoveBadgeRing, CircleShape),
+                    .background(MorningTheme.colors.textBody, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Lucide.X,
                     contentDescription = null,
-                    tint = MorningFixedColors.White,
+                    tint = MorningTheme.colors.textInverse,
                     modifier = Modifier.size(BadgeIcon),
                 )
             }
