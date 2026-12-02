@@ -40,7 +40,8 @@ fun MorningSheetSurface(modifier: Modifier = Modifier, content: @Composable Colu
     ) {
         Box(
             Modifier
-                .padding(vertical = MorningDimens.space12)
+                // 피그마 Sheet Header(`137:696`): 손잡이 위 12, 손잡이와 제목 사이 16(S4 `461:8297` 제목 y 32, ISS-086).
+                .padding(top = MorningDimens.space12, bottom = MorningDimens.space16)
                 .size(HandleWidth, HandleHeight)
                 .background(MorningTheme.colors.controlTrackOff, RoundedCornerShape(MorningDimens.radiusFull))
                 .align(Alignment.CenterHorizontally),

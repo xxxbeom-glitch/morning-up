@@ -60,11 +60,12 @@ fun MorningChoiceChip(
     }
 }
 
-/** 시트 머리(피그마 Sheet Header): 제목 `Title/Medium` `text/primary`, 사이 4, 설명 `Body/Small` `text/secondary`. */
+/** 시트 머리(피그마 Sheet Header): 제목 `Title/Large` `text/primary`, 사이 4, 설명 `Body/Small` `text/secondary`. */
 @Composable
 fun MorningSheetHeader(title: String, description: String? = null, modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Column(modifier = modifier) {
-        Text(text = title, style = MorningTheme.typography.titleMedium, color = MorningTheme.colors.textPrimary)
+        // 피그마 Sheet Header(`137:696`) 제목 `Title/Large` 20/28(ISS-086).
+        Text(text = title, style = MorningTheme.typography.titleLarge, color = MorningTheme.colors.textPrimary)
         if (description != null) {
             androidx.compose.foundation.layout.Spacer(Modifier.height(MorningDimens.space4))
             Text(
