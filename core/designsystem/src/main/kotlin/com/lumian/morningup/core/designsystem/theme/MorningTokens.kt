@@ -203,6 +203,7 @@ internal val DimensionTokens: Map<String, Int> = mapOf(
     "space/48" to 48,
     "space/28" to 28,
     "size/mission-key-h" to 56,
+    "size/mission-slot-h" to 64,
     "layout/screen-margin" to 16,
     "layout/card-gap" to 12,
     "layout/card-padding" to 24,

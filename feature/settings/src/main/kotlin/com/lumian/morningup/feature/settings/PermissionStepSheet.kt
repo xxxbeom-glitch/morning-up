@@ -72,8 +72,8 @@ private val RowCorner = MorningDimens.radiusTile
 private val RowIconCircle = 40.dp
 private val RowTextGap = 2.dp
 
-/** 피그마 PL2-3 battery note(765:13978): 모서리 `radius/tile`, '※'와 글 사이 4. */
-private val NoteCorner = MorningDimens.radiusTile
+/** 피그마 PL2-3 battery note(765:13978, 1418:14793): 모서리 `radius/chip`, '※'와 글 사이 4. */
+private val NoteCorner = MorningDimens.radiusChip
 private val NoteMarkGap = 4.dp
 
 /** 토스트는 시트 '다음'/'완료' 버튼 위에 떠요(보관 PL-T1 `737:12181`: 화면 아래 시스템 바 48 위로 72). */

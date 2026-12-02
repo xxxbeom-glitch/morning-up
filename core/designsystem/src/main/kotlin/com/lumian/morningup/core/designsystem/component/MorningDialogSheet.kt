@@ -78,7 +78,7 @@ fun MorningDialogSheet(
 /**
  * 결정을 받을 때까지 뒤 화면을 막는 모달 바텀시트 틀(손잡이 없음). 막을 누르거나 끌어 내려도 닫히지 않고,
  * 폰 뒤로 가기만 [onBack]을 불러요. 앱 맨 위 [MorningOverlayRoot] 자리에 그려서 하단 메뉴와 시스템 바 뒤까지 막이 덮여요.
- * 판은 `background/elevated`, 위 모서리 `radius/card`, 그림자 `shadow/float`이고 아래 시스템 바만큼 안쪽을 비워요.
+ * 판은 `background/elevated`, 위 모서리 `radius/card`, 그림자 없음(피그마 1418:14802)이고 아래 시스템 바만큼 안쪽을 비워요.
  * [front]는 판 위에 겹쳐 그릴 것(토스트 등)이에요.
  */
 @Composable

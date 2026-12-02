@@ -84,7 +84,7 @@
   "dimension": {
     "space/4": 4, "space/8": 8, "space/12": 12, "space/16": 16, "space/20": 20,
     "space/24": 24, "space/32": 32, "space/40": 40, "space/48": 48,
-    "space/28": 28, "size/mission-key-h": 56,
+    "space/28": 28, "size/mission-key-h": 56, "size/mission-slot-h": 64,
     "layout/screen-margin": 16, "layout/card-gap": 12, "layout/card-padding": 24, "layout/header-top": 72,
     "radius/card": 20, "radius/tile": 12, "radius/button": 12, "radius/chip": 10, "radius/checkbox": 6, "radius/full": 999, "radius/16": 16,
     "size/row": 36, "size/row-plain": 44, "size/button": 48, "size/button-lg": 56, "size/button-circle": 112,

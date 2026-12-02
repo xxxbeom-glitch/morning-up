@@ -7,8 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningButtonStyle
-import com.lumian.morningup.core.designsystem.component.MorningChoiceChip
+import com.lumian.morningup.core.designsystem.component.MorningDayChip
 import com.lumian.morningup.core.designsystem.component.MorningMessageHost
 import com.lumian.morningup.core.designsystem.component.MorningMissionCheck
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
@@ -280,10 +278,9 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
 }
 
 /**
- * Pop Quiz '분야' 줄(TSK-284, 시안 S1-6). 제목 오른쪽에 '전체' 또는 'n개 골랐어요', 아래 '전체' 칩과 분야 칩 7개가 감겨요.
+ * Pop Quiz '분야' 줄(TSK-284, 시안 S1-6). 제목 오른쪽에 '전체' 또는 'n개 골랐어요', 아래 '전체' 칩과 분야 칩 7개가 Day Chip으로 한 줄 4개씩 놓여요.
  * 마지막 하나를 빼려 하면 빠지지 않고 토스트 '분야를 하나 이상 골라 주세요'.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory?) -> Unit) {
     val colors = MorningTheme.colors
@@ -316,27 +313,36 @@ private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory
                 )
             }
             Spacer(Modifier.height(MorningDimens.space12))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
-                verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
-            ) {
-                MorningChoiceChip(
-                    label = stringResource(R.string.edit_mission_category_all),
-                    selected = all,
-                    onClick = { onToggle(null) },
-                )
-                QuizCategory.entries.forEach { category ->
-                    MorningChoiceChip(
-                        label = stringResource(AlarmText.quizCategoryRes(category)),
-                        selected = category in selected,
-                        onClick = {
-                            if (MissionSetting.toggleQuizCategory(selected, category) == null) {
-                                minNotice++
-                            } else {
-                                onToggle(category)
-                            }
-                        },
-                    )
+            // 피그마 S1-6A `chips`(1290:29305): Day Chip 한 줄 4개(칸 폭을 나눠 72), 사이 8, 줄 사이 8(ISS-128).
+            val chips = listOf<QuizCategory?>(null) + QuizCategory.entries
+            Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
+                chips.chunked(QUIZ_CHIPS_PER_ROW).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
+                    ) {
+                        row.forEach { category ->
+                            MorningDayChip(
+                                label = if (category == null) {
+                                    stringResource(R.string.edit_mission_category_all)
+                                } else {
+                                    stringResource(AlarmText.quizCategoryRes(category))
+                                },
+                                selected = if (category == null) all else category in selected,
+                                onClick = {
+                                    if (category == null) {
+                                        onToggle(null)
+                                    } else if (MissionSetting.toggleQuizCategory(selected, category) == null) {
+                                        minNotice++
+                                    } else {
+                                        onToggle(category)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        repeat(QUIZ_CHIPS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }
@@ -352,6 +358,10 @@ private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory
 }
 
 private const val CATEGORY_NOTICE_MILLIS = 2_000L
+
+/** 피그마 S1-6A 분야 칩 한 줄 개수(`row 1`, `row 2`). */
+private const val QUIZ_CHIPS_PER_ROW = 4
+
 private val CategoryNoticeOffset = 64.dp
 const val SHEET_CATEGORY_TAG = "missionSheetCategory"
 

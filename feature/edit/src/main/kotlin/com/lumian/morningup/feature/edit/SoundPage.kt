@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +40,7 @@ import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
 import com.lumian.morningup.core.designsystem.component.MorningTabChip
+import com.lumian.morningup.core.designsystem.component.MorningTabChipRow
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -154,7 +154,7 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
     }
     // 피그마 S5-2 탭 줄(11-29 테두리선 버튼형): `Tab Chip` 높이 36, 사이 8, 좌우 24, 위아래 8, 아래 1 구분선(ISS-091).
     Column(Modifier.fillMaxWidth()) {
-        Row(
+        MorningTabChipRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())

@@ -1,7 +1,8 @@
 package com.lumian.morningup.feature.settings
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.InfiniteTransition
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -45,6 +46,7 @@ import com.lumian.morningup.core.designsystem.component.MorningBlockingSheet
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningToggle
 import com.lumian.morningup.core.designsystem.component.MorningToggleSize
+import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -143,15 +145,18 @@ fun PowerGuardSheet(onAgree: () -> Unit, onLater: () -> Unit) {
     }
 }
 
-/** 0~1 사이 값을 [LOOP_MS] 바퀴로 되풀이해요. [frames]는 (시각 ms, 값) 짝이고 앞 구간 끝 값에서 이어져요. */
+/** 바퀴 안 한 점: 시각(ms), 값, 이 점에서 다음 점까지 가는 이징(피그마 키프레임의 이징). */
+private class LoopKey(val at: Int, val value: Float, val easing: Easing = LinearEasing)
+
+/** 0~1 사이 값을 [LOOP_MS] 바퀴로 되풀이해요. 이징은 피그마 `1515:15852` 키프레임 그대로예요(TSK-437). */
 @Composable
-private fun InfiniteTransition.loop(label: String, vararg frames: Pair<Int, Float>): State<Float> = animateFloat(
-    initialValue = frames.first().second,
-    targetValue = frames.last().second,
+private fun InfiniteTransition.loop(label: String, vararg keys: LoopKey): State<Float> = animateFloat(
+    initialValue = keys.first().value,
+    targetValue = keys.last().value,
     animationSpec = infiniteRepeatable(
         animation = keyframes {
             durationMillis = LOOP_MS
-            frames.forEach { (at, value) -> value at at using FastOutSlowInEasing }
+            keys.forEach { key -> key.value at key.at using key.easing }
         },
         repeatMode = RepeatMode.Restart,
     ),
@@ -170,10 +175,35 @@ private fun PowerGuardMotion() {
         return
     }
     val t = rememberInfiniteTransition(label = "powerGuardMotion")
-    val screenAlpha by t.loop("screen", 0 to 0f, 250 to 1f, 3700 to 1f, 4000 to 0f)
-    val press by t.loop("press", 0 to 0f, 950 to 0f, 1100 to 1f, 4000 to 1f)
-    val page by t.loop("page", 0 to 0f, 1250 to 0f, 1650 to 1f, 4000 to 1f)
-    val toggleOn by t.loop("toggle", 0 to 0f, 2450 to 0f, 2650 to 1f, 4000 to 1f)
+    // 화면: 0→250 나타남 out, 3700→4000 사라짐 in. 누름 칠: 950→1100 out. 장 넘김: 1250→1650 io. 토글: 2450→2650 out.
+    val screenAlpha by t.loop(
+        "screen",
+        LoopKey(0, 0f, MorningMotion.EaseOut),
+        LoopKey(250, 1f),
+        LoopKey(3700, 1f, MorningMotion.EaseIn),
+        LoopKey(LOOP_MS, 0f),
+    )
+    val press by t.loop(
+        "press",
+        LoopKey(0, 0f),
+        LoopKey(950, 0f, MorningMotion.EaseOut),
+        LoopKey(1100, 1f),
+        LoopKey(4000, 1f),
+    )
+    val page by t.loop(
+        "page",
+        LoopKey(0, 0f),
+        LoopKey(1250, 0f, MorningMotion.EaseInOut),
+        LoopKey(1650, 1f),
+        LoopKey(4000, 1f),
+    )
+    val toggleOn by t.loop(
+        "toggle",
+        LoopKey(0, 0f),
+        LoopKey(2450, 0f, MorningMotion.EaseOut),
+        LoopKey(2650, 1f),
+        LoopKey(4000, 1f),
+    )
     val tap1 = tapState(t, "tap1", start = 550, press = 950)
     val tap2 = tapState(t, "tap2", start = 1950, press = 2350)
     PowerGuardScene(screenAlpha, page, press, toggleOn, taps = tap1 to tap2)
@@ -222,17 +252,31 @@ private class TapState(val alpha: State<Float>, val scale: State<Float>, val tra
 
 @Composable
 private fun tapState(t: InfiniteTransition, label: String, start: Int, press: Int): TapState = TapState(
+    // 손가락 점(피그마 tap): 나타남, 사라짐, 눌림, 들어옴 모두 ease-out.
     alpha = t.loop(
         "$label-a",
-        0 to 0f,
-        start to 0f,
-        start + 150 to TAP_ALPHA,
-        start + 700 to TAP_ALPHA,
-        start + 950 to 0f,
-        LOOP_MS to 0f,
+        LoopKey(0, 0f),
+        LoopKey(start, 0f, MorningMotion.EaseOut),
+        LoopKey(start + 150, TAP_ALPHA),
+        LoopKey(start + 700, TAP_ALPHA, MorningMotion.EaseOut),
+        LoopKey(start + 950, 0f),
+        LoopKey(LOOP_MS, 0f),
     ),
-    scale = t.loop("$label-s", 0 to 1f, press to 1f, press + 100 to 0.8f, press + 350 to 1f, LOOP_MS to 1f),
-    travel = t.loop("$label-m", 0 to 1f, start to 1f, start + 350 to 0f, LOOP_MS to 0f),
+    scale = t.loop(
+        "$label-s",
+        LoopKey(0, 1f),
+        LoopKey(press, 1f, MorningMotion.EaseOut),
+        LoopKey(press + 100, 0.8f, MorningMotion.EaseOut),
+        LoopKey(press + 350, 1f),
+        LoopKey(LOOP_MS, 1f),
+    ),
+    travel = t.loop(
+        "$label-m",
+        LoopKey(0, 1f),
+        LoopKey(start, 1f, MorningMotion.EaseOut),
+        LoopKey(start + 350, 0f),
+        LoopKey(LOOP_MS, 0f),
+    ),
 )
 
 /** 손가락 점: 오른쪽 아래(20, 36)에서 제자리로 들어와 한 번 눌러요. */

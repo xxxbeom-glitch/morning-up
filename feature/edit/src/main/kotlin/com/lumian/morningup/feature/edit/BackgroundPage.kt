@@ -40,6 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -65,6 +68,7 @@ import com.lumian.morningup.core.ui.AlarmBackgrounds
 import com.lumian.morningup.core.ui.BackgroundGroup
 import com.lumian.morningup.core.ui.R as UiR
 import com.lumian.morningup.core.ui.rememberBackgroundPhoto
+import com.lumian.morningup.core.ui.rememberSoftOvals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,6 +81,19 @@ private const val PHOTO_SCRIM = 0.25f
 
 /** 시간대 하늘 미리보기 Sky Background 가운데 색 위치(`119:1232`). */
 private const val SKY_MID_STOP = 0.5f
+
+/**
+ * 시간대 하늘 미리보기 빛 덩어리(Sky Background `glow` `119:1233`, ISS-126). 원본 360x300 칸에서 x20 y150 320x120,
+ * `sky/4` 80%, 레이어 흐림 60. 미리보기(`121:270`)는 이 칸을 높이에 맞춰 줄이고(128/300) 가로 가운데에 둬요.
+ */
+private const val SKY_BG_W = 360f
+private const val SKY_BG_H = 300f
+private const val SKY_GLOW_X = 20f
+private const val SKY_GLOW_Y = 150f
+private const val SKY_GLOW_W = 320f
+private const val SKY_GLOW_H = 120f
+private const val SKY_GLOW_BLUR = 60f
+private const val SKY_GLOW_ALPHA = 0.8f
 private val TileShape = RoundedCornerShape(MorningDimens.radiusChip)
 private val MarkInset = 6.dp
 private val UnderlineHeight = 2.dp
@@ -210,11 +227,31 @@ internal fun NamedTile(bg: AlarmBackground, selected: Boolean, onClick: () -> Un
     } else {
         Brush.verticalGradient(listOf(bg.top, bg.bottom))
     }
+    val soft = rememberSoftOvals()
+    val glow = colors.sky4
     TileFrame(name = stringResource(bg.name), selected = selected, onClick = onClick) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(brush),
+                .background(brush)
+                .then(
+                    if (bg.id == null) {
+                        Modifier.drawBehind {
+                            val k = size.height / SKY_BG_H
+                            val left = (size.width - SKY_BG_W * k) / 2f
+                            soft.draw(
+                                this,
+                                glow,
+                                Offset(left + SKY_GLOW_X * k, SKY_GLOW_Y * k),
+                                Size(SKY_GLOW_W * k, SKY_GLOW_H * k),
+                                SKY_GLOW_BLUR * k,
+                                SKY_GLOW_ALPHA,
+                            )
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
             contentAlignment = Alignment.Center,
         ) {
             PreviewClock(dark = bg.darkText)

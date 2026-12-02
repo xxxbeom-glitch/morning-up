@@ -83,6 +83,7 @@ internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: In
     val rest = if (type == MissionType.DropWords) 0.29f else 0.85f
     val t by key(type, cycle) { loop(cycle, still, rest = rest) }
     // 피그마 'example box': 처음 0.25초 EASE_OUT으로 나타나고 마지막 0.3초 EASE_IN으로 사라져요.
+    // 단어 받기(`1696:8246`)는 0~5%(0.25초) EASE_OUT으로 나타나기만 하고 끝까지 1로 남아요(ISS-123).
     val slotSeconds = when (type) {
         MissionType.ShakeShake -> 3.6f
         MissionType.DropWords -> FLOW_CYCLE_SECONDS
@@ -92,6 +93,7 @@ internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: In
     val boxAlpha = when {
         still -> 1f
         now < 0.25f -> FigmaEaseOut.transform(now / 0.25f)
+        type == MissionType.DropWords -> 1f
         now > slotSeconds - 0.3f -> 1f - FigmaEaseIn.transform((now - (slotSeconds - 0.3f)) / 0.3f)
         else -> 1f
     }

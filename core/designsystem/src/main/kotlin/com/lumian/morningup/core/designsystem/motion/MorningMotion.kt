@@ -45,6 +45,27 @@ object MorningMotion {
     /** 피그마 'Ease In And Out'(cubic-bezier(.42, 0, .58, 1)). Motion Slot 되풀이 움직임(TSK-437)에 써요. */
     val EaseInOut: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 
+    /** 피그마 'Ease Out'(cubic-bezier(0, 0, .58, 1)). 들어올 때. */
+    val EaseOut: Easing = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+
+    /** 피그마 'Ease In'(cubic-bezier(.42, 0, 1, 1)). 나갈 때. */
+    val EaseIn: Easing = CubicBezierEasing(0.42f, 0f, 1f, 1f)
+
+    // 탭 칩 고른 칸 알약(결정 241 견본 A안 '늘었다 줄며 이동', ISS-137). 가는 쪽 끝이 먼저 뻗고 뒤쪽 끝이 늦게
+    // 따라붙어요. 뒤쪽 끝 스프링은 견본 강도 400, 감쇠 30이라 [ControlGlide]와 같아요.
+
+    /** 앞 끝 이징, 견본의 cubic-bezier(.2, .8, .2, 1). */
+    val TabLeadEasing: Easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+
+    /** 앞 끝이 옮겨 가는 시간. */
+    const val TAB_LEAD_MILLIS = 220
+
+    /** 뒤 끝이 늦게 출발하는 시간. */
+    const val TAB_TRAIL_DELAY_MILLIS = 60
+
+    /** 글자색이 바뀌는 시간([ControlEasing]). */
+    const val TAB_LABEL_MILLIS = 200
+
     /** 컨트롤이 눌리며 줄어드는 시간(라디오, 체크박스). */
     const val CONTROL_PRESS_MILLIS = 100
 

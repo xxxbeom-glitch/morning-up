@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -45,7 +44,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
@@ -57,6 +55,7 @@ import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.Ringtones
@@ -219,7 +218,7 @@ private fun SideName(name: String, distance: Float, onClick: () -> Unit) {
     )
 }
 
-/** 포커스 카드: `surface/card`, 모서리 `radius/card`, 안쪽 20, 사이 8. 곡 이름 `Title/Large` 가운데, 아래 파형과 멈춤 버튼. */
+/** 포커스 카드: `surface/card`, 모서리 `radius/card`, 그림자 효과 스타일 `shadow/float`(ISS-114), 안쪽 20, 사이 8. 곡 이름 `Title/Large` 가운데, 아래 파형과 멈춤 버튼. */
 @Composable
 private fun FocusCard(
     name: String,
@@ -230,13 +229,10 @@ private fun FocusCard(
 ) {
     val colors = MorningTheme.colors
     val shape = RoundedCornerShape(MorningDimens.radiusCard)
-    val shadow = remember(colors.primaryDefault) {
-        Shadow(radius = 32.dp, color = colors.primaryDefault, alpha = CARD_SHADOW_ALPHA, offset = DpOffset(0.dp, 12.dp))
-    }
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .morningShadow(shadow, shape)
+            .morningShadow(MorningShadows.float, shape)
             .background(colors.surfaceCard, shape)
             .clip(shape)
             .morningClickable(role = Role.Button, onClick = onToggle)
@@ -323,7 +319,6 @@ private val FarSize = 15.sp
 private val NearSpacing = (-0.17).sp
 private val FarSpacing = (-0.15).sp
 
-private const val CARD_SHADOW_ALPHA = 0.14f
 private val WaveHeight = 24.dp
 private val BarWidth = 3.dp
 private val BarRadius = MorningDimens.radiusFull

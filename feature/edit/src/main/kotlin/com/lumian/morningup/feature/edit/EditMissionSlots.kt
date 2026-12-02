@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,7 +64,7 @@ private val ChevronSize = MorningDimens.iconMd
 private const val DISABLED_ALPHA = 0.45f
 
 /**
- * 편집 S0 '기상 미션' 카드의 미션 칸 4개(결정 87, 95). 줄 너비를 4칸으로 꽉 차게 나눈 정사각형, 사이 8, 테두리 없음.
+ * 편집 S0 '기상 미션' 카드의 미션 칸 4개(결정 87, 95). 줄 너비를 4칸으로 꽉 차게 나누고 높이 64 고정, 사이 8, 테두리 없음.
  * 채운 칸은 미션 그림만 칸을 꽉 채우고(글자 없음) 누르면 그 미션 설정 시트, 오른쪽 위 X는 확인 없이 바로 빼요.
  * 빈 칸은 `background/raised` 위에 + 아이콘, 누르면 S1-1 미션 추가 시트가 열려요.
  */
@@ -83,7 +82,8 @@ internal fun MissionSlots(
     ) {
         repeat(MissionSetting.MAX_MISSIONS) { index ->
             val setting = missions.getOrNull(index)
-            val slotModifier = Modifier.weight(1f).aspectRatio(1f)
+            // 피그마 Mission Slot(`524:11923`): 폭은 줄을 나눠 채우고 높이는 `size/mission-slot-h` 64 고정(ISS-096).
+            val slotModifier = Modifier.weight(1f).height(MorningDimens.sizeMissionSlotH)
             if (setting == null) {
                 EmptySlot(index = index, onClick = onAdd, modifier = slotModifier)
             } else {

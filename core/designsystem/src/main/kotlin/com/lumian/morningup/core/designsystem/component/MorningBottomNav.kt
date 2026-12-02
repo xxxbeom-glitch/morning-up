@@ -139,7 +139,7 @@ val MorningBottomNavAlertRise = 34.dp
 private val BubbleLift = 42.dp
 
 /**
- * '확인 필요' 말풍선(design-system 하단 메뉴 Alert). `primary/default` 알약(모서리 12, 안쪽 위아래 4 좌우 10)과
+ * '확인 필요' 말풍선(design-system 하단 메뉴 Alert). `primary/default` 알약(모서리 `radius/chip` 10, 피그마 393:1071, 안쪽 위아래 4 좌우 10)과
  * 꼬리 10x6, `primary/on` `Caption/Strong` 글자. 꼬리 끝이 아이콘 가운데를 가리켜요. 테두리와 그림자는 없어요.
  */
 @Composable
@@ -153,7 +153,7 @@ private fun AlertBubble(text: String, modifier: Modifier = Modifier) {
             maxLines = 1,
             modifier = Modifier
                 .height(BubbleHeight)
-                .background(colors.primaryDefault, RoundedCornerShape(BubbleHeight / 2))
+                .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
                 .padding(horizontal = MorningDimens.space8 + 2.dp, vertical = MorningDimens.space4),
         )
         Canvas(Modifier.size(TailWidth, TailHeight)) {

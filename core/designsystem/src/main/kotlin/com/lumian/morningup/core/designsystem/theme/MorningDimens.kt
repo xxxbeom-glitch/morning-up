@@ -25,6 +25,9 @@ object MorningDimens {
     /** 미션 키 높이(피그마 `size/mission-key-h`, `373:7596`). */
     val sizeMissionKeyH = dimen("size/mission-key-h")
 
+    /** 편집 미션 칸 높이(피그마 `size/mission-slot-h`, Mission Slot `524:11923`). 폭은 줄을 4칸으로 나눠요. */
+    val sizeMissionSlotH = dimen("size/mission-slot-h")
+
     val layoutScreenMargin = dimen("layout/screen-margin")
     val layoutCardGap = dimen("layout/card-gap")
     val layoutCardPadding = dimen("layout/card-padding")

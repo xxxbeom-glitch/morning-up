@@ -1,9 +1,7 @@
 package com.lumian.morningup.core.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -34,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.MorningColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.WeatherKind
@@ -113,7 +112,9 @@ private val BodyCenterY = (-28).dp
 /** 떠오름 시작 자리(낮 떠오름 celestial y214). */
 private val RiseFrom = 214.dp
 private val FloatRange = 6.dp
-private const val RISE_MILLIS = 1_000
+
+/** 피그마 H0 궤도 장면 사이 smart animate 2.4초 EASE_IN_AND_OUT, 둥실 위↔아래 3.5초 EASE_IN_AND_OUT(ISS-138). */
+private const val RISE_MILLIS = 2_400
 private const val FLOAT_MILLIS = 3_500
 
 /** 별 반짝임 한 바퀴. 별마다 주기(3~6초)가 이 시간을 나눠떨어지게 해서 되풀이가 끊기지 않아요. */
@@ -149,7 +150,7 @@ data class Star(
 /**
  * 홈 위쪽 하늘(Home Sky 360x420). 하늘 그라데이션 위에 빛 덩어리, 그 위에 별과 해나 달이 있고,
  * 해, 달, 별은 아래 55%부터 90%까지 서서히 가려져요(fade mask).
- * 처음 보일 때 해나 달이 아래에서 1초 동안 올라오고, 그 뒤 위아래 6dp로 둥실거려요.
+ * 처음 보일 때 해나 달이 아래에서 2.4초 동안 올라오고, 그 뒤 위아래 6dp로 둥실거려요.
  * 밤(다크 모드)에는 별 자리가 열 때마다 무작위이고, 별마다 따로 천천히 나타났다 사라져요(결정 173).
  * '애니메이션 줄이기'가 켜져 있으면 제자리에 멈춘 장면이에요.
  */
@@ -162,7 +163,7 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
     val moon = showsMoon(time, dark)
     val rise = remember { Animatable(if (reduceMotion) 0f else 1f) }
     LaunchedEffect(Unit) {
-        if (!reduceMotion) rise.animateTo(0f, tween(RISE_MILLIS, easing = LinearOutSlowInEasing))
+        if (!reduceMotion) rise.animateTo(0f, tween(RISE_MILLIS, easing = MorningMotion.EaseInOut))
     }
     val float = floatState(reduceMotion)
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
@@ -217,7 +218,7 @@ private fun floatState(still: Boolean): State<Float> {
     return rememberInfiniteTransition(label = "float").animateFloat(
         initialValue = -1f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(FLOAT_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(FLOAT_MILLIS, easing = MorningMotion.EaseInOut), RepeatMode.Reverse),
         label = "floatY",
     )
 }

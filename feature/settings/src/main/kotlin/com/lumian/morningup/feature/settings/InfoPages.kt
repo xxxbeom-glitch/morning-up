@@ -37,6 +37,7 @@ import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
 import com.lumian.morningup.core.designsystem.component.MorningTabChip
+import com.lumian.morningup.core.designsystem.component.MorningTabChipRow
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
@@ -191,7 +192,7 @@ fun FaqPage(
             onBack = onBack,
             backContentDescription = stringResource(R.string.settings_back),
         )
-        Row(
+        MorningTabChipRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MorningDimens.layoutScreenMargin, vertical = FaqTabPaddingVertical),
