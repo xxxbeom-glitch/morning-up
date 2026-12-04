@@ -113,9 +113,9 @@ class RingMissionViewModelTest {
     fun dropWords_typingWord_countsCorrect_wrongClearsInput() = runTest {
         val link = FakeRingLink(session(drop))
         val vm = viewModel(link)
-        val word = (vm.play() as MissionPlay.Drop).game.words.single().text
+        val word = (vm.play() as MissionPlay.Drop).game.words.first().text
         vm.onDropKey(word.first().toString())
-        val wrong = (vm.play() as MissionPlay.Drop).game.keypad.first { !word.startsWith(word.first() + it) }
+        val wrong = (vm.play() as MissionPlay.Drop).game.let { g -> g.keypad.first { k -> g.words.none { it.text.startsWith(word.first() + k) } } }
         vm.onDropKey(wrong)
         val held = vm.play() as MissionPlay.Drop
         assertThat(held.game.input).isEmpty()
@@ -135,8 +135,8 @@ class RingMissionViewModelTest {
     fun dropWords_afterWrong_nextKeyIsTypedRightAway() = runTest {
         val link = FakeRingLink(session(drop))
         val vm = viewModel(link)
-        val word = (vm.play() as MissionPlay.Drop).game.words.single().text
-        val wrong = (vm.play() as MissionPlay.Drop).game.keypad.first { !word.startsWith(it) }
+        val word = (vm.play() as MissionPlay.Drop).game.words.first().text
+        val wrong = (vm.play() as MissionPlay.Drop).game.let { g -> g.keypad.first { k -> g.words.none { it.text.startsWith(k) } } }
         vm.onDropKey(wrong)
         assertThat((vm.play() as MissionPlay.Drop).wrongInput).isEqualTo(wrong)
         // TSK-252: 1초를 기다리지 않고 바로 다음 글자가 들어가요.
@@ -151,7 +151,7 @@ class RingMissionViewModelTest {
     @Test
     fun dropWords_frameMovesTime_wordReachesFloorWithoutPenalty() = runTest {
         val vm = viewModel(FakeRingLink(session(drop)))
-        val first = (vm.play() as MissionPlay.Drop).game.words.single()
+        val first = (vm.play() as MissionPlay.Drop).game.words.first()
         clock.millis += 10_000
         vm.onFrame()
         val after = vm.play() as MissionPlay.Drop

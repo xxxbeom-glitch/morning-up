@@ -37,7 +37,7 @@ class RecentDropWordsTest {
         )
         var state = game.start(0L)
         var now = 0L
-        // 속도 1은 한 번에 한 단어라, 바닥에 닿을 때마다 다음 단어가 내려와요.
+        // 시간을 흘려 단어를 계속 내려보내요.
         while (drawn.size < count) {
             now += DropWordsSpeed.fallMillis(1)
             state = game.tick(state, now)

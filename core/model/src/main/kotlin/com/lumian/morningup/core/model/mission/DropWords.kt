@@ -5,12 +5,13 @@ import com.lumian.morningup.core.model.MissionType
 import kotlin.random.Random
 
 /**
- * mission-levels.md Drop Words 속도표. 속도 1~4: 한쪽 끝에서 반대쪽 끝까지 10, 8, 6, 4초, 한 번에 떠 있는 단어 1, 2, 2, 3개.
+ * mission-levels.md Drop Words 속도표. 속도 1~4: 한쪽 끝에서 반대쪽 끝까지 10, 8, 6, 4초, 한 번에 떠 있는 단어 3, 3, 4, 4개(12-04 TSK-455).
+ * 시작할 때는 단어 [START_WORDS]개가 서로 다른 줄, 서로 다른 방향으로 한꺼번에 나와요.
  * 11-30부터 단어는 위에서 떨어지지 않고 화면 왼쪽이나 오른쪽 끝에서 가로로 흘러가요(TSK-393, 피그마 M1 play area).
  */
 object DropWordsSpeed {
     private val FALL_MILLIS = listOf(10_000L, 8_000L, 6_000L, 4_000L)
-    private val MAX_WORDS = listOf(1, 2, 2, 3)
+    private val MAX_WORDS = listOf(3, 3, 4, 4)
 
     fun fallMillis(speed: Int): Long = FALL_MILLIS[speed.coerceIn(MissionSetting.SPEEDS) - 1]
 
@@ -18,6 +19,9 @@ object DropWordsSpeed {
 
     /** 단어가 흐르는 칸을 가로줄로 나눈 자리 수(피그마 M1 단어 4줄, 단어가 겹치지 않게). */
     const val LANES = 4
+
+    /** 시작할 때 한꺼번에 나오는 단어 수(12-04 사용자 결정 "2개로 시작"). */
+    const val START_WORDS = 2
 }
 
 /**
@@ -112,7 +116,10 @@ class DropWordsGame(
             lastSpawnAt = now,
             nextId = 1,
         )
-        val first = spawn(empty, now)
+        var first = spawn(empty, now)
+        repeat(minOf(DropWordsSpeed.START_WORDS, maxWords) - 1) {
+            first = spawn(first, now, fromLeft = !first.words.last().fromLeft)
+        }
         return first.copy(keypad = SyllableKeypad.build(needed(first), keypadLayout, random))
     }
 
@@ -165,7 +172,7 @@ class DropWordsGame(
     /** 키패드에 꼭 있어야 하는 단어. 먼저 떨어질(먼저 내려온) 단어부터. */
     private fun needed(state: DropWordsState): List<String> = state.words.sortedBy { it.spawnedAt }.map { it.text }
 
-    private fun spawn(state: DropWordsState, now: Long): DropWordsState {
+    private fun spawn(state: DropWordsState, now: Long, fromLeft: Boolean = random.nextBoolean()): DropWordsState {
         val onScreen = state.words.map { it.text }.toSet()
         val text = drawWord(onScreen)
         val usedLanes = state.words.map { it.lane }.toSet()
@@ -173,7 +180,7 @@ class DropWordsGame(
             it !in usedLanes
         }.ifEmpty { (0 until DropWordsSpeed.LANES).toList() }
             .random(random)
-        val word = FallingWord(id = state.nextId, text = text, lane = lane, spawnedAt = now, fromLeft = random.nextBoolean())
+        val word = FallingWord(id = state.nextId, text = text, lane = lane, spawnedAt = now, fromLeft = fromLeft)
         return state.copy(words = state.words + word, lastSpawnAt = now, nextId = state.nextId + 1)
     }
 

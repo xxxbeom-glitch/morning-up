@@ -141,7 +141,7 @@ class MissionHostScreenTest {
         val typed = mutableListOf<String>()
         var deleted = 0
         show(stateOf(r), MissionActions(onDropKey = { typed += it }, onDropDelete = { deleted++ }))
-        compose.onNodeWithText(game.words.single().text).assertExists()
+        game.words.forEach { compose.onNodeWithText(it.text).assertExists() }
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${DROP_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0])
         compose.onNodeWithTag("${DROP_KEY_TAG}14").performClick()

@@ -34,40 +34,64 @@ class DropWordsGameTest {
                 DropWordsSpeed.fallMillis(it)
             },
         ).containsExactly(10_000L, 8_000L, 6_000L, 4_000L).inOrder()
-        assertThat((1..4).map { DropWordsSpeed.maxWords(it) }).containsExactly(1, 2, 2, 3).inOrder()
+        assertThat((1..4).map { DropWordsSpeed.maxWords(it) }).containsExactly(3, 3, 4, 4).inOrder()
     }
 
     @Test
-    fun start_dropsOneWord_andKeypadHasItsSyllables() {
+    fun start_dropsTwoWords_onDifferentLanes_fromOppositeSides() {
+        repeat(50) { seed ->
+            val s = DropWordsGame(level = 1, speed = 1, target = 5, words = bank, random = Random(seed)).start(t0)
+            assertThat(s.words).hasSize(2)
+            assertThat(s.words.map { it.lane }.toSet()).hasSize(2)
+            assertThat(s.words.map { it.fromLeft }.toSet()).containsExactly(true, false)
+            assertThat(s.words.map { it.text }.toSet()).hasSize(2)
+            s.words.flatMap { w -> w.text.map { it.toString() } }.forEach { assertThat(s.keypad).contains(it) }
+        }
+    }
+
+    @Test
+    fun start_keypadHasSyllables() {
         val s = game().start(t0)
-        assertThat(s.words).hasSize(1)
+        assertThat(s.words).hasSize(2)
         assertThat(s.correct).isEqualTo(0)
         assertThat(s.target).isEqualTo(5)
         assertThat(s.keypad).hasSize(DropKeypadLayout.of(s.level).size)
-        s.words.single().text.forEach { assertThat(s.keypad).contains(it.toString()) }
+        s.words.flatMap { w -> w.text.map { it.toString() } }.forEach { assertThat(s.keypad).contains(it) }
     }
 
     @Test
-    fun speed4_keepsUpToThreeWords_spawnedInTurn() {
+    fun speed4_keepsUpToFourWords_spawnedEverySecond() {
         val g = game(speed = 4)
         var s = g.start(t0)
         s = g.tick(s, t0 + 100)
-        assertThat(s.words).hasSize(1)
-        s = g.tick(s, t0 + 1_400)
         assertThat(s.words).hasSize(2)
-        s = g.tick(s, t0 + 2_800)
+        s = g.tick(s, t0 + 1_000)
         assertThat(s.words).hasSize(3)
-        s = g.tick(s, t0 + 3_900)
+        s = g.tick(s, t0 + 2_000)
+        assertThat(s.words).hasSize(4)
+        s = g.tick(s, t0 + 3_000)
+        assertThat(s.words).hasSize(4)
+        assertThat(s.words.map { it.lane }.toSet()).hasSize(4)
+        assertThat(s.words.map { it.text }.toSet()).hasSize(4)
+    }
+
+    @Test
+    fun speed1_keepsUpToThreeWords() {
+        val g = game(speed = 1)
+        var s = g.start(t0)
+        s = g.tick(s, t0 + 3_000)
+        assertThat(s.words).hasSize(2)
+        s = g.tick(s, t0 + 3_400)
         assertThat(s.words).hasSize(3)
-        assertThat(s.words.map { it.lane }.toSet()).hasSize(3)
-        assertThat(s.words.map { it.text }.toSet()).hasSize(3)
+        s = g.tick(s, t0 + 9_000)
+        assertThat(s.words).hasSize(3)
     }
 
     @Test
     fun typingPrefix_keepsInput_andWholeWord_countsCorrect() {
         val g = game()
         val s0 = g.start(t0)
-        val word = s0.words.single().text
+        val word = s0.words.first().text
         val (s1, r1) = g.type(s0, word.first().toString(), t0 + 10)
         assertThat(r1).isEqualTo(DropInput.Typing)
         assertThat(s1.input).isEqualTo(word.first().toString())
@@ -82,8 +106,7 @@ class DropWordsGameTest {
     fun correct_rebuildsKeypad_withNewWordSyllables() {
         val g = game()
         val s0 = g.start(t0)
-        val (s1, _) = g.typeWord(s0, s0.words.single().text, t0 + 10)
-        // 화면이 비면 바로 새 단어가 내려와요.
+        val (s1, _) = g.typeWord(s0, s0.words.first().text, t0 + 10)
         assertThat(s1.words).hasSize(1)
         s1.words.single().text.forEach { assertThat(s1.keypad).contains(it.toString()) }
         assertThat(s1.keypad).isNotEqualTo(s0.keypad)
@@ -93,9 +116,9 @@ class DropWordsGameTest {
     fun wrongSyllable_clearsInput_withoutPenalty() {
         val g = game()
         val s0 = g.start(t0)
-        val word = s0.words.single().text
+        val word = s0.words.first().text
         val (typed, _) = g.type(s0, word.first().toString(), t0)
-        val wrong = s0.keypad.first { key -> !word.startsWith(word.first() + key) }
+        val wrong = s0.keypad.first { key -> s0.words.none { it.text.startsWith(word.first() + key) } }
         val (s1, r) = g.type(typed, wrong, t0)
         assertThat(r).isEqualTo(DropInput.Wrong)
         assertThat(s1.input).isEmpty()
@@ -107,7 +130,7 @@ class DropWordsGameTest {
     fun delete_removesLastSyllable() {
         val g = game()
         val s0 = g.start(t0)
-        val (typed, _) = g.type(s0, s0.words.single().text.first().toString(), t0)
+        val (typed, _) = g.type(s0, s0.words.first().text.first().toString(), t0)
         assertThat(g.delete(typed).input).isEmpty()
         assertThat(g.delete(g.delete(typed)).input).isEmpty()
     }
@@ -116,27 +139,27 @@ class DropWordsGameTest {
     fun wordReachingFloor_disappears_withoutPenalty_andNewWordFalls() {
         val g = game(speed = 1)
         val s0 = g.start(t0)
-        val first = s0.words.single()
+        val first = s0.words.first()
         val (typed, _) = g.type(s0, first.text.first().toString(), t0 + 100)
         val s1 = g.tick(typed, t0 + 10_000)
         assertThat(s1.words.map { it.id }).doesNotContain(first.id)
         assertThat(s1.correct).isEqualTo(0)
         // 치던 단어가 사라지면 입력도 조용히 비워요.
         assertThat(s1.input).isEmpty()
-        assertThat(s1.words).hasSize(1)
-        s1.words.single().text.forEach { assertThat(s1.keypad).contains(it.toString()) }
+        assertThat(s1.words).isNotEmpty()
+        s1.words.flatMap { w -> w.text.map { it.toString() } }.forEach { assertThat(s1.keypad).contains(it) }
     }
 
     @Test
     fun keypad_doesNotChangeWhileTyping_evenWhenNewWordArrives() {
         val g = game(speed = 4)
         val s0 = g.start(t0)
-        val (typed, _) = g.type(s0, s0.words.single().text.first().toString(), t0 + 10)
-        val s1 = g.tick(typed, t0 + 1_400)
-        assertThat(s1.words).hasSize(2)
+        val (typed, _) = g.type(s0, s0.words.first().text.first().toString(), t0 + 10)
+        val s1 = g.tick(typed, t0 + 1_000)
+        assertThat(s1.words).hasSize(3)
         assertThat(s1.keypad).isEqualTo(typed.keypad)
         // 입력을 비우면 빠진 음절이 들어와요.
-        val s2 = g.tick(g.delete(s1), t0 + 1_500)
+        val s2 = g.tick(g.delete(s1), t0 + 1_100)
         s2.words.flatMap { w -> w.text.map { it.toString() } }.forEach { assertThat(s2.keypad).contains(it) }
     }
 
