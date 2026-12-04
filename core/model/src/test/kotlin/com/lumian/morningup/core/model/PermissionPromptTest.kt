@@ -106,4 +106,27 @@ class PermissionPromptTest {
         val both = report(AlarmPermission.Notifications, AlarmPermission.Overlay).copy(alarmsSilenced = true)
         assertThat(both.saveWarning).isEqualTo(SaveWarning.AlarmsSilenced)
     }
+
+    @Test
+    fun offPermissions_mergedSheetRows_inBannerOrder_oneRowEach() {
+        val r = PermissionReport(
+            AlarmPermission.entries.associateWith { it != AlarmPermission.Battery && it != AlarmPermission.ExactAlarm },
+            backgroundRestricted = true,
+            alarmsSilenced = true,
+        )
+        assertThat(r.offPermissions)
+            .containsExactly(AlarmPermission.Battery, AlarmPermission.DoNotDisturb, AlarmPermission.ExactAlarm)
+            .inOrder()
+        assertThat(r.isFixed(AlarmPermission.DoNotDisturb)).isFalse()
+        assertThat(report(AlarmPermission.Notifications, AlarmPermission.Overlay).offPermissions)
+            .containsExactly(AlarmPermission.Notifications, AlarmPermission.Overlay)
+            .inOrder()
+    }
+
+    @Test
+    fun isFixed_batteryNeedsRestrictionLifted() {
+        val r = PermissionReport(AlarmPermission.entries.associateWith { true }, backgroundRestricted = true)
+        assertThat(r.isFixed(AlarmPermission.Battery)).isFalse()
+        assertThat(report().isFixed(AlarmPermission.Battery)).isTrue()
+    }
 }

@@ -202,7 +202,7 @@ private fun subject(permission: AlarmPermission): Int = when (permission) {
 }
 
 /** PL2 줄 이름과 설명(결정 127 시트 문구). 아이콘과 원 색은 설정 '권한' 화면과 같아요. */
-private fun rowTexts(permission: AlarmPermission): Pair<Int, Int> = when (permission) {
+internal fun rowTexts(permission: AlarmPermission): Pair<Int, Int> = when (permission) {
     AlarmPermission.Notifications -> R.string.permission_notifications to R.string.pl_notifications_desc
     AlarmPermission.FullScreen -> R.string.permission_full_screen to R.string.pl_full_screen_desc
     AlarmPermission.Overlay -> R.string.permission_overlay to R.string.pl_overlay_desc
@@ -303,10 +303,15 @@ internal fun PermissionStepContent(
 
 /** 피그마 Permission List Row(토글 형): `background/base` 칸, 안쪽 16, 원 40 + 이름, 설명 + 작은 토글. */
 @Composable
-private fun StepRow(permission: AlarmPermission, granted: Boolean, onClick: () -> Unit) {
+internal fun StepRow(
+    permission: AlarmPermission,
+    granted: Boolean,
+    texts: Pair<Int, Int> = rowTexts(permission),
+    onClick: () -> Unit,
+) {
     val colors = MorningTheme.colors
     val look = spec(permission)
-    val (title, description) = rowTexts(permission)
+    val (title, description) = texts
     val state = stringResource(if (granted) R.string.permission_granted else R.string.permission_not_granted)
     val shape = RoundedCornerShape(RowCorner)
     Row(

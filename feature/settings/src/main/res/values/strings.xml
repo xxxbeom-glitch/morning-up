@@ -152,6 +152,9 @@
     <string name="pl_overlay_desc">허용하지 않으면 홈 버튼에\n알람 화면이 사라져요</string>
     <string name="pl_location_desc">허용하지 않으면 하늘이\n날씨에 맞춰 바뀌지 않아요</string>
     <string name="pl_battery">배터리 사용 제한 해제</string>
+    <string name="pl_exact_desc">허용하지 않으면 알람이\n몇 분 늦게 울릴 수 있어요</string>
+    <string name="pl_dnd">방해 금지 모드 예외</string>
+    <string name="pl_dnd_desc">허용하지 않으면 방해 금지 때\n알람 소리가 막혀요</string>
     <string name="pl_battery_desc">절전 모드에서도\n알람이 제때 울리게 해요</string>
     <string name="pl_battery_note_mark">※</string>
     <string name="pl_battery_note">허용하지 않아도 알람은 쓸 수 있지만,\n절전 기능 때문에 알람이 늦게 울릴 수 있어요.</string>

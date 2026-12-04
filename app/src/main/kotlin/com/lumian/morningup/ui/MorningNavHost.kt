@@ -48,6 +48,7 @@ import com.lumian.morningup.feature.settings.LabRoute
 import com.lumian.morningup.feature.settings.LicensesPage
 import com.lumian.morningup.feature.settings.PermissionBanner
 import com.lumian.morningup.feature.settings.PermissionRoute
+import com.lumian.morningup.feature.settings.PermissionListSheet
 import com.lumian.morningup.feature.settings.PermissionStepSheet
 import com.lumian.morningup.feature.settings.SettingsRoute
 import com.lumian.morningup.feature.settings.SettingsViewModel
@@ -187,6 +188,8 @@ fun MorningNavHost(
             var homeSelecting by remember { mutableStateOf(false) }
             // H2 배너를 누르면 나중용 권한 시트 PL2가 홈 위에 떠요(결정 132).
             var permissionSheet by rememberSaveable { mutableStateOf<PermissionStep?>(null) }
+            // 합친 띠 H2-10을 누르면 꺼진 권한 목록 시트 H2-11(TSK-452).
+            var permissionList by rememberSaveable { mutableStateOf(false) }
             // 배터리 전날 밤 알림을 누르면 PL2 2단계로 열어요(필수가 꺼져 있으면 시트가 1단계부터 보여요).
             var showAlarmTab by remember { mutableStateOf(false) }
             val permissionRequest by permissionRequests.collectAsStateWithLifecycle()
@@ -233,6 +236,7 @@ fun MorningNavHost(
                                     onClick = {
                                         val step = kind.startStep
                                         when {
+                                            report.bannerMore > 0 -> permissionList = true
                                             step != null -> permissionSheet = step
                                             kind == BannerKind.AlarmsSilenced -> openDndGuide()
                                             else -> openBannerTarget(context, kind)
@@ -269,6 +273,9 @@ fun MorningNavHost(
             )
             permissionSheet?.let { step ->
                 PermissionStepSheet(requested = step, onClose = { permissionSheet = null }, viewModel = settings)
+            }
+            if (permissionList) {
+                PermissionListSheet(onClose = { permissionList = false }, viewModel = settings)
             }
             val silencedNotice by silencedRingNotice.collectAsStateWithLifecycle()
             if (silencedNotice) {

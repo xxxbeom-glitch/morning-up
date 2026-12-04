@@ -109,3 +109,27 @@ val PermissionReport.saveWarning: SaveWarning?
         !isGranted(AlarmPermission.Notifications) && !isGranted(AlarmPermission.Overlay) -> SaveWarning.CannotDismiss
         else -> null
     }
+
+/**
+ * 합친 띠 H2-10을 눌렀을 때 여는 꺼진 권한 목록 시트 H2-11(피그마 `1540:12679`, TSK-452)의 줄. 띠 순서대로,
+ * 한 권한은 한 줄이에요(배터리 '제한'과 배터리 사용 제한은 둘 다 배터리 줄, 방해 금지가 알람을 막으면 방해 금지 줄).
+ */
+val PermissionReport.offPermissions: List<AlarmPermission>
+    get() = banners.flatMap { banner ->
+        when (banner) {
+            PermissionBanner.BatteryRestricted, PermissionBanner.Battery -> listOf(AlarmPermission.Battery)
+            PermissionBanner.AlarmsSilenced -> listOf(AlarmPermission.DoNotDisturb)
+            PermissionBanner.NotificationsAndOverlay -> listOf(AlarmPermission.Notifications, AlarmPermission.Overlay)
+            PermissionBanner.Notifications -> listOf(AlarmPermission.Notifications)
+            PermissionBanner.Overlay -> listOf(AlarmPermission.Overlay)
+            PermissionBanner.FullScreen -> listOf(AlarmPermission.FullScreen)
+            PermissionBanner.ExactAlarm -> listOf(AlarmPermission.ExactAlarm)
+        }
+    }.distinct()
+
+/** H2-11 줄이 켜졌는지. 배터리는 '제한'도 풀려야, 방해 금지는 알람을 막지 않아야 켜진 거예요. */
+fun PermissionReport.isFixed(permission: AlarmPermission): Boolean = when (permission) {
+    AlarmPermission.Battery -> isGranted(permission) && !backgroundRestricted
+    AlarmPermission.DoNotDisturb -> !alarmsSilenced
+    else -> isGranted(permission)
+}

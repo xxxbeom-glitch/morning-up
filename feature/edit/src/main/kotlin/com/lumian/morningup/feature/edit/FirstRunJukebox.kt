@@ -234,7 +234,10 @@ private val FocusCardShadow = Shadow(
     offset = DpOffset(0.dp, 12.dp),
 )
 
-/** 포커스 카드: `surface/card`, 모서리 `radius/card`, 그림자 피그마 1459:33464 값(0/12, 흐림 32, #0A6BF0 14%, ISS-140), 안쪽 20, 사이 8. 곡 이름 `Title/Large` 가운데, 아래 파형과 멈춤 버튼. */
+/**
+ * 포커스 카드: `surface/card`, 모서리 `radius/card`, 그림자 [FocusCardShadow](ISS-140), 안쪽 20, 사이 8.
+ * 곡 이름 `Title/Large` 가운데, 아래 파형과 멈춤 버튼.
+ */
 @Composable
 private fun FocusCard(
     name: String,
