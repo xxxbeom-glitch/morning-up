@@ -2649,3 +2649,4 @@
 {"at": "2026-12-04 14:44:43", "by": "[개발 47]", "id": "TSK-453", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["커밋 260d34ef. newsounds 46곡(9묶음)만 넣고 옛 24곡, 랜덤, alarm_default 뺌. ogg q4 128kbps로 33MB→21.3MB(알람음 자원 9.2→21.3MB, +12.2MB, 디버그 APK 45.1MB). 탭 이모지+묶음 이름, 미리듣기 audio-lines 표시. DB v9로 옛 곡/랜덤/옛 기본음은 bell_1(봄). 파형 46곡 다시 만듦. 피그마 '내 파일' 탭은 기능이 없어 뺌. 폰 확인 안 함"]]}}
 {"at": "2026-12-04 14:45:12", "by": "Leader", "id": "TSK-453", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-12-04"]}}
 {"at": "2026-12-04 14:45:12", "by": "Leader", "id": "TSK-453", "action": "comment", "changes": {"comments": [null, ["Leader 12-04: 260d34ef 확인. 46곡 ogg 21.3MB(+12.2MB), 옛 곡 알람은 기본벨 '봄'으로(DB v9). '랜덤'은 피그마 S5에 없어 뺌, 되살릴지 사용자 확인 필요. 폰 확인 전"]]}}
+{"at": "2026-12-04 14:46:05", "by": "Leader", "id": "TSK-453", "action": "comment", "changes": {"comments": [null, ["사용자 12-04: 새 알람 첫 알람음은 기본벨 '봄'으로 확정('랜덤' 되살리지 않음)"]]}}
