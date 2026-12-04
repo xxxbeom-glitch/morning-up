@@ -273,17 +273,17 @@
     <string name="faq_q_mark" translatable="false">Q.</string>
     <string name="faq_not_found">답을 못 찾았어요</string>
     <string name="faq_a1_q">알람이 아예 울리지 않았어요</string>
-    <string name="faq_a1_a">이 순서로 확인해 주세요.\n1. 설정 \'권한 점검\'에서 필수 권한이 모두 켜져 있는지\n2. 배터리 사용이 \'제한 없음\'인지\n3. 삼성 폰이면 \'절전 예외 앱\'에 이르나가 있는지\n다 켜져 있으면 설정의 \'알람 미리 울려 보기\'로 1분 뒤에 울려 보세요.</string>
+    <string name="faq_a1_a">이 순서로 확인해 주세요.\n1. 설정 \'알람 권한 체크하기\'에서 꺼진 권한을 켜 주세요.\n2. 배터리 사용을 \'제한 없음\'으로 바꿔 주세요.\n3. 삼성 폰이면 \'절전 예외 앱\'에 이르나를 추가해 주세요.</string>
     <string name="faq_a2_q">알람 화면은 떴는데 소리가 안 났어요</string>
     <string name="faq_a2_a">방해 금지 모드나 수면 모드가 소리를 막았을 수 있어요. 폰 설정의 방해 금지 모드에서 \'알람\'을 켜 주세요. 모드 및 루틴으로 켜지는 모드도 같은 스위치를 따라요. 알람 편집의 볼륨과 폰의 알람 볼륨도 확인해 주세요.</string>
     <string name="faq_a3_q">잠금 화면에 알람 화면이 안 떠요</string>
-    <string name="faq_a3_a">설정 \'권한 점검\'에서 알림과 전체 화면 알림을 켜 주세요. 꺼져 있으면 화면 대신 위에서 알림으로만 내려와요.</string>
+    <string name="faq_a3_a">설정 \'알람 권한 체크하기\'에서 알림과 전체 화면 알림을 켜 주세요. 꺼져 있으면 화면 대신 위에서 알림으로만 내려와요.</string>
     <string name="faq_a4_q">다른 앱을 쓰는 중에 알람 화면이 사라져요</string>
-    <string name="faq_a4_a">설정 \'권한 점검\'에서 \'다른 앱 위에 표시\'를 켜 주세요. 꺼져 있으면 홈 버튼을 눌렀을 때 알람 화면이 뒤로 숨어요.</string>
+    <string name="faq_a4_a">설정 \'알람 권한 체크하기\'에서 \'다른 앱 위에 표시\'를 켜 주세요. 꺼져 있으면 홈 버튼을 눌렀을 때 알람 화면이 뒤로 숨어요.</string>
     <string name="faq_a5_q">알람이 몇 분 늦게 울려요</string>
-    <string name="faq_a5_a">절전 기능이 알람을 늦췄을 수 있어요. 설정 \'권한 점검\'에서 배터리 사용 제한을 해제해 주세요. 안드로이드 12 폰은 \'정확한 알람\'도 켜 주세요.</string>
+    <string name="faq_a5_a">절전 기능이 알람을 늦췄을 수 있어요. 설정 \'알람 권한 체크하기\'에서 배터리 사용 제한을 해제해 주세요. 안드로이드 12 폰은 \'정확한 알람\'도 켜 주세요.</string>
     <string name="faq_a6_q">며칠 앱을 안 열었더니 알람이 안 울렸어요</string>
-    <string name="faq_a6_a">삼성 폰은 오래 안 연 앱을 잠자기 상태로 바꿔요. 설정 \'권한 점검\'에서 \'절전 예외 앱에 추가\'를 해 두면 앱을 열지 않아도 울려요.</string>
+    <string name="faq_a6_a">삼성 폰은 오래 안 연 앱을 잠자기 상태로 바꿔요. 설정 \'알람 권한 체크하기\'에서 \'절전 예외 앱에 추가\'를 해 두면 앱을 열지 않아도 울려요.</string>
     <string name="faq_a7_q">폰이 꺼져 있던 동안 알람이 지나갔어요</string>
     <string name="faq_a7_a">폰이 꺼져 있으면 알람이 울릴 수 없어요. 폰을 켜면 \'알람을 놓쳤어요\' 알림으로 알려 드리고, 다음 알람부터는 그대로 울려요. 배터리가 적으면 전날 밤 9시에 충전 안내를 보내 드려요.</string>
     <string name="faq_a8_q">앱을 강제로 종료했더니 알람이 안 울렸어요</string>
@@ -375,8 +375,7 @@
     <string name="subscribe_banner_start">시작하기</string>
     <string name="subscribe_title">구독하기</string>
     <string name="subscribe_close">닫기</string>
-    <string name="subscribe_hero">조금 더 강력한 기능으로
-늦잠에서 탈출하세요</string>
+    <string name="subscribe_hero">조금 더 강력한 기능으로\n늦잠에서 탈출하세요</string>
     <string name="subscribe_monthly">월 구독</string>
     <string name="subscribe_trial_badge">14일 무료 체험</string>
     <string name="subscribe_first_month">첫 달</string>
@@ -384,9 +383,7 @@
     <string name="subscribe_next_price">다음 달부터 월 4,900원</string>
     <string name="subscribe_yearly">연 구독</string>
     <string name="subscribe_coming_soon">준비 중입니다</string>
-    <string name="subscribe_free_note">구독을 하지 않으시더라도
-미션 최대 4개 진행, 무광고, 다시 잠들기 방지 1회
-사용하시는 데 아무 제약이 없습니다</string>
+    <string name="subscribe_free_note">구독을 하지 않으시더라도\n미션 최대 4개 진행, 무광고, 다시 잠들기 방지 1회\n사용하시는 데 아무 제약이 없습니다</string>
     <string name="subscribe_refund_title">환불 및 이용 안내</string>
     <string name="subscribe_refund_1">14일 무료 체험 기간 안에 해지하면 요금이 나가지 않아요.</string>
     <string name="subscribe_refund_2">체험이 끝나면 첫 달 100원, 다음 달부터 매월 4,900원이 자동으로 결제돼요.</string>
