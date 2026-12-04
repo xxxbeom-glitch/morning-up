@@ -3,8 +3,8 @@
 minSdk = "26"
 targetSdk = "36"
 compileSdk = "36"
-versionCode = "2"
-versionName = "0.1.1"
+versionCode = "3"
+versionName = "0.1.2"
 
 # 빌드 도구
 agp = "8.13.0"
