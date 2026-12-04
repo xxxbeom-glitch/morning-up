@@ -166,6 +166,7 @@ fun PermissionRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val report by viewModel.report.collectAsStateWithLifecycle()
+    val manualChecked by viewModel.manualChecked.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val open = rememberPermissionOpener(viewModel)
     PermissionPage(
@@ -178,6 +179,8 @@ fun PermissionRoute(
         onOpenSamsungSleep = { PermissionSettings.open(context, PermissionSettings.samsungSleepIntent()) },
         modifier = modifier,
         onOpenSupport = onOpenSupport,
+        manualChecked = manualChecked,
+        onToggleManual = viewModel::toggleManualChecked,
     )
 }
 
@@ -263,7 +266,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 /** T2 접는 카드 이름(한 번에 하나만 펼쳐요). */
-private object Section {
+internal object Section {
     const val REQUIRED = "required"
     const val DND = "dnd"
     const val SLEEP_MODE = "sleepMode"
@@ -293,7 +296,14 @@ fun PermissionPage(
     modifier: Modifier = Modifier,
     showExactAlarm: Boolean = false,
     onOpenSupport: (() -> Unit)? = null,
+    /** '했어요'를 누른 카드 키(수면 모드, 절전 예외 앱). 폰에만 저장해요(12-04 메모 4). */
+    manualChecked: Set<String> = emptySet(),
+    onToggleManual: (String) -> Unit = {},
 ) {
+    val auto: (Boolean) -> PermissionCardStatus = { on -> if (on) PermissionCardStatus.Done else PermissionCardStatus.Needed }
+    val manual: (String) -> PermissionCardStatus = { key ->
+        if (key in manualChecked) PermissionCardStatus.Checked else PermissionCardStatus.Manual
+    }
     var expanded by rememberSaveable { mutableStateOf<String?>(Section.REQUIRED) }
     var sheetFor by rememberSaveable { mutableStateOf<AlarmPermission?>(null) }
     // 닫히는 동안에도 시트 내용이 남아 있게 마지막 것을 기억해요.
@@ -336,6 +346,7 @@ fun PermissionPage(
             ) {
                 AccordionCard(
                     title = stringResource(R.string.t2_required),
+                    status = auto(report.missingRequired.isEmpty()),
                     expanded = expanded == Section.REQUIRED,
                     onToggle = { toggle(Section.REQUIRED) },
                 ) {
@@ -352,6 +363,7 @@ fun PermissionPage(
                 }
                 AccordionCard(
                     title = stringResource(R.string.t2_dnd),
+                    status = auto(report.isGranted(AlarmPermission.DoNotDisturb)),
                     expanded = expanded == Section.DND,
                     onToggle = { toggle(Section.DND) },
                 ) {
@@ -365,6 +377,7 @@ fun PermissionPage(
                 if (showSamsungSleep) {
                     AccordionCard(
                         title = stringResource(R.string.t2_sleep_mode),
+                        status = manual(Section.SLEEP_MODE),
                         expanded = expanded == Section.SLEEP_MODE,
                         onToggle = { toggle(Section.SLEEP_MODE) },
                     ) {
@@ -372,11 +385,13 @@ fun PermissionPage(
                         GuideContent(
                             steps = listOf(R.string.t2_sleep_step1, R.string.t2_sleep_step2),
                             motion = { SleepModeGuideMotion() },
+                            onDone = { onToggleManual(Section.SLEEP_MODE) },
                         )
                     }
                 }
                 AccordionCard(
                     title = stringResource(R.string.t2_battery),
+                    status = auto(report.isGranted(AlarmPermission.Battery)),
                     expanded = expanded == Section.BATTERY,
                     onToggle = { toggle(Section.BATTERY) },
                 ) {
@@ -390,6 +405,7 @@ fun PermissionPage(
                 if (showSamsungSleep) {
                     AccordionCard(
                         title = stringResource(R.string.t2_power_saving),
+                        status = manual(Section.POWER_SAVING),
                         expanded = expanded == Section.POWER_SAVING,
                         onToggle = { toggle(Section.POWER_SAVING) },
                     ) {
@@ -398,11 +414,13 @@ fun PermissionPage(
                             motion = { PowerSavingGuideMotion() },
                             buttonLabel = R.string.t2_battery_open,
                             onButton = onOpenSamsungSleep,
+                            onDone = { onToggleManual(Section.POWER_SAVING) },
                         )
                     }
                 }
                 AccordionCard(
                     title = stringResource(R.string.t2_volume),
+                    status = auto(report.isGranted(AlarmPermission.AlarmVolume)),
                     expanded = expanded == Section.VOLUME,
                     onToggle = { toggle(Section.VOLUME) },
                 ) {

@@ -100,6 +100,18 @@ class SettingsViewModel @Inject constructor(
 
     private fun askedKey(permission: AlarmPermission) = "$KEY_ASKED_PREFIX${permission.name}"
 
+    private val _manualChecked = MutableStateFlow(prefs.getStringSet(KEY_MANUAL_CHECKED, emptySet()).orEmpty().toSet())
+
+    /** T2에서 '했어요'를 누른 카드(앱이 못 읽는 수면 모드, 절전 예외 앱, 12-04 메모 4). */
+    val manualChecked: StateFlow<Set<String>> = _manualChecked.asStateFlow()
+
+    /** '했어요'를 누르면 확인함, 다시 누르면 풀려요. */
+    fun toggleManualChecked(key: String) {
+        val next = _manualChecked.value.let { if (key in it) it - key else it + key }
+        prefs.edit { putStringSet(KEY_MANUAL_CHECKED, next) }
+        _manualChecked.value = next
+    }
+
     private val _tryAlarmAt = MutableStateFlow<LocalTime?>(null)
 
     /** '알람 미리 울려 보기'로 예약한 시각. 토스트로 3초 보여 주고 비워요(결정 128). */
@@ -124,5 +136,6 @@ class SettingsViewModel @Inject constructor(
         const val TOAST_MILLIS = 3_000L
         const val PREFS = "settings"
         const val KEY_ASKED_PREFIX = "asked_"
+        const val KEY_MANUAL_CHECKED = "t2_manual_checked"
     }
 }
