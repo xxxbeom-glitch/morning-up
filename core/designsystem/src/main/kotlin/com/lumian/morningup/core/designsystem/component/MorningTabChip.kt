@@ -1,9 +1,6 @@
 package com.lumian.morningup.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,14 +14,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,10 +40,6 @@ import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.launch
 
 /** 피그마 Tab Chip 높이 36, 안 좌우 12. */
 private val TabChipHeight = 36.dp
@@ -78,42 +68,9 @@ fun MorningTabChipRow(
     content: @Composable RowScope.() -> Unit,
 ) {
     val indicator = remember { TabChipIndicator() }
-    val left = remember { Animatable(0f) }
-    val right = remember { Animatable(0f) }
-    var top by remember { mutableFloatStateOf(0f) }
-    var bottom by remember { mutableFloatStateOf(0f) }
-    var placed by remember { mutableStateOf(false) }
-    val reduceMotion = MorningTheme.reduceMotion
-
-    LaunchedEffect(indicator, reduceMotion) {
-        snapshotFlow { indicator.target }.filterNotNull().collectLatest { rect ->
-            top = rect.top
-            bottom = rect.bottom
-            if (!placed) {
-                left.snapTo(rect.left)
-                right.snapTo(rect.right)
-                placed = true
-                return@collectLatest
-            }
-            if (reduceMotion) {
-                val spec = tween<Float>(MorningMotion.REDUCED_MOTION_MILLIS)
-                launch { left.animateTo(rect.left, spec) }
-                launch { right.animateTo(rect.right, spec) }
-                return@collectLatest
-            }
-            // 오른쪽으로 가면 오른쪽 끝이 앞 끝, 왼쪽으로 가면 왼쪽 끝이 앞 끝이에요.
-            val forward = rect.right > right.value
-            val lead = if (forward) right else left
-            val trail = if (forward) left else right
-            val leadTarget = if (forward) rect.right else rect.left
-            val trailTarget = if (forward) rect.left else rect.right
-            launch { lead.animateTo(leadTarget, tabLeadSpec()) }
-            launch {
-                delay(MorningMotion.TAB_TRAIL_DELAY_MILLIS.toLong())
-                trail.animateTo(trailTarget, tabTrailSpec())
-            }
-        }
-    }
+    val pill = rememberStretchIndicator { indicator.target }
+    val left = pill.left
+    val right = pill.right
 
     val line = MorningTheme.colors.primaryDefault
     val corner = MorningDimens.radiusChip
@@ -121,16 +78,16 @@ fun MorningTabChipRow(
         Row(
             modifier = modifier.drawWithContent {
                 drawContent()
-                if (!placed) return@drawWithContent
+                if (!pill.placed) return@drawWithContent
                 val stroke = TabChipBorderSelected.toPx()
                 val half = stroke / 2f
                 val width = right.value - left.value - stroke
-                val height = bottom - top - stroke
+                val height = pill.bottom - pill.top - stroke
                 if (width <= 0f || height <= 0f) return@drawWithContent
                 val radius = (corner.toPx() - half).coerceAtLeast(0f)
                 drawRoundRect(
                     color = line,
-                    topLeft = Offset(left.value + half, top + half),
+                    topLeft = Offset(left.value + half, pill.top + half),
                     size = Size(width, height),
                     cornerRadius = CornerRadius(radius, radius),
                     style = Stroke(stroke),
@@ -142,14 +99,6 @@ fun MorningTabChipRow(
         )
     }
 }
-
-/** 앞 끝: 220ms cubic-bezier(.2, .8, .2, 1). */
-internal fun tabLeadSpec(): FiniteAnimationSpec<Float> =
-    tween(MorningMotion.TAB_LEAD_MILLIS, easing = MorningMotion.TabLeadEasing)
-
-/** 뒤 끝: 스프링 강도 400, 감쇠 30(감쇠비 0.75). 출발은 [MorningMotion.TAB_TRAIL_DELAY_MILLIS] 늦게. */
-internal fun tabTrailSpec(): FiniteAnimationSpec<Float> =
-    spring(MorningMotion.ControlGlide.dampingRatio, MorningMotion.ControlGlide.stiffness)
 
 /**
  * 테두리선 버튼형 탭(피그마 `Tab Chip` `1509:27124`, 11-29 사용자 지시, ISS-091). 칠은 둘 다 `surface/card`.

@@ -1,6 +1,7 @@
 package com.lumian.morningup.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -21,8 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -48,7 +54,8 @@ val MorningBottomNavHeight = 64.dp
  * 피그마 Bottom Nav(`285:7033`). 가운데 떠 있는 알약(176x64)과 `shadow/float`.
  * 라이트 모드는 칠을 `surface/card`(흰색) 그대로 두고 그림자로만 구분해요(11-18 사용자 요청).
  * 다크 모드는 그림자가 잘 안 보여서 카드보다 한 단계 밝은 `background/raised`를 써요.
- * 48 원형 아이콘 버튼, 고른 탭 바탕 `primary/subtle`.
+ * 48 원형 아이콘 버튼, 고른 탭 바탕 `primary/subtle`. 고른 탭을 바꾸면 바탕 원 하나가 탭 칩과 같은
+ * '늘었다 줄며 이동'([rememberStretchIndicator])으로 다음 버튼까지 알약처럼 늘었다 줄며 옮겨 가요(TSK-460).
  */
 @Composable
 fun MorningBottomNav(
@@ -62,11 +69,34 @@ fun MorningBottomNav(
     val colors = MorningTheme.colors
     val pill = RoundedCornerShape(MorningDimens.radiusFull)
     val base = navBase()
+    // 고른 탭 바탕(`primary/subtle` 48 원)은 버튼마다 칠하지 않고 하나를 옮겨 그려요(TSK-460, 탭 칩과 같은 A안).
+    // 버튼은 48 고정, 사이 8이라 자리는 순서로 바로 계산해요(안쪽 여백 안 좌표).
+    val density = LocalDensity.current
+    val step = with(density) { (NavItemSize + MorningDimens.space8).toPx() }
+    val itemPx = with(density) { NavItemSize.toPx() }
+    val target = selectedIndex.takeIf { it in items.indices }?.let { i ->
+        Rect(Offset(i * step, 0f), Size(itemPx, itemPx))
+    }
+    val mark = rememberStretchIndicator { target }
+    val markColor = colors.primarySubtle
     Row(
         modifier = modifier
             .morningShadow(MorningShadows.float, pill)
             .background(base, pill)
             .padding(MorningDimens.space8)
+            .drawBehind {
+                if (!mark.placed || target == null) return@drawBehind
+                val width = mark.right.value - mark.left.value
+                val height = mark.bottom - mark.top
+                if (width <= 0f || height <= 0f) return@drawBehind
+                val radius = height / 2f
+                drawRoundRect(
+                    color = markColor,
+                    topLeft = Offset(mark.left.value, mark.top),
+                    size = Size(width, height),
+                    cornerRadius = CornerRadius(radius, radius),
+                )
+            }
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
         verticalAlignment = Alignment.CenterVertically,
@@ -89,20 +119,15 @@ private fun navBase() = MorningTheme.colors.let { if (it.isDark) it.backgroundRa
 @Composable
 private fun NavButton(item: MorningNavItem, selected: Boolean, onClick: () -> Unit, alert: String?) {
     val colors = MorningTheme.colors
-    val fill by animateColorAsState(
-        targetValue = if (selected) colors.primarySubtle else navBase(),
-        animationSpec = MorningMotion.effects(MorningMotion.EffectsDefault),
-        label = "navFill",
-    )
+    // 아이콘 색은 탭 칩 글자색처럼 200ms([MorningMotion.ControlEasing])로 바뀌어요.
     val tint by animateColorAsState(
         targetValue = if (selected) colors.primaryDefault else colors.textTertiary,
-        animationSpec = MorningMotion.effects(MorningMotion.EffectsDefault),
+        animationSpec = tween(MorningMotion.TAB_LABEL_MILLIS, easing = MorningMotion.ControlEasing),
         label = "navTint",
     )
     Box(
         modifier = Modifier
             .size(NavItemSize)
-            .background(fill, CircleShape)
             .semantics {
                 this.selected = selected
                 contentDescription = item.label
