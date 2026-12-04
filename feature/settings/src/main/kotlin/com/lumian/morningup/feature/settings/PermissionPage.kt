@@ -177,6 +177,8 @@ fun PermissionRoute(
         // 방해 금지 안내가 T2 접는 카드 안으로 들어와서(TSK-440) 카드 버튼이 바로 폰 설정을 열어요.
         onOpen = { open(it) },
         onOpenSamsungSleep = { PermissionSettings.open(context, PermissionSettings.samsungSleepIntent()) },
+        onOpenDndCard = { PermissionSettings.open(context, PermissionSettings.zenModeIntent()) },
+        onOpenBatteryCard = { PermissionSettings.open(context, PermissionSettings.appDetails(context)) },
         modifier = modifier,
         onOpenSupport = onOpenSupport,
         manualChecked = manualChecked,
@@ -296,6 +298,10 @@ fun PermissionPage(
     modifier: Modifier = Modifier,
     showExactAlarm: Boolean = false,
     onOpenSupport: (() -> Unit)? = null,
+    /** 방해 금지 카드 버튼. 단계 글('알람 및 소리 > 알람')과 같은 방해 금지 모드 화면을 열어요(ISS-164). */
+    onOpenDndCard: () -> Unit = { onOpen(AlarmPermission.DoNotDisturb) },
+    /** 배터리 카드 버튼. 단계 글('배터리 > 제한 없음')과 같은 앱 정보 화면을 열어요(ISS-164). */
+    onOpenBatteryCard: () -> Unit = { onOpen(AlarmPermission.Battery) },
     /** '했어요'를 누른 카드 키(수면 모드, 절전 예외 앱). 폰에만 저장해요(12-04 메모 4). */
     manualChecked: Set<String> = emptySet(),
     onToggleManual: (String) -> Unit = {},
@@ -371,7 +377,7 @@ fun PermissionPage(
                         steps = listOf(R.string.t2_dnd_step1, R.string.t2_dnd_step2),
                         motion = { DndGuideMotion() },
                         buttonLabel = R.string.t2_dnd_open,
-                        onButton = { onOpen(AlarmPermission.DoNotDisturb) },
+                        onButton = onOpenDndCard,
                     )
                 }
                 if (showSamsungSleep) {
@@ -399,7 +405,7 @@ fun PermissionPage(
                         steps = listOf(R.string.t2_battery_step1, R.string.t2_battery_step2),
                         motion = { BatteryGuideMotion() },
                         buttonLabel = R.string.t2_battery_open,
-                        onButton = { onOpen(AlarmPermission.Battery) },
+                        onButton = onOpenBatteryCard,
                     )
                 }
                 if (showSamsungSleep) {

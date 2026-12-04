@@ -55,11 +55,20 @@ object PermissionSettings {
         else -> false
     }
 
-    /** 삼성 '절전 예외 앱' 목록이 있는 기기 배터리 화면. 없으면 앱 정보 화면이에요. */
+    /**
+     * 삼성 '절전 예외 앱' 목록이 있는 기기 배터리 화면. 없으면 앱 정보 화면이에요.
+     * 이미 열려 있던 배터리 화면이 아래로 내려간 채 되살아나지 않게 새로 열어요(ISS-164).
+     */
     fun samsungSleepIntent(): Intent = Intent().setClassName(
         "com.samsung.android.lool",
         "com.samsung.android.sm.battery.ui.BatteryActivity",
-    )
+    ).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+    /**
+     * 방해 금지 모드 화면('알람 및 소리 > 알람'이 있는 곳). 권한 허용 앱 목록이 아니에요(ISS-164).
+     * 설정 앱이 이미 떠 있어도 옛 화면이 보이지 않게 새로 열어요.
+     */
+    fun zenModeIntent(): Intent = Intent(ZEN_MODE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
     val isSamsung: Boolean get() = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
@@ -79,6 +88,8 @@ object PermissionSettings {
         Timber.w(e, "settings screen blocked: %s", intent.action)
         false
     }
+
+    private const val ZEN_MODE_SETTINGS = "android.settings.ZEN_MODE_SETTINGS"
 
     fun appDetails(context: Context): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
