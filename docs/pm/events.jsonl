@@ -2660,3 +2660,6 @@
 {"at": "2026-12-04 15:15:42", "by": "[개발 48]", "id": "ISS-174", "action": "comment", "changes": {"comments": [null, ["고침(0e4e64e5): 원인은 '알림+다른 앱 위 표시' 한 칸 띠(H2-1)가 H2-11이 아니라 PL2 1단계(필수 3줄, 켜진 전체 화면 알림 포함)를 연 것. 꺼진 권한이 둘 이상이면 H2-11을 열게 바꿈"]]}}
 {"at": "2026-12-04 15:24:21", "by": "[QA 14]", "id": "ISS-173", "action": "comment", "changes": {"comments": [null, ["12-04 15:20 Z플립5 재확인 실패(대체 화면): AppPowerManagementActivity 열기가 Permission Denial(READ_SEARCH_INDEXABLES 필요)로 막혀 배터리 첫 화면(BatteryActivity)이 열려요. 대신 열기는 고친 대로 동작, 죽음 없음. 근거 docs/exports/qa-1204c/iss173_logcat.txt, 01_iss173_opened.png"]]}}
 {"at": "2026-12-04 15:27:41", "by": "Leader", "id": "ISS-173", "action": "comment", "changes": {"comments": [null, ["Leader 12-04: 삼성이 AppPowerManagementActivity를 막아(READ_SEARCH_INDEXABLES) 앱에서 열 수 없음. 대체로 배터리 화면 열림. 안내 문구 맞출지는 나중에 판단, 열어 둠"]]}}
+{"at": "2026-12-04 15:28:02", "by": "Leader", "id": "ISS-172", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-04"]}}
+{"at": "2026-12-04 15:28:02", "by": "Leader", "id": "ISS-174", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-04"]}}
+{"at": "2026-12-04 15:28:03", "by": "Leader", "id": "ISS-175", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-04"]}}
