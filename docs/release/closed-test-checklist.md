@@ -110,6 +110,7 @@
 | 12-04 | 내부 테스트 | 0.1.1 (versionCode 2) | `6111fd18` | 같은 링크 | 크몽 테스트 의뢰 전 판. 알람 버그 059, 071 수정과 피그마 맞춤 35개 커밋 포함. `tools/release/play_upload.py`로 자동 업로드 |
 | 12-04 | 비공개 테스트(Alpha) | 0.1.1 (versionCode 2) | `6111fd18` | Android: https://play.google.com/store/apps/details?id=com.lumian.irnaclock , 웹: https://play.google.com/apps/testing/com.lumian.irnaclock (검토 통과 뒤 열림) | 새 AAB 없이 라이브러리에서 추가. 국가 대한민국, 테스터 목록 '도플리테스터' 57명. 콘솔 '검토를 위해 변경사항 15개 제출', 상태 검토 중(보통 7일 이내). 크몽 조건: 14일 동안 새 버전 2번 이상 |
 | 12-04 | 비공개 테스트(Alpha) | 0.1.2 (versionCode 3) | `32a97aee` | 같은 링크 | 사용자 승인('지금 올려') 뒤 play_upload.py --track alpha. 알람음 newsounds 46곡(TSK-453), 개발 46~48 이슈 수정. 크몽 14일 동안 새 버전 1번째 |
+| 12-04 | 내부 테스트 | 0.1.3 (versionCode 4) | `e791c78e` | https://play.google.com/apps/internaltest/4701131540293851827 | 사용자 지시('서버에 올려, 스토어에서 받을게, S24'). 앱바 늘었다 줄며 이동(TSK-460). 비공개 테스트에는 안 올림 |
 
 업로드 키: `~/.irna-signing/`(사용자가 만듦), 백업 `E:\claude-backup\irna-signing\`. Play 앱 서명 사용.
 
