@@ -357,7 +357,7 @@ fun PermissionPage(
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_dnd_step1, R.string.t2_dnd_step2),
-                        motion = { DndGuideMotion() },
+                        motion = { GuideCapture(CaptureScenes.dnd, "${CAPTURE_TAG}dnd") },
                         buttonLabel = R.string.t2_dnd_open,
                         onButton = { onOpen(AlarmPermission.DoNotDisturb) },
                     )
@@ -371,7 +371,7 @@ fun PermissionPage(
                         // 피그마 T2 수면 모드 카드에는 버튼이 없어요.
                         GuideContent(
                             steps = listOf(R.string.t2_sleep_step1, R.string.t2_sleep_step2),
-                            motion = { SleepModeGuideMotion() },
+                            motion = { GuideCapture(CaptureScenes.sleep, "${CAPTURE_TAG}sleep") },
                         )
                     }
                 }
@@ -382,7 +382,7 @@ fun PermissionPage(
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_battery_step1, R.string.t2_battery_step2),
-                        motion = { BatteryGuideMotion() },
+                        motion = { GuideCapture(CaptureScenes.battery, "${CAPTURE_TAG}battery") },
                         buttonLabel = R.string.t2_battery_open,
                         onButton = { onOpen(AlarmPermission.Battery) },
                     )
@@ -395,7 +395,7 @@ fun PermissionPage(
                     ) {
                         GuideContent(
                             steps = listOf(R.string.t2_power_saving_step1, R.string.t2_power_saving_step2),
-                            motion = { PowerSavingGuideMotion() },
+                            motion = { GuideCapture(CaptureScenes.powerSaving, "${CAPTURE_TAG}powerSaving") },
                             buttonLabel = R.string.t2_battery_open,
                             onButton = onOpenSamsungSleep,
                         )
@@ -408,7 +408,7 @@ fun PermissionPage(
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_volume_step1, R.string.t2_volume_step2),
-                        motion = { VolumeGuideMotion() },
+                        motion = { GuideCapture(CaptureScenes.volume, "${CAPTURE_TAG}volume") },
                         buttonLabel = R.string.t2_volume_open,
                         onButton = { onOpen(AlarmPermission.AlarmVolume) },
                     )
