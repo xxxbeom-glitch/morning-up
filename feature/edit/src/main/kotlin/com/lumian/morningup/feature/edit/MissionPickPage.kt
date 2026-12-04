@@ -143,6 +143,8 @@ internal fun MissionCard(
     showCheck: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(MorningDimens.space16),
     thumbGap: Dp = MorningDimens.space12,
+    /** 고른 카드 서브 글을 설정 값 대신 이 글로(첫 실행 O4-4, 12-04 메모 3). */
+    selectedText: String? = null,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -169,7 +171,7 @@ internal fun MissionCard(
             Text(text = name, style = typography.bodyMediumStrong, color = colors.textPrimary)
             Spacer(Modifier.height(NameGap))
             Text(
-                text = selected?.let { missionValue(it) } ?: stringResource(descriptionOf(type)),
+                text = selected?.let { selectedText ?: missionValue(it) } ?: stringResource(descriptionOf(type)),
                 style = typography.bodySmall,
                 color = colors.textSecondary,
                 maxLines = 1,

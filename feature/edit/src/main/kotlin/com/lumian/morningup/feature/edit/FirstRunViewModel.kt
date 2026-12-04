@@ -51,7 +51,7 @@ data class FirstRunUiState(
     /** O4-4에서 카드를 하나라도 골랐는지. 처음에는 다섯 카드 모두 빈 원이에요(피그마 확정, ISS-083). */
     val missionPicked: Boolean = false,
 ) {
-    /** 고른 미션. null이면 미션 없이(처음 값, 11-16 결정). */
+    /** 처음 고른 미션. null이면 미션 없이(처음 값, 11-16 결정). */
     val mission: MissionType? get() = draft.missionTypes.firstOrNull()
 
     /** 주 버튼을 누를 수 있는지. O4-4는 카드를 고르기 전까지 흐리고 못 눌러요('건너뛰기'는 미션 없이 끝냄). */
@@ -76,11 +76,23 @@ class FirstRunViewModel @Inject constructor(
 
     fun setSound(id: String) = edit { it.copy(soundId = id) }
 
-    /** 미션은 하나만 골라요. null은 미션 없이. 값은 모두 처음 값(결정 187)이고 설정 시트는 열지 않아요. */
+    /**
+     * 미션 카드를 눌렀어요(12-04 메모 3). 최대 [MissionSetting.MAX_MISSIONS]개, 고른 순서 = 미션 순서.
+     * 고른 카드를 다시 누르면 풀리고 뒤 미션이 당겨져요. null은 '미션 없이'로, 고른 미션을 모두 풀어요.
+     * 값은 모두 처음 값(결정 187)이고 설정 시트는 열지 않아요.
+     */
     fun setMission(type: MissionType?) {
         if (type == MissionType.ShakeShake && !state.value.shakeAvailable) return
-        val missions = listOfNotNull(type?.let(MissionSetting::default))
-        state.update { it.copy(draft = it.draft.copy(missions = missions), missionPicked = true) }
+        state.update { current ->
+            if (type == null) return@update current.copy(draft = current.draft.copy(missions = emptyList()), missionPicked = true)
+            val missions = current.draft.missions
+            val next = when {
+                missions.any { it.type == type } -> missions.filterNot { it.type == type }
+                missions.size >= MissionSetting.MAX_MISSIONS -> return@update current
+                else -> missions + MissionSetting.default(type)
+            }
+            current.copy(draft = current.draft.copy(missions = next), missionPicked = next.isNotEmpty())
+        }
     }
 
     /** 다음 단계로. 마지막 단계면 알람을 저장해요. [save]가 false(확인용 앱)면 저장하지 않고 끝내요. */
@@ -116,7 +128,13 @@ class FirstRunViewModel @Inject constructor(
     }
 
     companion object {
-        /** 첫 알람 처음 값: 새 알람과 같고 반복만 매일(알라미와 같음, 기획 O4-1). 요일은 나중에 알람 편집에서 바꿔요. */
-        fun firstAlarm(): Alarm = EditViewModel.newAlarm().copy(repeatDays = DayOfWeek.entries.toSet())
+        /**
+         * 첫 알람 처음 값: 새 알람과 같고 반복만 매일(알라미와 같음, 기획 O4-1). 요일은 나중에 알람 편집에서 바꿔요.
+         * 소리는 '랜덤' 대신 기본 알람음이에요(12-04 메모 1, 첫 실행 목록에는 '랜덤'이 없어요).
+         */
+        fun firstAlarm(): Alarm = EditViewModel.newAlarm().copy(
+            repeatDays = DayOfWeek.entries.toSet(),
+            soundId = Alarm.DEFAULT_SOUND_ID,
+        )
     }
 }

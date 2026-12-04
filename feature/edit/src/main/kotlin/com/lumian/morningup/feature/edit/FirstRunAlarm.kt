@@ -186,6 +186,7 @@ private fun ColumnScope.MissionStep(state: FirstRunUiState, onSelect: (MissionTy
                     enabled = usable,
                     onClick = { onSelect(type) },
                     contentPadding = CardPadding,
+                    selectedText = stringResource(R.string.first_run_mission_later),
                 )
                 if (!usable) {
                     Box(

@@ -197,6 +197,7 @@
     <string name="first_run_mission_title">어떤 미션으로 깨워 드릴까요?</string>
     <string name="first_run_sound_play">미리 듣기</string>
     <string name="first_run_sound_pause">멈춤</string>
+    <string name="first_run_mission_later">난이도는 알람을 만든 뒤 바꿀 수 있어요</string>
     <string name="first_run_mission_none">미션 없이</string>
     <string name="first_run_mission_none_desc">버튼을 눌러 알람을 해제해요</string>
     <string name="first_run_mission_no_sensor">이 폰에서는 쓸 수 없는 미션이에요</string>
