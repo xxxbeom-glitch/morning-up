@@ -176,7 +176,7 @@ fun PermissionRoute(
         onBack = onBack,
         // 방해 금지 안내가 T2 접는 카드 안으로 들어와서(TSK-440) 카드 버튼이 바로 폰 설정을 열어요.
         onOpen = { open(it) },
-        onOpenSamsungSleep = { PermissionSettings.open(context, PermissionSettings.samsungSleepIntent()) },
+        onOpenSamsungSleep = { PermissionSettings.openFirst(context, PermissionSettings.samsungSleepIntents()) },
         onOpenDndCard = { PermissionSettings.open(context, PermissionSettings.zenModeIntent()) },
         onOpenBatteryCard = { PermissionSettings.open(context, PermissionSettings.appDetails(context)) },
         modifier = modifier,

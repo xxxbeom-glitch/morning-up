@@ -56,13 +56,20 @@ object PermissionSettings {
     }
 
     /**
-     * 삼성 '절전 예외 앱' 목록이 있는 기기 배터리 화면. 없으면 앱 정보 화면이에요.
+     * 삼성 '절전 예외 앱'을 바로 누를 수 있는 '백그라운드 앱 사용 제한' 화면(ISS-173).
+     * 그 화면이 없거나 막힌 기기는 배터리 첫 화면, 그마저 없으면 앱 정보 화면이에요.
      * 이미 열려 있던 배터리 화면이 아래로 내려간 채 되살아나지 않게 새로 열어요(ISS-164).
      */
-    fun samsungSleepIntent(): Intent = Intent().setClassName(
-        "com.samsung.android.lool",
-        "com.samsung.android.sm.battery.ui.BatteryActivity",
-    ).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    fun samsungSleepIntents(): List<Intent> = listOf(
+        SAMSUNG_APP_POWER_MANAGEMENT,
+        SAMSUNG_BATTERY,
+    ).map { cls ->
+        Intent().setClassName(SAMSUNG_DEVICE_CARE, cls).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    }
+
+    /** 앞에서부터 열리는 첫 화면을 열어요. 다 안 되면 앱 정보 화면이에요. */
+    fun openFirst(context: Context, intents: List<Intent>): Boolean =
+        intents.any { start(context, it) } || start(context, appDetails(context))
 
     /**
      * 방해 금지 모드 화면('알람 및 소리 > 알람'이 있는 곳). 권한 허용 앱 목록이 아니에요(ISS-164).
@@ -90,6 +97,10 @@ object PermissionSettings {
     }
 
     private const val ZEN_MODE_SETTINGS = "android.settings.ZEN_MODE_SETTINGS"
+    private const val SAMSUNG_DEVICE_CARE = "com.samsung.android.lool"
+    private const val SAMSUNG_APP_POWER_MANAGEMENT =
+        "com.samsung.android.sm.battery.ui.setting.AppPowerManagementActivity"
+    private const val SAMSUNG_BATTERY = "com.samsung.android.sm.battery.ui.BatteryActivity"
 
     fun appDetails(context: Context): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
