@@ -99,6 +99,7 @@
 | 날짜 | 트랙 | 버전 | 커밋 | 참여 링크 | 메모 |
 |---|---|---|---|---|---|
 | 12-02 | 내부 테스트 | 0.1.0 (versionCode 1) | `2c15d7e` | https://play.google.com/apps/internaltest/4701131540293851827 | 콘솔에서 앱 만듦(무료, 한국어). 테스터 목록 '이르나 내부 테스트'에 사용자 계정. 경고는 디버그 기호 없음 1개. 콘솔 임시 이름 'com.lumian.irnaclock (unreviewed)' |
+| 12-04 | 내부 테스트 | 0.1.1 (versionCode 2) | `6111fd18` | 같은 링크 | 크몽 테스트 의뢰 전 판. 알람 버그 059, 071 수정과 피그마 맞춤 35개 커밋 포함. `tools/release/play_upload.py`로 자동 업로드 |
 
 업로드 키: `~/.irna-signing/`(사용자가 만듦), 백업 `E:\claude-backup\irna-signing\`. Play 앱 서명 사용.
 
@@ -132,3 +133,10 @@
 | 앱 만들기 | 앱 이름, 기본 언어(한국어), 앱/게임(앱), 무료/유료(무료, 나중에 유료로 못 바꿈), 정책 동의 체크 |
 | 내부 테스트만 | 서명된 AAB, 플레이 앱 서명 동의, 출시 이름과 출시 노트(선택), 테스터 목록(메일). 대시보드의 '앱 설정' 항목(방침, 광고, 등급, 대상 연령, 데이터 보안 등)은 내부 테스트에서는 다 안 해도 올릴 수 있지만, 권한 신고(정확한 알람, 전체 화면 알림, 포그라운드 서비스, 접근성)는 AAB 검토 때 먼저 요구될 수 있어요 |
 | 비공개 테스트로 갈 때 | 위에 더해 '앱 설정' 전부: 개인정보처리방침 주소, 앱 액세스 권한, 광고 여부(없음), 콘텐츠 등급, 대상 연령, 데이터 보안, 정부 앱 여부, 금융 기능, 건강 앱 여부, 권한 신고와 영상. 스토어 등록정보(짧은 설명, 긴 설명, 아이콘, 피처 그래픽, 스크린샷 2장 이상), 국가 선택, 테스터 12명 이상. 그리고 구글 검토를 거쳐요 |
+
+## 자동 업로드 (12-04)
+
+- `python tools/release/play_upload.py --notes "고친 것"` 한 줄로 내부 테스트에 올려요. 먼저 `libs.versions.toml`의 versionCode, versionName을 올리고 `./gradlew :app:bundleRelease`.
+- 구글 클라우드 프로젝트 `irna-play-upload`, 서비스 계정 `play-upload@irna-play-upload.iam.gserviceaccount.com`.
+- 플레이 콘솔 권한은 이르나 '앱을 테스트 트랙으로 출시'만. 프로덕션 출시 권한은 없어요.
+- 키 원본 `~/.irna-signing/play-service-account.json`, 사본 프로젝트 `.secrets/irna-signing/`(`.gitignore`로 커밋 안 함).

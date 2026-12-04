@@ -22,3 +22,6 @@ Thumbs.db
 # JVM이 메모리 부족 등으로 죽을 때 남기는 기록
 hs_err_pid*.log
 replay_pid*.log
+
+# 서명 키, 플레이 업로드 키 사본(절대 커밋 안 함)
+/.secrets/
