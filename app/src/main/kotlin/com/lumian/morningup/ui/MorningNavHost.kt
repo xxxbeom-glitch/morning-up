@@ -33,6 +33,7 @@ import com.lumian.morningup.core.model.PermissionStep
 import com.lumian.morningup.core.model.SaveWarning
 import com.lumian.morningup.core.model.banner
 import com.lumian.morningup.core.model.bannerMore
+import com.lumian.morningup.core.model.offPermissions
 import com.lumian.morningup.feature.edit.AlarmEditRoute
 import com.lumian.morningup.feature.edit.EditRoute
 import com.lumian.morningup.feature.edit.MissionTryRoute
@@ -236,7 +237,9 @@ fun MorningNavHost(
                                     onClick = {
                                         val step = kind.startStep
                                         when {
-                                            report.bannerMore > 0 -> permissionList = true
+                                            // 띠가 한 칸이어도 꺼진 권한이 둘 이상(알림+다른 앱 위 표시 H2-1)이면
+                                            // 꺼진 것만 줄로 보이는 H2-11을 열어요. PL2 1단계는 켜진 줄도 보여요(ISS-174).
+                                            report.offPermissions.size > 1 -> permissionList = true
                                             step != null -> permissionSheet = step
                                             kind == BannerKind.AlarmsSilenced -> openDndGuide()
                                             else -> openBannerTarget(context, kind)
