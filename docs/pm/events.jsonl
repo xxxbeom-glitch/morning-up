@@ -2577,3 +2577,5 @@
 {"at": "2026-12-04 11:26:20", "by": "[기획 14]", "id": "TSK-454", "action": "set", "changes": {"commits": [[], ["c43def33"]]}}
 {"at": "2026-12-04 11:26:20", "by": "[기획 14]", "id": "TSK-454", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["mission-levels.md 속도 표: 한 번에 3, 3, 4, 4개(4줄 상한), 간격=지나가는 시간÷개수, 좌우 무작위로 엇갈려 동시에. 미리보기 S1-5A(TSK-422 제안은 한 단어)는 바꿔야 해서 디자인 일 TSK-456 올림. TSK-455에 최종 숫자 댓글. 커밋 c43def33"]]}}
 {"at": "2026-12-04 11:28:33", "by": "Leader", "id": "TSK-454", "action": "approve", "changes": {"status": ["review", "done"], "due": [null, "2026-12-04"]}}
+{"at": "2026-12-04 11:29:01", "by": "Leader", "id": "TSK-455", "action": "comment", "changes": {"comments": [null, ["12-04 사용자 결정: 시작할 때 단어 2개를 한꺼번에(다른 줄, 다른 방향) 띄움. 그 뒤는 mission-levels.md 표 간격(3.3/2.7/1.5/1초), 최대 3/3/4/4개"]]}}
+{"at": "2026-12-04 11:29:01", "by": "Leader", "id": "TSK-456", "action": "comment", "changes": {"comments": [null, ["12-04 사용자 결정: 시작할 때 2개를 한꺼번에 띄움. 미리보기도 2개로 시작"]]}}
