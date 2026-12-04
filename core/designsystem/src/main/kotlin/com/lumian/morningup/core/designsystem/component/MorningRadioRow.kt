@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -44,6 +45,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.AudioLines
+import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
@@ -171,6 +174,7 @@ internal fun radioSoftSqueeze(stretch: Float): Float = 1f - (stretch - 1f) * RAD
  * 피그마 Radio Row(`148:92`). 높이 `size/row-plain` 44, 좌우 24, 모서리 `radius/tile`. 왼쪽 라디오, 사이 `space/8`, 이름.
  * 고른 줄은 이름이 `primary/text` 굵은 글자예요(설정 줄 값 글자의 파란색 금지와는 다른 부품).
  * 카드나 시트 안에서는 판의 좌우 여백만큼 양옆으로 넓어져 판 끝에서 끝까지 펴져요([LocalRowBleed], ISS-127).
+ * [playing]이면 라디오와 이름 사이에 미리 듣는 중 표시(피그마 `icon/audio-lines` 16, `primary/text`, TSK-373)를 둬요.
  */
 @Composable
 fun MorningRadioRow(
@@ -178,6 +182,7 @@ fun MorningRadioRow(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    playing: Boolean = false,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -204,6 +209,14 @@ fun MorningRadioRow(
     ) {
         Spacer(Modifier.width(MorningDimens.space24 - MorningDimens.space8))
         MorningRadio(selected = selected, pressed = pressed)
+        if (playing) {
+            Icon(
+                imageVector = PlayingIcon,
+                contentDescription = null,
+                tint = colors.primaryText,
+                modifier = Modifier.size(MorningDimens.iconSm),
+            )
+        }
         Text(
             text = label,
             style = if (selected) typography.bodyMediumStrong else typography.bodyMedium,
@@ -225,3 +238,6 @@ private fun Modifier.bleedHorizontally(bleed: Dp): Modifier = if (bleed == 0.dp)
         layout(ownWidth, placeable.height) { placeable.place(-extra / 2, 0) }
     }
 }
+
+/** 미리 듣는 중 표시. 피그마는 16 칸에 선 2라 24 칸 단위로 선 3이에요. */
+private val PlayingIcon = Lucide.AudioLines.withStroke(width = 3f)

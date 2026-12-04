@@ -1,10 +1,11 @@
-# 벨소리 앞 10초 진짜 크기 막대(41개)와 평균 음량을 만들어요. 저장소 맨 위에서 실행: python tools/sound/ringtone_bars.py (먼저 levels json이 있어야 하면 TSK-448 plan-14 참고)
+# 벨소리 앞 10초 진짜 크기 막대(41개)와 평균 음량을 만들어요. 저장소 맨 위에서 실행: python tools/sound/ringtone_bars.py
+# TSK-453(12-04)부터 newsounds 46곡(res/raw/ringtone_*.ogg)만 재요. 앱 값은 ringtone-bars-kotlin.txt를 RingtoneBars.kt에 붙여요.
 import subprocess, json, glob, os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams["font.family"]="Malgun Gothic"
 src="core/alarm/src/main/res/raw"
-lv={r["file"]:r for r in json.load(open("docs/exports/memo-1204/ringtone-levels.json",encoding="utf-8"))}
-files=sorted(glob.glob(src+"/ringtone_*.ogg"))+[src+"/alarm_default.wav"]
+lv={}
+files=sorted(glob.glob(src+"/ringtone_*.ogg"))
 raw={}
 for f in files:
     b=subprocess.run(["ffmpeg","-v","quiet","-i",f,"-ac","1","-ar","8000","-t","10","-f","s16le","-"],capture_output=True).stdout
@@ -20,7 +21,7 @@ for k,v in raw.items():
         import re; lufs=float(re.findall(r"I:\s+(-?[\d.]+) LUFS",e)[-1])
     grade="calm" if lufs<=-15.5 else ("loud" if lufs>=-12.5 else "medium")
     out[name]=dict(lufs=lufs,grade=grade,bars=[round(float(max(0.12,min(1,b/g))),2) for b in v])
-json.dump(out,open("docs/exports/memo-1204/ringtone-bars-10s.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
+json.dump(out,open("docs/exports/memo-1204/ringtone-bars-10s.json","w",encoding="utf-8",newline=chr(10)),ensure_ascii=False,indent=1)
 items=sorted(out.items(),key=lambda kv:kv[1]["lufs"])
 fig,ax=plt.subplots(len(items),1,figsize=(6,len(items)*0.42))
 for a,(k,v) in zip(ax,items):
@@ -29,3 +30,8 @@ for a,(k,v) in zip(ax,items):
 plt.suptitle("앞 10초, 41막대, 모든 곡 같은 눈금(높을수록 큼)",fontsize=9); plt.tight_layout()
 plt.savefig("docs/exports/memo-1204/ringtone-bars-10s.png",dpi=110,bbox_inches="tight")
 for k,v in items: print(k,v["lufs"],v["grade"])
+NL = chr(10)
+with open("docs/exports/memo-1204/ringtone-bars-kotlin.txt", "w", encoding="utf-8", newline=NL) as f:
+    for k, v in sorted(out.items()):
+        bars = ", ".join(f"{b}f" for b in v["bars"])
+        f.write(f'        "{k.replace("ringtone_", "")}" to floatArrayOf({bars}),' + NL)

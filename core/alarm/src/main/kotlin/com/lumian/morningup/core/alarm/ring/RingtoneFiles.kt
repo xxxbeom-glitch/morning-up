@@ -12,46 +12,63 @@ import androidx.core.net.toUri
 import com.lumian.morningup.core.alarm.R
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.Ringtones
-import kotlin.random.Random
 
 /**
- * 알람음 id와 `res/raw` 소리 파일을 잇는 곳. 목록([Ringtones])에 소리를 더하면 여기에도 한 줄 더해요.
- * 모르는 id(지운 소리, '진동만' 등)는 앱 기본음으로 울려요.
- * '랜덤'([Alarm.RANDOM_SOUND_ID])은 부를 때마다 벨소리 하나를 새로 골라요. 알람은 울리기 시작할 때 한 번 불러요.
+ * 알람음 id와 `res/raw` 소리 파일을 잇는 곳(TSK-453, 46곡). 목록([Ringtones])에 소리를 더하면 여기에도 한 줄 더해요.
+ * 모르는 id(옛 곡, 옛 '랜덤', '진동만' 등)는 기본 알람음([Alarm.DEFAULT_SOUND_ID], 기본벨 '봄')으로 울려요.
  */
 object RingtoneFiles {
     private val files: Map<String, Int> = mapOf(
-        "aube_paisible" to R.raw.ringtone_aube_paisible,
-        "douceur" to R.raw.ringtone_douceur,
-        "primavera" to R.raw.ringtone_primavera,
-        "petit_bois" to R.raw.ringtone_petit_bois,
-        "gouttes_de_bois" to R.raw.ringtone_gouttes_de_bois,
-        "bonjour_soleil" to R.raw.ringtone_bonjour_soleil,
-        "buongiorno" to R.raw.ringtone_buongiorno,
-        "joie_de_vivre" to R.raw.ringtone_joie_de_vivre,
-        "allegro_vivace" to R.raw.ringtone_allegro_vivace,
-        "presto" to R.raw.ringtone_presto,
-        "petits_rebonds" to R.raw.ringtone_petits_rebonds,
-        "route_de_campagne" to R.raw.ringtone_route_de_campagne,
-        "soleil_mineur" to R.raw.ringtone_soleil_mineur,
-        "fortissimo" to R.raw.ringtone_fortissimo,
-        "nuit_blanche" to R.raw.ringtone_nuit_blanche,
-        "tambour_battant" to R.raw.ringtone_tambour_battant,
-        "neon_rouge" to R.raw.ringtone_neon_rouge,
-        "maestoso" to R.raw.ringtone_maestoso,
-        "marche_triomphale" to R.raw.ringtone_marche_triomphale,
-        "grandeur" to R.raw.ringtone_grandeur,
-        "reverie" to R.raw.ringtone_reverie,
-        "danse_des_ombres" to R.raw.ringtone_danse_des_ombres,
-        "joyeux_noel" to R.raw.ringtone_joyeux_noel,
-        "nuit_de_noel" to R.raw.ringtone_nuit_de_noel,
+        "bell_1" to R.raw.ringtone_bell_1,
+        "bell_2" to R.raw.ringtone_bell_2,
+        "bell_3" to R.raw.ringtone_bell_3,
+        "bell_4" to R.raw.ringtone_bell_4,
+        "bell_5" to R.raw.ringtone_bell_5,
+        "bell_6" to R.raw.ringtone_bell_6,
+        "laurel_1" to R.raw.ringtone_laurel_1,
+        "laurel_2" to R.raw.ringtone_laurel_2,
+        "laurel_3" to R.raw.ringtone_laurel_3,
+        "laurel_4" to R.raw.ringtone_laurel_4,
+        "laurel_5" to R.raw.ringtone_laurel_5,
+        "musical_1" to R.raw.ringtone_musical_1,
+        "musical_2" to R.raw.ringtone_musical_2,
+        "musical_3" to R.raw.ringtone_musical_3,
+        "musical_4" to R.raw.ringtone_musical_4,
+        "upbeat_1" to R.raw.ringtone_upbeat_1,
+        "upbeat_2" to R.raw.ringtone_upbeat_2,
+        "upbeat_3" to R.raw.ringtone_upbeat_3,
+        "upbeat_4" to R.raw.ringtone_upbeat_4,
+        "upbeat_5" to R.raw.ringtone_upbeat_5,
+        "upbeat_6" to R.raw.ringtone_upbeat_6,
+        "orchestra_1" to R.raw.ringtone_orchestra_1,
+        "orchestra_2" to R.raw.ringtone_orchestra_2,
+        "orchestra_3" to R.raw.ringtone_orchestra_3,
+        "orchestra_4" to R.raw.ringtone_orchestra_4,
+        "jazz_1" to R.raw.ringtone_jazz_1,
+        "jazz_2" to R.raw.ringtone_jazz_2,
+        "jazz_3" to R.raw.ringtone_jazz_3,
+        "jazz_4" to R.raw.ringtone_jazz_4,
+        "jazz_5" to R.raw.ringtone_jazz_5,
+        "christmas_1" to R.raw.ringtone_christmas_1,
+        "christmas_2" to R.raw.ringtone_christmas_2,
+        "christmas_3" to R.raw.ringtone_christmas_3,
+        "christmas_4" to R.raw.ringtone_christmas_4,
+        "christmas_5" to R.raw.ringtone_christmas_5,
+        "calm_1" to R.raw.ringtone_calm_1,
+        "calm_2" to R.raw.ringtone_calm_2,
+        "calm_3" to R.raw.ringtone_calm_3,
+        "calm_4" to R.raw.ringtone_calm_4,
+        "calm_5" to R.raw.ringtone_calm_5,
+        "hiphop_1" to R.raw.ringtone_hiphop_1,
+        "hiphop_2" to R.raw.ringtone_hiphop_2,
+        "hiphop_3" to R.raw.ringtone_hiphop_3,
+        "hiphop_4" to R.raw.ringtone_hiphop_4,
+        "hiphop_5" to R.raw.ringtone_hiphop_5,
+        "hiphop_6" to R.raw.ringtone_hiphop_6,
     )
 
     @RawRes
-    fun rawFor(id: String?, random: Random = Random.Default): Int = when (id) {
-        Alarm.RANDOM_SOUND_ID -> files.getValue(Ringtones.randomPool.random(random))
-        else -> id?.let { files[Ringtones.currentId(it)] } ?: R.raw.alarm_default
-    }
+    fun rawFor(id: String?): Int = id?.let { files[it] } ?: files.getValue(Alarm.DEFAULT_SOUND_ID)
 
     fun uriFor(context: Context, id: String?): Uri =
         "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${rawFor(id)}".toUri()
@@ -62,7 +79,7 @@ object RingtoneFiles {
 
 /**
  * S5에서 줄을 누르면 그 소리를 [PREVIEW_MILLIS](10초) 동안 알람 소리 통로로 들려줘요.
- * 크기는 그 알람의 볼륨(0~100)이에요(11-19 사용자 결정). '랜덤'은 누를 때마다 한 곡을 골라 들려줘요.
+ * 크기는 그 알람의 볼륨(0~100)이에요(11-19 사용자 결정).
  */
 class RingtonePreviewer(private val context: Context) {
     private val handler = Handler(Looper.getMainLooper())

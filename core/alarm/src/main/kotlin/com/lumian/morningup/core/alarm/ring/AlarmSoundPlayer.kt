@@ -1,7 +1,6 @@
 package com.lumian.morningup.core.alarm.ring
 
 import android.content.BroadcastReceiver
-import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -19,9 +18,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import com.lumian.morningup.core.alarm.AlarmDiagnostics
-import com.lumian.morningup.core.alarm.R
+import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.VibrationPattern
 import com.lumian.morningup.core.model.engine.CallPolicy
 import com.lumian.morningup.core.model.engine.SoundOutput
@@ -30,7 +28,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 알람 소리와 진동. 알람에 고른 알람음([RingtoneFiles])으로 울리고, 모르는 소리면 앱 기본음(res/raw/alarm_default)이에요.
+ * 알람 소리와 진동. 알람에 고른 알람음([RingtoneFiles])으로 울리고, 모르는 소리면 기본 알람음(기본벨 '봄')이에요.
  * 고른 소리를 못 열면 앱 기본음, 그것도 못 열면 폰 기본 알람음으로 대신 울리고 기록을 남겨요.
  * 소리는 알람 소리 통로(USAGE_ALARM)로 내서 무음 모드와 미디어 볼륨에 상관없이 들려요.
  * 통화 중이면 [CallPolicy]대로 작은 소리와 진동으로 울리고, 통화가 끝나면 원래 크기로 돌아가요.
@@ -171,8 +169,7 @@ class AlarmSoundPlayer @Inject constructor(
     }
 
     private fun start(): MediaPlayer? {
-        val defaultUri =
-            "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.alarm_default}".toUri()
+        val defaultUri = RingtoneFiles.uriFor(context, Alarm.DEFAULT_SOUND_ID)
         val chosenUri = RingtoneFiles.uriFor(context, soundId)
         val chosen = if (chosenUri != defaultUri) {
             open(chosenUri) ?: run {

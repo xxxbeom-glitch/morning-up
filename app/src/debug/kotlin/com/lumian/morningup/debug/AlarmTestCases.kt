@@ -40,7 +40,7 @@ enum class AlarmTestCase {
 }
 
 object AlarmTestCases {
-    private const val TEST_SOUND_ID = "spring_season"
+    private const val TEST_SOUND_ID = Alarm.DEFAULT_SOUND_ID
     private const val INTERVAL_MINUTES = 3
     private const val RING_AGAIN_COUNT = 3
     private const val GENTLE_SECONDS = 30

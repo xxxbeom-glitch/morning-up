@@ -4,6 +4,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.Ringtones
 import com.lumian.morningup.core.model.WakeCheckSettings
 
 /**
@@ -12,7 +14,7 @@ import com.lumian.morningup.core.model.WakeCheckSettings
  */
 @Database(
     entities = [AlarmEntity::class, DiagnosticLogEntity::class],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class MorningDatabase : RoomDatabase() {
@@ -36,6 +38,7 @@ abstract class MorningDatabase : RoomDatabase() {
                 Migration5To6,
                 Migration6To7,
                 Migration7To8,
+                Migration8To9,
             )
     }
 }
@@ -152,5 +155,21 @@ object Migration7To8 : Migration(7, 8) {
         db.execSQL("ALTER TABLE alarms ADD COLUMN snoozeEnabled INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE alarms ADD COLUMN snoozeMinutes INTEGER NOT NULL DEFAULT 5")
         db.execSQL("ALTER TABLE alarms ADD COLUMN snoozeCount INTEGER NOT NULL DEFAULT 3")
+    }
+}
+
+/**
+ * v8 → v9: 알람음을 newsounds 46곡으로 바꿨어요(TSK-453, 12-04 사용자 지시). 옛 벨소리, 옛 '랜덤', 옛 '기본 알람음'을
+ * 고른 알람은 기본 알람음([Alarm.DEFAULT_SOUND_ID], 기본벨 '봄')으로 옮겨요. 진동만(시험 알람 F)은 그대로예요.
+ * 표 구조는 그대로이고 글자만 고쳐요.
+ */
+@Suppress("MagicNumber") // 판 번호예요.
+object Migration8To9 : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val keep = Ringtones.all.map { it.id } + Alarm.SILENT_SOUND_ID
+        db.execSQL(
+            "UPDATE alarms SET soundId = ? WHERE soundId NOT IN (${keep.joinToString { "?" }})",
+            arrayOf<Any>(Alarm.DEFAULT_SOUND_ID, *keep.toTypedArray()),
+        )
     }
 }

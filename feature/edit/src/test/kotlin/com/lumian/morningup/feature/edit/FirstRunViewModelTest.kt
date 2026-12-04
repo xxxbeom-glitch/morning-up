@@ -48,7 +48,7 @@ class FirstRunViewModelTest {
         vm.setTime(6, 30)
         vm.next()
         assertThat(vm.uiState.value.step).isEqualTo(FirstRunStep.Sound)
-        vm.setSound("douceur")
+        vm.setSound("calm_2")
         vm.next()
         vm.setMission(MissionType.PopQuiz)
         vm.next()
@@ -61,7 +61,7 @@ class FirstRunViewModelTest {
         assertThat(saved.time).isEqualTo(LocalTime.of(6, 30))
         // 결정 199: 배경 단계가 빠져서 처음 값(시간대 하늘) 그대로예요.
         assertThat(saved.background).isNull()
-        assertThat(saved.soundId).isEqualTo("douceur")
+        assertThat(saved.soundId).isEqualTo("calm_2")
         // 결정 187: 미션 값은 처음 값 그대로예요.
         assertThat(saved.missions).containsExactly(MissionSetting.default(MissionType.PopQuiz))
     }

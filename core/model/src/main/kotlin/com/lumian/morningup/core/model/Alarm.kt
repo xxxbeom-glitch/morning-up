@@ -115,8 +115,8 @@ data class Alarm(
     val snooze: Snooze = Snooze(),
     val wakeCheck: WakeCheck = WakeCheck(),
     val powerOffGuard: Boolean = false,
-    /** 새 알람은 랜덤으로 시작해요(11-19 사용자 결정). */
-    val soundId: String = RANDOM_SOUND_ID,
+    /** 새 알람은 기본 알람음(기본벨 '봄')으로 시작해요(TSK-453, 피그마 S5에 '랜덤'이 없어요). */
+    val soundId: String = DEFAULT_SOUND_ID,
     val volumePercent: Int = 100,
     val vibrate: Boolean = true,
     val vibrationPattern: VibrationPattern = VibrationPattern.Basic,
@@ -134,10 +134,13 @@ data class Alarm(
     val missionTypes: List<MissionType> get() = missions.map { it.type }
 
     companion object {
-        /** 앱 기본음 '기본 알람음'. 모르는 id도 이 소리로 울려요. */
-        const val DEFAULT_SOUND_ID = "default"
+        /** 기본 알람음: 기본벨 첫 곡 '봄'(TSK-453). 모르는 id도 이 소리로 울려요. */
+        const val DEFAULT_SOUND_ID = "bell_1"
 
-        /** '랜덤': 울릴 때마다 벨소리 중 하나를 골라요(11-19 사용자 결정). 새 알람의 처음 값이에요. */
+        /**
+         * 옛 '랜덤'(11-19 ~ 12-04). TSK-453에서 S5 목록에서 빠졌고, 저장돼 있던 값은 DB v9에서 [DEFAULT_SOUND_ID]로 옮겨요.
+         * 옛 DB 옮기기(v3 → v4)가 쓰던 값이라 남겨 둬요.
+         */
         const val RANDOM_SOUND_ID = "random"
 
         /**

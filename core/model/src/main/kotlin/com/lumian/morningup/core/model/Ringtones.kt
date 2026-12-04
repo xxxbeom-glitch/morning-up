@@ -1,102 +1,120 @@
 package com.lumian.morningup.core.model
 
 /**
- * S5 알람음 목록 정의. 목록을 바꾸려면 이 파일과 `:core:alarm`의 `res/raw` 소리 파일만 고치면 돼요.
- * [Ringtone.id]는 알람에 저장되는 값이에요. 맨 위는 '랜덤'([Alarm.RANDOM_SOUND_ID], 새 알람의 처음 값)이고,
- * 그다음이 앱 기본음 [Alarm.DEFAULT_SOUND_ID]예요.
- * 소리 파일 이름은 `:core:alarm`의 `RingtoneFiles`가 id로 찾아요.
- * 화면 이름은 `:core:alarm`의 `res/values/sound_names.xml`에 있어요
- * (11-18 사용자 지시, TSK-273). `SoundNames`가 id로 찾아요. 원래 프랑스어, 이탈리아어 제목은 파일 이름과 id에 남아요.
+ * S5 알람음 목록 정의(TSK-453, 피그마 S5 `153:1884`, S5-2 `162:1494`). 9묶음 46곡이에요.
+ * 원본은 `sounds/ringtones/newsounds`(파일 이름 '묶음_곡이름.mp3')이고, `tools/sound/import_newsounds.py`가
+ * `:core:alarm`의 `res/raw/ringtone_<id>.ogg`로 넣어요. id는 '묶음 key_순서'(예: `bell_1`)이고 알람에 저장되는 값이에요.
+ * 곡 이름은 `:core:alarm`의 `res/values/sound_names.xml`, 묶음 이모지는 `SoundNames`에 있어요.
+ * 맨 앞 곡(기본벨 '봄')이 기본 알람음 [Alarm.DEFAULT_SOUND_ID]예요. 목록에 없는 id는 이 곡으로 봐요.
+ * 12-04 사용자 지시로 옛 벨소리 24곡, '랜덤', 옛 '기본 알람음'은 뺐어요. 저장된 옛 값은 DB v9에서 기본 알람음으로 옮겨요.
  */
 data class Ringtone(val id: String)
 
-/** S5의 묶음. [key]로 화면 이름(탭 줄, 묶음 제목)을 찾아요. 비어 있는 묶음은 보여 주지 않아요. */
+/** S5의 묶음. [key]로 화면 이름(탭 줄, 묶음 제목)을 찾아요. */
 data class RingtoneGroup(val key: String, val ringtones: List<Ringtone>)
 
 object Ringtones {
     val groups: List<RingtoneGroup> = listOf(
         RingtoneGroup(
-            key = "basic",
+            key = "bell",
             ringtones = listOf(
-                Ringtone(Alarm.RANDOM_SOUND_ID),
-                Ringtone(Alarm.DEFAULT_SOUND_ID),
+                Ringtone("bell_1"),
+                Ringtone("bell_2"),
+                Ringtone("bell_3"),
+                Ringtone("bell_4"),
+                Ringtone("bell_5"),
+                Ringtone("bell_6"),
             ),
         ),
         RingtoneGroup(
-            key = "calm",
+            key = "laurel",
             ringtones = listOf(
-                Ringtone("aube_paisible"),
-                Ringtone("douceur"),
-                Ringtone("primavera"),
-                Ringtone("petit_bois"),
-                Ringtone("gouttes_de_bois"),
+                Ringtone("laurel_1"),
+                Ringtone("laurel_2"),
+                Ringtone("laurel_3"),
+                Ringtone("laurel_4"),
+                Ringtone("laurel_5"),
+            ),
+        ),
+        RingtoneGroup(
+            key = "musical",
+            ringtones = listOf(
+                Ringtone("musical_1"),
+                Ringtone("musical_2"),
+                Ringtone("musical_3"),
+                Ringtone("musical_4"),
             ),
         ),
         RingtoneGroup(
             key = "upbeat",
             ringtones = listOf(
-                Ringtone("bonjour_soleil"),
-                Ringtone("buongiorno"),
-                Ringtone("joie_de_vivre"),
-                Ringtone("allegro_vivace"),
-                Ringtone("presto"),
-                Ringtone("petits_rebonds"),
-                Ringtone("route_de_campagne"),
-                Ringtone("soleil_mineur"),
+                Ringtone("upbeat_1"),
+                Ringtone("upbeat_2"),
+                Ringtone("upbeat_3"),
+                Ringtone("upbeat_4"),
+                Ringtone("upbeat_5"),
+                Ringtone("upbeat_6"),
             ),
         ),
         RingtoneGroup(
-            key = "loud",
+            key = "orchestra",
             ringtones = listOf(
-                Ringtone("fortissimo"),
-                Ringtone("nuit_blanche"),
-                Ringtone("tambour_battant"),
-                Ringtone("neon_rouge"),
+                Ringtone("orchestra_1"),
+                Ringtone("orchestra_2"),
+                Ringtone("orchestra_3"),
+                Ringtone("orchestra_4"),
             ),
         ),
         RingtoneGroup(
-            key = "grand",
+            key = "jazz",
             ringtones = listOf(
-                Ringtone("maestoso"),
-                Ringtone("marche_triomphale"),
-                Ringtone("grandeur"),
-            ),
-        ),
-        RingtoneGroup(
-            key = "mystic",
-            ringtones = listOf(
-                Ringtone("reverie"),
-                Ringtone("danse_des_ombres"),
+                Ringtone("jazz_1"),
+                Ringtone("jazz_2"),
+                Ringtone("jazz_3"),
+                Ringtone("jazz_4"),
+                Ringtone("jazz_5"),
             ),
         ),
         RingtoneGroup(
             key = "christmas",
             ringtones = listOf(
-                Ringtone("joyeux_noel"),
-                Ringtone("nuit_de_noel"),
+                Ringtone("christmas_1"),
+                Ringtone("christmas_2"),
+                Ringtone("christmas_3"),
+                Ringtone("christmas_4"),
+                Ringtone("christmas_5"),
+            ),
+        ),
+        RingtoneGroup(
+            key = "calm",
+            ringtones = listOf(
+                Ringtone("calm_1"),
+                Ringtone("calm_2"),
+                Ringtone("calm_3"),
+                Ringtone("calm_4"),
+                Ringtone("calm_5"),
+            ),
+        ),
+        RingtoneGroup(
+            key = "hiphop",
+            ringtones = listOf(
+                Ringtone("hiphop_1"),
+                Ringtone("hiphop_2"),
+                Ringtone("hiphop_3"),
+                Ringtone("hiphop_4"),
+                Ringtone("hiphop_5"),
+                Ringtone("hiphop_6"),
             ),
         ),
     )
 
-    val all: List<Ringtone> get() = groups.flatMap { it.ringtones }
+    val all: List<Ringtone> = groups.flatMap { it.ringtones }
 
-    /** 이름을 바꾸기 전(11-17) id. 같은 곡이라, 이미 저장된 알람은 새 id로 이어서 울려요. */
-    private val renamed: Map<String, String> = mapOf(
-        "morning" to "petits_rebonds",
-        "morning_loop" to "douceur",
-        "love_serenade" to "aube_paisible",
-        "spring_season" to "primavera",
-        "good_morning" to "gouttes_de_bois",
-    )
+    private val ids: Set<String> = all.mapTo(HashSet()) { it.id }
 
-    /** 옛 id를 지금 id로 바꿔요. 옛 id가 아니면 그대로예요. */
-    fun currentId(id: String): String = renamed[id] ?: id
+    /** 지금 목록에 있는 id인지. */
+    fun contains(id: String?): Boolean = id != null && id in ids
 
-    /** 저장된 id에 맞는 소리. 목록에 없는 id(지운 소리 등)는 기본음으로 봐요. */
-    fun find(id: String): Ringtone = currentId(id).let { cur -> all.firstOrNull { it.id == cur } }
-        ?: all.first { it.id == Alarm.DEFAULT_SOUND_ID }
-
-    /** '랜덤'이 고를 수 있는 진짜 벨소리 id(랜덤과 기본음 제외). */
-    val randomPool: List<String>
-        get() = all.map { it.id }.filter { it != Alarm.RANDOM_SOUND_ID && it != Alarm.DEFAULT_SOUND_ID }
+    /** 저장된 id에 맞는 소리. 목록에 없는 id(옛 곡, '랜덤', 진동만 등)는 기본 알람음으로 봐요. */
+    fun find(id: String?): Ringtone = all.firstOrNull { it.id == id } ?: all.first { it.id == Alarm.DEFAULT_SOUND_ID }
 }

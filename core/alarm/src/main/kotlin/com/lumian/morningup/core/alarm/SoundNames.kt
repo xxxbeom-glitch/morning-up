@@ -6,45 +6,80 @@ import com.lumian.morningup.core.model.Alarm
 /**
  * 알람음, 잠들기 콘텐츠의 화면 이름 리소스(TSK-273). 목록 정의(`Ringtones`, `SleepTracks`)는 id와 key만 갖고,
  * 글자는 `res/values/sound_names.xml`에 모아 언어별로 바꿀 수 있게 해요.
- * 모르는 id는 기본 알람음 이름(소리) 또는 0(잠들기)을 돌려줘요.
+ * 모르는 id는 기본 알람음(기본벨 '봄') 이름(소리) 또는 0(잠들기)을 돌려줘요.
  */
 object SoundNames {
     private val ringtoneGroups = mapOf(
-        "basic" to R.string.ringtone_group_basic,
-        "calm" to R.string.ringtone_group_calm,
+        "bell" to R.string.ringtone_group_bell,
+        "laurel" to R.string.ringtone_group_laurel,
+        "musical" to R.string.ringtone_group_musical,
         "upbeat" to R.string.ringtone_group_upbeat,
-        "loud" to R.string.ringtone_group_loud,
-        "grand" to R.string.ringtone_group_grand,
-        "mystic" to R.string.ringtone_group_mystic,
+        "orchestra" to R.string.ringtone_group_orchestra,
+        "jazz" to R.string.ringtone_group_jazz,
         "christmas" to R.string.ringtone_group_christmas,
+        "calm" to R.string.ringtone_group_calm,
+        "hiphop" to R.string.ringtone_group_hiphop,
+    )
+
+    /** 탭 줄 이름 앞 이모지(피그마 S5 탭 `Tab Chip`, TSK-366). 묶음 제목 줄에는 붙이지 않아요. */
+    private val ringtoneGroupEmoji = mapOf(
+        "bell" to "🔔",
+        "laurel" to "📢",
+        "musical" to "🎭",
+        "upbeat" to "🎉",
+        "orchestra" to "🎻",
+        "jazz" to "🎷",
+        "christmas" to "🎄",
+        "calm" to "🌿",
+        "hiphop" to "🎤",
     )
     private val ringtones = mapOf(
-        "random" to R.string.ringtone_random,
-        "default" to R.string.ringtone_default,
-        "aube_paisible" to R.string.ringtone_aube_paisible,
-        "douceur" to R.string.ringtone_douceur,
-        "primavera" to R.string.ringtone_primavera,
-        "petit_bois" to R.string.ringtone_petit_bois,
-        "gouttes_de_bois" to R.string.ringtone_gouttes_de_bois,
-        "bonjour_soleil" to R.string.ringtone_bonjour_soleil,
-        "buongiorno" to R.string.ringtone_buongiorno,
-        "joie_de_vivre" to R.string.ringtone_joie_de_vivre,
-        "allegro_vivace" to R.string.ringtone_allegro_vivace,
-        "presto" to R.string.ringtone_presto,
-        "petits_rebonds" to R.string.ringtone_petits_rebonds,
-        "route_de_campagne" to R.string.ringtone_route_de_campagne,
-        "soleil_mineur" to R.string.ringtone_soleil_mineur,
-        "fortissimo" to R.string.ringtone_fortissimo,
-        "nuit_blanche" to R.string.ringtone_nuit_blanche,
-        "tambour_battant" to R.string.ringtone_tambour_battant,
-        "neon_rouge" to R.string.ringtone_neon_rouge,
-        "maestoso" to R.string.ringtone_maestoso,
-        "marche_triomphale" to R.string.ringtone_marche_triomphale,
-        "grandeur" to R.string.ringtone_grandeur,
-        "reverie" to R.string.ringtone_reverie,
-        "danse_des_ombres" to R.string.ringtone_danse_des_ombres,
-        "joyeux_noel" to R.string.ringtone_joyeux_noel,
-        "nuit_de_noel" to R.string.ringtone_nuit_de_noel,
+        "bell_1" to R.string.ringtone_bell_1,
+        "bell_2" to R.string.ringtone_bell_2,
+        "bell_3" to R.string.ringtone_bell_3,
+        "bell_4" to R.string.ringtone_bell_4,
+        "bell_5" to R.string.ringtone_bell_5,
+        "bell_6" to R.string.ringtone_bell_6,
+        "laurel_1" to R.string.ringtone_laurel_1,
+        "laurel_2" to R.string.ringtone_laurel_2,
+        "laurel_3" to R.string.ringtone_laurel_3,
+        "laurel_4" to R.string.ringtone_laurel_4,
+        "laurel_5" to R.string.ringtone_laurel_5,
+        "musical_1" to R.string.ringtone_musical_1,
+        "musical_2" to R.string.ringtone_musical_2,
+        "musical_3" to R.string.ringtone_musical_3,
+        "musical_4" to R.string.ringtone_musical_4,
+        "upbeat_1" to R.string.ringtone_upbeat_1,
+        "upbeat_2" to R.string.ringtone_upbeat_2,
+        "upbeat_3" to R.string.ringtone_upbeat_3,
+        "upbeat_4" to R.string.ringtone_upbeat_4,
+        "upbeat_5" to R.string.ringtone_upbeat_5,
+        "upbeat_6" to R.string.ringtone_upbeat_6,
+        "orchestra_1" to R.string.ringtone_orchestra_1,
+        "orchestra_2" to R.string.ringtone_orchestra_2,
+        "orchestra_3" to R.string.ringtone_orchestra_3,
+        "orchestra_4" to R.string.ringtone_orchestra_4,
+        "jazz_1" to R.string.ringtone_jazz_1,
+        "jazz_2" to R.string.ringtone_jazz_2,
+        "jazz_3" to R.string.ringtone_jazz_3,
+        "jazz_4" to R.string.ringtone_jazz_4,
+        "jazz_5" to R.string.ringtone_jazz_5,
+        "christmas_1" to R.string.ringtone_christmas_1,
+        "christmas_2" to R.string.ringtone_christmas_2,
+        "christmas_3" to R.string.ringtone_christmas_3,
+        "christmas_4" to R.string.ringtone_christmas_4,
+        "christmas_5" to R.string.ringtone_christmas_5,
+        "calm_1" to R.string.ringtone_calm_1,
+        "calm_2" to R.string.ringtone_calm_2,
+        "calm_3" to R.string.ringtone_calm_3,
+        "calm_4" to R.string.ringtone_calm_4,
+        "calm_5" to R.string.ringtone_calm_5,
+        "hiphop_1" to R.string.ringtone_hiphop_1,
+        "hiphop_2" to R.string.ringtone_hiphop_2,
+        "hiphop_3" to R.string.ringtone_hiphop_3,
+        "hiphop_4" to R.string.ringtone_hiphop_4,
+        "hiphop_5" to R.string.ringtone_hiphop_5,
+        "hiphop_6" to R.string.ringtone_hiphop_6,
     )
     private val sleepGroups = mapOf(
         "hard_to_sleep" to R.string.sleep_group_hard_to_sleep,
@@ -74,6 +109,9 @@ object SoundNames {
     @StringRes
     fun ringtoneGroup(key: String): Int = ringtoneGroups.getValue(key)
 
+    /** 탭 줄에서 묶음 이름 앞에 붙이는 이모지. */
+    fun ringtoneGroupEmoji(key: String): String = ringtoneGroupEmoji.getValue(key)
+
     @StringRes
     fun ringtone(id: String): Int = ringtones[id] ?: ringtones.getValue(Alarm.DEFAULT_SOUND_ID)
 
@@ -86,6 +124,7 @@ object SoundNames {
     /** 시험용: 이름이 있는 id와 key 전부. */
     internal val ringtoneIds: Set<String> get() = ringtones.keys
     internal val ringtoneGroupKeys: Set<String> get() = ringtoneGroups.keys
+    internal val ringtoneEmojiKeys: Set<String> get() = ringtoneGroupEmoji.keys
     internal val sleepTrackIds: Set<String> get() = sleepTracks.keys
     internal val sleepGroupKeys: Set<String> get() = sleepGroups.keys
 }

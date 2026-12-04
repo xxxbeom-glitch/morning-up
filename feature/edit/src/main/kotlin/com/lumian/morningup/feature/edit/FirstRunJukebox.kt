@@ -62,7 +62,6 @@ import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
-import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.Ringtones
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -91,8 +90,8 @@ internal fun FirstRunJukebox(selectedId: String, onSelect: (String) -> Unit, mod
     val context = LocalContext.current
     val previewer = remember(context) { RingtonePreviewer(context.applicationContext) }
     DisposableEffect(previewer) { onDispose { previewer.stop() } }
-    // 첫 실행 목록에는 '랜덤'이 없어요(12-04 메모 1). 알람 편집 목록은 그대로예요.
-    val tones = Ringtones.all.filter { it.id != Alarm.RANDOM_SOUND_ID }
+    // 알람음 46곡 전부(TSK-453). '랜덤'은 12-04부터 목록에 없어요.
+    val tones = Ringtones.all
     val last = tones.lastIndex.toFloat()
     val scope = rememberCoroutineScope()
     val reduceMotion = MorningTheme.reduceMotion

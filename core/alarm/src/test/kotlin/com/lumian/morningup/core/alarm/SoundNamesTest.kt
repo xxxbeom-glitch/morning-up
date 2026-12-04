@@ -19,15 +19,20 @@ class SoundNamesTest {
     fun everyIdHasName() {
         assertThat(SoundNames.ringtoneIds).containsExactlyElementsIn(Ringtones.all.map { it.id })
         assertThat(SoundNames.ringtoneGroupKeys).containsExactlyElementsIn(Ringtones.groups.map { it.key })
+        assertThat(SoundNames.ringtoneEmojiKeys).containsExactlyElementsIn(Ringtones.groups.map { it.key })
         assertThat(SoundNames.sleepTrackIds).containsExactlyElementsIn(SleepTracks.all.map { it.id })
         assertThat(SoundNames.sleepGroupKeys).containsExactlyElementsIn(SleepTracks.groups.map { it.key })
     }
 
     @Test
     fun koreanNames() {
-        assertThat(context.getString(SoundNames.ringtone(Alarm.RANDOM_SOUND_ID))).isEqualTo("랜덤")
-        assertThat(context.getString(SoundNames.ringtone("petits_rebonds"))).isEqualTo("말랑 통통")
-        assertThat(context.getString(SoundNames.ringtone("deleted_sound"))).isEqualTo("기본 알람음")
+        // TSK-453: 곡 이름은 newsounds 파일 이름 그대로, 모르는 id는 기본 알람음(기본벨 '봄')이에요.
+        assertThat(context.getString(SoundNames.ringtoneGroup("laurel"))).isEqualTo("라우럴")
+        assertThat(SoundNames.ringtoneGroupEmoji("laurel")).isEqualTo("\uD83D\uDCE2")
+        assertThat(context.getString(SoundNames.ringtone(Alarm.DEFAULT_SOUND_ID))).isEqualTo("봄")
+        assertThat(context.getString(SoundNames.ringtone("orchestra_2"))).isEqualTo("새로운 왕비는 과연 누구인가")
+        assertThat(context.getString(SoundNames.ringtone("jazz_3"))).isEqualTo("Closer, Dear")
+        assertThat(context.getString(SoundNames.ringtone("douceur"))).isEqualTo("봄")
         assertThat(context.getString(SoundNames.sleepGroup("hard_to_sleep"))).isEqualTo("잠에 들기 어려울 때")
     }
 }

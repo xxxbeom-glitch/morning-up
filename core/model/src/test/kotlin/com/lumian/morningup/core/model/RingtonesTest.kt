@@ -3,24 +3,29 @@ package com.lumian.morningup.core.model
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
-/** S5 알람음 목록 정의. */
+/** S5 알람음 목록 정의(TSK-453: newsounds 9묶음 46곡). */
 class RingtonesTest {
     @Test
-    fun randomFirst_thenDefault() {
-        assertThat(Ringtones.all.take(2).map { it.id })
-            .containsExactly(Alarm.RANDOM_SOUND_ID, Alarm.DEFAULT_SOUND_ID).inOrder()
+    fun nineGroups_fortySixTones_inFigmaOrder() {
+        assertThat(Ringtones.groups.map { it.key }).containsExactly(
+            "bell", "laurel", "musical", "upbeat", "orchestra", "jazz", "christmas", "calm", "hiphop",
+        ).inOrder()
+        assertThat(Ringtones.groups.map { it.ringtones.size }).containsExactly(6, 5, 4, 6, 4, 5, 5, 5, 6).inOrder()
+        assertThat(Ringtones.all).hasSize(46)
     }
 
     @Test
-    fun newAlarm_startsRandom() {
-        assertThat(Alarm(time = java.time.LocalTime.of(7, 0)).soundId).isEqualTo(Alarm.RANDOM_SOUND_ID)
+    fun default_isFirstBell_andNewAlarmStartsWithIt() {
+        assertThat(Alarm.DEFAULT_SOUND_ID).isEqualTo("bell_1")
+        assertThat(Ringtones.all.first().id).isEqualTo(Alarm.DEFAULT_SOUND_ID)
+        assertThat(Alarm(time = java.time.LocalTime.of(7, 0)).soundId).isEqualTo(Alarm.DEFAULT_SOUND_ID)
     }
 
     @Test
-    fun randomPool_hasOnlyRealTones() {
-        assertThat(Ringtones.randomPool).doesNotContain(Alarm.RANDOM_SOUND_ID)
-        assertThat(Ringtones.randomPool).doesNotContain(Alarm.DEFAULT_SOUND_ID)
-        assertThat(Ringtones.randomPool).hasSize(Ringtones.all.size - 2)
+    fun oldSounds_areGone() {
+        listOf(Alarm.RANDOM_SOUND_ID, "default", "douceur", "petits_rebonds", "morning").forEach {
+            assertThat(Ringtones.contains(it)).isFalse()
+        }
     }
 
     @Test
@@ -30,10 +35,12 @@ class RingtonesTest {
     }
 
     @Test
-    fun find_unknownId_fallsBackToDefault() {
+    fun find_unknownOrOldId_fallsBackToDefault() {
         assertThat(Ringtones.find("deleted_sound").id).isEqualTo(Alarm.DEFAULT_SOUND_ID)
+        assertThat(Ringtones.find(null).id).isEqualTo(Alarm.DEFAULT_SOUND_ID)
         assertThat(Ringtones.find(Alarm.SILENT_SOUND_ID).id).isEqualTo(Alarm.DEFAULT_SOUND_ID)
-        assertThat(Ringtones.find("petits_rebonds").id).isEqualTo("petits_rebonds")
-        assertThat(Ringtones.find("morning").id).isEqualTo("petits_rebonds")
+        assertThat(Ringtones.find(Alarm.RANDOM_SOUND_ID).id).isEqualTo(Alarm.DEFAULT_SOUND_ID)
+        assertThat(Ringtones.find("douceur").id).isEqualTo(Alarm.DEFAULT_SOUND_ID)
+        assertThat(Ringtones.find("jazz_3").id).isEqualTo("jazz_3")
     }
 }

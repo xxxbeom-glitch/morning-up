@@ -219,8 +219,8 @@ class EditViewModelTest {
             assertThat(awaitItem().draft.ringAgain.count).isEqualTo(0)
             vm.setWakeCheck(true)
             assertThat(awaitItem().draft.wakeCheck.enabled).isTrue()
-            vm.setSoundId("aube_paisible")
-            assertThat(awaitItem().draft.soundId).isEqualTo("aube_paisible")
+            vm.setSoundId("jazz_3")
+            assertThat(awaitItem().draft.soundId).isEqualTo("jazz_3")
             vm.setSoundId("not_in_list")
             vm.setSoundId(Alarm.DEFAULT_SOUND_ID)
             assertThat(awaitItem().draft.soundId).isEqualTo(Alarm.DEFAULT_SOUND_ID)
@@ -762,14 +762,15 @@ class EditViewModelTest {
     }
 
     @Test
-    fun newAlarm_soundStartsRandom_andRandomCanBePicked() = runTest {
+    fun newAlarm_soundStartsDefault_andOldSoundsCannotBePicked() = runTest {
         val vm = viewModel(FakeAlarmBook())
         vm.uiState.test {
-            assertThat(loaded().draft.soundId).isEqualTo(Alarm.RANDOM_SOUND_ID)
-            vm.setSoundId("aube_paisible")
-            awaitItem()
+            // TSK-453: 새 알람은 기본벨 '봄'으로 시작하고, 옛 '랜덤'과 옛 곡은 목록에 없어서 고를 수 없어요.
+            assertThat(loaded().draft.soundId).isEqualTo(Alarm.DEFAULT_SOUND_ID)
+            vm.setSoundId("calm_2")
+            assertThat(awaitItem().draft.soundId).isEqualTo("calm_2")
             vm.setSoundId(Alarm.RANDOM_SOUND_ID)
-            assertThat(awaitItem().draft.soundId).isEqualTo(Alarm.RANDOM_SOUND_ID)
+            vm.setSoundId("aube_paisible")
             // '사용 안 함'은 목록에 없어서 고를 수 없어요.
             vm.setSoundId(Alarm.SILENT_SOUND_ID)
             expectNoEvents()

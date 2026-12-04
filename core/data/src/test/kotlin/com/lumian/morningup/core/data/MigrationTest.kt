@@ -13,6 +13,7 @@ import com.lumian.morningup.core.data.db.Migration4To5
 import com.lumian.morningup.core.data.db.Migration5To6
 import com.lumian.morningup.core.data.db.Migration6To7
 import com.lumian.morningup.core.data.db.Migration7To8
+import com.lumian.morningup.core.data.db.Migration8To9
 import com.lumian.morningup.core.data.db.MorningDatabase
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.MissionSetting
@@ -107,9 +108,8 @@ class MigrationTest {
         val alarms = AlarmRepository(db.alarmDao()).all().associateBy { it.id }
         db.close()
 
-        assertThat(alarms.getValue(1).soundId).isEqualTo(Alarm.RANDOM_SOUND_ID)
-        assertThat(alarms.getValue(2).soundId).isEqualTo("douceur")
-        assertThat(alarms.getValue(3).soundId).isEqualTo(Alarm.DEFAULT_SOUND_ID)
+        // v3 → v4는 진동만을 랜덤으로, 그 뒤 v8 → v9(TSK-453)가 옛 곡과 랜덤을 모두 기본 알람음으로 옮겨요.
+        assertThat(alarms.values.map { it.soundId }.toSet()).containsExactly(Alarm.DEFAULT_SOUND_ID)
     }
 
     /** v4까지 올린 DB(알람 W2 칸은 1분, 60초). */
@@ -245,6 +245,26 @@ class MigrationTest {
         }
         db.close()
         assertThat(row).containsExactly(0, 5, 3).inOrder()
+    }
+
+    @Test
+    fun v8ToV9_movesOldSoundsToDefault_keepsNewSoundsAndSilent() = runTest {
+        // TSK-453: 옛 벨소리, 랜덤, 옛 기본음은 기본벨 '봄'으로. 새 곡과 진동만(시험 알람 F)은 그대로예요.
+        createV4(1, 2, 3, 4, 5, 6)
+        helper.runMigrationsAndValidate(dbName, 5, true, Migration4To5 { LegacyWakeCheck() }).close()
+        helper.runMigrationsAndValidate(dbName, 6, true, Migration5To6).close()
+        helper.runMigrationsAndValidate(dbName, 7, true, Migration6To7).close()
+        helper.runMigrationsAndValidate(dbName, 8, true, Migration7To8).apply {
+            listOf(1L to "douceur", 2L to "random", 3L to "default", 4L to "jazz_3", 5L to "silent", 6L to "spring_season")
+                .forEach { (id, sound) -> execSQL("UPDATE alarms SET soundId = '$sound' WHERE id = $id") }
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 9, true, Migration8To9)
+        val sounds = db.query("SELECT id, soundId FROM alarms ORDER BY id").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(1)) }
+        }
+        db.close()
+        assertThat(sounds).containsExactly("bell_1", "bell_1", "bell_1", "jazz_3", "silent", "bell_1").inOrder()
     }
 
     private fun insertV1(id: Long, missions: String, sound: String = "default") =

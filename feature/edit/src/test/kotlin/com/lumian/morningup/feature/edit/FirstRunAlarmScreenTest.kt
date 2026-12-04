@@ -54,9 +54,9 @@ class FirstRunAlarmScreenTest {
         compose.onNodeWithTag(FIRST_RUN_JUKEBOX_PLAY_TAG).assertExists()
         // 12-04 메모 1: 첫 실행 목록에는 '랜덤'이 없고 처음 곡은 기본 알람음이에요.
         compose.onNodeWithText("랜덤").assertDoesNotExist()
-        compose.onNodeWithText("고요한 새벽빛").performClick()
+        compose.onNodeWithText("블랙홀").performClick()
         compose.waitForIdle()
-        assertThat(picked).isEqualTo("aube_paisible")
+        assertThat(picked).isEqualTo("bell_2")
     }
 
     @Test
