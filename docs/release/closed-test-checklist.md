@@ -136,6 +136,8 @@
 
 ## 자동 업로드 (12-04)
 
+- **사용자 승인 뒤에만 올려요(12-04 사용자 지시).** QA와 고친 판은 먼저 폰에 직접 설치해 로컬로 시험하고, 업데이트 본은 사용자가 승인하면 Leader가 올려요. 개발, QA 방은 `play_upload.py`를 돌리지 않아요.
+
 - `python tools/release/play_upload.py --notes "고친 것"` 한 줄로 내부 테스트에 올려요. 먼저 `libs.versions.toml`의 versionCode, versionName을 올리고 `./gradlew :app:bundleRelease`.
 - 구글 클라우드 프로젝트 `irna-play-upload`, 서비스 계정 `play-upload@irna-play-upload.iam.gserviceaccount.com`.
 - 플레이 콘솔 권한은 이르나 '앱을 테스트 트랙으로 출시'만. 프로덕션 출시 권한은 없어요.
