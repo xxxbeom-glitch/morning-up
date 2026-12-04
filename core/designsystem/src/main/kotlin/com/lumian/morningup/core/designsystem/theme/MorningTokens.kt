@@ -278,6 +278,8 @@ internal val TextStyleTokens: Map<String, TextStyleToken> = mapOf(
     "Mission/Count" to TextStyleToken(FontWeightToken.ExtraBold, 120, 120, 0),
     "Mission/Hint" to TextStyleToken(FontWeightToken.SemiBold, 16, 18, 0),
     "Mission/Input Large" to TextStyleToken(FontWeightToken.Bold, 28, 36, 0),
+    "Example/Button" to TextStyleToken(FontWeightToken.Bold, 17, 22, 0),
+    "Example/Button Small" to TextStyleToken(FontWeightToken.Bold, 15, 22, 0),
 )
 
 /** 그림자 스타일 3개. 순서는 (색, 투명도 %, x, y, 번짐, 퍼짐). */

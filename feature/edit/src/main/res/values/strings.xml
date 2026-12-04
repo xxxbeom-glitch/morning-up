@@ -50,6 +50,7 @@
     <string name="edit_crazy_preview">미리보기</string>
     <string name="edit_crazy_trial">14일간 무료 체험하기</string>
     <string name="edit_crazy_example_off">알람 해제</string>
+    <string name="edit_crazy_example_wait">%1$d초 후 알람 해제 가능</string>
     <string name="edit_zombie_desc">알람을 해제하자마자 다시 시작해요</string>
     <string name="edit_escape">미션 포기 사용하기</string>
     <string name="edit_sound">알람음</string>

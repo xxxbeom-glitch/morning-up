@@ -9,7 +9,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
-import com.composables.icons.lucide.BellRing
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.LocalSheetDismiss
@@ -234,14 +233,11 @@ internal fun CatchMeSheetContent(lab: LabSettings, actions: EditActions, onDone:
 const val CATCH_ME_LEVEL_TAG = "catchMeLevel"
 
 private val ExampleHeight = 160.dp
-private val ExampleButtonHeight = 40.dp
-private val ExampleWideButtonHeight = 52.dp
 private val FooterButtonHeight = 56.dp
-private val ExampleBellSize = 32.dp
 
 /**
  * Crazy Mode 시트 틀(S1-8A, S1-9A): 머리 줄 제목 `Title/Large` + PLUS+ 라벨 + 오른쪽 X 원, 아래 16에 예제 칸
- * (`background/base`, `radius/card`, 높이 160), 24 아래 줄들, 32 아래 '미리보기'(Soft, 폭 1)와
+ * (`background/raised`, `radius/tile`, 높이 160), 24 아래 줄들, 32 아래 '미리보기'(Soft, 폭 1)와
  * '14일간 무료 체험하기'(Plus 그라데이션, 폭 2).
  */
 @Composable
@@ -289,7 +285,9 @@ private fun CrazySheetFrame(
         modifier = Modifier
             .fillMaxWidth()
             .height(ExampleHeight)
-            .background(colors.backgroundBase, RoundedCornerShape(MorningDimens.radiusCard)),
+            // 피그마 example box(`1511:13924`): `background/raised`, 모서리 `radius/tile`, 넘치는 그림은 잘라요(ISS-170).
+            .clip(RoundedCornerShape(MorningDimens.radiusTile))
+            .background(colors.backgroundRaised),
         contentAlignment = Alignment.Center,
     ) { example() }
     Spacer(Modifier.height(MorningDimens.space16))
@@ -327,51 +325,3 @@ private fun trialBrush(): Brush = Brush.horizontalGradient(
     0.75f to MorningFixedColors.PlusButton3,
     1f to MorningFixedColors.PlusButton4,
 )
-
-/** 캐치미 예제: 가운데 '알람 해제' 버튼(움직임은 '미리보기'에서 봐요). */
-@Composable
-private fun CatchMeExample() {
-    Box(
-        modifier = Modifier
-            .height(ExampleButtonHeight)
-            .background(MorningTheme.colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
-            .padding(horizontal = MorningDimens.space24),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.edit_crazy_example_off),
-            style = MorningTheme.typography.bodyMediumStrong,
-            color = MorningTheme.colors.primaryOn,
-        )
-    }
-}
-
-/** 좀비모드 예제: 종 아이콘 아래 넓은 '알람 해제' 버튼. */
-@Composable
-private fun ZombieExample() {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MorningDimens.space20),
-        modifier = Modifier.padding(horizontal = MorningDimens.space32),
-    ) {
-        Icon(
-            Lucide.BellRing,
-            contentDescription = null,
-            tint = MorningTheme.colors.primaryDefault,
-            modifier = Modifier.size(ExampleBellSize),
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ExampleWideButtonHeight)
-                .background(MorningTheme.colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusButton)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.edit_crazy_example_off),
-                style = MorningTheme.typography.bodyMediumStrong,
-                color = MorningTheme.colors.primaryOn,
-            )
-        }
-    }
-}

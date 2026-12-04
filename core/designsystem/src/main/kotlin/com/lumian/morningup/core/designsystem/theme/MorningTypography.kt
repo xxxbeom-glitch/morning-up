@@ -77,4 +77,7 @@ data class MorningTypography(
     val missionCount: TextStyle = textStyle("Mission/Count"),
     val missionHint: TextStyle = textStyle("Mission/Hint"),
     val missionInputLarge: TextStyle = textStyle("Mission/Input Large"),
+    /** 설명 시트 예제 칸 버튼 글자(좀비모드 232x52, 캐치미 104x40). */
+    val exampleButton: TextStyle = textStyle("Example/Button"),
+    val exampleButtonSmall: TextStyle = textStyle("Example/Button Small"),
 )

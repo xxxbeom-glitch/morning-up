@@ -121,7 +121,9 @@
     "Mission/Problem": ["ExtraBold", 40, 48, 0],
     "Mission/Count": ["ExtraBold", 120, 120, 0],
     "Mission/Hint": ["SemiBold", 16, 18, 0],
-    "Mission/Input Large": ["Bold", 28, 36, 0]
+    "Mission/Input Large": ["Bold", 28, 36, 0],
+    "Example/Button": ["Bold", 17, 22, 0],
+    "Example/Button Small": ["Bold", 15, 22, 0]
   },
   "shadow": {
     "shadow/card": ["#1A1F26", 5, 0, 2, 12, 0],
