@@ -61,6 +61,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
+import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.Ringtones
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -89,7 +90,8 @@ internal fun FirstRunJukebox(selectedId: String, onSelect: (String) -> Unit, mod
     val context = LocalContext.current
     val previewer = remember(context) { RingtonePreviewer(context.applicationContext) }
     DisposableEffect(previewer) { onDispose { previewer.stop() } }
-    val tones = Ringtones.all
+    // 첫 실행 목록에는 '랜덤'이 없어요(12-04 메모 1). 알람 편집 목록은 그대로예요.
+    val tones = Ringtones.all.filter { it.id != Alarm.RANDOM_SOUND_ID }
     val last = tones.lastIndex.toFloat()
     val scope = rememberCoroutineScope()
     val reduceMotion = MorningTheme.reduceMotion
@@ -172,6 +174,7 @@ internal fun FirstRunJukebox(selectedId: String, onSelect: (String) -> Unit, mod
         }
         FocusCard(
             name = stringResource(SoundNames.ringtone(tones[focused].id)),
+            soundId = tones[focused].id,
             playing = playing,
             progress = progress.value,
             onToggle = { if (playing) stop() else play(tones[focused].id) },
@@ -225,6 +228,7 @@ private fun SideName(name: String, distance: Float, onClick: () -> Unit) {
 @Composable
 private fun FocusCard(
     name: String,
+    soundId: String,
     playing: Boolean,
     progress: Float,
     onToggle: () -> Unit,
@@ -251,27 +255,31 @@ private fun FocusCard(
             modifier = Modifier.fillMaxWidth(),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Waveform(played = if (playing || progress < 1f) progress else 0f, modifier = Modifier.weight(1f))
+            Waveform(soundId = soundId, played = if (playing || progress < 1f) progress else 0f, modifier = Modifier.weight(1f))
             Box(Modifier.width(MorningDimens.space12))
             PlayButton(playing = playing, onClick = onToggle)
         }
     }
 }
 
-/** 피그마 파형 막대 41개(폭 3, 둥글기 2, 칸 높이 24). 들은 만큼 `primary/default`, 나머지는 #C9D1DE. */
+/**
+ * 피그마 파형 막대 41개(폭 3, 둥글기 2, 칸 높이 24). 들은 만큼 `primary/default`, 나머지는 #C9D1DE.
+ * 높이는 곡마다 앞 10초 진짜 크기([RingtoneBars], 12-04 메모 2). 값이 없는 곡은 피그마 막대 그대로예요.
+ */
 @Composable
-private fun Waveform(played: Float, modifier: Modifier = Modifier) {
+private fun Waveform(soundId: String, played: Float, modifier: Modifier = Modifier) {
     val playedColor = MorningTheme.colors.primaryDefault
-    val playedBars = (played * WaveBars.size).roundToInt()
+    val heights = RingtoneBars.of(soundId)?.map { WaveHeight * it } ?: WaveBars.map { it.dp }
+    val playedBars = (played * heights.size).roundToInt()
     Row(
         modifier = modifier.height(WaveHeight),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        WaveBars.forEachIndexed { index, height ->
+        heights.forEachIndexed { index, height ->
             Box(
                 Modifier
-                    .size(width = BarWidth, height = height.dp)
+                    .size(width = BarWidth, height = height)
                     .background(if (index < playedBars) playedColor else WaveOff, RoundedCornerShape(BarRadius)),
             )
         }

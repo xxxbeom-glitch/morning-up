@@ -2,6 +2,7 @@ package com.lumian.morningup.feature.edit
 
 import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.alarm.ShakeSupport
+import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.testing.FakeAlarmBook
@@ -37,7 +38,7 @@ class FirstRunViewModelTest {
         assertThat(draft.repeatDays).containsExactlyElementsIn(DayOfWeek.entries)
         assertThat(draft.missions).isEmpty()
         assertThat(draft.background).isNull()
-        assertThat(draft.soundId).isEqualTo(EditViewModel.newAlarm().soundId)
+        assertThat(draft.soundId).isEqualTo(Alarm.DEFAULT_SOUND_ID)
     }
 
     @Test
@@ -66,13 +67,24 @@ class FirstRunViewModelTest {
     }
 
     @Test
-    fun mission_isSingleChoice_andNullMeansNone() {
+    fun mission_isMultiChoice_upToFour_inPickOrder_andNullClears() {
         val vm = viewModel()
         vm.setMission(MissionType.QuickMath)
         vm.setMission(MissionType.DropWords)
-        assertThat(vm.uiState.value.draft.missionTypes).containsExactly(MissionType.DropWords)
+        assertThat(vm.uiState.value.draft.missionTypes).containsExactly(MissionType.QuickMath, MissionType.DropWords).inOrder()
+        vm.setMission(MissionType.PopQuiz)
+        vm.setMission(MissionType.ShakeShake)
+        assertThat(vm.uiState.value.draft.missions).hasSize(4)
+        // 다시 누르면 풀리고 뒤 미션이 당겨져요.
+        vm.setMission(MissionType.QuickMath)
+        assertThat(vm.uiState.value.draft.missionTypes)
+            .containsExactly(MissionType.DropWords, MissionType.PopQuiz, MissionType.ShakeShake).inOrder()
         vm.setMission(null)
         assertThat(vm.uiState.value.mission).isNull()
+        assertThat(vm.uiState.value.missionPicked).isTrue()
+        vm.setMission(MissionType.PopQuiz)
+        vm.setMission(MissionType.PopQuiz)
+        assertThat(vm.uiState.value.missionPicked).isFalse()
     }
 
     @Test
