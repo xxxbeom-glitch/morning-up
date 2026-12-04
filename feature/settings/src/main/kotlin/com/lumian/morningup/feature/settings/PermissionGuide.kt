@@ -43,6 +43,7 @@ import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningButton
+import com.lumian.morningup.core.designsystem.component.MorningSheetTextButton
 import com.lumian.morningup.core.designsystem.component.MorningToggle
 import com.lumian.morningup.core.designsystem.component.MorningToggleSize
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
@@ -83,6 +84,7 @@ internal fun AccordionCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    status: PermissionCardStatus? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MorningTheme.colors
@@ -124,6 +126,7 @@ internal fun AccordionCard(
                     .weight(1f)
                     .semantics { heading() },
             )
+            if (status != null) StatusLabel(status)
             Icon(
                 Lucide.ChevronDown,
                 null,
@@ -249,6 +252,8 @@ internal fun GuideContent(
     motion: @Composable () -> Unit,
     @StringRes buttonLabel: Int? = null,
     onButton: () -> Unit = {},
+    /** 앱이 못 읽는 카드의 '했어요' 버튼(12-04 메모 4, R2). null이면 없어요. */
+    onDone: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -259,8 +264,47 @@ internal fun GuideContent(
         motion()
         GuideSteps(steps, rowGap = MorningDimens.space12)
         if (buttonLabel != null) GuideLineButton(stringResource(buttonLabel), onButton)
+        if (onDone != null) {
+            MorningSheetTextButton(
+                text = stringResource(R.string.t2_status_done_button),
+                onClick = onDone,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
     }
 }
+
+/**
+ * T2 카드 제목 오른쪽 상태(12-04 메모 4). 앱이 읽을 수 있는 카드는 [Done], [Needed],
+ * 앱이 못 읽는 카드(수면 모드, 절전 예외 앱)는 [Manual], '했어요'를 누르면 [Checked].
+ */
+internal enum class PermissionCardStatus(@StringRes val label: Int) {
+    Done(R.string.t2_status_done),
+    Needed(R.string.t2_status_needed),
+    Manual(R.string.t2_status_manual),
+    Checked(R.string.t2_status_checked),
+}
+
+/** 상태 라벨: `Body/Small`, 완료와 확인함은 `status/success-text`, 필요는 `status/error`, 직접 확인은 `text/tertiary`. */
+@Composable
+private fun StatusLabel(status: PermissionCardStatus) {
+    val colors = MorningTheme.colors
+    val color = when (status) {
+        PermissionCardStatus.Done, PermissionCardStatus.Checked -> colors.statusSuccessText
+        PermissionCardStatus.Needed -> colors.statusError
+        PermissionCardStatus.Manual -> colors.textTertiary
+    }
+    Text(
+        text = stringResource(status.label),
+        style = MorningTheme.typography.bodySmall,
+        color = color,
+        maxLines = 1,
+        modifier = Modifier.testTag("$PERMISSION_STATUS_TAG${status.name}"),
+    )
+}
+
+/** 상태 라벨 태그 앞부분(시험용). */
+internal const val PERMISSION_STATUS_TAG = "t2Status_"
 
 /** T2-2 시트 한 장의 내용: 제목, 단계, 버튼 글, 움직임. */
 internal data class StepSheetSpec(
