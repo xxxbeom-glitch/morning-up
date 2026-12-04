@@ -14,6 +14,7 @@ import com.lumian.morningup.core.model.engine.HolidayCalendar
 import com.lumian.morningup.core.model.engine.NextAlarmNoticeContent
 import com.lumian.morningup.core.model.engine.NextAlarmNoticePolicy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -79,7 +80,10 @@ class NextAlarmNotice @Inject constructor(
                             return@collectLatest
                         }
                         post(content)
-                        val wait = content.at.toInstant().toEpochMilli() - now.millis() + PASS_MILLIS
+                        val untilRing = content.at.toInstant().toEpochMilli() - now.millis()
+                        // 24시간 안으로 들어오면 제목에서 요일을 빼야 해서 그때 한 번 더 써요(12-04 메모 5).
+                        val untilDayDrops = untilRing - Duration.ofHours(HOURS_IN_DAY).toMillis()
+                        val wait = if (untilDayDrops > 0) untilDayDrops + PASS_MILLIS else untilRing + PASS_MILLIS
                         delay(wait.coerceAtLeast(PASS_MILLIS))
                     }
                 }
@@ -102,7 +106,6 @@ class NextAlarmNotice @Inject constructor(
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_alarm_clock)
             .setContentTitle(context.getString(R.string.next_alarm_title, whenText(content.at, today)))
-            .setContentText(bodyText(content, today))
             .setContentIntent(openIntent())
             .setOngoing(true)
             .setSilent(true)
@@ -114,19 +117,17 @@ class NextAlarmNotice @Inject constructor(
         manager.notify(NOTIFICATION_ID, notification)
     }
 
-    /** '목요일 오전 6:30'. 일주일 넘게 남았으면 '12월 3일 오전 6:30'이에요. */
-    private fun whenText(at: ZonedDateTime, today: LocalDate): String =
-        context.getString(R.string.next_alarm_when, dayText(at.toLocalDate(), today), clock12(at))
-
-    private fun bodyText(content: NextAlarmNoticeContent, today: LocalDate): String {
-        val rested = content.restedDate
-        return when {
-            rested != null -> context.getString(R.string.next_alarm_rested, dayText(rested, today))
-            content.repeatDays.isEmpty() -> context.getString(R.string.next_alarm_once)
-            else -> context.getString(
-                R.string.next_alarm_repeat,
-                content.repeatDays.sorted().joinToString(" ") { it.getDisplayName(TextStyle.SHORT, Locale.KOREAN) },
-            )
+    /**
+     * '07:00'(12-04 메모 5, 24시간 두 자리). 24시간 넘게 남았으면 앞에 요일 '토요일 07:00'(R3),
+     * 일주일 넘게 남았으면 '12월 3일 07:00'이에요.
+     */
+    private fun whenText(at: ZonedDateTime, today: LocalDate): String {
+        val clock = at.format(DateTimeFormatter.ofPattern("HH:mm"))
+        val left = Duration.between(now.now().toInstant(), at.toInstant())
+        return if (left < Duration.ofHours(HOURS_IN_DAY)) {
+            clock
+        } else {
+            context.getString(R.string.next_alarm_when, dayText(at.toLocalDate(), today), clock)
         }
     }
 
@@ -136,11 +137,6 @@ class NextAlarmNotice @Inject constructor(
         } else {
             context.getString(R.string.next_alarm_date, date.monthValue, date.dayOfMonth)
         }
-
-    private fun clock12(at: ZonedDateTime): String {
-        val template = if (at.hour < NOON) R.string.clock_am else R.string.clock_pm
-        return context.getString(template, at.format(DateTimeFormatter.ofPattern("h:mm")))
-    }
 
     private fun openIntent(): PendingIntent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
@@ -166,7 +162,7 @@ class NextAlarmNotice @Inject constructor(
 
         /** 알람 시각에서 이만큼 지나면 다음 알람으로 다시 써요(울림이 예약을 고칠 틈). */
         private const val PASS_MILLIS = 60_000L
-        private const val NOON = 12
+        private const val HOURS_IN_DAY = 24L
         private const val DAYS_IN_WEEK = 7L
     }
 }
