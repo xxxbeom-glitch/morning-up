@@ -326,13 +326,13 @@ internal fun stepSheetFor(permission: AlarmPermission): StepSheetSpec? = when (p
         title = R.string.permission_full_screen,
         steps = listOf(R.string.t2s_open_step1, R.string.t2s_full_screen_step2, R.string.t2s_back_step3),
         confirm = R.string.t2s_open_settings,
-        motion = { FullScreenSheetMotion() },
+        motion = { SheetCaptureSlides(FullScreenShots) },
     )
     AlarmPermission.Overlay -> StepSheetSpec(
         title = R.string.permission_overlay,
         steps = listOf(R.string.t2s_open_step1, R.string.t2s_overlay_step2, R.string.t2s_back_step3),
         confirm = R.string.t2s_open_settings,
-        motion = { OverlaySheetMotion() },
+        motion = { SheetCaptureSlides(OverlayShots) },
     )
     else -> null
 }

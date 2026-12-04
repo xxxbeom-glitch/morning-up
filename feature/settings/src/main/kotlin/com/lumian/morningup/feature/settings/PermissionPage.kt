@@ -375,7 +375,7 @@ fun PermissionPage(
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_dnd_step1, R.string.t2_dnd_step2),
-                        motion = { DndGuideMotion() },
+                        motion = { GuideCaptureSlides(DndShots) },
                         buttonLabel = R.string.t2_dnd_open,
                         onButton = onOpenDndCard,
                     )
@@ -390,7 +390,7 @@ fun PermissionPage(
                         // 피그마 T2 수면 모드 카드에는 버튼이 없어요.
                         GuideContent(
                             steps = listOf(R.string.t2_sleep_step1, R.string.t2_sleep_step2),
-                            motion = { SleepModeGuideMotion() },
+                            motion = { GuideCaptureSlides(SleepShots) },
                             onDone = { onToggleManual(Section.SLEEP_MODE) },
                         )
                     }
@@ -403,7 +403,7 @@ fun PermissionPage(
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_battery_step1, R.string.t2_battery_step2),
-                        motion = { BatteryGuideMotion() },
+                        motion = { GuideCaptureSlides(BatteryShots) },
                         buttonLabel = R.string.t2_battery_open,
                         onButton = onOpenBatteryCard,
                     )
@@ -417,7 +417,7 @@ fun PermissionPage(
                     ) {
                         GuideContent(
                             steps = listOf(R.string.t2_power_saving_step1, R.string.t2_power_saving_step2),
-                            motion = { PowerSavingGuideMotion() },
+                            motion = { GuideCaptureSlides(PowerSavingShots) },
                             buttonLabel = R.string.t2_battery_open,
                             onButton = onOpenSamsungSleep,
                             onDone = { onToggleManual(Section.POWER_SAVING) },
@@ -432,7 +432,7 @@ fun PermissionPage(
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_volume_step1, R.string.t2_volume_step2),
-                        motion = { VolumeGuideMotion() },
+                        motion = { GuideCaptureSlides(VolumeShots) },
                         buttonLabel = R.string.t2_volume_open,
                         onButton = { onOpen(AlarmPermission.AlarmVolume) },
                     )
