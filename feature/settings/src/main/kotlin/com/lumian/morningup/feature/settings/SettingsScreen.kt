@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -46,7 +47,7 @@ import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.alarm.PermissionSettings
-import com.lumian.morningup.core.designsystem.component.MorningDialogSheet
+import com.lumian.morningup.core.designsystem.component.MorningDialog
 import com.lumian.morningup.core.designsystem.component.MorningSettingRow
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.component.SettingRowState
@@ -261,17 +262,17 @@ internal fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** T1-4 이어폰, 블루투스 안내 시트(피그마 `1209:30254`). 켤 때 한 번만 떠요. */
+/** T1-4 이어폰, 블루투스 확인 창(피그마 `1363:17684`, ISS-163). 아래 시트가 아닌 가운데 다이얼로그예요. */
 @Composable
 private fun ExternalOutputSheet(onTurnOn: () -> Unit, onCancel: () -> Unit) {
-    MorningDialogSheet(
+    MorningDialog(
         title = stringResource(R.string.settings_bt_sheet_title),
         message = stringResource(R.string.settings_bt_sheet_msg),
+        dismissLabel = stringResource(R.string.settings_bt_sheet_cancel),
         confirmLabel = stringResource(R.string.settings_bt_sheet_on),
+        onDismiss = onCancel,
         onConfirm = onTurnOn,
-        laterLabel = stringResource(R.string.settings_bt_sheet_cancel),
-        onLater = onCancel,
-        tag = EXTERNAL_OUTPUT_SHEET_TAG,
+        modifier = Modifier.testTag(EXTERNAL_OUTPUT_SHEET_TAG),
     )
 }
 

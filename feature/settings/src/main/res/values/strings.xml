@@ -259,7 +259,7 @@
     <string name="settings_bt_output">외부 스피커, 이어폰으로 출력하기</string>
     <string name="settings_bt_output_desc">연결이 끊기면 폰 스피커로 울려요</string>
     <string name="settings_bt_sheet_title">외부 스피커나 이어폰으로 울릴까요?</string>
-    <string name="settings_bt_sheet_msg">이어폰을 빼고 잠들면 알람을 못 들을 수 있어요.\n연결이 끊겨 있으면 폰 스피커로 울려요.</string>
+    <string name="settings_bt_sheet_msg">이어폰을 귀에서 빼고 잠들면\n알람을 못 들을 수 있어요.\n연결이 끊기면 폰 스피커로 울려요.</string>
     <string name="settings_bt_sheet_on">켜기</string>
     <string name="settings_bt_sheet_cancel">취소</string>
     <string name="settings_privacy">개인정보 처리방침</string>
