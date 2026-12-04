@@ -33,7 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
@@ -48,6 +51,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.RingtoneGroup
 import com.lumian.morningup.core.model.Ringtones
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -168,12 +172,31 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
             }
         }
     }
+    // 켜진 탭이 탭 줄 밖에 있으면 가로로 따라 옮겨 좌우 24 안에 보이게 해요(ISS-172).
+    val tabScroll = rememberScrollState()
+    val chipBounds = remember(groups) { arrayOfNulls<IntRange>(groups.size) }
+    val edgePx = with(LocalDensity.current) { MorningDimens.space24.roundToPx() }
+    val reduceMotion = MorningTheme.reduceMotion
+    LaunchedEffect(current, tabScroll.viewportSize) {
+        val chip = chipBounds.getOrNull(current) ?: return@LaunchedEffect
+        val viewport = tabScroll.viewportSize
+        if (viewport <= 0) return@LaunchedEffect
+        // 탭 위치는 안쪽 여백 24 뒤에서 잰 값이라 스크롤 내용 기준으로 24를 더해요.
+        val start = chip.first + edgePx
+        val end = chip.last + edgePx
+        val target = when {
+            start - edgePx < tabScroll.value -> start - edgePx
+            end + edgePx > tabScroll.value + viewport -> end + edgePx - viewport
+            else -> return@LaunchedEffect
+        }.coerceIn(0, tabScroll.maxValue)
+        if (reduceMotion) tabScroll.scrollTo(target) else tabScroll.animateScrollTo(target)
+    }
     // 피그마 S5-2 탭 줄(11-29 테두리선 버튼형): `Tab Chip` 높이 36, 사이 8, 좌우 24, 위아래 8, 아래 1 구분선(ISS-091).
     Column(Modifier.fillMaxWidth()) {
         MorningTabChipRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(tabScroll)
                 .padding(horizontal = MorningDimens.space24, vertical = MorningDimens.space8),
             horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
         ) {
@@ -185,6 +208,10 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
                     onClick = {
                         tapped = index
                         scope.launch { listState.animateScrollToItem(headerIndexes[index]) }
+                    },
+                    modifier = Modifier.onPlaced { coords ->
+                        val left = coords.positionInParent().x.roundToInt()
+                        chipBounds[index] = left..(left + coords.size.width)
                     },
                 )
             }
