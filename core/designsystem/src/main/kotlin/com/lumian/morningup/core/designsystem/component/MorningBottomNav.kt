@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -146,16 +146,23 @@ private val BubbleLift = 42.dp
 private fun AlertBubble(text: String, modifier: Modifier = Modifier) {
     val colors = MorningTheme.colors
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = text,
-            style = MorningTheme.typography.captionStrong,
-            color = colors.primaryOn,
-            maxLines = 1,
+        // 높이를 24로 못 박으면 시스템 글자가 커질 때 글줄이 안쪽 16을 넘쳐 글자가 통째로 안 보여요(ISS-175).
+        // 알약은 최소 24, 글자는 가운데에 두고 높이를 자르지 않아요.
+        Box(
             modifier = Modifier
-                .height(BubbleHeight)
+                .heightIn(min = BubbleHeight)
                 .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
-                .padding(horizontal = MorningDimens.space8 + MorningDimens.space2, vertical = MorningDimens.space4),
-        )
+                .padding(horizontal = MorningDimens.space8 + MorningDimens.space2),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                style = MorningTheme.typography.captionStrong,
+                color = colors.primaryOn,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
         Canvas(Modifier.size(TailWidth, TailHeight)) {
             val path = Path().apply {
                 moveTo(0f, 0f)
