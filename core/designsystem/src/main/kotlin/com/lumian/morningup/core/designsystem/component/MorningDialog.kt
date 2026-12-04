@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -27,7 +28,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -57,6 +62,7 @@ fun MorningDialog(
     modifier: Modifier = Modifier,
     danger: Boolean = false,
     onDismissRequest: () -> Unit = onDismiss,
+    emoji: String? = null,
 ) {
     // 다이얼로그는 따로 뜨는 창이라 기기 원래 밀도로 돌아가요. 시안 폭 맞춤과 글꼴 상한이 적용된 밀도를 그대로 넘겨요.
     val density = LocalDensity.current
@@ -72,10 +78,15 @@ fun MorningDialog(
                 onDismissRequest,
                 modifier,
                 danger,
+                emoji,
             )
         }
     }
 }
+
+private val EmojiSize = 40.sp
+private val EmojiLine = 48.sp
+private val EmojiBox = 48.dp
 
 private data class DialogTexts(val title: String, val message: String, val dismiss: String, val confirm: String)
 
@@ -87,6 +98,7 @@ private fun DialogBody(
     onDismissRequest: () -> Unit,
     modifier: Modifier,
     danger: Boolean,
+    emoji: String?,
 ) {
     run {
         // 시스템 기본 어둡게 하기 대신 디자인의 막 색을 직접 그려요.
@@ -114,6 +126,7 @@ private fun DialogBody(
                 onDismiss = onDismiss,
                 onConfirm = onConfirm,
                 danger = danger,
+                emoji = emoji,
                 modifier = modifier.graphicsLayer {
                     val scale = DIALOG_START_SCALE + (1f - DIALOG_START_SCALE) * progress.value
                     scaleX = scale
@@ -134,6 +147,7 @@ private fun DialogCard(
     onConfirm: () -> Unit,
     danger: Boolean,
     modifier: Modifier = Modifier,
+    emoji: String? = null,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -151,6 +165,17 @@ private fun DialogCard(
             .padding(MorningDimens.layoutCardPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (emoji != null) {
+            // 피그마 S0-2, S0-3(TSK-383 최종): 제목 위 48 칸에 ⚠️ 한 글자(Noto Color Emoji 40, 줄 높이 48).
+            // Pretendard에는 흑백 ⚠ 글자가 있어서 기본 글꼴(기기 컬러 이모지)로 그려요.
+            Text(
+                text = emoji,
+                style = TextStyle(fontFamily = FontFamily.Default, fontSize = EmojiSize, lineHeight = EmojiLine),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.size(EmojiBox),
+            )
+            Spacer(Modifier.height(MorningDimens.space8))
+        }
         Text(text = title, style = typography.titleMedium, color = colors.textPrimary, textAlign = TextAlign.Center)
         // 피그마 Dialog(`137:709`): 제목과 본문 사이 8, 본문 Body/Medium 14.
         Spacer(Modifier.height(MorningDimens.space8))

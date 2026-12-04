@@ -133,7 +133,6 @@ fun RingRoute(
             },
             missionContent = missionContent,
             escapeContent = escapeContent,
-            onReleaseClosed = viewModel::onReleaseClosed,
         )
     }
 }
@@ -161,7 +160,6 @@ private fun RingContent(
     onAwake: () -> Unit,
     missionContent: @Composable (index: Int) -> Unit,
     escapeContent: @Composable () -> Unit,
-    onReleaseClosed: () -> Unit = {},
 ) {
     var buttonCenter by remember { mutableStateOf<Offset?>(null) }
     val ringing = @Composable { live: Boolean ->
@@ -216,7 +214,6 @@ private fun RingContent(
                 ask = state.ask,
                 multiDone = doneMulti,
                 release = shown == RingScreen.Release,
-                onClose = onReleaseClosed,
             )
         }
     }

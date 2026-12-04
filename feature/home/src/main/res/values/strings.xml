@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- H0 상단: 7시간 20분 후,(줄바꿈)알림이 울립니다 -->
+    <!-- H0 상단: 다음 알람까지(줄바꿈)7시간 20분 남음(11-29 D53 ⑤, ISS-143) -->
     <string name="home_next_edit">다음 알람 편집</string>
-    <string name="home_next_headline">%1$s 후\n알람이 울려요</string>
+    <string name="home_next_headline">다음 알람까지\n%1$s 남음</string>
     <!-- 11월 16일 (월) 오전 6:30 -->
     <string name="home_next_subline">%1$s %2$s</string>
     <!-- H1 빈 홈, 켜진 알람이 없을 때 -->
     <string name="home_empty_headline">예정된 알람이\n없어요</string>
+    <!-- H8-4 알람은 있는데 모두 꺼졌을 때(ISS-144) -->
+    <string name="home_all_off_headline">알람이 모두\n꺼져 있어요</string>
     <string name="home_empty_title">첫 알람을 만들어 볼까요?</string>
     <string name="home_empty_button">알람 생성</string>
 

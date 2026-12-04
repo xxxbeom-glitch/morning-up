@@ -150,7 +150,7 @@ class HomeScreenTest {
             ),
             onLongPress = { longPressed = it },
         )
-        compose.onNodeWithContentDescription("7시간 20분 후 알람이 울려요").assertExists()
+        compose.onNodeWithContentDescription("다음 알람까지 7시간 20분 남음").assertExists()
         compose.onNodeWithText("11월 17일 (화) 오전 6:30").assertExists()
         compose.onNodeWithContentDescription("오전 6:30, 한 번").performTouchInput { longClick() }
         assertThat(longPressed).isEqualTo(alarm)

@@ -365,6 +365,8 @@ fun MorningNavHost(
                     }
                 },
                 hideEscapeSheet = { onCancel, onHide -> HideEscapeSheet(onCancel = onCancel, onHide = onHide) },
+                onTrickPreview = { navController.navigate(TrickPreviewDestination) { launchSingleTop = true } },
+                onSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
             )
         }
         // 미리보기: 편집 화면 위에 미션 화면을 띄우고, 닫히면 편집 화면(시트)으로 돌아가요.

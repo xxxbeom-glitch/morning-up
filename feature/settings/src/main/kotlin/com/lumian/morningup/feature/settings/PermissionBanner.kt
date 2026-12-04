@@ -66,7 +66,7 @@ private fun texts(banner: PermissionBanner): BannerTexts = when (banner) {
  * 홈 맨 위 흰 카드(`surface/card`, 모서리 `radius/card`)에 빨간 칠 원 경고(icon/circle-alert-filled, TSK-367, 383), 제목, 설명,
  * 오른쪽 파란 버튼 '켜기'(배터리는 '풀기', 방해 금지는 '보기'). 모든 띠가 H2-1 버튼형이에요(TSK-386, ISS-101).
  * 배너 어디를 눌러도 나중용 권한 시트 PL2를 열어요([onClick], 결정 120, 129 보충 5). 시트가 없는 배너는
- * [openBannerTarget]으로 기기 설정을 열어요. 더 걸린 것이 있으면 설명 끝에 '그 밖에 n개 더'([more], 시안 H2-6).
+ * [openBannerTarget]으로 기기 설정을 열어요. 더 걸린 것이 있으면([more] > 0) 합친 띠 H2-10이에요.
  */
 @Composable
 fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Modifier = Modifier, more: Int = 0) {
@@ -89,16 +89,18 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
             Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = colors.statusError)
             Icon(painterResource(R.drawable.ic_banner_alert_mark), null, tint = MorningFixedColors.DangerOn)
         }
+        // H2-10(피그마 `1537:20357`, TSK-452, 사용자 C안): 꺼진 것이 2개 이상이면 띠 하나 '권한 n개가 꺼져 있어요'
+        // + '알람이 울리지 않을 수 있어요' + 버튼형 '켜기'. 1개면 그 권한 띠 그대로(H2-12).
+        val merged = more > 0
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TextGap)) {
-            Text(stringResource(title), style = MorningTheme.typography.bodyMediumStrong, color = colors.textPrimary)
+            Text(
+                text = if (merged) stringResource(R.string.banner_merged, more + 1) else stringResource(title),
+                style = MorningTheme.typography.bodyMediumStrong,
+                color = colors.textPrimary,
+            )
             val sub = when {
-                description != null && more > 0 -> stringResource(
-                    R.string.banner_more,
-                    stringResource(description),
-                    more,
-                )
+                merged -> stringResource(R.string.banner_merged_desc)
                 description != null -> stringResource(description)
-                more > 0 -> stringResource(R.string.banner_more_only, more)
                 else -> null
             }
             if (sub != null) {
@@ -107,16 +109,34 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
         }
         // 피그마 H2-1 button/켜기(`1537:20021`): 높이 32, 안쪽 위아래 6 좌우 14, 모서리 `radius/chip`,
         // `primary/default` 칠, `Body/Medium Strong` `primary/on`. 누르면 배너 전체와 같은 일을 해요.
-        Text(
-            text = stringResource(action),
-            style = MorningTheme.typography.bodyMediumStrong,
-            color = colors.primaryOn,
-            modifier = Modifier
-                .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
-                .padding(horizontal = ActionPaddingH, vertical = ActionPaddingV),
-        )
+        // 알림, 다른 앱 위 표시, 전체 화면 알림, 절전 예외 띠(H2-2, H2-2 비상구, H2-3, H2-4, H2-5)는 버튼을 넣으면
+        // 설명이 잘려서 피그마도 글 링크형('켜기', '풀기' `primary/default` 글)으로 둬요(design-system 11-29, ISS-142).
+        if (!merged && banner in LinkBanners) {
+            Text(
+                text = stringResource(action),
+                style = MorningTheme.typography.bodyMediumStrong,
+                color = colors.primaryDefault,
+            )
+        } else {
+            Text(
+                text = stringResource(if (merged) R.string.banner_turn_on else action),
+                style = MorningTheme.typography.bodyMediumStrong,
+                color = colors.primaryOn,
+                modifier = Modifier
+                    .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
+                    .padding(horizontal = ActionPaddingH, vertical = ActionPaddingV),
+            )
+        }
     }
 }
+
+/** 글 링크형 동작을 쓰는 띠(피그마 H2-2~H2-5). */
+private val LinkBanners = setOf(
+    PermissionBanner.Notifications,
+    PermissionBanner.Overlay,
+    PermissionBanner.FullScreen,
+    PermissionBanner.Battery,
+)
 
 const val PERMISSION_BANNER_TAG = "permissionBanner"
 

@@ -26,7 +26,6 @@
     <string name="ring_hold_guide">10초간 눌러 주세요</string>
     <!-- W4 재확인 해제 두 줄 제목(피그마 1218:21461) -->
     <string name="ring_release_title">일어나셨죠?\n10초간 버튼을 눌러 주세요</string>
-    <string name="ring_release_close">닫기</string>
     <!-- 톡백: 두 번 탭하면 10초 동안 저절로 차요 -->
     <string name="ring_hold_action">10초간 누르기</string>
     <string name="ring_hold_seconds_left">%1$d초 남았어요</string>

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.lumian.morningup.core.designsystem.component.MorningButton
+import com.lumian.morningup.core.designsystem.component.MorningSheetHeader
 import com.lumian.morningup.core.designsystem.component.MorningButtonStyle
 import com.lumian.morningup.core.designsystem.component.MorningDayChip
 import com.lumian.morningup.core.designsystem.component.MorningMessageHost
@@ -215,11 +216,10 @@ internal fun missionValue(setting: MissionSetting): String = when (setting.type)
 internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onStart: (() -> Unit)? = null) {
     val setting = sheet.setting
     val typography = MorningTheme.typography
-    Text(
-        text = AlarmText.missionName(alarmResources(), setting.type),
-        style = typography.titleMedium,
-        color = MorningTheme.colors.textPrimary,
-        modifier = Modifier.padding(top = MorningDimens.space4, bottom = MorningDimens.space8),
+    // 피그마 S1-3A~S1-6A(ISS-154): 제목 `Title/Large`와 오른쪽 X 원(시트 공통 Sheet Header). 머리 아래 16에 예제 칸.
+    MorningSheetHeader(
+        title = AlarmText.missionName(alarmResources(), setting.type),
+        modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space8),
     )
     // 결정 87: 머리 아래 예제 영역(피그마 size/example-h: 수학, 단어 184, 퀴즈 160, 흔들기 240). 미션 화면을 줄인 예제가 움직여요(11-18 사용자 지시).
     Box(
@@ -295,23 +295,12 @@ private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory
     }
     Box(Modifier.zIndex(1f).testTag(SHEET_CATEGORY_TAG)) {
         Column(Modifier.padding(top = MorningDimens.space16)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.edit_mission_category),
-                    style = typography.bodySmallStrong,
-                    color = colors.textSecondary,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = if (all) {
-                        stringResource(R.string.edit_mission_category_all)
-                    } else {
-                        stringResource(R.string.edit_mission_category_count, selected.size)
-                    },
-                    style = typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
+            // 피그마 S1-6A: '분야' 줄 오른쪽에는 글이 없어요(ISS-154).
+            Text(
+                text = stringResource(R.string.edit_mission_category),
+                style = typography.bodySmallStrong,
+                color = colors.textSecondary,
+            )
             Spacer(Modifier.height(MorningDimens.space12))
             // 피그마 S1-6A `chips`(1290:29305): Day Chip 한 줄 4개(칸 폭을 나눠 72), 사이 8, 줄 사이 8(ISS-128).
             val chips = listOf<QuizCategory?>(null) + QuizCategory.entries

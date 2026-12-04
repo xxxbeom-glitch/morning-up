@@ -26,10 +26,19 @@ class PermissionBannerTest {
     }
 
     @Test
-    fun silenced_showsMoreCount_andView() {
+    fun twoOrMore_showsMergedBanner() {
+        // H2-10(TSK-452): 꺼진 것이 3개면 '권한 3개가 꺼져 있어요' + 버튼형 '켜기'.
         show(PermissionBanner.AlarmsSilenced, more = 2)
+        compose.onNodeWithText("권한 3개가 꺼져 있어요").assertExists()
+        compose.onNodeWithText("알람이 울리지 않을 수 있어요").assertExists()
+        compose.onNodeWithText("켜기").performClick()
+        assertThat(clicks).isEqualTo(1)
+    }
+
+    @Test
+    fun silenced_alone_showsView() {
+        show(PermissionBanner.AlarmsSilenced)
         compose.onNodeWithText("방해 금지가 알람 소리를 막아요").assertExists()
-        compose.onNodeWithText("'알람' 허용을 켜 주세요. 그 밖에 2개 더").assertExists()
         compose.onNodeWithText("보기").performClick()
         assertThat(clicks).isEqualTo(1)
     }

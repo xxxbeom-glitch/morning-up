@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -39,11 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningButtonSize
-import com.lumian.morningup.core.designsystem.component.MorningIconButton
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.FixedFontScale
@@ -409,11 +407,15 @@ fun WakeCheckScreen(
     ask: AskCount? = null,
     multiDone: MultiDone? = null,
     release: Boolean = false,
-    onClose: () -> Unit = {},
 ) {
     RingSky(dayPart, modifier) {
         Column(
-            modifier = Modifier.align(Alignment.Center).systemBarsPadding().padding(horizontal = MorningDimens.space24),
+            modifier = Modifier
+                .align(Alignment.Center)
+                // 피그마 W2 `1455:34367`, W4 `1218:21461`: 묶음 가운데가 화면 가운데보다 42 위(ISS-159).
+                .offset(y = if (confirmed) 0.dp else -AskingLift)
+                .systemBarsPadding()
+                .padding(horizontal = MorningDimens.space24),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (confirmed) {
@@ -422,21 +424,12 @@ fun WakeCheckScreen(
                 CheckAsking(remainingMillis, onAwake, ask.takeIf { recheck && !release }, release)
             }
         }
-        // W4만 위 왼쪽에 X 닫기가 있어요(TSK-266). 누르면 기다림이 그대로 이어져요.
-        if (release && !confirmed) {
-            MorningIconButton(
-                icon = Lucide.X,
-                contentDescription = stringResource(R.string.ring_release_close),
-                onClick = onClose,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .systemBarsPadding()
-                    .padding(MorningDimens.space8)
-                    .testTag(RELEASE_CLOSE_TAG),
-            )
-        }
+        // W4도 X 닫기가 없어요(11-27 피드백 4로 피그마에서 지움, ISS-158). 뒤로 가기만 기다림을 이어 가요.
     }
 }
+
+/** 묻는 중 묶음을 화면 가운데보다 올리는 양(피그마 W2, W4 묶음 가운데 358 / 화면 800). */
+private val AskingLift = 42.dp
 
 /**
  * 묻는 중 화면(피그마 W2 `1455:34367`, W3 `1044:12510`, W4 `1218:21461`).
@@ -516,7 +509,6 @@ private fun CheckDone(nextAskMinutes: Int?, multiDone: MultiDone?) {
     }
 }
 
-const val RELEASE_CLOSE_TAG = "ringReleaseClose"
 
 /** 여러 번 묻기에서 지금 묻는 확인이 몇 번째인지([number]는 1부터). */
 data class AskCount(val number: Int, val total: Int) {

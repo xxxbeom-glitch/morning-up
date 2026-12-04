@@ -137,7 +137,8 @@ class EditScreenTest {
         // 결정 217, 226(ISS-074): 미루기와 다시 잠들기 방지는 토글 없는 '값 + >' 줄. 꺼져 있으면 값이 '안 함'이에요.
         show(EditUiState(loading = false, draft = EditViewModel.newAlarm()), EditActions())
         compose.onNodeWithText("다시 잠들기 방지").performScrollTo()
-        assertThat(compose.onAllNodesWithText("안 함").fetchSemanticsNodes()).hasSize(2)
+        // Crazy Mode 캐치미, 좀비모드 줄도 꺼지면 '안 함'이라 2개보다 많아요(TSK-450 V7).
+        assertThat(compose.onAllNodesWithText("안 함").fetchSemanticsNodes().size).isAtLeast(2)
         compose.onAllNodes(isToggleable()).fetchSemanticsNodes().forEach { node ->
             val text = node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString()
             assertThat(text).doesNotContain("미루기")
@@ -194,14 +195,13 @@ class EditScreenTest {
     }
 
     @Test
-    fun crazyModeCard_offShowsDescriptions_onShowsValues() {
-        // 결정 213, TSK-376: 캐치미 토글, 좀비모드 >. 안 쓰면 설명, 쓰면 값.
+    fun crazyModeCard_offShowsNone_onShowsValues() {
+        // TSK-450 V7: 캐치미, 좀비모드 모두 '값 + >'. 안 쓰면 '안 함'.
         val draft = EditViewModel.newAlarm()
         show(EditUiState(loading = false, draft = draft), EditActions())
         compose.onNodeWithText("Crazy Mode").performScrollTo().assertExists()
         compose.onNodeWithText("PLUS+").assertExists()
-        compose.onNodeWithText("알람 해제 버튼이 여기저기 튕겨 다녀요").assertExists()
-        compose.onNodeWithText("알람을 해제하자마자 다시 시작해요").assertExists()
+        assertThat(compose.onAllNodesWithText("안 함").fetchSemanticsNodes().size).isAtLeast(2)
     }
 
     @Test
@@ -214,18 +214,35 @@ class EditScreenTest {
     }
 
     @Test
-    fun crazyModeCard_catchMeToggle_andZombieSheetCounter() {
-        var catchMe: Boolean? = null
+    fun crazyModeCard_catchMeSheet_andZombieSheetCounter() {
+        val catchSteps = mutableListOf<Int>()
         val steps = mutableListOf<Int>()
         show(
             EditUiState(loading = false, draft = EditViewModel.newAlarm()),
-            EditActions(onCatchMe = { catchMe = it }, onRecheckStep = { steps += it }),
+            EditActions(onCatchMeStep = { catchSteps += it }, onRecheckStep = { steps += it }),
         )
-        compose.onNodeWithText("캐치미").performScrollTo().performClick()
-        assertThat(catchMe).isTrue()
+        // S1-9A: '레벨' 한 줄. 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요.
+        compose.onNodeWithText("캐치미").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithText("레벨").assertExists()
+        compose.onNodeWithText("14일간 무료 체험하기").assertExists()
+        compose.onNodeWithTag(CATCH_ME_LEVEL_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNodeWithTag(CATCH_ME_LEVEL_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
+            .assertIsEnabled()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(catchSteps).containsExactly(1)
+    }
+
+    @Test
+    fun crazyModeCard_zombieSheetCounter() {
+        val steps = mutableListOf<Int>()
+        show(
+            EditUiState(loading = false, draft = EditViewModel.newAlarm()),
+            EditActions(onRecheckStep = { steps += it }),
+        )
         compose.onNodeWithText("좀비모드").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        // S9-2: '횟수' 한 줄. 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요.
+        // S1-8A: '횟수' 한 줄('해제 지연 시간'은 엔진이 없어 숨김). 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요.
         compose.onNodeWithText("횟수").assertExists()
+        compose.onNodeWithText("해제 지연 시간").assertDoesNotExist()
         compose.onNodeWithTag(ZOMBIE_COUNT_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
         compose.onNodeWithTag(ZOMBIE_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
             .assertIsEnabled()
@@ -445,7 +462,6 @@ class EditScreenTest {
         )
         compose.onNodeWithTag(SHEET_CATEGORY_TAG, useUnmergedTree = true).assertExists()
         compose.onNodeWithText("분야", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("1개 골랐어요", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("과학 용어").performClick()
         assertThat(picked).isEmpty()
         compose.onNodeWithText("분야를 하나 이상 골라 주세요", useUnmergedTree = true).assertExists()

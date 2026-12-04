@@ -323,6 +323,24 @@ class EditViewModelTest {
     }
 
     @Test
+    fun catchMeLevel_offToLevel1_upTo10_andBackOff() = runTest {
+        // TSK-450 V7: S1-9A '레벨' 카운터. '안 함' ↔ 레벨 1(140ms) ~ 10(50ms).
+        val vm = viewModel(FakeAlarmBook())
+        vm.uiState.test {
+            assertThat(loaded().lab.trickEnabled).isFalse()
+            vm.stepCatchMe(1)
+            var state = expectMostRecentItem()
+            assertThat(state.lab.trickEnabled).isTrue()
+            assertThat(state.lab.trickSpeed.millis).isEqualTo(140)
+            repeat(20) { vm.stepCatchMe(1) }
+            assertThat(expectMostRecentItem().lab.trickSpeed.millis).isEqualTo(50)
+            repeat(10) { vm.stepCatchMe(-1) }
+            state = expectMostRecentItem()
+            assertThat(state.lab.trickEnabled).isFalse()
+        }
+    }
+
+    @Test
     fun crazyMode_writtenToLabSettingsOnSave_only() = runTest {
         // D88: 캐치미, 미션 포기, 좀비모드는 전체 설정에 이어요. '저장'을 눌러야 써요.
         val store = InMemoryWakeCheckSettingsStore()

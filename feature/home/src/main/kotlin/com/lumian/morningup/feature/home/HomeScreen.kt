@@ -210,7 +210,24 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MorningTheme.colors.backgroundBase),
     ) {
-        HomeSky(time = state.time ?: DEFAULT_SKY_TIME, height = SkyHeight, weather = state.weather)
+        val listState = rememberLazyListState()
+        // ISS-147(피그마 H9 `1112:14138`): 목록을 올리면 하늘도 같이 올라가요. 머리가 다 지나가면 하늘 높이만큼 올려 숨겨요.
+        HomeSky(
+            time = state.time ?: DEFAULT_SKY_TIME,
+            height = SkyHeight,
+            weather = state.weather,
+            modifier = Modifier.graphicsLayer {
+                val sky = SkyHeight.toPx()
+                val scrolled = if (state.alarms.isEmpty()) {
+                    0f
+                } else if (listState.firstVisibleItemIndex > 0) {
+                    sky
+                } else {
+                    listState.firstVisibleItemScrollOffset.toFloat()
+                }
+                translationY = -scrolled.coerceIn(0f, sky)
+            },
+        )
         if (!state.loading) {
             if (state.alarms.isEmpty()) {
                 EmptyHome(state = state, onAdd = onAdd, bottomReserve = navReserve, banner = banner)
@@ -224,6 +241,7 @@ fun HomeScreen(
                     extra = extra,
                     bottomReserve = navReserve,
                     banner = banner.takeUnless { state.selecting },
+                    listState = listState,
                 )
             }
         }
@@ -351,6 +369,16 @@ private fun headerTexts(state: HomeUiState): Pair<String, String> {
                 AlarmText.date(res, next.at.toLocalDate()),
                 AlarmText.time(res, next.at.toLocalTime()),
             )
+    } else if (state.alarms.isNotEmpty()) {
+        // H8-4(피그마 `269:9013`, ISS-144): 알람은 있는데 모두 꺼졌으면 빈 홈과 다른 문구, 아래 줄은 오늘 날짜와 지금 시각.
+        val today = state.today
+        val now = state.time
+        stringResource(R.string.home_all_off_headline) to when {
+            today != null && now != null ->
+                stringResource(R.string.home_next_subline, AlarmText.date(res, today), AlarmText.time(res, now))
+            today != null -> AlarmText.date(res, today)
+            else -> ""
+        }
     } else {
         stringResource(R.string.home_empty_headline) to (state.today?.let { AlarmText.date(res, it) }.orEmpty())
     }
@@ -366,11 +394,11 @@ private fun AlarmList(
     extra: HomeExtraActions,
     bottomReserve: Dp,
     banner: (@Composable () -> Unit)? = null,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val (headline, subline) = headerTexts(state)
     val reduceMotion = MorningTheme.reduceMotion
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val listState = rememberLazyListState()
     LazyColumn(
         state = listState,
         // ISS-046: 목록은 상태 표시줄 바로 아래에서 잘려 시계, 아이콘과 겹치지 않아요(띠는 깔지 않음).
@@ -524,8 +552,8 @@ private fun AlarmCard(
                 MorningToggle(
                     checked = look.shownOn,
                     onCheckedChange = onToggle,
-                    // 피그마 Alarm Card 토글은 Icon=No(`112:126`, ISS-130).
-                    knobIcons = false,
+                    // 피그마 홈 장의 Alarm Card 토글은 모두 Icon=Yes(`1420:20903`, `1420:20907`): 켜면 체크, 끄면 X(ISS-145).
+                    knobIcons = true,
                     modifier = Modifier.semantics { contentDescription = time },
                 )
             }
@@ -730,6 +758,9 @@ private val ActionItemHeight = 48.dp
 private val ActionItemGap = MorningDimens.space2
 private const val DISABLED_ALPHA = 0.4f
 
+/** '이번만 쉬기' 칸은 다른 칸(56)보다 넓은 64예요(피그마 H3-3). */
+private const val REST_ITEM_WEIGHT = 64f / 56f
+
 /**
  * H3-1 하단 바(피그마 `179:1436`, ISS-078): 화면 좌우 20, 아래 24에 화면 폭만큼 떠 있는 흰 알약.
  * 켜기, 끄기, 이번만 쉬기, 복제, 삭제 칸이 폭을 나눠 가져요(높이 48, 사이 4, 안 여백 8).
@@ -757,7 +788,13 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
             ActionItem(Lucide.AlarmClockOff, stringResource(R.string.home_action_off), true, extra.onTurnOffSelected)
         }
         if (chosen.any { it.id in state.restable }) {
-            ActionItem(Lucide.AlarmClockMinus, stringResource(R.string.home_action_rest), true, extra.onRestSelected)
+            ActionItem(
+                Lucide.AlarmClockMinus,
+                stringResource(R.string.home_action_rest),
+                true,
+                extra.onRestSelected,
+                weight = REST_ITEM_WEIGHT,
+            )
         }
         ActionItem(Lucide.Copy, stringResource(R.string.home_action_copy), any, extra.onCopySelected)
         ActionItem(Lucide.Trash2, stringResource(R.string.home_action_delete), any, extra.onDeleteSelected)
@@ -766,15 +803,21 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
 
 /** 피그마 Action Bar Item: 아이콘 20 위에 `Caption/Medium` 글자. */
 @Composable
-private fun RowScope.ActionItem(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun RowScope.ActionItem(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    weight: Float = 1f,
+) {
     val colors = MorningTheme.colors
     Column(
         modifier = Modifier
             // 칸이 바 폭을 나눠 가져요. '이번만 쉬기'처럼 긴 글은 최소 폭보다 넓을 수 있어요(H3-3 다섯 칸).
-            .weight(1f)
+            // 피그마 H3-3: 칸 56/56/64/56/56, 안쪽 좌우 여백 없음. 여백을 두면 360 폭에서 '이번만 쉬기'가 잘려요(ISS-146).
+            .weight(weight)
             .widthIn(min = ActionItemWidth)
             .height(ActionItemHeight)
-            .padding(horizontal = MorningDimens.space4)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .morningClickable(haptic = MorningHaptic.Tick, role = Role.Button, enabled = enabled, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,

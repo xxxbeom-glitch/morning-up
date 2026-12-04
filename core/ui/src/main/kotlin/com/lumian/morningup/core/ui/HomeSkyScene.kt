@@ -176,14 +176,18 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
     val base = colors.backgroundBase
     Canvas(modifier.fillMaxWidth().height(height)) {
         drawRect(Brush.verticalGradient(0f to sky.top, SKY_MID_STOP to sky.bottom, 1f to base))
-        soft.draw(
-            this,
-            sky.glow,
-            Offset(size.width * GLOW_X / SKY_W, size.height * GLOW_Y / SKY_H),
-            Size(size.width * GLOW_W / SKY_W, size.height * GLOW_H / SKY_H),
-            GlowBlur.toPx(),
-            GLOW_ALPHA,
-        )
+        // ISS-157: 낮 장면(해)의 노란 glow는 피그마 홈 장(H6 `138:358`, H8-4 `269:9013`)에서 거의 보이지 않는데
+        // 앱에서는 카드 위 가운데에 흐린 노란 덩어리로 남아서, 해가 뜬 맑은 하늘에서는 그리지 않아요. 밤, 비, 눈은 그대로.
+        if (moon || falling || scene == SkyScene.Night) {
+            soft.draw(
+                this,
+                sky.glow,
+                Offset(size.width * GLOW_X / SKY_W, size.height * GLOW_Y / SKY_H),
+                Size(size.width * GLOW_W / SKY_W, size.height * GLOW_H / SKY_H),
+                GlowBlur.toPx(),
+                GLOW_ALPHA,
+            )
+        }
         // 비, 눈이 오면 해, 달, 별을 숨기고 빗줄기나 눈송이만 내려요(피그마 비, 눈 장면은 해, 달 투명도 0).
         if (falling) {
             drawFalling(particles, fall.value, weather == WeatherKind.Snow, moon, colors, soft)

@@ -348,6 +348,21 @@ class EditViewModel @Inject constructor(
     /** Crazy Mode '캐치미' 토글(결정 213, D88). 켜면 저장된 빠르기 그대로예요. */
     fun setCatchMe(on: Boolean) = editor.update { it.copy(lab = it.lab.copy(trickEnabled = on)) }
 
+    /**
+     * S1-9A 캐치미 시트 '레벨' 카운터(TSK-450 V7): '안 함' ↔ 레벨 1~10. 레벨 1 = 140ms, 한 단계마다 10ms 빨라져요.
+     * 레벨 1에서 - 면 '안 함'(캐치미 꺼짐), '안 함'에서 + 면 레벨 1로 켜져요.
+     */
+    fun stepCatchMe(delta: Int) = editor.update { e ->
+        val lab = e.lab
+        val level = if (lab.trickEnabled) catchMeLevel(lab.trickSpeed) else 0
+        val next = (level + delta).coerceIn(0, MAX_CATCH_ME_LEVEL)
+        if (next == 0) {
+            e.copy(lab = lab.copy(trickEnabled = false))
+        } else {
+            e.copy(lab = lab.copy(trickEnabled = true, trickSpeed = catchMeSpeed(next)))
+        }
+    }
+
     /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). 화면 켜짐이 [LabSettings.escapeHidden] 꺼짐이에요(결정 188). */
     fun setEscapeUsed(on: Boolean) = editor.update { it.copy(lab = it.lab.copy(escapeHidden = !on)) }
 

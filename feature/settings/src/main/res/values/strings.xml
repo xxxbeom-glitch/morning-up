@@ -133,6 +133,9 @@
     <string name="banner_exact">알람이 몇 분 늦게 울릴 수 있어요</string>
     <string name="banner_exact_desc">\'정확한 알람\'을 켜 주세요</string>
     <!-- 배너 설명 끝에 붙는 나머지 수 -->
+    <!-- H2-10 합친 띠(TSK-452) -->
+    <string name="banner_merged">권한 %1$d개가 꺼져 있어요</string>
+    <string name="banner_merged_desc">알람이 울리지 않을 수 있어요</string>
     <string name="banner_more">%1$s. 그 밖에 %2$d개 더</string>
     <string name="banner_more_only">그 밖에 %1$d개 더</string>
     <!-- 나중용 권한 시트 PL2(결정 127 시트 문구, 129 보충 5, 132) -->

@@ -31,7 +31,7 @@ import com.lumian.morningup.core.model.Snooze
 import com.lumian.morningup.core.model.WakeCheckSettings
 
 /** 알람 편집 화면 위에 띄우는 바텀시트(결정 78, 98). 페이지 대신 시트로 고르는 설정이에요. */
-enum class EditSheet { Volume, RingAgain, Snooze, MissionPick, WakeCheck, Zombie, HideEscape }
+enum class EditSheet { Volume, RingAgain, Snooze, MissionPick, WakeCheck, Zombie, CatchMe, HideEscape }
 
 /** 시트 판(좌우 24) 밖으로 8씩 넓혀 피그마 footer(좌우 16)와 맞춰요. */
 private val FooterBleed = 8.dp
@@ -50,6 +50,7 @@ internal fun EditSheetFrame(
     title: String,
     description: String? = null,
     onDone: () -> Unit,
+    rowGap: Dp = MorningDimens.space4,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     MorningSheetHeader(
@@ -58,7 +59,7 @@ internal fun EditSheetFrame(
         modifier = Modifier.padding(top = MorningDimens.space8),
     )
     Spacer(Modifier.height(MorningDimens.space16))
-    Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space4), content = content)
+    Column(verticalArrangement = Arrangement.spacedBy(rowGap), content = content)
     Spacer(Modifier.height(MorningDimens.space24))
     MorningButton(
         text = stringResource(R.string.edit_done),
@@ -118,7 +119,8 @@ internal fun VolumeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
                 actions.onVolume(percent)
                 previewer.volume(alarm.soundId, percent)
             },
-            modifier = Modifier.padding(vertical = MorningDimens.space8),
+            // 피그마 S6(ISS-152): 제목에서 막대까지 59, 막대에서 '볼륨 천천히 올리기'까지 54.
+            modifier = Modifier.padding(top = MorningDimens.space16, bottom = MorningDimens.space20),
         )
         ChoiceGroup(
             label = stringResource(R.string.edit_gentle),
@@ -258,7 +260,13 @@ const val SNOOZE_MINUTES_TAG = "snoozeMinutes"
 @Composable
 internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
     val snooze = alarm.snooze.normalized()
-    EditSheetFrame(title = stringResource(R.string.edit_snooze), description = null, onDone = onDone) {
+    // 피그마 S9 켠 상태(ISS-152): 카운터 줄(48) 사이 16, 줄 간격 64.
+    EditSheetFrame(
+        title = stringResource(R.string.edit_snooze),
+        description = null,
+        onDone = onDone,
+        rowGap = MorningDimens.space16,
+    ) {
         OffMinutesRow(
             on = snooze.enabled,
             minutes = snooze.minutes,

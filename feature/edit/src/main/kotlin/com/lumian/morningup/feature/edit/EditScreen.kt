@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -94,8 +95,12 @@ fun AlarmEditRoute(
     onOpenDetail: (EditDetail) -> Unit = {},
     onPreview: (List<MissionSetting>) -> Unit = {},
     hideEscapeSheet: HideEscapeSheetSlot = { _, _ -> },
+    onTrickPreview: () -> Unit = {},
+    onSubscribe: () -> Unit = {},
     viewModel: EditViewModel = hiltViewModel(),
 ) {
+    val trickPreview by rememberUpdatedState(onTrickPreview)
+    val subscribe by rememberUpdatedState(onSubscribe)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val saved by rememberUpdatedState(onSaved)
     val close by rememberUpdatedState(onClose)
@@ -122,6 +127,9 @@ fun AlarmEditRoute(
                 onWakeCheckAskStep = viewModel::stepWakeCheckAsk,
                 onRecheckStep = viewModel::stepRecheckCount,
                 onCatchMe = viewModel::setCatchMe,
+                onCatchMeStep = viewModel::stepCatchMe,
+                onTrickPreview = { trickPreview() },
+                onSubscribe = { subscribe() },
                 onEscapeUsed = viewModel::setEscapeUsed,
                 onSnooze = viewModel::setSnooze,
                 onSnoozeMinutes = viewModel::setSnoozeMinutes,
@@ -185,6 +193,12 @@ data class EditActions(
     val onRecheckStep: (Int) -> Unit = {},
     /** Crazy Mode '캐치미' 토글(D88). */
     val onCatchMe: (Boolean) -> Unit = {},
+    /** S1-9A 캐치미 시트 '레벨' 카운터 한 단계(TSK-450 V7). */
+    val onCatchMeStep: (Int) -> Unit = {},
+    /** Crazy Mode 시트 '미리보기': 캐치미 미리 해보기 화면. */
+    val onTrickPreview: () -> Unit = {},
+    /** Crazy Mode 시트 '14일간 무료 체험하기': T1-9 구독하기. */
+    val onSubscribe: () -> Unit = {},
     /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). */
     val onEscapeUsed: (Boolean) -> Unit = {},
     val onSnooze: (Boolean) -> Unit = {},
@@ -278,7 +292,13 @@ fun EditScreen(
                     verticalArrangement = Arrangement.spacedBy(MorningDimens.layoutCardGap),
                 ) {
                     UntilLine(state)
-                    TimeWheels(state.draft, actions.onTime, timeInput)
+                    // 피그마 S0 `1455:34591`(ISS-150): 남은 시간 글 아래 24, 반복 카드 위 32. 줄 사이(layoutCardGap 12)에 더해요.
+                    TimeWheels(
+                        state.draft,
+                        actions.onTime,
+                        timeInput,
+                        PaddingValues(top = MorningDimens.space12, bottom = MorningDimens.space20),
+                    )
                     RepeatCard(state.draft, actions)
                     MissionCard(state, actions, onOpenSheet = { sheet = it })
                     CrazyModeCard(state.draft, state.lab, actions, onOpenSheet = { sheet = it })
@@ -354,6 +374,7 @@ fun EditScreen(
                 EditSheet.WakeCheck ->
                     WakeCheckSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.Zombie -> ZombieSheetContent(state.draft, state.lab, actions, onDone = { sheet = null })
+                EditSheet.CatchMe -> CatchMeSheetContent(state.lab, actions, onDone = { sheet = null })
                 EditSheet.HideEscape -> hideEscapeSheet(
                     { sheet = null },
                     {
@@ -423,7 +444,8 @@ private fun UntilLine(state: EditUiState) {
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = MorningDimens.space16),
+            // 피그마 S0 `1455:34591`: Top Bar 아래 32(ISS-150).
+            .padding(top = MorningDimens.space32),
     )
 }
 
@@ -438,6 +460,7 @@ internal fun TimeWheels(
     alarm: Alarm,
     onTime: (Int, Int) -> Unit,
     input: TimeInputState,
+    outerPadding: PaddingValues = PaddingValues(vertical = MorningDimens.space8),
 ) {
     val resources = alarmResources()
     val periods = remember(resources) {
@@ -473,7 +496,7 @@ internal fun TimeWheels(
 
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxWidth().padding(vertical = MorningDimens.space8),
+        modifier = Modifier.fillMaxWidth().padding(outerPadding),
     ) {
         Box(
             modifier = Modifier
@@ -730,5 +753,7 @@ private fun SaveWarningDialog(warning: SaveWarning, actions: EditActions) {
         onDismiss = { actions.onSaveAnyway(false) },
         onConfirm = { actions.onSaveAnyway(true) },
         onDismissRequest = actions.onCloseSaveWarning,
+        // 피그마 S0-2 `1153:15051`, S0-3 `1153:15343`: 제목 위 ⚠️(ISS-155).
+        emoji = "⚠️",
     )
 }
