@@ -1,0 +1,5 @@
+--------- beginning of main
+12-05 16:37:36.545 I/MorningFlow(23376): at=16:37:36.545 alarm=37 event=debug_case_scheduled case A alarm 37 at 16:39 silent
+12-05 16:39:00.546 I/MorningFlow(24094): at=16:39:00.546 alarm=37 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 16:39:08.816 I/MorningFlow(24094): at=16:39:08.815 alarm=37 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 16:39:11.521 I/MorningFlow(24094): at=16:39:11.521 alarm=- event=wake_up_closed
