@@ -53,6 +53,12 @@ textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:
 .notes .txt small{display:block;color:var(--sub);font-size:13px}
 .notes .del{font:inherit;font-size:13px;color:var(--warn);background:none;border:0;cursor:pointer;padding:2px 4px}
 .empty{font-size:14px;color:var(--sub)}
+.notes .rep{grid-column:2/-1;border-left:3px solid var(--pri);background:#fff;border-radius:8px;padding:8px 10px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes .rep b{color:var(--pri);font-size:13px;margin-right:6px}
+.notes .rep .st{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--pri-soft);color:var(--pri);margin-right:6px}
+.notes .rep .st.ok{background:#e6f6ec;color:#1b7f3b}.notes .rep .st.ask{background:#fdecec;color:var(--warn)}
+.notes .rep video{display:block;width:100%;max-width:300px;margin-top:8px;border-radius:10px;background:#000}
+.notes .rep .fx{font:inherit;font-size:13px;font-weight:700;color:var(--pri);background:var(--pri-soft);border:0;border-radius:99px;padding:4px 12px;margin-top:6px;cursor:pointer}
 @media(max-width:700px){.clip{grid-template-columns:minmax(0,1fr);padding:12px;border-radius:16px}video{max-height:70vh;width:auto;margin:0 auto;height:70vh}.list{max-height:240px}h2{font-size:21px}}
 </style>
 </head>
@@ -117,7 +123,8 @@ function drawNotes(){
   for(const c of clips){
     if(!c.el)continue;
     const mine=notes.filter(n=>n.video===c.k).sort((a,b)=>a.t-b.t||a.ts-b.ts);
-    c.el.ul.innerHTML=mine.length?mine.map(n=>`<li><button class="go tm" type="button" data-t="${esc(n.t)}">${esc(n.time)}</button><span class="txt">${esc(n.text)}<small>${esc(n.screen)} ${esc(n.screenName)}${n.done?' / 반영됨':''}</small></span>${(owner||(me&&n.by===me))?`<button class="del" type="button" data-id="${esc(n.id)}">지우기</button>`:'<span></span>'}</li>`).join(''):'<li class="empty" style="background:none;padding:0">아직 의견이 없어요.</li>';
+    c.el.ul.innerHTML=mine.length?mine.map(n=>`<li><button class="go tm" type="button" data-t="${esc(n.t)}">${esc(n.time)}</button><span class="txt">${esc(n.text)}<small>${esc(n.screen)} ${esc(n.screenName)}${n.done?' / 반영됨':''}</small></span>${(owner||(me&&n.by===me))?`<button class="del" type="button" data-id="${esc(n.id)}">지우기</button>`:'<span></span>'}${n.reply?`<div class="rep"><span class="st${n.status==='반영됨'?' ok':n.status==='결정 필요'?' ask':''}">${esc(n.status||'검토 중')}</span><b>Claude${n.replyAt?' '+esc(n.replyAt):''}</b>${esc(n.reply)}${n.fix&&/^fix\/[\w.-]+\.mp4$/.test(n.fix)?`<br><button class="fx" type="button" data-src="${esc(n.fix)}">수정 영상 보기</button>`:''}</div>`:''}</li>`).join(''):'<li class="empty" style="background:none;padding:0">아직 의견이 없어요.</li>';
+    c.el.ul.querySelectorAll('.fx').forEach(b=>b.addEventListener('click',()=>{const v=document.createElement('video');v.src=b.dataset.src;v.controls=true;v.playsInline=true;v.preload='metadata';b.replaceWith(v)}));
     c.el.ul.querySelectorAll('.go').forEach(b=>b.addEventListener('click',()=>{c.el.v.currentTime=+b.dataset.t;c.el.v.pause()}));
     c.el.ul.querySelectorAll('.del').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await db.collection('feedback').doc(b.dataset.id).delete()}catch(e){b.disabled=false;b.textContent='못 지웠어요'}}));
   }
