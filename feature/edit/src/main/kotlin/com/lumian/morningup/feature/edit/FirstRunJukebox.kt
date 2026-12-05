@@ -1,9 +1,7 @@
 package com.lumian.morningup.feature.edit
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -31,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -65,14 +64,15 @@ import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.Ringtones
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** 미리 듣기 크기. 폰 알람 볼륨의 50%까지만(갑자기 크게 울리지 않게, 기획 O4-3). */
 private const val PREVIEW_VOLUME_PERCENT = 50
 
-/** 미리 듣기 길이. [RingtonePreviewer]가 10초 뒤 멈춰요. 파형은 이 시간 동안 파랗게 채워져요. */
-private const val PREVIEW_MILLIS = 10_000
 
 /** 손을 뗄 때 빠르기를 몇 초만큼 더 미끄러지게 할지(가볍게 튕기면 한두 곡 더 넘어가요). */
 private const val FLING_SECONDS = 0.12f
@@ -108,15 +108,22 @@ internal fun FirstRunJukebox(selectedId: String, onSelect: (String) -> Unit, mod
         previewer.stop()
         playing = false
     }
+    // 앱이 뒤로 가면(홈 버튼 등) 소리를 멈춰요. 미리 듣기에 시간 제한이 없어져서(TSK-463 8번) 꼭 멈춰야 해요.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { stop() }
 
+    // 멈춤을 누르거나 다른 곡으로 가거나 이 단계를 떠날 때까지 곡을 되풀이해요(TSK-463 8번, 전엔 10초).
+    // 파형은 곡 한 바퀴(30초 루프) 동안 채워지고, 되풀이하면 처음부터 다시 채워져요.
     fun play(id: String) {
         stop()
         previewer.preview(id, PREVIEW_VOLUME_PERCENT)
         playing = true
         playJob = scope.launch {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(PREVIEW_MILLIS, easing = LinearEasing))
-            playing = false
+            // 곡을 열지 못하면(시험 환경 등) 칠하기를 그만둬요.
+            while (isActive && previewer.isPlaying) {
+                withFrameMillis { }
+                progress.snapTo(previewer.progress)
+            }
         }
     }
 

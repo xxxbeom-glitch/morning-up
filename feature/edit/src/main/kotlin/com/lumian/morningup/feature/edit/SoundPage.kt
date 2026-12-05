@@ -27,11 +27,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -52,13 +53,14 @@ import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.RingtoneGroup
 import com.lumian.morningup.core.model.Ringtones
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * S5 알람음(일반형, 피그마 `S5` `153:1884`, `S5-2` `162:1494`, TSK-453). 위 테두리선 버튼형 탭(이모지 + 묶음 이름)은
  * 그 묶음 위치로 가는 바로가기이고, 아래는 9묶음 46곡을 묶음별로 이어 보여 줘요.
- * 줄을 누르면 바로 고르고 10초 미리 들려줘요(11-19 사용자 결정). 듣는 동안 그 줄에 `audio-lines` 표시가 떠요(TSK-373).
+ * 줄을 누르면 바로 고르고 미리 들려줘요(11-19 사용자 결정). 듣는 동안 그 줄에 `audio-lines` 표시가 떠요(TSK-373).
+ * 미리 듣기는 시간 제한 없이 곡을 되풀이해요(TSK-463 8번, 전엔 10초). 듣는 줄을 다시 누르거나, 다른 줄을 누르거나,
+ * 화면을 떠나거나 앱이 뒤로 가면 멈춰요.
  * 미리 듣기 크기는 이 알람의 볼륨([volumePercent])이에요. 완료 버튼 없이 뒤로 나가면 고른 값이 그대로 남아요.
  * 피그마 맨 끝 '내 파일'(기기에서 음악 고르기)은 아직 기능이 없어 넣지 않았어요.
  */
@@ -77,15 +79,11 @@ fun SoundPage(
     DisposableEffect(previewer) { onDispose { previewer.stop() } }
     // 시험 알람 F(진동만)는 아무 줄도 고르지 않은 모양이에요.
     val selected = if (selectedId == Alarm.SILENT_SOUND_ID) null else Ringtones.find(selectedId).id
-    // 미리 듣는 곡. 10초 미리 듣기가 끝나면 표시를 지워요.
+    // 미리 듣는 곡. 멈추면 표시를 지워요.
     var playingId by remember { mutableStateOf<String?>(null) }
-    // 같은 줄을 다시 눌러도 10초를 새로 세요.
-    var playTaps by remember { mutableIntStateOf(0) }
-    LaunchedEffect(playingId, playTaps) {
-        if (playingId != null) {
-            delay(PREVIEW_MILLIS)
-            playingId = null
-        }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        previewer.stop()
+        playingId = null
     }
     val listState = rememberLazyListState()
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -139,9 +137,14 @@ fun SoundPage(
                             playing = tone.id == playingId,
                             onClick = {
                                 onSelect(tone.id)
-                                previewer.preview(tone.id, volumePercent)
-                                playingId = tone.id
-                                playTaps++
+                                if (tone.id == playingId) {
+                                    // 듣는 줄을 다시 누르면 멈춰요(고른 값은 그대로).
+                                    previewer.stop()
+                                    playingId = null
+                                } else {
+                                    previewer.preview(tone.id, volumePercent)
+                                    playingId = tone.id
+                                }
                             },
                         )
                     }
@@ -225,5 +228,3 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
     }
 }
 
-/** [RingtonePreviewer]의 미리 듣기 길이(10초)와 같아요. */
-private const val PREVIEW_MILLIS = 10_000L

@@ -5,8 +5,6 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.RawRes
 import androidx.core.net.toUri
 import com.lumian.morningup.core.alarm.R
@@ -78,13 +76,23 @@ object RingtoneFiles {
 }
 
 /**
- * S5에서 줄을 누르면 그 소리를 [PREVIEW_MILLIS](10초) 동안 알람 소리 통로로 들려줘요.
- * 크기는 그 알람의 볼륨(0~100)이에요(11-19 사용자 결정).
+ * S5와 첫 실행 주크박스에서 고른 소리를 알람 소리 통로로 들려줘요. 크기는 그 알람의 볼륨(0~100)이에요(11-19 사용자 결정).
+ * 시간 제한 없이 곡(30초 루프)을 되풀이해요. [stop]을 부르거나 다른 곡을 고를 때까지 울려요(TSK-463 8번, 전엔 10초).
  */
 class RingtonePreviewer(private val context: Context) {
-    private val handler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
-    private val stopper = Runnable { stop() }
+
+    /** 소리가 나는 중인지. 곡을 열지 못했으면 false예요. */
+    val isPlaying: Boolean get() = player != null
+
+    /** 지금 곡 안에서 어디까지 들었는지(0~1). 되풀이하면 0부터 다시 올라가요. 안 울리면 0이에요. */
+    val progress: Float
+        get() = player?.let { mp ->
+            runCatching {
+                val total = mp.duration
+                if (total > 0) (mp.currentPosition.toFloat() / total).coerceIn(0f, 1f) else 0f
+            }.getOrDefault(0f)
+        } ?: 0f
 
     fun preview(id: String, volumePercent: Int = FULL_PERCENT) {
         stop()
@@ -100,18 +108,17 @@ class RingtonePreviewer(private val context: Context) {
             mp.prepare()
             val fraction = volumePercent.coerceIn(0, FULL_PERCENT) / FULL_PERCENT.toFloat()
             RingMute.volume(fraction).let { mp.setVolume(it, it) }
+            mp.isLooping = true
             mp.start()
         }.isSuccess
         if (started) {
             player = mp
-            handler.postDelayed(stopper, PREVIEW_MILLIS)
         } else {
             mp.release()
         }
     }
 
     fun stop() {
-        handler.removeCallbacks(stopper)
         player?.run {
             runCatching { stop() }
             release()
@@ -120,7 +127,6 @@ class RingtonePreviewer(private val context: Context) {
     }
 
     private companion object {
-        const val PREVIEW_MILLIS = 10_000L
         const val FULL_PERCENT = 100
     }
 }
