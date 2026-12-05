@@ -131,7 +131,8 @@ class MigrationTest {
         ApplicationProvider.getApplicationContext(),
         MorningDatabase::class.java,
         dbName,
-    ).apply { MorningDatabase.migrations(legacyWakeCheck = { legacy }).forEach { addMigrations(it) } }.allowMainThreadQueries().build()
+    ).apply { MorningDatabase.migrations(legacyWakeCheck = { legacy }).forEach { addMigrations(it) } }
+        .allowMainThreadQueries().build()
 
     @Test
     fun v4ToV5_putsOldGlobalValuesIntoEveryAlarm_andSurvivesReadThenSave() = runTest {

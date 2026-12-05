@@ -11,14 +11,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** T6 자주 묻는 질문(결정 267): 아코디언 없이 머리 줄만 있는 빈 화면. */
+/** T6 자주 묻는 질문(결정 267, 12-05): 머리 줄 아래 노션 FAQ를 앱 안에서 열어요. */
 @RunWith(RobolectricTestRunner::class)
 class FaqPageTest {
     @get:Rule
     val compose = createComposeRule()
 
     @Test
-    fun emptyPage_showsOnlyHeader_andBackWorks() {
+    fun page_showsHeaderWithoutAccordion_andBackWorks() {
         var back = 0
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) { FaqPage(onBack = { back++ }) }
@@ -28,5 +28,19 @@ class FaqPageTest {
         compose.onNodeWithText("답을 못 찾았어요").assertDoesNotExist()
         compose.onNodeWithContentDescription("뒤로").performClick()
         assertThat(back).isEqualTo(1)
+    }
+
+    @Test
+    fun offline_showsOneLine() {
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) { FaqOffline() }
+        }
+        compose.onNodeWithText("인터넷에 연결하면 볼 수 있어요").assertExists()
+    }
+
+    @Test
+    fun faqUrl_isPublicNotionPage() {
+        assertThat(FAQ_URL).startsWith("https://")
+        assertThat(FAQ_URL).contains("notion.site")
     }
 }
