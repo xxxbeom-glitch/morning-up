@@ -158,7 +158,7 @@ class RingScreensTest {
     }
 
     @Test
-    fun hold_releasedEarly_keepsLabel_andDoesNotConfirm() {
+    fun hold_countsDown_thenRestoresLabelOnEarlyRelease() {
         var awake = false
         wakeCheck { awake = true }
         compose.mainClock.autoAdvance = false
@@ -167,8 +167,9 @@ class RingScreensTest {
         compose.waitForIdle()
         compose.mainClock.advanceTimeByFrame()
         compose.mainClock.advanceTimeBy(3_000)
-        // 누르는 동안 글은 그대로, 톡백은 남은 초를 읽어요(디자인 75 규칙).
-        compose.onNodeWithText("10초간 눌러 주세요").assertExists()
+        // 누르는 동안 글은 남은 초 숫자로 줄어들고(FB-22), 톡백도 남은 초를 읽어요.
+        compose.onNodeWithText("8").assertExists()
+        compose.onNodeWithText("10초간 눌러 주세요").assertDoesNotExist()
         compose.onNodeWithTag(HOLD_BUTTON_TAG)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "8초 남았어요"))
         compose.onNodeWithTag(HOLD_BUTTON_TAG).performTouchInput { up() }
@@ -227,7 +228,8 @@ class RingScreensTest {
                 )
             }
         }
-        compose.onNodeWithText("미리 해보기, 소리는 나지 않아요").assertExists()
+        // FB-17: 위 안내 문구는 뺐어요.
+        compose.onNodeWithText("미리 해보기, 소리는 나지 않아요").assertDoesNotExist()
         compose.onNodeWithText("접근성 기능이 켜져 있어 움직이는 버튼이 꺼져요").assertExists()
     }
 }

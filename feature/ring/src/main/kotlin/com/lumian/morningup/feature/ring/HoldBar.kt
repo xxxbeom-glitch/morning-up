@@ -62,7 +62,8 @@ private val HoldBarHeight = 60.dp
  * 길게 누르는 가로 알약 버튼 `Hold Bar`(W2, W3, W4, 결정 145 9-1, TSK-406, 407, 419).
  * - 대기(Idle): 칠 primary/default, 글 primary/on.
  * - 누르는 중(Holding): 바탕 primary/subtle 위로 왼쪽부터 primary/default가 10초에 걸쳐 차요. 찬 쪽 글은 흰색,
- *   안 찬 쪽 글은 파란색이에요. 글은 대기 때 글 그대로예요(남은 초 숫자 없음, 디자인 75 규칙).
+ *   안 찬 쪽 글은 파란색이에요. [countdown]이면 누르는 순간부터 글이 남은 초 '10, 9, 8...'로 바뀌고(12-05 시연 피드백 FB-22,
+ *   디자인 75 '글 그대로' 규칙을 바꿈), 손을 떼면 대기 글로 돌아와요. 아니면 글은 대기 때 글 그대로예요.
  * - 다 차면 진동과 함께 [onComplete]. 손을 떼면 0.5초 기다렸다가 1초에 걸쳐 비우고 [onReleasedEarly]를 불러요.
  * - 톡백에서는 두 번 탭하면 10초 동안 저절로 차요(손을 대고 있기 어렵기 때문이에요). 남은 초는 읽어 줘요.
  */
@@ -74,6 +75,7 @@ fun HoldBar(
     enabled: Boolean = true,
     onReleasedEarly: () -> Unit = {},
     onPressed: () -> Unit = {},
+    countdown: Boolean = false,
 ) {
     val colors = MorningTheme.colors
     val view = LocalView.current
@@ -103,6 +105,7 @@ fun HoldBar(
     val secondsLeft = ceil((1f - progress.value) * HOLD_MILLIS / MILLIS_PER_SECOND).toInt()
     val holding = (pressed || progress.value > 0f) && !done
     val stateText = if (holding) stringResource(R.string.ring_hold_seconds_left, secondsLeft) else ""
+    val shownLabel = if (countdown && pressed && !done) secondsLeft.toString() else label
     // 대기와 다 찬 뒤는 바 전체가 칠, 누르는 중에는 진행만큼만 칠이에요.
     val filled = if (holding) progress.value else 1f
     val shape = RoundedCornerShape(MorningDimens.radiusFull)
@@ -131,7 +134,7 @@ fun HoldBar(
             },
         contentAlignment = Alignment.Center,
     ) {
-        HoldBarLabel(label, colors.primaryDefault)
+        HoldBarLabel(shownLabel, colors.primaryDefault)
         // 찬 쪽: 칠과 흰 글을 같은 자리에 겹쳐 그리고 진행 폭만큼 잘라 보여요(피그마 `progress` 프레임).
         Box(
             modifier = Modifier
@@ -143,7 +146,7 @@ fun HoldBar(
                 .clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
         ) {
-            HoldBarLabel(label, colors.primaryOn)
+            HoldBarLabel(shownLabel, colors.primaryOn)
         }
     }
 }

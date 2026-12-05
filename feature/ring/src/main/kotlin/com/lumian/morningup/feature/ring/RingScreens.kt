@@ -433,7 +433,7 @@ private val AskingLift = 42.dp
 
 /**
  * 묻는 중 화면(피그마 W2 `1455:34367`, W3 `1044:12510`, W4 `1218:21461`).
- * - W2, W3: 남은 시간 시계 아래 40에 `Hold Bar` '10초간 눌러 주세요'. 제목과 안내 글은 없어요(TSK-406, 419).
+ * - W2, W3: 남은 시간 시계 아래 40에 `Hold Bar` '10초간 눌러 주세요'(누르는 동안 남은 초 숫자). 제목과 안내 글은 없어요(TSK-406, 419).
  *   실험실 여러 번 묻기면 시계 위에 '3번 중 2번째'를 둬요(피그마에 없는 실험실 줄).
  * - W4([release]): 두 줄 제목 '일어나셨죠? / 10초간 버튼을 눌러 주세요' 아래 40에 `Hold Bar` '일어났어요'(TSK-407).
  */
@@ -481,6 +481,8 @@ private fun CheckAsking(
     HoldBar(
         label = stringResource(if (release) R.string.ring_wake_check_awake else R.string.ring_hold_guide),
         onComplete = onAwake,
+        // W2, W3: 누르는 순간부터 10, 9, 8... (FB-22). W4 '일어났어요'는 그대로예요.
+        countdown = !release,
     )
 }
 
