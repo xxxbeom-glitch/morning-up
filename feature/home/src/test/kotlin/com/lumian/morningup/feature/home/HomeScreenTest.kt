@@ -240,7 +240,7 @@ class HomeScreenTest {
                 RestingBanner(at = LocalTime.of(12, 20), onClick = {}, snoozed = true, hasMissions = withMissions.value)
             }
         }
-        compose.onNodeWithText("알람을 미뤘어요. 미션을 끝내면 알람이 꺼져요").assertExists()
+        compose.onNodeWithText("미션을 끝내면 알람이 꺼져요").assertExists()
         compose.onNodeWithText("미션 하기").assertExists()
         withMissions.value = false
         compose.waitForIdle()

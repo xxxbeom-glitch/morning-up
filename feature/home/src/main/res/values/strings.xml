@@ -64,8 +64,8 @@
     <!-- 12-05 시연 피드백 FB-19: '지금 미션을 하면 바로 끝나요'에서 바꿈 -->
     <string name="home_resting_band_desc">미션을 끝내면 알람이 꺼져요</string>
     <string name="home_resting_band_action">미션 하기</string>
-    <!-- 미루기로 쉬는 중 띠 설명(결정 195, 문구표 3-6절 73). 제목은 쉬는 중 띠와 같아요. -->
-    <string name="home_snoozed_band_desc">알람을 미뤘어요. 미션을 끝내면 알람이 꺼져요</string>
+    <!-- 미루기로 쉬는 중 띠 설명(결정 195). 12-05 FB-21 B안: 둘째 줄은 한 줄로, 쉬는 중 띠와 같은 문구(시안 1855:41688) -->
+    <string name="home_snoozed_band_desc">미션을 끝내면 알람이 꺼져요</string>
     <!-- 미션 없는 알람을 미뤘을 때(ISS-186): 미션 문구와 '미션 하기' 없이 -->
     <string name="home_snoozed_band_desc_no_mission">알람을 미뤘어요</string>
     <string name="home_wake_check_soon_band">%1$d분 뒤 다시 잠들었는지 확인할게요</string>

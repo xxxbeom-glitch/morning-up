@@ -120,7 +120,7 @@ class LabPageTest {
         compose.onNodeWithTag(LAB_ESCAPE_SHEET_TAG).assertExists()
         compose.onNodeWithText("'미션 포기'를 끌까요?").assertExists()
         compose.onNodeWithText("끄면 미션을 못 할 때도 알람을 끌 수 없어요").assertExists()
-        compose.onNodeWithText("미션을 못 하겠으면").assertExists()
+        compose.onNodeWithText("미션을 포기하시겠어요?").assertExists()
         assertThat(calls).isEmpty()
         compose.onNodeWithText("끄기").performClick()
         assertThat(calls).containsExactly("escape:true")

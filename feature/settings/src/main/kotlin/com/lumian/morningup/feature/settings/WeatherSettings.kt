@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -20,15 +21,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumian.morningup.core.alarm.PermissionSettings
 import com.lumian.morningup.core.alarm.weather.WeatherRepository
-import com.lumian.morningup.core.designsystem.component.MorningModalSheet
-import com.lumian.morningup.core.designsystem.component.MorningOverlay
+import com.lumian.morningup.core.designsystem.component.MorningDialog
 import com.lumian.morningup.core.designsystem.component.MorningSettingRow
 import com.lumian.morningup.core.designsystem.component.SettingRowState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 
-/** P5 위치 권한 시트 시험 태그. */
+/** P5 위치 권한 팝업 시험 태그. */
 const val WEATHER_SHEET_TAG = "weather_location_sheet"
 
 /** T1 '날씨 애니메이션' 카드. 위치 권한과 '배경 애니메이션' 켜고 끄기를 날씨 저장소에 이어요. */
@@ -45,7 +45,7 @@ class WeatherSettingsViewModel @Inject constructor(private val weather: WeatherR
 /**
  * T1 '날씨 테마' 줄(피그마 `1455:34417`, ISS-077). 설정 메인 둘째 카드 안 토글 한 줄이에요. '위치 권한' 줄은 빼고
  * 위치는 '권한' 화면 '선택 권한' 카드에만 둬요(결정 130 보충 2).
- * 권한 없이 토글을 켜면 P5 바텀시트(확정 장 1418:71916, 위치 권한 움직임)를 먼저 띄우고, '위치 권한 허용'에서 시스템 요청 창으로 물어요.
+ * 권한 없이 토글을 켜면 P5 팝업(12-05 FB-26, 시안 1857:34528, 움직임 없음)을 먼저 띄우고, '허용'에서 시스템 요청 창으로 물어요.
  * 거절되면(두 번 거절해 시스템이 더 묻지 않는 경우 포함) 앱 정보 화면으로 보내요.
  */
 @Composable
@@ -92,19 +92,18 @@ internal fun WeatherRow(modifier: Modifier = Modifier, viewModel: WeatherSetting
             asking = false
             turnOnAfterGrant = false
         }
-        MorningOverlay {
-            MorningModalSheet(visible = true, onDismiss = close, tag = WEATHER_SHEET_TAG) {
-                MotionSheetBody(
-                    title = stringResource(R.string.weather_sheet_title),
-                    message = stringResource(R.string.weather_sheet_msg),
-                    confirmLabel = stringResource(R.string.weather_sheet_allow),
-                    onConfirm = {
-                        asking = false
-                        request.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-                    },
-                    onClose = close,
-                ) { LocationPermissionMotion() }
-            }
-        }
+        // 12-05 FB-26: 바텀시트 대신 일반 팝업(Dialog 부품), 움직임 없음(시안 1857:34528)
+        MorningDialog(
+            title = stringResource(R.string.weather_sheet_title),
+            message = stringResource(R.string.weather_sheet_msg),
+            dismissLabel = stringResource(R.string.weather_dialog_dismiss),
+            confirmLabel = stringResource(R.string.weather_dialog_allow),
+            onDismiss = close,
+            onConfirm = {
+                asking = false
+                request.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            },
+            modifier = Modifier.testTag(WEATHER_SHEET_TAG),
+        )
     }
 }

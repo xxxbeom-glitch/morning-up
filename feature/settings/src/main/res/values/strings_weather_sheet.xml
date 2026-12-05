@@ -8,4 +8,7 @@
     <string name="weather_motion_ask">이르나에서 기기 위치에\n액세스하도록 허용할까요?</string>
     <string name="weather_motion_allow">앱 사용 중에만 허용</string>
     <string name="weather_motion_deny">허용 안 함</string>
+    <!-- 12-05 FB-26 팝업 버튼(시안 1857:34642) -->
+    <string name="weather_dialog_dismiss">안 함</string>
+    <string name="weather_dialog_allow">허용</string>
 </resources>

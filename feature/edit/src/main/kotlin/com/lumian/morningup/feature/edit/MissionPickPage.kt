@@ -300,10 +300,11 @@ private fun QuizCategoryRow(selected: Set<QuizCategory>, onToggle: (QuizCategory
     Box(Modifier.zIndex(1f).testTag(SHEET_CATEGORY_TAG)) {
         Column(Modifier.padding(top = MorningDimens.space16)) {
             // 피그마 S1-6A: '분야' 줄 오른쪽에는 글이 없어요(ISS-154).
+            // 12-05 FB-12: 난이도, 문제 수 이름과 같은 글자 단계(Body/Medium, text/primary, 시안 1855:33346).
             Text(
                 text = stringResource(R.string.edit_mission_category),
-                style = typography.bodySmallStrong,
-                color = colors.textSecondary,
+                style = typography.bodyMedium,
+                color = colors.textPrimary,
             )
             Spacer(Modifier.height(MorningDimens.space12))
             // 피그마 S1-6A `chips`(1290:29305): Day Chip 한 줄 4개(칸 폭을 나눠 72), 사이 8, 줄 사이 8(ISS-128).

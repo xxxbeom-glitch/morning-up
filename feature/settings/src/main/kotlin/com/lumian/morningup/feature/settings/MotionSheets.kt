@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Check
@@ -57,6 +59,7 @@ import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import com.lumian.morningup.core.designsystem.theme.morningShadow
 
 /** 피그마 Sheet Header 닫기 32(아이콘 16). */
 private val CloseSize = 32.dp
@@ -152,132 +155,95 @@ internal fun InfiniteTransition.figmaLoop(
     label = label,
 )
 
-// ---------------------------------------------------------------- T3-4 미션 포기 알림 띠 (Motion Slot `1515:15848`)
+// ---------------------------------------------------------------- T3-4 미션 포기 알림 패널 (FB-15, 16 시안 `1855:33766`)
 
-/** 폰 그림 색(피그마 `art/device` 묶음, 라이트, 다크 같은 그림 색). */
-private val DeviceBody = Color(0xFF1C212B)
-private val DeviceScreen = Color(0xFF3B4557)
-private val DeviceCamera = Color(0xFF0D0F14)
-private val DeviceCard = Color(0xFFF7F7FA)
-private val DeviceTextStrong = Color(0xFF141A24)
-private val DeviceText = Color(0xFF4D5466)
+/** 알림 패널 그림 색(피그마 값 그대로, 라이트, 다크 같은 그림 색). */
+private val NoticeCard = MorningFixedColors.White
+private val NoticeTextStrong = Color(0xFF14202E)
+private val NoticeText = Color(0xFF4A5563)
 
-/** 한 바퀴 4.6초(TSK-377, 피그마 타임라인). */
+/** 알림 패널 그림자: 피그마 0 4 12 rgba(20,31,51,0.12). */
+private val NoticeShadow = Shadow(
+    radius = 12.dp,
+    color = Color(0xFF141F33),
+    alpha = 0.12f,
+    offset = DpOffset(0.dp, 4.dp),
+)
+private val NoticeShape = RoundedCornerShape(MorningDimens.radiusCard)
+
+/** 한 바퀴 4.6초(TSK-377 타임라인 유지). */
 private const val ESCAPE_LOOP_MS = 4600
 
+/** 패널 자리: 피그마 칸 안 왼쪽 16, 다 내려온 위 16. 들어오기 전 위 -120(칸 밖). */
+private const val NOTICE_TOP = 16f
+private const val NOTICE_START = -120f
+
 /**
- * T3-4 움직임: 폰 윗부분 클로즈업에 '미션 포기' 알림 띠가 위에서 내려왔다 다시 올라가요(4.6초 되풀이, 누름 없음).
- * 키프레임(피그마): 투명도 10.9% → 16.3%에 0 → 1, 83.7% → 89.1%에 1 → 0. 세로 10.9% → 25%에 -110 → 0, 78.3% → 89.1%에 0 → -110.
- * 폰의 '애니메이션 줄이기'가 켜져 있으면 띠가 내려온 장면에 멈춰요.
+ * T3-4 움직임(12-05 FB-15, 16): 폰 그림 없이 움직임 칸을 화면으로 보고, '미션 포기' 알림 패널만 위(-120)에서
+ * 내려와(-40 → 16) 머물렀다 다시 올라가요(4.6초 되풀이, 누름 없음). 글은 N8 최종 문구예요.
+ * 폰의 '애니메이션 줄이기'가 켜져 있으면 패널이 다 내려온 장면에 멈춰요.
  */
 @Composable
 internal fun EscapeBannerMotion() {
     val still = MorningTheme.reduceMotion
     val t = rememberInfiniteTransition(label = "escapeBanner")
-    val alpha by t.figmaLoop(
-        "alpha",
-        ESCAPE_LOOP_MS,
-        0f to 0f,
-        0.1087f to 0f,
-        0.16304f to 1f,
-        0.83696f to 1f,
-        0.8913f to 0f,
-        1f to 0f,
-        linear = setOf(0f, 0.16304f, 0.8913f),
-    )
+    val lift = NOTICE_START - NOTICE_TOP
     val drop by t.figmaLoop(
         "drop",
         ESCAPE_LOOP_MS,
-        0f to -110f,
-        0.1087f to -110f,
+        0f to lift,
+        0.1087f to lift,
         0.25f to 0f,
         0.78261f to 0f,
-        0.8913f to -110f,
-        1f to -110f,
+        0.8913f to lift,
+        1f to lift,
         linear = setOf(0f, 0.25f, 0.8913f),
     )
     MotionSlot {
-        // 폰 윗부분 248x220(위 20, 모서리 36), 안쪽 화면 232x212(사방 8, 모서리 29). 칸 아래로 넘친 부분은 잘려요.
-        Box(
-            modifier = Modifier
-                .padding(top = MorningDimens.space20)
-                .size(248.dp, 220.dp)
-                .background(DeviceBody, RoundedCornerShape(36.dp))
-                .padding(MorningDimens.space8)
-                .clip(RoundedCornerShape(29.dp))
-                .background(DeviceScreen),
-        ) {
-            StatusBar()
+        Box(Modifier.size(312.dp, MotionSlotHeight)) {
             Column(
                 modifier = Modifier
-                    .offset(x = 8.dp, y = 36.dp)
-                    .width(216.dp)
-                    .graphicsLayer {
-                        this.alpha = if (still) 1f else alpha
-                        translationY = (if (still) 0f else drop) * density
-                    }
-                    .background(DeviceCard, RoundedCornerShape(16.dp))
-                    .padding(MorningDimens.space12),
-                verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
+                    .offset(x = MorningDimens.space16, y = NOTICE_TOP.dp)
+                    .width(280.dp)
+                    .graphicsLayer { translationY = (if (still) 0f else drop) * density }
+                    .morningShadow(NoticeShadow, NoticeShape)
+                    .background(NoticeCard, NoticeShape)
+                    .padding(start = 13.333.dp, end = 13.333.dp, top = 11.667.dp, bottom = 13.333.dp),
+                verticalArrangement = Arrangement.spacedBy(6.667.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(R.drawable.ic_power_sheet_app_icon),
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.667.dp).clip(CircleShape),
                     )
-                    Spacer(Modifier.width(MorningDimens.space6))
+                    Spacer(Modifier.width(5.dp))
                     Text(
                         text = stringResource(R.string.power_motion_app_name),
-                        style = deviceText(9f, 12f, FontWeight.Medium),
-                        color = DeviceText,
+                        style = deviceText(10f, 13.333f, FontWeight.Medium),
+                        color = NoticeText,
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = stringResource(R.string.lab_escape_motion_time),
+                        style = deviceText(10f, 13.333f, FontWeight.Medium),
+                        color = NoticeText,
                     )
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space2)) {
+                Column(verticalArrangement = Arrangement.spacedBy(1.667.dp)) {
                     Text(
                         text = stringResource(R.string.lab_escape_motion_title),
-                        style = deviceText(11f, 15f, FontWeight.SemiBold),
-                        color = DeviceTextStrong,
+                        style = deviceText(12.5f, 18.333f, FontWeight.SemiBold),
+                        color = NoticeTextStrong,
                     )
                     Text(
                         text = stringResource(R.string.lab_escape_motion_body),
-                        style = deviceText(9.5f, 13f, FontWeight.Normal),
-                        color = DeviceText,
+                        style = deviceText(11.667f, 16.667f, FontWeight.Normal),
+                        color = NoticeText,
                     )
                 }
             }
         }
-    }
-}
-
-/** 폰 상태 표시줄 그림: '7:00', 가운데 카메라 10, 오른쪽 신호 14x7과 배터리 20x9. */
-@Composable
-private fun StatusBar() {
-    Box(Modifier.size(232.dp, 30.dp)) {
-        Text(
-            text = stringResource(R.string.lab_escape_motion_time),
-            style = deviceText(11f, 13f, FontWeight.SemiBold),
-            color = MorningFixedColors.White,
-            modifier = Modifier.offset(x = 22.dp, y = 10.dp),
-        )
-        Box(
-            Modifier
-                .offset(x = 111.dp, y = 10.dp)
-                .size(10.dp)
-                .background(DeviceCamera, CircleShape),
-        )
-        Box(
-            Modifier
-                .offset(x = 172.dp, y = 13.dp)
-                .size(14.dp, 7.dp)
-                .background(MorningFixedColors.White, RoundedCornerShape(1.5.dp)),
-        )
-        Box(
-            Modifier
-                .offset(x = 190.dp, y = 12.dp)
-                .size(20.dp, 9.dp)
-                .background(MorningFixedColors.White, RoundedCornerShape(2.5.dp)),
-        )
     }
 }
 
