@@ -40,6 +40,8 @@ import com.lumian.morningup.feature.edit.MissionTryRoute
 import com.lumian.morningup.feature.home.HomeRoute
 import com.lumian.morningup.feature.mission.MissionPreviewRouteScreen
 import com.lumian.morningup.feature.mission.play.MissionPreviewRoute
+import com.lumian.morningup.feature.ring.TRICK_PREVIEW_OFF
+import com.lumian.morningup.feature.ring.TRICK_PREVIEW_SAVED
 import com.lumian.morningup.feature.ring.TrickPreviewRoute
 import com.lumian.morningup.feature.settings.AppInfoPage
 import com.lumian.morningup.feature.settings.DndGuideRoute
@@ -103,9 +105,12 @@ data object DndGuideDestination
 @Serializable
 data object LabDestination
 
-/** T3-3 버튼 속이기 미리 해보기(소리 없음). */
+/**
+ * T3-3 버튼 속이기 미리 해보기(소리 없음). [speedMillis]는 편집 중인 캐치미 빠르기(ms), 꺼짐이면 TRICK_PREVIEW_OFF,
+ * 저장된 값을 쓰려면 TRICK_PREVIEW_SAVED(설정 실험실). 이름은 TRICK_PREVIEW_SPEED_KEY와 같아야 해요(TSK-463 9번).
+ */
 @Serializable
-data object TrickPreviewDestination
+data class TrickPreviewDestination(val speedMillis: Int = TRICK_PREVIEW_SAVED)
 
 /** 편집 화면이 저장한 알람 id를 첫 화면에 넘기는 열쇠. */
 private const val SAVED_ALARM_KEY = "savedAlarmId"
@@ -328,7 +333,7 @@ fun MorningNavHost(
         composable<LabDestination> {
             LabRoute(
                 onBack = { navController.popBackStack() },
-                onPreview = { navController.navigate(TrickPreviewDestination) { launchSingleTop = true } },
+                onPreview = { navController.navigate(TrickPreviewDestination()) { launchSingleTop = true } },
             )
         }
         composable<TrickPreviewDestination> {
@@ -375,7 +380,10 @@ fun MorningNavHost(
                     }
                 },
                 hideEscapeSheet = { onCancel, onHide -> HideEscapeSheet(onCancel = onCancel, onHide = onHide) },
-                onTrickPreview = { navController.navigate(TrickPreviewDestination) { launchSingleTop = true } },
+                onTrickPreview = { speed ->
+                    val millis = speed?.millis ?: TRICK_PREVIEW_OFF
+                    navController.navigate(TrickPreviewDestination(millis)) { launchSingleTop = true }
+                },
                 onSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
             )
         }

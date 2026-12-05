@@ -58,6 +58,7 @@ import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.Ringtones
 import com.lumian.morningup.core.model.SaveWarning
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.VibrationPattern
 import com.lumian.morningup.core.model.mission.QuizCategory
 import com.lumian.morningup.core.ui.AlarmText
@@ -95,7 +96,8 @@ fun AlarmEditRoute(
     onOpenDetail: (EditDetail) -> Unit = {},
     onPreview: (List<MissionSetting>) -> Unit = {},
     hideEscapeSheet: HideEscapeSheetSlot = { _, _ -> },
-    onTrickPreview: () -> Unit = {},
+    /** 캐치미 미리보기. 편집 중인 값을 넘겨요: 꺼져 있으면 null(버튼이 움직이지 않아요, TSK-463 9번). */
+    onTrickPreview: (TrickSpeed?) -> Unit = {},
     onSubscribe: () -> Unit = {},
     viewModel: EditViewModel = hiltViewModel(),
 ) {
@@ -128,7 +130,10 @@ fun AlarmEditRoute(
                 onRecheckStep = viewModel::stepRecheckCount,
                 onCatchMe = viewModel::setCatchMe,
                 onCatchMeStep = viewModel::stepCatchMe,
-                onTrickPreview = { trickPreview() },
+                onTrickPreview = {
+                    val lab = viewModel.uiState.value.lab
+                    trickPreview(lab.trickSpeed.takeIf { lab.trickEnabled })
+                },
                 onSubscribe = { subscribe() },
                 onEscapeUsed = viewModel::setEscapeUsed,
                 onSnooze = viewModel::setSnooze,

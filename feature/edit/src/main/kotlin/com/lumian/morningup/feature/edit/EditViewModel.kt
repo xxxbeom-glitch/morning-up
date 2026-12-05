@@ -553,6 +553,8 @@ class EditViewModel @Inject constructor(
         store.update { settings ->
             var lab = settings.lab
             if (before.trickEnabled != after.trickEnabled) lab = lab.copy(trickEnabled = after.trickEnabled)
+            // 캐치미 레벨(빠르기)도 써요. 빠져 있어서 시트에서 고른 레벨이 저장되지 않았어요(TSK-463 9번).
+            if (before.trickSpeed != after.trickSpeed) lab = lab.copy(trickSpeed = after.trickSpeed)
             if (before.escapeHidden != after.escapeHidden) lab = lab.copy(escapeHidden = after.escapeHidden)
             if (before.recheckEnabled != after.recheckEnabled) lab = lab.copy(recheckEnabled = after.recheckEnabled)
             settings.copy(lab = lab)

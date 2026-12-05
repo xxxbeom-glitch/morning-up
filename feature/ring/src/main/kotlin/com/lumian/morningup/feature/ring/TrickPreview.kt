@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
@@ -35,6 +36,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.ButtonTrick
 import com.lumian.morningup.core.model.DayPart
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.WakeCheckSettingsStore
 import com.lumian.morningup.core.ui.AlarmText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,11 +48,31 @@ import kotlinx.coroutines.delay
 /** '잘했어요'를 보여 주고 설정으로 돌아가기까지. */
 private const val PREVIEW_DONE_MILLIS = 1_500L
 
-/** T3-3에서 지금 고른 속도를 읽어요. 끈 채로 열어도 고른 값으로 해 봐요. */
+/**
+ * 미리보기에서 버튼이 움직일 빠르기. 길 인자 [TRICK_PREVIEW_SPEED_KEY]가 없거나 [TRICK_PREVIEW_SAVED]면 T3-3처럼 저장된
+ * 속도를 읽어요(끈 채로 열어도 고른 값으로 해 봐요). 편집 화면 캐치미 시트는 고치는 중인 레벨의 ms를 넘기고, '안 함'이면
+ * [TRICK_PREVIEW_OFF]를 넘겨 버튼이 움직이지 않아요(TSK-463 9번).
+ */
 @HiltViewModel
-class TrickPreviewViewModel @Inject constructor(store: WakeCheckSettingsStore) : ViewModel() {
-    val trick: ButtonTrick = store.settings.value.lab.let { ButtonTrick(it.trickSpeed) }
+class TrickPreviewViewModel @Inject constructor(
+    store: WakeCheckSettingsStore,
+    handle: SavedStateHandle,
+) : ViewModel() {
+    val trick: ButtonTrick? = when (val millis = handle.get<Int>(TRICK_PREVIEW_SPEED_KEY) ?: TRICK_PREVIEW_SAVED) {
+        TRICK_PREVIEW_SAVED -> ButtonTrick(store.settings.value.lab.trickSpeed)
+        TRICK_PREVIEW_OFF -> null
+        else -> ButtonTrick(TrickSpeed.ofMillis(millis))
+    }
 }
+
+/** 길 인자 이름. 앱의 TrickPreviewDestination 속성 이름과 같아야 해요. */
+const val TRICK_PREVIEW_SPEED_KEY = "speedMillis"
+
+/** 저장된 속도로 해 봐요(설정 실험실). */
+const val TRICK_PREVIEW_SAVED = -1
+
+/** 캐치미 꺼짐: 버튼이 움직이지 않아요. */
+const val TRICK_PREVIEW_OFF = 0
 
 /**
  * T3-3 버튼 속이기 미리 해보기(결정 146 1절, 2-4). 울림 화면(D0)을 소리 없이 띄워요. 위에 '미리 해보기, 소리는 나지
@@ -61,7 +83,9 @@ class TrickPreviewViewModel @Inject constructor(store: WakeCheckSettingsStore) :
 fun TrickPreviewRoute(onClose: () -> Unit, viewModel: TrickPreviewViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val off = remember { TrickAccessibility.offReason(context) != null }
-    TrickPreviewScreen(trick = viewModel.trick.takeUnless { off }, onClose = onClose, trickOff = off)
+    // 접근성 까닭 안내는 버튼이 움직일 때만 보여요(캐치미 꺼짐이면 어차피 가만히 있어요).
+    val trick = viewModel.trick
+    TrickPreviewScreen(trick = trick.takeUnless { off }, onClose = onClose, trickOff = off && trick != null)
 }
 
 @Composable

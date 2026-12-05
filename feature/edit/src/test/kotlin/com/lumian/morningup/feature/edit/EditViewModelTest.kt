@@ -351,6 +351,7 @@ class EditViewModelTest {
         vm.uiState.test {
             loaded()
             vm.setCatchMe(true)
+            vm.stepCatchMe(1) // 레벨 1(1250ms 옛 값) → 레벨 2(130ms). 빠르기도 저장돼야 해요(TSK-463 9번).
             vm.setEscapeUsed(false)
             vm.stepRecheckCount(1)
             expectMostRecentItem()
@@ -360,6 +361,7 @@ class EditViewModelTest {
             while (state.exit == null) state = awaitItem()
             val lab = store.settings.value.lab
             assertThat(lab.trickEnabled).isTrue()
+            assertThat(lab.trickSpeed.millis).isEqualTo(130)
             assertThat(lab.escapeHidden).isTrue()
             assertThat(lab.recheckEnabled).isTrue()
         }
