@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12-05 시안 결정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE work: 사용자가 시안을 보고 FB마다 하나씩 고르는 결정 대장
+   IDEA 디자인 검토 회의 때 책상에 펼쳐 놓는 시안 보드, 카드 한 장이 FB 하나
+   PICTURE 카드마다 폰 화면 캡처가 나란히, 고른 안은 파란 칠로 표시
+   COLOUR 흰 카드, 연회색 바탕, 잉크 #121826, 앱 파랑 #1a6dff, 남은 결정은 빨강 #e5484d
+   TYPE Pretendard 하나, 굵기로 구분
+   LAYOUT 위 고정 줄에 남은 수와 FB 바로가기, 아래로 카드가 FB 순서대로 */
+:root{color-scheme:light;--bg:#f2f4f8;--card:#fff;--ink:#121826;--sub:#5b6475;--line:#e3e7ef;--pri:#1a6dff;--pri-soft:#e8f0ff;--warn:#e5484d;--ok:#1b7f3b;--ok-soft:#e6f6ec}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:rgba(242,244,248,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(4vw,16px) 10px}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.02em}
+#left{font-weight:800;color:var(--warn);font-size:17px}
+#left.done{color:var(--ok)}
+#who{font-size:13px;color:var(--sub);margin-left:auto}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+nav a{flex:none;text-decoration:none;font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px;background:#fff;color:var(--warn);border:1px solid var(--line)}
+nav a.set{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+nav a.fix{color:#b25e00;background:#fff3e0;border-color:transparent}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 72px;display:flex;flex-direction:column;gap:18px}
+.fb{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.fb h2{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.01em;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.fb h2 .st{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:#fdecec;color:var(--warn)}
+.fb h2 .st.set{background:var(--ok-soft);color:var(--ok)}
+.fb h2 .st.fix{background:#fff3e0;color:#b25e00}
+.q{margin:8px 0 0;color:var(--sub);font-size:15px}
+.q a{color:var(--pri);font-weight:600;white-space:nowrap}
+.ask{margin:10px 0 0;font-weight:600}
+.shots{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x proximity}
+figure{margin:0;flex:none;width:220px;scroll-snap-align:start}
+figure button{display:block;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f7f9fc;cursor:zoom-in;width:100%}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;margin-top:6px;line-height:1.4}
+figcaption b{display:block;font-size:14px}
+figcaption code{color:var(--sub);font-size:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pick button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#eef1f6;color:var(--ink);cursor:pointer}
+.pick button.on{background:var(--pri);color:#fff}
+.pick button.fixb.on{background:#b25e00}
+textarea{display:block;font:inherit;font-size:16px;width:100%;min-height:72px;margin-top:10px;padding:10px 12px;border:1px solid #cfd5e1;border-radius:12px;resize:vertical;color:var(--ink);background:#fff}
+textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.save{font:inherit;font-weight:700;font-size:15px;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:0 22px;min-height:44px;cursor:pointer}
+.save:disabled{opacity:.35;cursor:default}
+.msg{font-size:13px;color:var(--sub)}
+.box{position:fixed;inset:0;z-index:9;background:rgba(10,14,24,.82);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.box.open{display:flex}
+.box img{max-width:100%;max-height:100%;border-radius:14px;background:#fff}
+@media(max-width:600px){.fb{padding:14px;border-radius:16px}figure{width:170px}h1{font-size:19px}#who{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>12-05 시연 피드백 시안 결정</h1><span id="left">결정 남음</span><span id="who">불러오는 중</span></div>
+<nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div class="box" id="box"><img id="boxImg" alt=""></div>
+<script>
+{
+const V='https://claude.ai/artifact/JKDpPPBEfiQ52iscoEmqHg#';
+const F=(f,l,n)=>({f,l,n});
+const CARDS=[
+{fb:'FB-01',v:'sec1-home',q:'빈 홈의 아이콘 받침이 하늘색이라 배경과 겹쳐 안 보여요.',ask:'받침을 어느 쪽으로 할까요?',opt:['A 흰 원과 그림자 (추천)','B 파란 원'],img:[F('FB-01-a','지금','1854:30694'),F('FB-01-b','A 흰 원과 그림자','1854:30752'),F('FB-01-c','B 파란 원','1854:30810')]},
+{fb:'FB-05',v:'sec2a-edit',q:'미루기 시트에서 간격을 골라야 횟수가 뜨는 게 이상해요. 처음부터 보이고 간격을 고르면 켜지게.',ask:'횟수를 처음부터 흐리게 보여 줄까요?',opt:[],img:[F('FB-05-a','지금 (횟수 숨김)','1854:30890'),F('FB-05-b','새 안 함, 횟수 흐림','1854:30941'),F('FB-05-c','새 5분, 3번','1854:31154')]},
+{fb:'FB-06',v:'sec2a-edit',q:'바텀시트 머리와 항목, 항목끼리 간격이 어정쩡해요. 간격 단계를 다시 정해요.',ask:'어느 간격으로 모든 시트를 맞출까요?',opt:['A 머리-항목 20, 항목 사이 4 (추천)','B 머리-항목 24, 항목 사이 8'],img:[F('FB-06-a','지금 12, 12','1854:31523'),F('FB-06-b','A 20, 4','1854:31574'),F('FB-06-c','B 24, 8','1854:31767')]},
+{fb:'FB-08',v:'sec2a-edit',q:'볼륨 아이콘이 0, 중간, 크게 3단계로 바뀌고, 손잡이와 채운 막대가 한 덩어리처럼 보이게.',ask:'이 볼륨 시트로 갈까요?',opt:[],img:[F('FB-08-a','지금','1854:32166'),F('FB-08-b','새 0%','1854:32230'),F('FB-08-c','새 40%','1854:32439'),F('FB-08-d','새 80%','1854:32648')]},
+{fb:'FB-09',v:'sec2b-edit',q:'알람음 화면을 갤럭시 벨소리처럼 카드로 묶어 시원하게.',ask:'어느 안으로 갈까요?',opt:['A 새 안: 지금 고른 소리 카드와 분류 카드','B TSK-462 카드형 (탭 유지)'],img:[F('FB-09-a','지금','1854:33023'),F('FB-09-b','B TSK-462 카드형','1854:33117'),F('FB-09-c','A 새 안','1854:33294')]},
+{fb:'FB-10',v:'sec3a-mission',q:'미션 아이콘을 알라미 스타일로 얹어 보고 나중에 고쳐요. (그림은 새로 그림)',ask:'입체 물건 스타일을 계속 다듬을까요?',opt:[],img:[F('FB-10-a','지금','1855:32754'),F('FB-10-b','입체 물건 시안','1855:32805'),F('FB-10-c','크게 보기','1855:33081')]},
+{fb:'FB-12',v:'sec3a-mission',q:'Pop Quiz 설정에서 분야만 글자 단계가 달라요.',ask:'피그마는 이미 같은 단계예요. 앱을 이 장에 맞출까요?',opt:[],img:[F('FB-12-a','피그마 기준','1855:33288')]},
+{fb:'FB-13',v:'sec3b-mission',q:'Quick Math에도 Pop Quiz처럼 정답 현황을 넣어요.',ask:'이 모양으로 넣을까요?',opt:[],img:[F('FB-13-a','지금','1855:33364'),F('FB-13-b','새 정답 1 / 3','1855:33393'),F('FB-13-c','Pop Quiz 비교','1855:33422')]},
+{fb:'FB-14',v:'sec3b-mission',q:'폰 흔들기 안내에서 오른쪽에만 곡선이 있어요.',ask:'곡선을 양쪽에 늘 둘까요?',opt:[],img:[F('FB-14-a','지금 (한쪽)','1855:33471'),F('FB-14-b','양쪽 1','1855:33484'),F('FB-14-c','양쪽 2','1855:33515'),F('FB-14-d','양쪽 3','1855:33546')]},
+{fb:'FB-15',v:'sec3b-mission',q:'미션 포기 애니메이션에서 폰 프레임을 빼고 패널만 내려오게.',ask:'이 세 장면으로 갈까요?',opt:[],img:[F('FB-15-a','지금','1855:33767'),F('FB-15-b','새 1 들어오기 전','1855:33795'),F('FB-15-c','새 2 내려오는 중','1855:33930'),F('FB-15-d','새 3 다 내려옴','1855:34065')]},
+{fb:'FB-16',v:'sec3b-mission',q:'미션 포기 애니메이션 글이 최종 문구가 맞나요?',ask:'옛 문구였어요. N8 최종 문구로 바꿀까요?',opt:[],img:[F('FB-15-a','지금 옛 문구','1855:33767'),F('FB-15-d','새 최종 문구','1855:34065')]},
+{fb:'FB-18',v:'sec4a-ring',q:'다시 울림 띠의 오른쪽 글 버튼을 모양 버튼으로 맞춰요.',ask:'띠 버튼을 모두 모양 버튼으로 바꿀까요? (둘째 줄은 FB-21 규칙)',opt:[],img:[F('FB-18-a','지금 H2-2','1855:41554'),F('FB-18-b','새 H2-2','1855:41561'),F('FB-18-c','지금 H2-2 비상구','1855:41573'),F('FB-18-d','새 H2-2 비상구','1855:41580'),F('FB-18-e','새 H2-4','1855:41599'),F('FB-18-f','새 H2-3','1855:41618'),F('FB-18-g','새 H2-5','1855:41637'),F('FB-18-h','새 다시 울림 띠','1855:41649')]},
+{fb:'FB-20',v:'sec4b-mission',q:'울리는 알람 스낵바가 두 줄일 때 간격과 모양이 어색해요.',ask:'어느 쪽으로 할까요?',opt:['A 두 줄 모양 정하기','B 한 줄 글로 줄이기 (추천)'],img:[F('FB-20-a','앱 지금','1855:41723'),F('FB-20-b','A 두 줄','1855:41841'),F('FB-20-c','B 한 줄','1855:41959')]},
+{fb:'FB-21',v:'sec4b-mission',q:'알람 띠 둘째 줄이 두 줄일 때 정리가 필요해요.',ask:'어느 쪽으로 할까요?',opt:['A 두 줄까지 허용','B 한 줄로 줄이기 (추천)'],img:[F('FB-21-a','A 두 줄','1855:41669'),F('FB-21-b','B 한 줄','1855:41688')]},
+{fb:'FB-23',v:'sec5a-settings',q:'권한 안내의 손 모양과 동그라미가 별로예요. 커서 모양과 큰 반투명 사각 강조로.',ask:'이 모양으로 실제 화면 20장을 모두 바꿀까요?',opt:[],img:[F('FB-23-a','지금 수면','1856:33843'),F('FB-23-b','새 수면','1856:33864'),F('FB-23-c','지금 절전 예외','1856:33968'),F('FB-23-d','새 절전 예외','1856:33987')]},
+{fb:'FB-24',v:'sec5a-settings',q:'완료 라벨 대신 해야 할 곳에만 빨간 느낌표 아이콘을.',ask:'이렇게 갈까요? (직접 확인 항목은 느낌표 없음 추천)',opt:[],img:[F('FB-24-a','지금 피그마','1856:34250'),F('FB-24-b','새 해야 할 곳만 느낌표','1856:34262')]},
+{fb:'FB-25',v:'sec5a-settings',q:'스크린샷에 블러를 왜 했나요? 하지 마세요.',ask:'블러는 캡처 그림 자체에 있어요. 다른 앱 목록이 보여도 Z플립5에서 다시 찍을까요?',opt:['다시 찍기 (가림 없이)','지금처럼 가림 유지'],img:[F('FB-25-a','지금 (다른 앱 흐림)','1817:27456')]},
+{fb:'FB-26',v:'sec5a-settings',q:'날씨 테마 바텀시트를 일반 팝업으로, 애니메이션은 빼요.',ask:'이 팝업으로 갈까요? (정책 문제없음)',opt:[],img:[F('FB-26-a','지금 시트','1857:34492'),F('FB-26-b','새 팝업','1857:34528')]},
+{fb:'FB-28',v:'sec5b-settings',q:'앱 정보를 구독 관리처럼 가운데 아이콘, 항목마다 작은 카드로.',ask:'이 모양으로 갈까요?',opt:[],img:[F('FB-28-a','지금','1857:34764'),F('FB-28-b','새','1857:34775')]},
+{fb:'FB-29',v:'sec5b-settings',q:'구독하기는 아래에서 위로 올라오게.',ask:'구독하기만 아래에서 올라오게 할까요?',opt:[],img:[F('FB-29-a','1 배너 누름','1857:35077'),F('FB-29-b','2 올라오는 중','1857:35105'),F('FB-29-c','3 다 올라옴','1857:35194')]},
+{fb:'FB-07-1',v:'sec2a-edit',q:'좀비모드를 지연 해제로 바꿔요. 알람 편집 Crazy Mode 두 줄에 이름 아래 설명 한 줄, 값은 오른쪽(결정 266).',ask:'이 알람 편집 카드로 갈까요? 새 알람은 둘 다 안 함으로 시작해요(결정 261).',opt:[],img:[F('FB-07-1-a','지금','1859:36279'),F('FB-07-1-b','새 레벨 1, 5초','1859:36320'),F('FB-07-1-c','새 알람 처음, 둘 다 안 함','1859:36497')]},
+{fb:'FB-07-2',v:'sec2a-edit',q:'지연 해제 시트는 제목 지연 해제, 횟수 없이 지연 시간 카운터 한 줄(안 함, 5~30초, 켤 때 5초).',ask:'이 시트로 갈까요? 예제 끝의 다시 울림은 피그마 장에는 없고 움직임에서만 빼면 돼요.',opt:[],img:[F('FB-07-2-a','지금','1859:36855'),F('FB-07-2-b','새 5초','1859:37025'),F('FB-07-2-c','새 안 함','1859:37395')]},
+{fb:'FB-07-3',v:'sec2a-edit',q:'울림 화면 큰 버튼이 정한 시간 동안 잠겼다가 켜져요. 미션 없음은 알람 해제, 미션 있음은 미션 시작.',ask:'잠긴 버튼을 이렇게 그릴까요? 찬 부분은 흰 글, 남은 부분은 진한 글로 나눠 읽히게 했어요.',opt:[],img:[F('FB-07-3-a','미션 없음 낮','1859:37950'),F('FB-07-3-b','미션 없음 밤','1859:38017'),F('FB-07-3-c','미션 있음 낮','1859:38084'),F('FB-07-3-d','미션 있음 밤','1859:38151')]},
+{fb:'FB-07-4',v:'sec2a-edit',q:'설정 Crazy Mode(T3)와 구독 소개 기능 카드의 좀비모드를 지연 해제로, 그림은 늦게 켜지는 버튼으로.',ask:'이 이름과 그림으로 갈까요?',opt:[],img:[F('FB-07-4-a','T3 지금','1859:38243'),F('FB-07-4-b','T3 새','1859:38298'),F('FB-07-4-c','구독 소개 지금','1859:38354'),F('FB-07-4-d','구독 소개 새','1859:38382')]},
+{fb:'FB-27',v:'sec5b-settings',q:'자주 묻는 질문 아코디언은 빼고, 누르면 머리 줄만 있는 빈 화면(결정 267).',ask:'이 빈 화면으로 갈까요? 확정하면 옛 아코디언 장은 보관으로 옮겨요.',opt:[],img:[F('FB-27-a','지금 아코디언','1859:38449'),F('FB-27-b','새 빈 화면','1859:38488')]}
+];
+const FIX='수정 필요',OK='이대로 확정';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const main=document.getElementById('main'),nav=document.getElementById('nav'),who=document.getElementById('who'),left=document.getElementById('left');
+let db=null,me='',saved={};
+const opts=c=>[...c.opt,...(c.opt.length?[]:[OK]),FIX];
+main.innerHTML=CARDS.map(c=>`<section class="fb" id="${c.fb}"><h2>${c.fb}<span class="st">결정 전</span></h2>
+<p class="q">${esc(c.q)} <a href="${V}${c.v}">영상 보기</a></p><p class="ask">${esc(c.ask)}</p>
+<div class="shots">${c.img.map(i=>`<figure><button type="button" data-src="${i.f}.png" aria-label="${esc(i.l)} 크게 보기"><img src="${i.f}.png" alt="${esc(i.l)}" loading="lazy"></button><figcaption><b>${esc(i.l)}</b><code>${i.n}</code></figcaption></figure>`).join('')}</div>
+<div class="pick">${opts(c).map(o=>`<button type="button" class="${o===FIX?'fixb':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+<textarea placeholder="의견 (고칠 점, 바라는 점)"></textarea>
+<div class="row"><button class="save" type="button" disabled>저장</button><span class="msg"></span></div></section>`).join('');
+const box=document.getElementById('box'),boxImg=document.getElementById('boxImg');
+main.addEventListener('click',e=>{const b=e.target.closest('figure button');if(b){boxImg.src=b.dataset.src;box.classList.add('open')}});
+box.addEventListener('click',()=>box.classList.remove('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.remove('open')});
+const state={};
+for(const c of CARDS){
+  const s=document.getElementById(c.fb),btns=[...s.querySelectorAll('.pick button')],ta=s.querySelector('textarea'),sv=s.querySelector('.save'),msg=s.querySelector('.msg');
+  state[c.fb]={choice:'',s,btns,ta,sv,msg};
+  const dirty=()=>{const st=state[c.fb],o=saved[c.fb]||{};sv.disabled=!db||!st.choice||(st.choice===o.choice&&ta.value.trim()===(o.note||''))};
+  state[c.fb].dirty=dirty;
+  btns.forEach(b=>b.addEventListener('click',()=>{state[c.fb].touched=true;state[c.fb].choice=b.dataset.o;btns.forEach(x=>x.classList.toggle('on',x===b));dirty()}));
+  ta.addEventListener('input',()=>{state[c.fb].touched=true;dirty()});
+  sv.addEventListener('click',async()=>{
+    const st=state[c.fb];if(!db||!st.choice)return;
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    const doc={fb:c.fb,choice:st.choice,note:ta.value.trim(),at:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,by:me};
+    sv.disabled=true;msg.textContent='저장하는 중';
+    try{await db.collection('decisions').doc(c.fb).set(doc);st.touched=false;msg.textContent=`${doc.at} 저장했어요`}
+    catch(e){msg.textContent='저장하지 못했어요. 다시 눌러 주세요.';sv.disabled=false}
+  });
+}
+function draw(){
+  let n=0;
+  nav.innerHTML=CARDS.map(c=>{const o=saved[c.fb],cls=!o?'':o.choice===FIX?'fix':'set';if(!o||o.choice===FIX)n++;return `<a href="#${c.fb}" class="${cls}">${c.fb.replace('FB-','')}</a>`}).join('');
+  left.textContent=n?`결정 남음 ${n}개`:'모두 결정했어요';left.classList.toggle('done',!n);
+  for(const c of CARDS){
+    const st=state[c.fb],o=saved[c.fb],tag=st.s.querySelector('h2 .st');
+    tag.className='st'+(!o?'':o.choice===FIX?' fix':' set');
+    tag.textContent=!o?'결정 전':o.choice===FIX?'수정 필요':'결정: '+o.choice;
+    if(o&&!st.touched){st.choice=o.choice;st.btns.forEach(b=>b.classList.toggle('on',b.dataset.o===o.choice));if(document.activeElement!==st.ta)st.ta.value=o.note||'';if(!st.msg.textContent)st.msg.textContent=`${o.at||''} 저장됨`}
+    st.dirty();
+  }
+}
+draw();
+(async()=>{
+  const timer=setTimeout(()=>{if(!db)who.textContent='저장소 연결 안 됨. 새로 고쳐 주세요.'},10000);
+  try{
+    const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    if(u){try{me=await u.id()}catch(e){}}
+    if(!d){clearTimeout(timer);who.textContent='로그인하면 결정을 저장할 수 있어요';return}
+    db=d;clearTimeout(timer);who.textContent='결정 저장 가능';draw();
+    db.collection('decisions').onSnapshot(s=>{const m={};for(const x of (s.docs||s)){const v=typeof x.data==='function'?x.data():x.data;if(v&&v.fb)m[x.id]=v}saved=m;draw()},()=>{who.textContent='결정을 불러오지 못했어요'});
+  }catch(e){clearTimeout(timer);who.textContent='저장소 연결 안 됨'}
+})();
+if(location.hash){const el=document.getElementById(location.hash.slice(1));el&&setTimeout(()=>el.scrollIntoView(),50)}
+}
+</script>
+</body>
+</html>
