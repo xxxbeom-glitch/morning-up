@@ -283,7 +283,7 @@ private fun FocusCard(
 
 /**
  * 피그마 파형 막대 41개(폭 3, 둥글기 2, 칸 높이 24). 들은 만큼 `primary/default`, 나머지는 #C9D1DE.
- * 높이는 곡마다 앞 10초 진짜 크기([RingtoneBars], 12-04 메모 2). 값이 없는 곡은 피그마 막대 그대로예요.
+ * 높이는 곡마다 한 바퀴(30초 루프)의 크기([RingtoneBars], 12-04 메모 2, TSK-463). 값이 없는 곡은 피그마 막대 그대로예요.
  */
 @Composable
 private fun Waveform(soundId: String, played: Float, modifier: Modifier = Modifier) {
