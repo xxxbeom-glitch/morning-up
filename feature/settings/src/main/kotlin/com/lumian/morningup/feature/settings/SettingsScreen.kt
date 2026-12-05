@@ -25,20 +25,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -53,6 +47,7 @@ import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.component.SettingRowState
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.AlarmPermission
 import com.lumian.morningup.core.model.PermissionReport
@@ -302,7 +297,7 @@ private fun PermissionNavRow(report: PermissionReport, onOpen: () -> Unit) {
 /**
  * 피그마 Nav Row. 한 줄 44(`size/row-plain`), 오른쪽에 값과 chevron-right 16(사이 5).
  * [desc]가 있으면 라벨 아래 작은 설명을 달고 두 줄 높이가 돼요(방해 금지 모드 줄).
- * [valueError]면 값 앞에 triangle-alert-filled 16(`status/error`)을 달아요(피그마 Show Alert, ISS-131).
+ * [valueError]면 값 앞에 홈 권한 띠와 같은 원형 느낌표(icon/circle-alert-filled, `iconMd`)를 달아요(12-05 사용자 지시).
  * [onClick]이 없으면 화살표 없이 값만 보여요(버전).
  */
 @Composable
@@ -336,8 +331,11 @@ internal fun NavRow(
             }
         }
         if (valueError) {
-            val alert = remember(colors.statusError) { triangleAlertFilled(colors.statusError) }
-            Icon(alert, null, Modifier.size(AlertIconSize), tint = Color.Unspecified)
+            // 홈 권한 띠(H2)와 같은 원형 느낌표: 같은 그림, 같은 크기, 같은 색(12-05 사용자 지시, 삼각형 대신).
+            Box(Modifier.size(AlertIconSize)) {
+                Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = colors.statusError)
+                Icon(painterResource(R.drawable.ic_banner_alert_mark), null, tint = MorningFixedColors.DangerOn)
+            }
         }
         if (value != null) {
             Text(
@@ -358,39 +356,6 @@ internal fun NavRow(
     }
 }
 
-private val AlertIconSize = MorningDimens.iconSm
+/** 홈 권한 띠 아이콘(PermissionBanner BannerIcon)과 같은 크기. */
+private val AlertIconSize = MorningDimens.iconMd
 
-/**
- * 피그마 `icon/triangle-alert-filled`(Nav Row `350:1019`). Lucide triangle-alert의 삼각형을 칠하고
- * 안쪽 느낌표 두 획만 흰색으로 둔 모양이에요(경로는 피그마 내보내기 그대로).
- */
-private fun triangleAlertFilled(fill: Color): ImageVector = ImageVector.Builder(
-    name = "TriangleAlertFilled",
-    defaultWidth = 24.dp,
-    defaultHeight = 24.dp,
-    viewportWidth = 24f,
-    viewportHeight = 24f,
-).apply {
-    path(
-        fill = SolidColor(fill),
-        stroke = SolidColor(fill),
-        strokeLineWidth = 2f,
-        strokeLineCap = StrokeCap.Round,
-        strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(21.73f, 18f)
-        lineTo(13.73f, 4f)
-        arcToRelative(2f, 2f, 0f, false, false, -3.48f, 0f)
-        lineTo(2.25f, 18f)
-        arcTo(2f, 2f, 0f, false, false, 4f, 21f)
-        horizontalLineTo(20f)
-        arcToRelative(2f, 2f, 0f, false, false, 1.73f, -3f)
-        close()
-    }
-    path(stroke = SolidColor(Color.White), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
-        moveTo(12f, 9f)
-        verticalLineTo(13f)
-        moveTo(12f, 17f)
-        horizontalLineTo(12.01f)
-    }
-}.build()

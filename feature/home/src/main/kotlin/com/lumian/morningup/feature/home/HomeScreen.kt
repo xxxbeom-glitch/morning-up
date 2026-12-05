@@ -80,7 +80,6 @@ import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Trash2
-import com.lumian.morningup.core.designsystem.component.MorningBottomNavAlertRise
 import com.lumian.morningup.core.designsystem.component.MorningBottomNavHeight
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningButtonSize
@@ -255,9 +254,8 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                // 배너가 있으면(필수 권한 꺼짐) 설정 아이콘 위 '확인 필요' 말풍선이 떠 있어서 그만큼 더 올려요.
+                // 설정 아이콘 위 '확인 필요' 말풍선은 12-05에 없앴어요. 그만큼 더 올리던 것도 뺐어요.
                 .padding(bottom = navReserve + MorningDimens.space12)
-                .padding(bottom = if (banner != null) MorningBottomNavAlertRise else 0.dp)
                 .padding(horizontal = MorningDimens.layoutScreenMargin),
         )
         if (state.selecting) {

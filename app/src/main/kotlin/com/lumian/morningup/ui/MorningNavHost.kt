@@ -275,7 +275,8 @@ fun MorningNavHost(
                         modifier = tabModifier,
                     )
                 },
-                settingsAlert = report.needsAttention,
+                // 하단 메뉴 '설정' 위 '확인 필요' 말풍선은 띄우지 않아요(12-05 사용자 지시). 권한 안내는 홈 띠와 설정 줄이 해요.
+                settingsAlert = false,
                 sleepLounge = BuildConfig.SLEEP_LOUNGE,
                 hideNav = homeSelecting,
                 alarmTabRequested = showAlarmTab,
