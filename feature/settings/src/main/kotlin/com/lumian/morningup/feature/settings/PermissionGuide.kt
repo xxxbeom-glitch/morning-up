@@ -7,6 +7,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -285,23 +289,34 @@ internal enum class PermissionCardStatus(@StringRes val label: Int) {
     Checked(R.string.t2_status_checked),
 }
 
-/** 상태 라벨: `Body/Small`, 완료와 확인함은 `status/success-text`, 필요는 `status/error`, 직접 확인은 `text/tertiary`. */
+/**
+ * 상태 표시(12-05 FB-24-2 A안, 시안 1861:38860): 라벨 글을 걷고 해야 할 곳([PermissionCardStatus.Needed])에만
+ * 빨간 느낌표(icon/circle-alert-filled 20: `status/error` 원에 흰 느낌표)를 둬요. 완료, 직접 확인, 확인함은 아무것도 없어요.
+ */
 @Composable
 private fun StatusLabel(status: PermissionCardStatus) {
-    val colors = MorningTheme.colors
-    val color = when (status) {
-        PermissionCardStatus.Done, PermissionCardStatus.Checked -> colors.statusSuccessText
-        PermissionCardStatus.Needed -> colors.statusError
-        PermissionCardStatus.Manual -> colors.textTertiary
+    if (status != PermissionCardStatus.Needed) return
+    val fill = MorningTheme.colors.statusError
+    val label = stringResource(status.label)
+    Canvas(
+        modifier = Modifier
+            .size(AlertIconSize)
+            .testTag("$PERMISSION_STATUS_TAG${status.name}")
+            .semantics { contentDescription = label },
+    ) {
+        // 피그마 24칸 기준: 원 반지름 10(r 9 + 선 1), 느낌표 선 2, 줄 (12,8)-(12,12), 점 (12,16).
+        val unit = size.minDimension / ALERT_GRID
+        drawCircle(color = fill, radius = unit * ALERT_RADIUS)
+        val x = center.x
+        val stroke = unit * 2f
+        drawLine(Color.White, Offset(x, unit * 8f), Offset(x, unit * 12f), stroke, StrokeCap.Round)
+        drawLine(Color.White, Offset(x, unit * 16f), Offset(x + unit * 0.01f, unit * 16f), stroke, StrokeCap.Round)
     }
-    Text(
-        text = stringResource(status.label),
-        style = MorningTheme.typography.bodySmall,
-        color = color,
-        maxLines = 1,
-        modifier = Modifier.testTag("$PERMISSION_STATUS_TAG${status.name}"),
-    )
 }
+
+private val AlertIconSize = 20.dp
+private const val ALERT_GRID = 24f
+private const val ALERT_RADIUS = 10f
 
 /** 상태 라벨 태그 앞부분(시험용). */
 internal const val PERMISSION_STATUS_TAG = "t2Status_"
@@ -367,8 +382,8 @@ internal fun ColumnScope.StepSheetBody(spec: StepSheetSpec, onConfirm: () -> Uni
             Icon(Lucide.X, null, Modifier.size(MorningDimens.iconSm), tint = colors.textPrimary)
         }
     }
-    // 피그마: 머리 아래 16 + 내용 위 4
-    Spacer(Modifier.height(MorningDimens.space20))
+    // 12-05 FB-06-3: 모든 시트 머리와 첫 항목 사이 12.
+    Spacer(Modifier.height(MorningDimens.space12))
     spec.motion()
     Spacer(Modifier.height(MorningDimens.space12))
     GuideSteps(spec.steps, rowGap = 10.dp)

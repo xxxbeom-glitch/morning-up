@@ -109,7 +109,7 @@ class SettingsScreensTest {
         assertThat(info).isTrue()
     }
 
-    /** T1-5 앱 정보: 라이선스, 문의하기, 버전. 약관 주소가 없으면 두 줄을 숨겨요. */
+    /** T1-5 앱 정보(FB-28-2): 머리에 버전, 문의하기와 라이선스 카드. 약관 주소와 저작권 글이 없으면 그 줄을 숨겨요. */
     @Test
     fun appInfo_rows() {
         var support = false
@@ -119,7 +119,7 @@ class SettingsScreensTest {
             }
         }
         compose.onNodeWithText("오픈소스 라이선스").assertExists()
-        compose.onNodeWithText("1.0.0").assertExists()
+        compose.onNodeWithText("버전 1.0.0").assertExists()
         compose.onNodeWithText("이용약관").assertDoesNotExist()
         compose.onNodeWithText("개인정보 처리방침").assertDoesNotExist()
         compose.onNodeWithText("문의하기").performClick()

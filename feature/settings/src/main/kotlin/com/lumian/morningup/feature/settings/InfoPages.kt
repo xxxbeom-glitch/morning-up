@@ -4,18 +4,29 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
@@ -99,8 +110,10 @@ fun LicensesPage(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * T1-5 앱 정보(피그마 `1363:17484`, 결정 203, 211). 카드 하나에 오픈소스 라이선스, 문의하기(메일 앱), 이용약관,
- * 개인정보 처리방침(웹), 버전. 약관 두 줄은 주소가 정해지기 전에는 숨겨요. '저작권' 줄은 보여 줄 글이 아직 없어서 숨겨요.
+ * T1-5 앱 정보(12-05 FB-28-2, 시안 1861:39039). 구독 관리처럼 가운데 앱 로고 72, 16 아래 앱 이름(`Headline/Large`),
+ * 8 아래 '버전 1.0.0'(`Body/Medium` `text/secondary`), 32 아래 줄마다 작은 카드(사이 8, 위아래 4, 그림자 없음).
+ * 순서는 문의하기(메일 앱), 이용약관, 개인정보 처리방침(웹), 오픈소스 라이선스, 저작권이에요.
+ * 약관 두 줄과 저작권은 주소나 글이 정해지기 전에는 숨겨요.
  */
 @Composable
 fun AppInfoPage(
@@ -111,20 +124,85 @@ fun AppInfoPage(
     modifier: Modifier = Modifier,
     onTerms: (() -> Unit)? = null,
     onPrivacy: (() -> Unit)? = null,
+    onCopyright: (() -> Unit)? = null,
 ) {
-    InfoFrame(stringResource(R.string.settings_app_info), onBack, modifier) {
-        MorningSettingsCard(title = null) {
-            NavRows {
-                NavRow(label = stringResource(R.string.settings_licenses), onClick = onLicenses)
+    val colors = MorningTheme.colors
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.backgroundBase)
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        MorningTopBar(
+            title = stringResource(R.string.settings_app_info),
+            onBack = onBack,
+            backContentDescription = stringResource(R.string.settings_back),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = MorningDimens.space32),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.img_app_info_logo),
+                contentDescription = null,
+                modifier = Modifier.size(AppLogoSize),
+            )
+            Spacer(Modifier.height(MorningDimens.space16))
+            Text(
+                text = stringResource(R.string.power_motion_app_name),
+                style = MorningTheme.typography.headlineLarge,
+                color = colors.textPrimary,
+            )
+            Spacer(Modifier.height(MorningDimens.space8))
+            Text(
+                text = stringResource(R.string.settings_version_value, versionName),
+                style = MorningTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+        Column(
+            modifier = Modifier.padding(
+                start = MorningDimens.layoutScreenMargin,
+                end = MorningDimens.layoutScreenMargin,
+                top = MorningDimens.space32,
+                bottom = MorningDimens.space32,
+            ),
+            verticalArrangement = Arrangement.spacedBy(MorningDimens.space8),
+        ) {
+            InfoRowCard {
                 NavRow(label = stringResource(R.string.settings_support), onClick = onSupport, external = true)
-                if (onTerms != null) {
+            }
+            if (onTerms != null) {
+                InfoRowCard {
                     NavRow(label = stringResource(R.string.settings_terms), onClick = onTerms, external = true)
                 }
-                if (onPrivacy != null) {
+            }
+            if (onPrivacy != null) {
+                InfoRowCard {
                     NavRow(label = stringResource(R.string.settings_privacy), onClick = onPrivacy, external = true)
                 }
-                NavRow(label = stringResource(R.string.settings_version), value = versionName, onClick = null)
+            }
+            InfoRowCard { NavRow(label = stringResource(R.string.settings_licenses), onClick = onLicenses) }
+            if (onCopyright != null) {
+                InfoRowCard { NavRow(label = stringResource(R.string.settings_copyright), onClick = onCopyright) }
             }
         }
     }
 }
+
+/** 앱 정보 줄 하나를 담는 작은 카드: `surface/card`, 모서리 `radius/card`, 좌우 24 위아래 4, 그림자 없음. */
+@Composable
+private fun InfoRowCard(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(MorningDimens.radiusCard))
+            .background(MorningTheme.colors.surfaceCard)
+            .padding(horizontal = MorningDimens.space24, vertical = MorningDimens.space4),
+    ) { content() }
+}
+
+private val AppLogoSize = 72.dp
