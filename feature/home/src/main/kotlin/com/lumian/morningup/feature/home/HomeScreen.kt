@@ -898,8 +898,8 @@ private fun EmptyHome(
             Box(
                 modifier = Modifier
                     .size(EmptyIconBox)
-                    // 피그마 H1(`138:113`, `138:114`): 원 `primary/subtle`, 아이콘 28 `primary/text`(ISS-130).
-                    .background(colors.primarySubtle, CircleShape),
+                    // 피그마 H1 A안(`1854:30760`, FB-01): 원 `surface/card` 흰색, 아이콘 28 `primary/text`.
+                    .background(colors.surfaceCard, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

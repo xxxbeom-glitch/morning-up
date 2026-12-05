@@ -56,8 +56,8 @@ class MissionHostScreenTest {
         val pressed = mutableListOf<MathKey>()
         show(stateOf(r), MissionActions(onMathKey = { pressed += it }))
         compose.onNodeWithText(game.problem.text).assertExists()
-        // TSK-393: '정답 n / n'은 숨기고 위 타임라인 바만. '틀리면 새 문제로' 문구는 없어요.
-        compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
+        // FB-13: 팝퀴즈와 같은 '정답 n / n'과 위 타임라인 바. '틀리면 새 문제로' 문구는 없어요.
+        compose.onNodeWithText("정답 0 / 3").assertExists()
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
         compose.onNodeWithText("틀리면", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${MATH_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0].toString())

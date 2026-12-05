@@ -25,6 +25,7 @@ import com.lumian.morningup.core.designsystem.theme.morningShadow
  * 줄 사이 0. 머리(Card Header)는 제목 `Title/Medium`, [subtitle]이 있으면 아래 4 띄운 `Body/Small` `text/secondary`,
  * 머리 아래 8이에요. 줄 높이(Setting Row 54, 44)가 간격을 채워요(ISS-094, ISS-132).
  * [itemSpacing]을 주면 머리 아래 여백 없이 그 간격으로 띄워요(반복 카드 `1542:12345` 사이 12).
+ * [shadow]가 false면 그림자 없이 그려요(알람음 카드 `1854:33309`, FB-09).
  */
 @Composable
 fun MorningSettingsCard(
@@ -32,6 +33,7 @@ fun MorningSettingsCard(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     itemSpacing: Dp = 0.dp,
+    shadow: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(MorningDimens.radiusCard)
@@ -40,7 +42,7 @@ fun MorningSettingsCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .morningShadow(MorningShadows.card, shape)
+            .then(if (shadow) Modifier.morningShadow(MorningShadows.card, shape) else Modifier)
             .background(MorningTheme.colors.surfaceCard, shape)
             .radioIndicator(
                 state = radios,

@@ -594,7 +594,7 @@ class EditViewModel @Inject constructor(
         /** [EditRoute]의 속성 이름. 타입 안전 경로는 속성 이름으로 SavedStateHandle에 값을 넣어요. */
         const val ALARM_ID_KEY = "alarmId"
         private const val STOP_TIMEOUT_MILLIS = 5_000L
-        private const val DEFAULT_RING_AGAIN_COUNT = 3
+        const val DEFAULT_RING_AGAIN_COUNT = 3
         private val DEFAULT_TIME: LocalTime = LocalTime.of(7, 0)
 
         /** S3 다시 울림 시트 선택지(결정 82). 횟수 null은 '무제한'이에요. */

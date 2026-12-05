@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,11 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -33,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -43,12 +48,16 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
-import com.lumian.morningup.core.designsystem.component.MorningRadioRow
+import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
+import com.lumian.morningup.core.designsystem.component.MorningSoundRadioRow
+import com.lumian.morningup.core.designsystem.component.SoundPlayingIconSize
 import com.lumian.morningup.core.designsystem.component.MorningTabChip
 import com.lumian.morningup.core.designsystem.component.MorningTabChipRow
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import com.composables.icons.lucide.AudioLines
+import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.RingtoneGroup
 import com.lumian.morningup.core.model.Ringtones
@@ -56,8 +65,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
- * S5 알람음(일반형, 피그마 `S5` `153:1884`, `S5-2` `162:1494`, TSK-453). 위 테두리선 버튼형 탭(이모지 + 묶음 이름)은
- * 그 묶음 위치로 가는 바로가기이고, 아래는 9묶음 46곡을 묶음별로 이어 보여 줘요.
+ * S5 알람음(카드형, 피그마 `1854:33294`, FB-09 B안, TSK-462). 위 테두리선 버튼형 탭(이모지 + 묶음 이름)은 그대로 두고
+ * 그 묶음 카드로 가는 바로가기예요. 맨 위 '지금 고른 알람음' 카드 아래로 9묶음 46곡을 묶음마다 카드 하나에 담아요.
  * 줄을 누르면 바로 고르고 미리 들려줘요(11-19 사용자 결정). 듣는 동안 그 줄에 `audio-lines` 표시가 떠요(TSK-373).
  * 미리 듣기는 시간 제한 없이 곡을 되풀이해요(TSK-463 8번, 전엔 10초). 듣는 줄을 다시 누르거나, 다른 줄을 누르거나,
  * 화면을 떠나거나 앱이 뒤로 가면 멈춰요.
@@ -87,9 +96,18 @@ fun SoundPage(
     }
     val listState = rememberLazyListState()
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    // 묶음 제목 줄의 목록 위치. 묶음마다 제목 1줄 + 소리 줄 수.
-    val headerIndexes = remember(groups) {
-        groups.runningFold(0) { index, group -> index + 1 + group.ringtones.size }.dropLast(1)
+    // 묶음 카드의 목록 위치. 맨 위 '지금 고른 알람음' 카드 뒤로 묶음마다 카드 1개예요(FB-09).
+    val headerIndexes = remember(groups) { groups.indices.map { it + 1 } }
+    val onRow: (String) -> Unit = { id ->
+        onSelect(id)
+        if (id == playingId) {
+            // 듣는 줄을 다시 누르면 멈춰요(고른 값은 그대로).
+            previewer.stop()
+            playingId = null
+        } else {
+            previewer.preview(id, volumePercent)
+            playingId = id
+        }
     }
     Column(
         modifier = modifier
@@ -104,51 +122,91 @@ fun SoundPage(
             onBack = onBack,
             backContentDescription = stringResource(R.string.edit_back),
         )
+        // 위 묶음 탭은 그대로 둬요(FB-09 B안, 탭 유지).
         GroupTabs(groups = groups, headerIndexes = headerIndexes, listState = listState)
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
-            // 피그마 S5(`1509:24849`): 목록은 좌우 여백 없이 Radio Row(좌우 24)가 끝까지 펴지고, 묶음 이름만 좌우 24예요.
+            // 피그마 S5 카드형(`1854:33308`): 좌우 16, 위 8, 아래 32, 카드 사이 12.
             contentPadding = PaddingValues(
-                // 피그마: 탭 줄 아래 8 + 목록 위 24.
-                top = MorningDimens.space32,
-                // 앱이 화면 끝까지 그려서, 아래 내비게이션 줄 높이만큼 더 띄워야 마지막 줄이 가려지지 않아요.
+                start = MorningDimens.space16,
+                end = MorningDimens.space16,
+                top = MorningDimens.space8,
+                // 앱이 화면 끝까지 그려서, 아래 내비게이션 줄 높이만큼 더 띄워야 마지막 카드가 가려지지 않아요.
                 bottom = MorningDimens.space32 + navBar,
             ),
+            verticalArrangement = Arrangement.spacedBy(MorningDimens.space12),
         ) {
-            groups.forEachIndexed { groupIndex, group ->
+            item(key = "current") {
+                CurrentSoundCard(
+                    name = selected?.let { stringResource(SoundNames.ringtone(it)) }
+                        ?: stringResource(R.string.edit_none),
+                    playing = selected != null && selected == playingId,
+                )
+            }
+            groups.forEach { group ->
                 item(key = "group-${group.key}") {
-                    Text(
-                        text = stringResource(SoundNames.ringtoneGroup(group.key)),
-                        style = MorningTheme.typography.bodySmallStrong,
-                        color = colors.textSecondary,
-                        modifier = Modifier.padding(
-                            start = MorningDimens.space24,
-                            end = MorningDimens.space24,
-                            top = if (groupIndex == 0) 0.dp else MorningDimens.space40,
-                        ),
-                    )
-                }
-                group.ringtones.forEach { tone ->
-                    item(key = tone.id) {
-                        MorningRadioRow(
-                            label = stringResource(SoundNames.ringtone(tone.id)),
-                            selected = tone.id == selected,
-                            playing = tone.id == playingId,
-                            onClick = {
-                                onSelect(tone.id)
-                                if (tone.id == playingId) {
-                                    // 듣는 줄을 다시 누르면 멈춰요(고른 값은 그대로).
-                                    previewer.stop()
-                                    playingId = null
-                                } else {
-                                    previewer.preview(tone.id, volumePercent)
-                                    playingId = tone.id
-                                }
-                            },
-                        )
+                    MorningSettingsCard(
+                        title = stringResource(SoundNames.ringtoneGroup(group.key)),
+                        shadow = false,
+                    ) {
+                        group.ringtones.forEach { tone ->
+                            MorningSoundRadioRow(
+                                label = stringResource(SoundNames.ringtone(tone.id)),
+                                selected = tone.id == selected,
+                                playing = tone.id == playingId,
+                                onClick = { onRow(tone.id) },
+                            )
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 맨 위 '지금 고른 알람음' 카드(피그마 `1854:33475`, FB-09). 흰 카드(그림자 없음), 안 여백 위 24 좌우 24 아래 16,
+ * 사이 4: 이름표 `Body/Small` `text/secondary`, 곡 이름 `Title/Large`, 듣는 중이면 오른쪽 `audio-lines` 30.
+ */
+@Composable
+private fun CurrentSoundCard(name: String, playing: Boolean) {
+    val colors = MorningTheme.colors
+    val shape = RoundedCornerShape(MorningDimens.radiusCard)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surfaceCard, shape)
+            .padding(
+                start = MorningDimens.layoutCardPadding,
+                end = MorningDimens.layoutCardPadding,
+                top = MorningDimens.layoutCardPadding,
+                bottom = MorningDimens.space16,
+            ),
+        verticalArrangement = Arrangement.spacedBy(MorningDimens.space4),
+    ) {
+        Text(
+            text = stringResource(R.string.edit_sound_current),
+            style = MorningTheme.typography.bodySmall,
+            color = colors.textSecondary,
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
+        ) {
+            Text(
+                text = name,
+                style = MorningTheme.typography.titleLarge,
+                color = colors.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            if (playing) {
+                Icon(
+                    imageVector = Lucide.AudioLines,
+                    contentDescription = null,
+                    tint = colors.primaryDefault,
+                    modifier = Modifier.size(SoundPlayingIconSize),
+                )
             }
         }
     }

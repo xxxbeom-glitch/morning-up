@@ -226,6 +226,65 @@ fun MorningRadioRow(
     }
 }
 
+/**
+ * 알람음 카드 줄(피그마 S5 카드형 `1854:33311`, FB-09). 위아래 16(높이 56), 라디오 24, 사이 12, 이름 `Body/Large`
+ * (고르면 `primary/text`, 아니면 `text/body`), 미리 듣는 중이면 오른쪽 끝에 `audio-lines` 30(`primary/default`).
+ * 카드 안 여백만큼 누르는 곳이 넓어지는 건 [MorningRadioRow]와 같아요.
+ */
+@Composable
+fun MorningSoundRadioRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    playing: Boolean = false,
+) {
+    val colors = MorningTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val bleed = LocalRowBleed.current
+    Row(
+        modifier = modifier
+            .bleedHorizontally(bleed)
+            .fillMaxWidth()
+            .height(SoundRowHeight)
+            .clip(RoundedCornerShape(MorningDimens.radiusTile))
+            .semantics { this.selected = selected }
+            .morningClickable(
+                haptic = MorningHaptic.Tick,
+                role = Role.RadioButton,
+                interactionSource = interactionSource,
+                scaleOnPress = false,
+                onClick = onClick,
+            )
+            .padding(horizontal = bleed),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
+    ) {
+        MorningRadio(selected = selected, pressed = pressed)
+        Text(
+            text = label,
+            style = MorningTheme.typography.bodyLarge,
+            color = if (selected) colors.primaryText else colors.textBody,
+            modifier = Modifier.weight(1f),
+        )
+        if (playing) {
+            Icon(
+                imageVector = Lucide.AudioLines,
+                contentDescription = null,
+                tint = colors.primaryDefault,
+                modifier = Modifier.size(SoundPlayingIconSize),
+            )
+        }
+    }
+}
+
+/** 피그마 S5 카드형 줄: 위아래 `space/16` + 라디오 24 = 56. */
+private val SoundRowHeight = 56.dp
+
+/** 피그마 '미리듣기 재생 중' 30(Lucide audio-lines, 선 2를 30으로 키워 2.5). */
+val SoundPlayingIconSize = 30.dp
+
 /** 판 안 여백 [bleed]만큼 양옆으로 넓혀 그려요. 자리 크기는 그대로라 옆 줄에 영향이 없어요. */
 private fun Modifier.bleedHorizontally(bleed: Dp): Modifier = if (bleed == 0.dp) {
     this

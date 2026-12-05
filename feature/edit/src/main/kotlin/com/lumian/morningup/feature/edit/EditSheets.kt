@@ -154,7 +154,7 @@ const val RING_AGAIN_COUNT_TAG = "ringAgainCount"
 /**
  * S3 다시 울림 시트(피그마 옛 S3 카운터 `1410:11419` 5분 3번, `1410:11624` 무제한, `1536:54662` 안 함, 결정 232, 245, 260).
  * 칩 대신 미루기 시트와 같은 카운터 두 줄이에요. 헤더는 제목만. ① '간격' 안 함/1/3/5/10분 ② '횟수' 1/3/5번/무제한.
- * '안 함'이면 다시 울림이 꺼지고 '횟수' 줄은 숨겨요. 고르는 즉시 편집 중인 알람에 반영돼요.
+ * '안 함'이면 다시 울림이 꺼지고 '횟수' 줄은 보이되 흐리게 잠가요(FB-05, 피그마 `1854:30941`). 고르는 즉시 편집 중인 알람에 반영돼요.
  */
 @Composable
 internal fun RingAgainSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
@@ -179,9 +179,9 @@ internal fun RingAgainSheetContent(alarm: Alarm, actions: EditActions, onDone: (
             increaseDescription = stringResource(R.string.edit_mission_increase, intervalLabel),
             tag = RING_AGAIN_INTERVAL_TAG,
         )
-        if (!on) return@EditSheetFrame
         val countLabel = stringResource(R.string.edit_ring_again_count_title)
-        val count = ringAgain.count
+        // 꺼져 있으면 켤 때 들어갈 처음 횟수(3번)를 흐리게 보여 줘요.
+        val count = if (on) ringAgain.count else EditViewModel.DEFAULT_RING_AGAIN_COUNT
         val countIndex = EditViewModel.RING_AGAIN_COUNT_STEPS.indexOf(count)
         MorningValueSwitchRow(
             label = countLabel,
@@ -198,6 +198,7 @@ internal fun RingAgainSheetContent(alarm: Alarm, actions: EditActions, onDone: (
             decreaseDescription = stringResource(R.string.edit_mission_decrease, countLabel),
             increaseDescription = stringResource(R.string.edit_mission_increase, countLabel),
             tag = RING_AGAIN_COUNT_TAG,
+            enabled = on,
         )
     }
 }
@@ -254,7 +255,7 @@ const val SNOOZE_MINUTES_TAG = "snoozeMinutes"
 
 /**
  * S9 미루기 시트(피그마 `1380:11174`, '안 함' `1380:11303`, 결정 215, 217, 245). ① '간격' 카운터('안 함', 1~30분)
- * ② '횟수' +, -(최소 1, 최대 없음). '안 함'이면 미루기가 꺼지고 '횟수' 줄은 숨겨요. 헤더는 제목만이에요.
+ * ② '횟수' +, -(최소 1, 최대 없음). '안 함'이면 미루기가 꺼지고 '횟수' 줄은 보이되 흐리게 잠가요(FB-05). 헤더는 제목만이에요.
  * 고르는 즉시 편집 중인 알람에 반영돼요.
  */
 @Composable
@@ -274,7 +275,6 @@ internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
             onStep = actions.onSnoozeMinutesStep,
             tag = SNOOZE_MINUTES_TAG,
         )
-        if (!snooze.enabled) return@EditSheetFrame
         val label = stringResource(R.string.edit_recheck)
         MorningValueSwitchRow(
             label = label,
@@ -287,6 +287,7 @@ internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
             decreaseDescription = stringResource(R.string.edit_mission_decrease, label),
             increaseDescription = stringResource(R.string.edit_mission_increase, label),
             tag = SNOOZE_COUNT_TAG,
+            enabled = snooze.enabled,
         )
     }
 }

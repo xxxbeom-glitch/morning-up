@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -86,6 +87,8 @@ const val VALUE_INC_SUFFIX = "-inc"
  * - 값은 늘면 위로, 줄면 아래로 굴러 바뀌어요. 바뀔 때마다 틱, 끝 값에 닿으면 `REJECT` 한 번.
  * - 끝 값에서는 그쪽 버튼이 Disabled(아이콘 `text/primary` 투명도 0.3, 피그마 Count Stepper, ISS-115)이고 눌러도 아무 일 없어요.
  * - 꾹 누르면 점점 빨라지며 계속 바뀌어요. 버튼은 32로 보이지만 누르는 곳은 덩어리 안쪽까지 40이에요.
+ * - [enabled]가 false면 줄 전체를 `opacity/40`으로 흐리게 두고 누를 수 없어요(FB-05, 피그마 `1854:30987`).
+ *   앞 항목을 고르기 전 둘째 항목에 써요. 안쪽 버튼은 따로 흐리게 하지 않아요.
  */
 @Composable
 fun MorningValueSwitchRow(
@@ -101,6 +104,7 @@ fun MorningValueSwitchRow(
     modifier: Modifier = Modifier,
     sub: String? = null,
     tag: String = "valueRow",
+    enabled: Boolean = true,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -114,7 +118,10 @@ fun MorningValueSwitchRow(
         }
     }
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = RowMinHeight),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = RowMinHeight)
+            .alpha(if (enabled) 1f else ROW_DISABLED_ALPHA),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -130,7 +137,8 @@ fun MorningValueSwitchRow(
         ) {
             BoxButton(
                 icon = if (type == ValueSwitchType.Level) Lucide.ChevronLeft else Lucide.Minus,
-                enabled = canDecrease,
+                enabled = enabled && canDecrease,
+                dimmed = enabled && !canDecrease,
                 description = decreaseDescription,
                 tag = tag + VALUE_DEC_SUFFIX,
                 onStep = {
@@ -148,7 +156,8 @@ fun MorningValueSwitchRow(
             )
             BoxButton(
                 icon = if (type == ValueSwitchType.Level) Lucide.ChevronRight else Lucide.Plus,
-                enabled = canIncrease,
+                enabled = enabled && canIncrease,
+                dimmed = enabled && !canIncrease,
                 description = increaseDescription,
                 tag = tag + VALUE_INC_SUFFIX,
                 onStep = {
@@ -165,7 +174,14 @@ fun MorningValueSwitchRow(
 
 /** 카운터 버튼(피그마 Count Stepper의 minus, plus). 흰 칠, 누르는 동안 `control/track-off` 칠과 0.96배, 꾹 누르면 반복. */
 @Composable
-private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, tag: String, onStep: () -> Unit) {
+private fun BoxButton(
+    icon: ImageVector,
+    enabled: Boolean,
+    dimmed: Boolean,
+    description: String,
+    tag: String,
+    onStep: () -> Unit,
+) {
     val colors = MorningTheme.colors
     val reduceMotion = MorningTheme.reduceMotion
     val currentEnabled by rememberUpdatedState(enabled)
@@ -228,7 +244,7 @@ private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, 
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (enabled) colors.textPrimary else colors.textPrimary.copy(alpha = DISABLED_ICON_ALPHA),
+                tint = if (dimmed) colors.textPrimary.copy(alpha = DISABLED_ICON_ALPHA) else colors.textPrimary,
                 modifier = Modifier.size(BoxIcon),
             )
         }
@@ -237,3 +253,6 @@ private fun BoxButton(icon: ImageVector, enabled: Boolean, description: String, 
 
 /** 피그마 Count Stepper 끝 값 아이콘 투명도(`text/primary` 0.3). */
 private const val DISABLED_ICON_ALPHA = 0.3f
+
+/** 앞 항목을 고르기 전 둘째 줄 투명도(피그마 `opacity/40`, FB-05). */
+private const val ROW_DISABLED_ALPHA = 0.4f

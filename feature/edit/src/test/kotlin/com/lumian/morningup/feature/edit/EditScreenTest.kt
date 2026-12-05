@@ -148,7 +148,7 @@ class EditScreenTest {
     }
 
     @Test
-    fun snoozeSheet_none_hidesCountRow_onShowsMinutesAndCount() {
+    fun snoozeSheet_none_showsLockedCountRow_onShowsMinutesAndCount() {
         val steps = mutableListOf<Int>()
         show(
             EditUiState(loading = false, draft = EditViewModel.newAlarm()),
@@ -156,7 +156,10 @@ class EditScreenTest {
         )
         compose.onNodeWithText("미루기").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("간격").assertExists()
-        compose.onNodeWithText("횟수").assertDoesNotExist()
+        // FB-05: '횟수' 줄은 처음부터 보이고, 간격을 고르기 전엔 +, - 모두 잠겨요.
+        compose.onNodeWithText("횟수", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(SNOOZE_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
+        compose.onNodeWithTag(SNOOZE_COUNT_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
         compose.onNodeWithTag(SNOOZE_MINUTES_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.OnClick)
         assertThat(steps).containsExactly(1)

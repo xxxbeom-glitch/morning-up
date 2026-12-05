@@ -220,9 +220,11 @@ private fun ColumnScope.CenterMessage(text: String, check: Boolean = false) {
 
 @Composable
 private fun statusOf(play: MissionPlay): String? = when (play) {
-    // 결정 92: '정답 2 / 3'. M1 Drop Words와 M3 Quick Math는 숨기고 막대만 둬요(TSK-393, mission-levels 5절).
+    // 결정 92: '정답 2 / 3'. M3 Quick Math도 팝퀴즈와 같은 정답 현황을 보여요(FB-13, 피그마 `1855:33393`).
+    // M1 Drop Words는 숨기고 막대만 둬요(TSK-393, mission-levels 5절).
     is MissionPlay.Quiz -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
-    is MissionPlay.Math, is MissionPlay.Drop -> null
+    is MissionPlay.Math -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
+    is MissionPlay.Drop -> null
     is MissionPlay.Shake -> null
 }
 
