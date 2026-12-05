@@ -42,6 +42,8 @@ import com.lumian.morningup.ui.rememberNightByClock
 import com.lumian.morningup.ui.shouldShowColdStartSplash
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -74,6 +76,9 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var silencedRings: SilencedRingLog
 
     @Inject lateinit var ringController: RingController
+
+    /** 돌아온 뒤 권한을 다시 읽는 일(ISS-192). */
+    private var recheckPermissions: Job? = null
 
     /** 지난 알람이 방해 금지 때문에 소리 없이 울렸으면 true(TSK-177 R2). 홈이 창을 한 번 띄우고 비워요. */
     private val silencedRingNotice = MutableStateFlow(false)
@@ -196,6 +201,11 @@ class MainActivity : ComponentActivity() {
         HomeVisibility.started()
     }
 
+    override fun onPause() {
+        recheckPermissions?.cancel()
+        super.onPause()
+    }
+
     override fun onStop() {
         HomeVisibility.stopped()
         super.onStop()
@@ -206,6 +216,15 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (!BuildConfig.MISSION_ONLY) openRingScreenIfRinging()
         permissions.refresh()
+        // ISS-192: 폰 설정에서 권한을 켜고 바로 돌아오면 폰이 아직 옛 값을 줄 때가 있어(다른 앱 위 표시, 전체 화면 알림 등)
+        // 띠가 남았어요. 돌아온 뒤 잠시 몇 번 더 읽어 띠를 바로 걷어요. 화면을 떠나면 그만둬요.
+        recheckPermissions?.cancel()
+        recheckPermissions = lifecycleScope.launch {
+            PERMISSION_RECHECK_DELAYS.forEach { wait ->
+                delay(wait)
+                permissions.refresh()
+            }
+        }
         // 방해 금지 접근 권한을 켜고 돌아오면 남아 있던 '알람만 허용'을 바로 꺼요(ISS-059). 앱을 새로 열 때만 하던 일이에요.
         dndOverride.recoverLeftover()
         if (!BuildConfig.MISSION_ONLY && silencedRings.takePending()) silencedRingNotice.value = true
@@ -254,5 +273,8 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val NO_ALARM = -1L
+
+        /** 돌아온 뒤 권한을 다시 읽는 간격(합쳐서 약 3초). */
+        val PERMISSION_RECHECK_DELAYS = listOf(400L, 600L, 1_000L, 1_000L)
     }
 }

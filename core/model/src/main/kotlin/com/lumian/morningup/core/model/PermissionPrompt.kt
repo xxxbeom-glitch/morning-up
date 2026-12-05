@@ -60,8 +60,13 @@ val PermissionReport.banners: List<PermissionBanner>
 /** 지금 띄울 배너. 없으면 null. */
 val PermissionReport.banner: PermissionBanner? get() = banners.firstOrNull()
 
-/** 띄운 배너 말고 더 걸린 수. '그 밖에 n개 더'에 써요. */
-val PermissionReport.bannerMore: Int get() = (banners.size - 1).coerceAtLeast(0)
+/**
+ * 합친 띠 H2-10 '권한 n개가 꺼져 있어요'의 n에서 1을 뺀 수. 띠가 하나뿐이면 0이에요(합치지 않아요).
+ * n은 '켜기' 시트 H2-11 줄 수([offPermissions])와 같아야 해요. 전에는 띠 수를 세어 알림+다른 앱 위 표시(한 띠)와
+ * 배터리를 '2개'라 하고 시트는 3줄이었어요(ISS-191).
+ */
+val PermissionReport.bannerMore: Int
+    get() = if (banners.size > 1) (offPermissions.size - 1).coerceAtLeast(0) else 0
 
 /** 나중용 권한 시트 PL2의 두 단계(결정 129 보충 5, 132). */
 enum class PermissionStep(val permissions: List<AlarmPermission>) {

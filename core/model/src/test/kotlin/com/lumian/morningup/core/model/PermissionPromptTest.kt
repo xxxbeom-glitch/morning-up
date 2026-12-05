@@ -62,6 +62,16 @@ class PermissionPromptTest {
     }
 
     @Test
+    fun mergedCount_matchesListSheetRows() {
+        // ISS-191: 알림, 다른 앱 위 표시, 배터리가 꺼지면 띠는 '권한 3개', 시트도 3줄이에요.
+        val r = report(AlarmPermission.Notifications, AlarmPermission.Overlay, AlarmPermission.Battery)
+        assertThat(r.offPermissions).hasSize(3)
+        assertThat(r.bannerMore + 1).isEqualTo(r.offPermissions.size)
+        // 알림과 다른 앱 위 표시만 꺼지면 H2-1 한 띠 그대로예요(합치지 않음).
+        assertThat(report(AlarmPermission.Notifications, AlarmPermission.Overlay).bannerMore).isEqualTo(0)
+    }
+
+    @Test
     fun startSteps_batteryOptional_deviceStatesNone_othersRequired() {
         assertThat(PermissionBanner.Battery.startStep).isEqualTo(PermissionStep.Optional)
         val noSheet =
