@@ -126,7 +126,7 @@ internal fun ColumnScope.DropWordsContent(
             }
         }
     }
-    // 맞힌 수 '3 / 5'(TSK-463 11번, 12-04 메모). 흐르는 칸과 입력 칸 사이 16 안에 넣어요: 위 8, 라벨 16, 아래 12(12-05 사용자: 입력 칸과 너무 붙음).
+    // 맞힌 수 '3 / 5'(TSK-463 11번, 12-04 메모). 흐르는 칸과 입력 칸 사이 16 안에 넣어요: 위 8, 라벨 16, 아래 16(12-05 사용자 4→12, 시연 피드백 FB-11에서 16).
     // 피그마 시안이 없어 기존 토큰만 써요: Caption/Strong(12/16), 미션 화면 상태 글자색(흰 70%), 숫자 고정폭.
     Spacer(Modifier.height(MorningDimens.space8))
     Text(
@@ -136,7 +136,7 @@ internal fun ColumnScope.DropWordsContent(
         maxLines = 1,
         modifier = Modifier.align(Alignment.CenterHorizontally).testTag(DROP_PROGRESS_TAG),
     )
-    Spacer(Modifier.height(MorningDimens.space12))
+    Spacer(Modifier.height(MorningDimens.space16))
     MissionInputField(
         value = play.wrongInput ?: game.input,
         wrong = play.holding,
