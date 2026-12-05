@@ -260,12 +260,12 @@ const val SNOOZE_MINUTES_TAG = "snoozeMinutes"
 @Composable
 internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
     val snooze = alarm.snooze.normalized()
-    // 피그마 S9 켠 상태(ISS-152): 카운터 줄(48) 사이 16, 줄 간격 64.
+    // 피그마 S9 켠 상태(ISS-152): 카운터 줄(48) 사이 12(12-05 사용자 지적으로 16→12, 피그마 space/12).
     EditSheetFrame(
         title = stringResource(R.string.edit_snooze),
         description = null,
         onDone = onDone,
-        rowGap = MorningDimens.space16,
+        rowGap = MorningDimens.space12,
     ) {
         OffMinutesRow(
             on = snooze.enabled,

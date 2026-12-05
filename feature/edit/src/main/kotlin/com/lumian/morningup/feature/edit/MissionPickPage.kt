@@ -445,7 +445,8 @@ internal fun missionWheelsOf(setting: MissionSetting, actions: EditActions): Lis
  */
 @Composable
 private fun MissionCounters(wheels: List<MissionWheel>) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MorningDimens.space16)) {
+    // 카운터 줄 사이 12(12-05 사용자 지적으로 16→12, 피그마 S1-3A, S1-5A, S1-6A space/12).
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MorningDimens.space12)) {
         wheels.forEach { wheel ->
             val label = stringResource(wheel.label)
             MorningValueSwitchRow(
