@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -625,8 +626,10 @@ private fun ListActions(onAdd: () -> Unit, extra: HomeExtraActions, allOff: Bool
             ) {
                 CompositionLocalProvider(LocalDensity provides density) {
                     val menuShape = RoundedCornerShape(MorningDimens.radiusTile)
+                    // 두 줄은 같은 폭: 기본 112, 글이 더 길면 긴 줄에 맞춰 넓어져요(FB-03).
                     Column(
                         Modifier
+                            .width(IntrinsicSize.Max)
                             .padding(MenuShadowRoom)
                             .morningShadow(MenuShadow, menuShape)
                             .background(MorningTheme.colors.surfaceCard, menuShape)
@@ -665,18 +668,29 @@ private const val MENU_SHADOW_ALPHA = 0.14f
 /** 메뉴 판 둘레에 그림자가 잘리지 않게 비우는 자리(흐림 20 + 아래 4). */
 private val MenuShadowRoom = MorningDimens.space24
 
-/** 피그마 H3 Menu Item: 아이콘 없이 `Body/Medium` `text/body` 글자, 높이 48, 좌우 16. */
+/**
+ * 피그마 H3 Menu Item: 아이콘 없이 `Body/Medium` `text/body` 글자, 높이 48, 좌우 16, 판 폭 112.
+ * 피그마에서 '모든 알람 끄기' 글 폭이 꼭 80(112 - 16 × 2)이라 폰 글꼴로는 넘쳐 '켜기'가 두 줄로 내려갔어요(12-05 시연 FB-03).
+ * 그래서 폭은 최소 112로 두고 글은 한 줄로 두어, 넘칠 때만 판이 넓어져요.
+ */
 @Composable
 private fun MenuRow(label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .width(MenuWidth)
+            .fillMaxWidth()
+            .widthIn(min = MenuWidth)
             .height(MenuRowHeight)
             .morningClickable(haptic = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = MorningDimens.space16),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MorningTheme.typography.bodyMedium, color = MorningTheme.colors.textBody)
+        Text(
+            label,
+            style = MorningTheme.typography.bodyMedium,
+            color = MorningTheme.colors.textBody,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 
