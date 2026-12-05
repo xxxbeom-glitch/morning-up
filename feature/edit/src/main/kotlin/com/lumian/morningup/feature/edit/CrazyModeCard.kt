@@ -284,7 +284,8 @@ private fun CrazySheetFrame(
             }
         }
     }
-    Spacer(Modifier.height(MorningDimens.space16))
+    // 12-05 FB-06-3: 머리와 첫 항목(예제 칸) 사이 12.
+    Spacer(Modifier.height(MorningDimens.space12))
     Box(
         modifier = Modifier
             .fillMaxWidth()

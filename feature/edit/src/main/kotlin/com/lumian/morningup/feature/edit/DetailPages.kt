@@ -43,14 +43,14 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Volume
+import com.composables.icons.lucide.Volume1
 import com.composables.icons.lucide.Volume2
 import com.lumian.morningup.core.designsystem.component.MorningRadioRow
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
 import com.lumian.morningup.core.designsystem.component.MorningTopBar
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.RingAgain
 import com.lumian.morningup.core.model.VibrationPattern
@@ -64,6 +64,9 @@ private val KnobSize = 24.dp
 private val TrackHeight = 6.dp
 private val VolumeIconSize = MorningDimens.iconMd
 private val PercentWidth = 32.dp
+
+/** 이 값부터 볼륨 아이콘이 2파형이에요. */
+private const val LOUD_PERCENT = 50
 
 /**
  * 편집 화면 위에 덮는 전체 화면 하위 페이지 틀(S4 모양 그대로). 카드는 [content]에 세로로 쌓고,
@@ -168,8 +171,13 @@ internal fun VolumeSlider(percent: Int, onVolume: (Int) -> Unit, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
     ) {
+        // 12-05 FB-08-2(시안 1861:36115, 36324, 36533): 0%는 파형 없음, 50% 아래는 1파형, 그 위는 2파형.
         Icon(
-            imageVector = Lucide.Volume2,
+            imageVector = when {
+                percent <= 0 -> Lucide.Volume
+                percent < LOUD_PERCENT -> Lucide.Volume1
+                else -> Lucide.Volume2
+            },
             contentDescription = null,
             tint = colors.textBody,
             modifier = Modifier.size(VolumeIconSize),
@@ -240,12 +248,12 @@ private fun VolumeTrack(percent: Int, onVolume: (Int) -> Unit, description: Stri
                 .height(TrackHeight)
                 .background(colors.primaryDefault, CircleShape),
         )
+        // 12-05 FB-08-2: 손잡이는 채운 막대와 같은 색 한 덩어리(흰 원, 그림자 없음).
         Box(
             modifier = Modifier
                 .offset(x = knobX)
                 .size(KnobSize)
-                .morningShadow(MorningShadows.knob, CircleShape)
-                .background(colors.controlKnob, CircleShape),
+                .background(colors.primaryDefault, CircleShape),
         )
     }
 }

@@ -44,7 +44,7 @@ private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, cons
     layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
 }
 
-/** 시트 공통 틀: 머리, 내용(머리 아래 16), 아래 '완료' 버튼(위 24). */
+/** 시트 공통 틀: 머리, 내용(머리 아래 12, 줄 사이 4, 12-05 FB-06-3 시안 1865:211), 아래 '완료' 버튼(위 24). */
 @Composable
 internal fun EditSheetFrame(
     title: String,
@@ -58,7 +58,7 @@ internal fun EditSheetFrame(
         description = description,
         modifier = Modifier.padding(top = MorningDimens.space8),
     )
-    Spacer(Modifier.height(MorningDimens.space16))
+    Spacer(Modifier.height(MorningDimens.space12))
     Column(verticalArrangement = Arrangement.spacedBy(rowGap), content = content)
     Spacer(Modifier.height(MorningDimens.space24))
     MorningButton(
@@ -119,8 +119,8 @@ internal fun VolumeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
                 actions.onVolume(percent)
                 previewer.volume(alarm.soundId, percent)
             },
-            // 피그마 S6(ISS-152): 제목에서 막대까지 59, 막대에서 '볼륨 천천히 올리기'까지 54.
-            modifier = Modifier.padding(top = MorningDimens.space16, bottom = MorningDimens.space20),
+            // 피그마 S6 새 시안(FB-08-2, 1861:36324): 막대 줄 위아래 8, 다음 묶음까지 16(줄 사이 4 + 12).
+            modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space12),
         )
         ChoiceGroup(
             label = stringResource(R.string.edit_gentle),
@@ -261,12 +261,11 @@ const val SNOOZE_MINUTES_TAG = "snoozeMinutes"
 @Composable
 internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
     val snooze = alarm.snooze.normalized()
-    // 피그마 S9 켠 상태(ISS-152): 카운터 줄(48) 사이 12(12-05 사용자 지적으로 16→12, 피그마 space/12).
+    // 피그마 S9 켠 상태: 카운터 줄(48) 사이 4(12-05 FB-06-3, 모든 시트 12/4).
     EditSheetFrame(
         title = stringResource(R.string.edit_snooze),
         description = null,
         onDone = onDone,
-        rowGap = MorningDimens.space12,
     ) {
         OffMinutesRow(
             on = snooze.enabled,

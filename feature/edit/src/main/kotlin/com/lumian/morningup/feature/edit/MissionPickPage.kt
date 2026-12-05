@@ -223,7 +223,8 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
     // 피그마 S1-3A~S1-6A(ISS-154): 제목 `Title/Large`와 오른쪽 X 원(시트 공통 Sheet Header). 머리 아래 16에 예제 칸.
     MorningSheetHeader(
         title = AlarmText.missionName(alarmResources(), setting.type),
-        modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space8),
+        // 12-05 FB-06-3: 머리와 첫 항목(예제 칸) 사이 12.
+        modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space12),
     )
     // 결정 87: 머리 아래 예제 영역(피그마 size/example-h: 수학, 단어 184, 퀴즈 160, 흔들기 240). 미션 화면을 줄인 예제가 움직여요(11-18 사용자 지시).
     Box(
@@ -446,8 +447,8 @@ internal fun missionWheelsOf(setting: MissionSetting, actions: EditActions): Lis
  */
 @Composable
 private fun MissionCounters(wheels: List<MissionWheel>) {
-    // 카운터 줄 사이 12(12-05 사용자 지적으로 16→12, 피그마 S1-3A, S1-5A, S1-6A space/12).
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MorningDimens.space12)) {
+    // 카운터 줄 사이 4(12-05 FB-06-3: 모든 시트 머리-항목 12, 항목 사이 4).
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MorningDimens.space4)) {
         wheels.forEach { wheel ->
             val label = stringResource(wheel.label)
             MorningValueSwitchRow(

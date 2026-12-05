@@ -107,8 +107,8 @@ internal fun ColumnScope.MotionSheetBody(
             Icon(Lucide.X, null, Modifier.size(CloseIconSize), tint = colors.textPrimary)
         }
     }
-    // 피그마: 머리 아래 16 + 내용 위 4
-    Spacer(Modifier.height(MorningDimens.space20))
+    // 12-05 FB-06-3: 모든 시트 머리와 첫 항목 사이 12.
+    Spacer(Modifier.height(MorningDimens.space12))
     motion()
     Spacer(Modifier.height(MorningDimens.space12))
     Text(text = message, style = MorningTheme.typography.bodyMedium, color = colors.textSecondary)
