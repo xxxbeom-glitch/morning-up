@@ -127,7 +127,7 @@ fun TrickPreviewScreen(
     }
 }
 
-/** 위 줄: 왼쪽 '미리 해보기, 소리는 나지 않아요'(접근성으로 꺼지면 아래에 안내 한 줄), 오른쪽 닫기(누르는 칸 48). */
+/** 위 줄: 왼쪽은 접근성으로 꺼질 때만 안내 한 줄, 오른쪽 닫기(누르는 칸 48). */
 @Composable
 private fun PreviewTopBar(trickOff: Boolean, onClose: () -> Unit) {
     Row(
@@ -138,11 +138,7 @@ private fun PreviewTopBar(trickOff: Boolean, onClose: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.ring_preview_top),
-                style = MorningTheme.typography.bodySmall,
-                color = MorningTheme.colors.textBody,
-            )
+            // 12-05 시연 피드백 FB-17: 미리보기도 원래 소리가 나므로 '소리는 나지 않아요' 안내는 뺐어요.
             if (trickOff) {
                 Text(
                     text = stringResource(R.string.ring_preview_trick_off),
