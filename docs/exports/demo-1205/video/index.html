@@ -59,13 +59,13 @@ textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:
 <body>
 <header>
 <h1>이르나 라이트 시연 피드백</h1>
-<nav id="nav"><a href="#s1">1 홈</a><a href="#s2">2 알람 편집</a><a href="#s3">3 미션</a><a href="#s4">4 울림</a><a href="#s5">5 설정</a></nav>
+<nav id="nav"><a href="#s0">0 온보딩</a><a href="#s1">1 홈</a><a href="#s2">2 알람 편집</a><a href="#s3">3 미션</a><a href="#s4">4 울림</a><a href="#s5">5 설정</a></nav>
 <span id="who">불러오는 중</span>
 </header>
 <main id="main"><p class="empty">영상 목록을 불러오는 중이에요.</p></main>
 <script>
 {
-const SEC={1:'1구간 홈과 알람 생성',2:'2구간 알람 편집 시트',3:'3구간 미션',4:'4구간 울림, 미션 풀기, 깼는지 확인',5:'5구간 설정'};
+const SEC={0:'0구간 온보딩',1:'1구간 홈과 알람 생성',2:'2구간 알람 편집 시트',3:'3구간 미션',4:'4구간 울림, 미션 풀기, 깼는지 확인',5:'5구간 설정'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const main=document.getElementById('main'),who=document.getElementById('who');
@@ -73,7 +73,7 @@ let clips=[],db=null,me=null,owner=false,notes=[];
 const at=(c,t)=>{let r=c.m[0];for(const m of c.m){if(m[0]<=t+0.3)r=m;else break}return r};
 
 function render(){
-  let h='',last=0;
+  let h='',last=-1;
   for(const c of clips){
     if(c.s!==last){h+=`<h2 id="s${c.s}">${esc(SEC[c.s])}</h2>`;last=c.s}
     h+=`<section class="clip" id="${esc(c.k)}"><h3>${esc(c.t)}<small>${esc(c.m.length)}개 화면</small></h3>
