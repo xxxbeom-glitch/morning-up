@@ -42,16 +42,17 @@
     <!-- Crazy Mode 카드(피그마 1542:12814, 결정 213, TSK-376) -->
     <string name="edit_crazy_mode">Crazy Mode</string>
     <string name="edit_catch_me">캐치미</string>
-    <string name="edit_catch_me_desc">알람 해제 버튼이 여기저기 튕겨 다녀요</string>
+    <string name="edit_catch_me_desc">해제 버튼이 화면을 날아다녀요</string>
     <string name="edit_catch_me_level">레벨 %1$d</string>
-    <string name="edit_zombie">좀비모드</string>
+    <string name="edit_zombie">지연 해제</string>
+    <string name="edit_release_delay_label">지연 시간</string>
     <string name="edit_catch_me_level_label">레벨</string>
     <string name="edit_sheet_close">닫기</string>
     <string name="edit_crazy_preview">미리보기</string>
     <string name="edit_crazy_trial">14일간 무료 체험하기</string>
     <string name="edit_crazy_example_off">알람 해제</string>
     <string name="edit_crazy_example_wait">%1$d초 후 알람 해제 가능</string>
-    <string name="edit_zombie_desc">알람을 해제하자마자 다시 시작해요</string>
+    <string name="edit_zombie_desc">해제 버튼이 몇 초 늦게 켜져요</string>
     <string name="edit_escape">미션 포기 사용하기</string>
     <string name="edit_sound">알람음</string>
     <string name="edit_volume">볼륨 및 진동</string>

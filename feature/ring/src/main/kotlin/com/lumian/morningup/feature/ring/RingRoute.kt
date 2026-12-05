@@ -70,6 +70,8 @@ fun RingRoute(
     // 버튼 속이기: 울림 한 번(trickKey)에 한 번만 접근성을 보고 기록해요. 화면이 다시 그려져도 같은 것을 받아요.
     val trickRun = remember(state.trickKey, state.trick) { viewModel.trickFor(state) }
     val trickListener = remember(state.trickKey, state.alarmId) { viewModel.trickListener(state) }
+    // 지연 해제(FB-07): 울림 한 번(trickKey)마다 잠금 시작 시각을 한 번 정해요. 미루기 뒤에는 새로 기다려요.
+    val releaseLock = remember(state.trickKey, state.releaseDelaySeconds) { viewModel.releaseLockFor(state) }
     // 닫히는 동안(W1 확인 뒤, W2, W3 체크 뒤)에도 마지막 화면을 그대로 그려요.
     val last = remember { LastScreen() }
     if (state.screen != RingScreen.None) last.screen = state.screen
@@ -113,6 +115,7 @@ fun RingRoute(
             doneMulti = doneMulti,
             trickRun = trickRun,
             trickListener = trickListener,
+            releaseLock = releaseLock,
             nowMillis = viewModel::nowMillis,
             onMainButton = viewModel::onMainButton,
             onSnooze = viewModel::onSnooze,
@@ -154,6 +157,7 @@ private fun RingContent(
     doneMulti: MultiDone?,
     trickRun: TrickRun?,
     trickListener: TrickListener,
+    releaseLock: ReleaseLock?,
     nowMillis: () -> Long,
     onMainButton: () -> Unit,
     onSnooze: () -> Unit,
@@ -176,6 +180,7 @@ private fun RingContent(
             // 미션 화면이 퍼지는 동안 아래 깔린 울림 화면에는 걸지 않아요.
             trickRun = trickRun.takeIf { live },
             trickListener = trickListener,
+            releaseLock = releaseLock.takeIf { live },
             snoozeMinutes = state.snoozeMinutes.takeIf { live },
             onSnooze = onSnooze,
         )

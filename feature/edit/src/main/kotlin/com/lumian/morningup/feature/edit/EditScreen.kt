@@ -98,7 +98,8 @@ fun AlarmEditRoute(
     hideEscapeSheet: HideEscapeSheetSlot = { _, _ -> },
     /** 캐치미 미리보기. 편집 중인 값을 넘겨요: 꺼져 있으면 null(버튼이 움직이지 않아요, TSK-463 9번). */
     onTrickPreview: (TrickSpeed?) -> Unit = {},
-    onZombiePreview: () -> Unit = {},
+    /** 지연 해제 미리보기. 편집 중인 지연 시간(초)을 넘겨요. '안 함'이면 0이고, 미리보기는 5초로 보여요(기획 1-4). */
+    onZombiePreview: (Int) -> Unit = {},
     onSubscribe: () -> Unit = {},
     viewModel: EditViewModel = hiltViewModel(),
 ) {
@@ -130,13 +131,14 @@ fun AlarmEditRoute(
                 onWakeCheckAsk = viewModel::setWakeCheckAsk,
                 onWakeCheckAskStep = viewModel::stepWakeCheckAsk,
                 onRecheckStep = viewModel::stepRecheckCount,
+                onReleaseDelayStep = viewModel::stepReleaseDelay,
                 onCatchMe = viewModel::setCatchMe,
                 onCatchMeStep = viewModel::stepCatchMe,
                 onTrickPreview = {
                     val lab = viewModel.uiState.value.lab
                     trickPreview(lab.trickSpeed.takeIf { lab.trickEnabled })
                 },
-                onZombiePreview = { zombiePreview() },
+                onZombiePreview = { zombiePreview(it) },
                 onSubscribe = { subscribe() },
                 onEscapeUsed = viewModel::setEscapeUsed,
                 onSnooze = viewModel::setSnooze,
@@ -199,14 +201,16 @@ data class EditActions(
     val onWakeCheckAsk: (Int) -> Unit = {},
     val onWakeCheckAskStep: (Int) -> Unit = {},
     val onRecheckStep: (Int) -> Unit = {},
+    /** 지연 해제 시트 '지연 시간' 카운터 한 단계(5초, FB-07). */
+    val onReleaseDelayStep: (Int) -> Unit = {},
     /** Crazy Mode '캐치미' 토글(D88). */
     val onCatchMe: (Boolean) -> Unit = {},
     /** S1-9A 캐치미 시트 '레벨' 카운터 한 단계(TSK-450 V7). */
     val onCatchMeStep: (Int) -> Unit = {},
     /** Crazy Mode 시트 '미리보기': 캐치미 미리 해보기 화면. */
     val onTrickPreview: () -> Unit = {},
-    /** 좀비모드 시트 '미리보기': 좀비모드 전용 미리보기 화면(TSK-463 10번, 지금은 빈 틀. TSK-464 결정 뒤 내용 채우기). */
-    val onZombiePreview: () -> Unit = {},
+    /** 지연 해제 시트 '미리보기': 지금 지연 시간(초)으로 잠긴 버튼을 보여 줘요(FB-07, 기획 1-4). */
+    val onZombiePreview: (Int) -> Unit = {},
     /** Crazy Mode 시트 '14일간 무료 체험하기': T1-9 구독하기. */
     val onSubscribe: () -> Unit = {},
     /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). */
@@ -383,7 +387,7 @@ fun EditScreen(
                 EditSheet.Snooze -> SnoozeSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.WakeCheck ->
                     WakeCheckSheetContent(state.draft, actions, onDone = { sheet = null })
-                EditSheet.Zombie -> ZombieSheetContent(state.draft, state.lab, actions, onDone = { sheet = null })
+                EditSheet.Zombie -> ZombieSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.CatchMe -> CatchMeSheetContent(state.lab, actions, onDone = { sheet = null })
                 EditSheet.HideEscape -> hideEscapeSheet(
                     { sheet = null },

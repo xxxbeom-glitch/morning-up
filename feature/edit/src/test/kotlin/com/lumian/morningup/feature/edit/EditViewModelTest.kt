@@ -325,6 +325,25 @@ class EditViewModelTest {
     }
 
     @Test
+    fun releaseDelay_offTo5_stepsBy5_upTo30() = runTest {
+        // FB-07, 결정 262: '안 함' ↔ 5~30초, 5초씩. 5초에서 - 면 '안 함'이에요.
+        val vm = viewModel(FakeAlarmBook())
+        vm.uiState.test {
+            assertThat(loaded().draft.crazy.releaseDelaySeconds).isEqualTo(0)
+            vm.stepReleaseDelay(-1)
+            vm.stepReleaseDelay(1)
+            var state = expectMostRecentItem()
+            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(5)
+            assertThat(state.changed).isTrue()
+            repeat(10) { vm.stepReleaseDelay(1) }
+            assertThat(expectMostRecentItem().draft.crazy.releaseDelaySeconds).isEqualTo(30)
+            repeat(6) { vm.stepReleaseDelay(-1) }
+            state = expectMostRecentItem()
+            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(0)
+        }
+    }
+
+    @Test
     fun newAlarm_startsZombieAndCatchMeOff_andSavingUntouchedKeepsGlobal() = runTest {
         // 12-05 시연 FB-02, 결정 261: 다른 알람에서 켰어도 새 알람은 좀비모드, 캐치미 모두 '안 함'으로 시작해요.
         val store = InMemoryWakeCheckSettingsStore()
@@ -397,13 +416,16 @@ class EditViewModelTest {
             vm.stepCatchMe(1) // 레벨 1(1250ms 옛 값) → 레벨 2(130ms). 빠르기도 저장돼야 해요(TSK-463 9번).
             vm.setEscapeUsed(false)
             vm.stepRecheckCount(1)
+            vm.stepReleaseDelay(1)
             expectMostRecentItem()
             assertThat(store.settings.value.lab.trickEnabled).isFalse()
             vm.save()
             var state = awaitItem()
             while (state.exit == null) state = awaitItem()
             val crazy = book.alarms.value.single().crazy
-            assertThat(crazy).isEqualTo(CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(130), zombie = true))
+            assertThat(crazy).isEqualTo(
+                CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(130), zombie = true, releaseDelaySeconds = 5),
+            )
             val lab = store.settings.value.lab
             assertThat(lab.escapeHidden).isTrue()
             // 전체 설정의 캐치미, 좀비모드는 건드리지 않아요.

@@ -15,7 +15,7 @@ import com.lumian.morningup.core.model.WakeCheckSettings
  */
 @Database(
     entities = [AlarmEntity::class, DiagnosticLogEntity::class],
-    version = 10,
+    version = 11,
     exportSchema = true,
 )
 abstract class MorningDatabase : RoomDatabase() {
@@ -45,6 +45,7 @@ abstract class MorningDatabase : RoomDatabase() {
                 Migration7To8,
                 Migration8To9,
                 Migration9To10(legacyCrazy),
+                Migration10To11,
             )
     }
 }
@@ -195,5 +196,17 @@ class Migration9To10(private val legacy: () -> CrazyMode) : Migration(9, 10) {
             "UPDATE alarms SET crazyCatchMe = ?, crazyCatchMeSpeed = ?, crazyZombie = ?",
             arrayOf<Any>(if (values.catchMe) 1 else 0, values.catchMeSpeed.key, if (values.zombie) 1 else 0),
         )
+    }
+}
+
+/**
+ * v10 → v11: 지연 해제(옛 좀비모드 자리, FB-07, 결정 262~265) 초를 알람마다 더해요. 새 기능이라 모두 0('안 함')으로 시작해요.
+ * 옛 좀비모드(W3 다시 묻기)는 2차로 빼서 켤 화면이 없으니, 켜 둔 알람도 꺼요(코드는 2차를 위해 남겨요).
+ */
+@Suppress("MagicNumber") // 판 번호예요.
+object Migration10To11 : Migration(10, 11) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE alarms ADD COLUMN crazyReleaseDelaySeconds INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE alarms SET crazyZombie = 0")
     }
 }

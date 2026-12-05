@@ -135,6 +135,7 @@ fun RingingScreen(
     trickRun: TrickRun? = null,
     snoozeMinutes: Int? = null,
     onSnooze: () -> Unit = {},
+    releaseLock: ReleaseLock? = null,
 ) {
     // 울림 화면은 뷰모델이 울림 한 번 동안 들고 있는 [trickRun]을 줘요(화면을 껐다 켜도 이어져요, ISS-048).
     // 미리 해보기는 [trick]만 주고, [trickKey]가 바뀌면 처음부터 다시 걸려요.
@@ -143,6 +144,7 @@ fun RingingScreen(
     ChosenBackground(background, dayPart, modifier) {
         RingingContent(
             date, time, hasMissions, onMainButton, onButtonCenter, run, trickListener, snoozeMinutes, onSnooze,
+            releaseLock,
         )
     }
 }
@@ -191,8 +193,12 @@ private fun BoxScope.RingingContent(
     trickListener: TrickListener,
     snoozeMinutes: Int?,
     onSnooze: () -> Unit,
+    releaseLock: ReleaseLock?,
 ) {
     val label = stringResource(if (hasMissions) R.string.ring_start_mission else R.string.ring_dismiss)
+    // 지연 해제(FB-07): 정한 초 동안 큰 버튼만 잠가요. 미루기는 잠그지 않아요.
+    val now = rememberLockNow(releaseLock)
+    val lock = releaseLock?.takeIf { it.leftMillis(now) > 0 }
     val currentListener by rememberUpdatedState(trickListener)
     // 버튼 속이기 중에는 원래 자리를 비워 두고 위 층([TrickLayer])에서 그려요.
     // 미루기 버튼은 움직이는 버튼보다 위에 같은 자리로 한 번 더 그려서, 버튼이 지나가도 미루기가 눌려요(ISS-066).
@@ -204,6 +210,8 @@ private fun BoxScope.RingingContent(
         RingColumn(date, time, showHeader = true, snoozeMinutes, snoozeActive = trickRun == null, onSnooze) {
             if (trickRun != null) {
                 Spacer(Modifier.size(MorningDimens.sizeButtonCircle))
+            } else if (lock != null) {
+                LockedReleaseButton(lock, now, hasMissions)
             } else {
                 MorningButton(
                     text = label,
@@ -216,7 +224,7 @@ private fun BoxScope.RingingContent(
             }
         }
         if (trickRun != null) {
-            TrickLayer(trickRun, label, trickListener) { center ->
+            TrickLayer(trickRun, label, trickListener, lock?.let { TrickLock(it, now, hasMissions) }) { center ->
                 onButtonCenter(center)
                 onMainButton()
             }

@@ -4,6 +4,9 @@
     <string name="ring_start_mission">미션 시작</string>
     <!-- 미션 없는 알람 버튼(기획 11-16, 피그마 D0 미션 없음 '알람 끄기', ISS-184) -->
     <string name="ring_dismiss">알람 끄기</string>
+    <!-- 지연 해제(FB-07): 잠긴 큰 버튼 글. 피그마 1859:37949 -->
+    <string name="ring_release_wait_mission">%1$d초 후 미션 시작 가능</string>
+    <string name="ring_release_wait_dismiss">%1$d초 후 알람 해제 가능</string>
     <!-- D0 미루기 글자 버튼(결정 195, 문구표 3-6절 66). %1$d는 분 -->
     <string name="ring_snooze">%1$d분 뒤 다시</string>
 

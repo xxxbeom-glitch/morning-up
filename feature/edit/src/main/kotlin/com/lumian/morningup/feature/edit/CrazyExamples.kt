@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.BellRing
+import com.composables.icons.lucide.CircleCheck
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -168,7 +169,7 @@ internal fun CatchMeExample() {
     }
 }
 
-// ---------- 좀비모드(8초) ----------
+// ---------- 지연 해제(옛 좀비모드, 8초) ----------
 
 private const val ZOMBIE_MILLIS = 8_000
 
@@ -177,10 +178,18 @@ private val RingingAlpha = listOf(
     Key(0f, 1f), Key(0.69375f, 1f, EaseInOut), Key(0.71875f, 0f), Key(0.85f, 0f, EaseInOut), Key(0.875f, 1f), Key(1f, 1f),
 )
 
-/** 종 흔들기(도): 0, 12.5, 25, 37.5, 50, 87.5%에서 1%씩 -14, 14, -10, 6, 0. */
+/**
+ * 체크(circle-check 56, 피그마 `1859:37083`): 종과 버튼이 사라진 동안(71.875~85%) 가운데에 보이고, 처음으로 돌아가요.
+ * 끝의 '다시 울림'(87.5% 종 흔들기)은 뺐어요(FB-07, TSK-376).
+ */
+private val CheckAlpha = listOf(
+    Key(0f, 0f), Key(0.71875f, 0f, EaseInOut), Key(0.74375f, 1f), Key(0.825f, 1f, EaseInOut), Key(0.85f, 0f), Key(1f, 0f),
+)
+
+/** 종 흔들기(도): 0, 12.5, 25, 37.5, 50%에서 1%씩 -14, 14, -10, 6, 0. */
 private val BellRotation: List<Key> = buildList {
     add(Key(0f, 0f))
-    listOf(0f, 0.125f, 0.25f, 0.375f, 0.5f, 0.875f).forEach { s ->
+    listOf(0f, 0.125f, 0.25f, 0.375f, 0.5f).forEach { s ->
         listOf(0f, -14f, 14f, -10f, 6f, 0f).forEachIndexed { i, deg ->
             add(Key(s + i * 0.01f, deg, if (i < 5) EaseInOut else LinearEasing))
         }
@@ -267,6 +276,12 @@ internal fun ZombieExample() {
                 )
             }
         }
+        Icon(
+            Lucide.CircleCheck,
+            contentDescription = null,
+            tint = colors.primaryDefault,
+            modifier = Modifier.size(56.dp).graphicsLayer { alpha = CheckAlpha.valueAt(t) },
+        )
         // 누름 원 왼쪽 위 (200, 92): 가운데에서 (60, 28).
         TapDot(32.dp, 60f, 28f, fillAlpha = 0.55f, alpha = ZombieTapAlpha.valueAt(t))
     }

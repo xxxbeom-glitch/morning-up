@@ -33,6 +33,7 @@ import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.component.VALUE_DEC_SUFFIX
 import com.lumian.morningup.core.designsystem.component.VALUE_INC_SUFFIX
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
@@ -206,11 +207,14 @@ class EditScreenTest {
 
     @Test
     fun crazyModeCard_on_showsLevelAndCount() {
-        val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(recheckCount = 4))
-        val lab = LabSettings(trickEnabled = true, trickSpeed = TrickSpeed(100), recheckEnabled = true)
+        // FB-07: 지연 해제 줄 값은 알람의 지연 시간, 두 줄 모두 이름 아래 설명이 늘 보여요.
+        val draft = EditViewModel.newAlarm().copy(crazy = CrazyMode(releaseDelaySeconds = 15))
+        val lab = LabSettings(trickEnabled = true, trickSpeed = TrickSpeed(100))
         show(EditUiState(loading = false, draft = draft, lab = lab), EditActions())
         compose.onNodeWithText("레벨 5").performScrollTo().assertExists()
-        compose.onNodeWithText("4번").assertExists()
+        compose.onNodeWithText("15초").assertExists()
+        compose.onNodeWithText("해제 버튼이 화면을 날아다녀요").assertExists()
+        compose.onNodeWithText("해제 버튼이 몇 초 늦게 켜져요").assertExists()
     }
 
     @Test
@@ -237,12 +241,12 @@ class EditScreenTest {
         val steps = mutableListOf<Int>()
         show(
             EditUiState(loading = false, draft = EditViewModel.newAlarm()),
-            EditActions(onRecheckStep = { steps += it }),
+            EditActions(onReleaseDelayStep = { steps += it }),
         )
-        compose.onNodeWithText("좀비모드").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        // S1-8A: '횟수' 한 줄('해제 지연 시간'은 엔진이 없어 숨김). 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요.
-        compose.onNodeWithText("횟수").assertExists()
-        compose.onNodeWithText("해제 지연 시간").assertDoesNotExist()
+        compose.onNodeWithText("지연 해제").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        // S1-8A(FB-07): '지연 시간' 한 줄. 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요(5초).
+        compose.onNodeWithText("지연 시간").assertExists()
+        compose.onNodeWithText("횟수").assertDoesNotExist()
         compose.onNodeWithTag(ZOMBIE_COUNT_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
         compose.onNodeWithTag(ZOMBIE_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
             .assertIsEnabled()

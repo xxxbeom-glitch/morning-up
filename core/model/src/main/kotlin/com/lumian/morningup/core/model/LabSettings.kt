@@ -95,9 +95,34 @@ data class CrazyMode(
     val catchMe: Boolean = false,
     val catchMeSpeed: TrickSpeed = TrickSpeed.Default,
     val zombie: Boolean = false,
+    /** 지연 해제(옛 좀비모드 자리, FB-07, 결정 262~264): 울림 화면 큰 버튼이 잠겨 있는 초. 0 = 안 함, 5~30초(5초씩). */
+    val releaseDelaySeconds: Int = 0,
 ) {
     /** 이번 울림에 걸 캐치미. 꺼져 있으면 null. */
     val trick: ButtonTrick? get() = if (catchMe) ButtonTrick(catchMeSpeed) else null
+
+    /** 지연 해제가 켜졌는지. */
+    val releaseDelayOn: Boolean get() = releaseDelaySeconds > 0
+
+    /** 저장할 때 맞추는 값: 0 또는 5~30초, 5초 단위. */
+    fun normalized(): CrazyMode = copy(releaseDelaySeconds = normalizeReleaseDelay(releaseDelaySeconds))
+
+    companion object {
+        /** 지연 해제 켤 때 첫 값(결정 264). */
+        const val RELEASE_DELAY_FIRST = 5
+
+        /** 지연 해제 카운터 한 칸(결정 262). */
+        const val RELEASE_DELAY_STEP = 5
+
+        /** 지연 해제 최대(결정 262). */
+        const val RELEASE_DELAY_MAX = 30
+
+        fun normalizeReleaseDelay(seconds: Int): Int = if (seconds <= 0) {
+            0
+        } else {
+            (seconds / RELEASE_DELAY_STEP * RELEASE_DELAY_STEP).coerceIn(RELEASE_DELAY_FIRST, RELEASE_DELAY_MAX)
+        }
+    }
 }
 
 /**

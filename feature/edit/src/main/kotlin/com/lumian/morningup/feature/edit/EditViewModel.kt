@@ -349,6 +349,16 @@ class EditViewModel @Inject constructor(
         )
     }
 
+    /**
+     * 지연 해제 시트 '지연 시간' 카운터(FB-07, 결정 262~264): '안 함' ↔ 5~30초, 5초씩. '안 함'에서 + 면 5초로 켜지고,
+     * 5초에서 - 면 '안 함'이에요. 값은 알람마다(`crazy.releaseDelaySeconds`) 저장해요.
+     */
+    fun stepReleaseDelay(delta: Int) = editor.update { e ->
+        val now = e.draft.crazy.normalized().releaseDelaySeconds
+        val next = (now + delta * CrazyMode.RELEASE_DELAY_STEP).coerceIn(0, CrazyMode.RELEASE_DELAY_MAX)
+        e.copy(draft = e.draft.copy(crazy = e.draft.crazy.copy(releaseDelaySeconds = CrazyMode.normalizeReleaseDelay(next))))
+    }
+
     /** Crazy Mode '캐치미' 토글(결정 213, D88). 켜면 저장된 빠르기 그대로예요. */
     fun setCatchMe(on: Boolean) = editor.update { it.copy(lab = it.lab.copy(trickEnabled = on)) }
 
@@ -540,7 +550,10 @@ class EditViewModel @Inject constructor(
         val released = restingAt(current.original, now.now()) && timingChanged(current.original, current.draft)
         viewModelScope.launch {
             val saved = book.save(
-                toSave(current.original, current.draft).copy(enabled = true, crazy = current.lab.toCrazy()),
+                toSave(current.original, current.draft).copy(
+                    enabled = true,
+                    crazy = current.lab.toCrazy(current.draft.crazy.releaseDelaySeconds),
+                ),
             )
             writeLab(current.labOriginal, current.lab)
             // 울린 뒤 남은 확인(W2, W3)이 있던 알람을 저장하면 그 확인을 멈춰요(결정 145, 홈 토스트).
@@ -633,4 +646,9 @@ private fun LabSettings.withCrazy(crazy: CrazyMode) =
     copy(trickEnabled = crazy.catchMe, trickSpeed = crazy.catchMeSpeed, recheckEnabled = crazy.zombie)
 
 /** 편집 화면 값에서 알람에 저장할 캐치미, 좀비모드 값. */
-private fun LabSettings.toCrazy() = CrazyMode(catchMe = trickEnabled, catchMeSpeed = trickSpeed, zombie = recheckEnabled)
+private fun LabSettings.toCrazy(releaseDelaySeconds: Int) = CrazyMode(
+    catchMe = trickEnabled,
+    catchMeSpeed = trickSpeed,
+    zombie = recheckEnabled,
+    releaseDelaySeconds = releaseDelaySeconds,
+).normalized()

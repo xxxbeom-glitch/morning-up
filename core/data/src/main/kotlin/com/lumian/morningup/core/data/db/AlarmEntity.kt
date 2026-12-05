@@ -61,6 +61,8 @@ data class AlarmEntity(
     @ColumnInfo(defaultValue = "1250") val crazyCatchMeSpeed: String = TrickSpeed.Default.key,
     /** v10: 좀비모드(결정 265, 알람마다). 처음 꺼짐(결정 261). */
     @ColumnInfo(defaultValue = "0") val crazyZombie: Boolean = false,
+    /** v11: 지연 해제 초(FB-07, 결정 262~265, 알람마다). 0 = 안 함. */
+    @ColumnInfo(defaultValue = "0") val crazyReleaseDelaySeconds: Int = 0,
 )
 
 internal fun Set<DayOfWeek>.toMask(): Int = fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }
@@ -85,7 +87,7 @@ fun AlarmEntity.toModel(): Alarm = Alarm(
         recheckCount = recheckCount,
     ).normalized(),
     snooze = Snooze(snoozeEnabled, snoozeMinutes, snoozeCount).normalized(),
-    crazy = CrazyMode(crazyCatchMe, TrickSpeed.of(crazyCatchMeSpeed), crazyZombie),
+    crazy = CrazyMode(crazyCatchMe, TrickSpeed.of(crazyCatchMeSpeed), crazyZombie, crazyReleaseDelaySeconds).normalized(),
     powerOffGuard = powerOffGuard,
     soundId = soundId,
     volumePercent = volumePercent,
@@ -130,4 +132,5 @@ fun Alarm.toEntity(): AlarmEntity = AlarmEntity(
     crazyCatchMe = crazy.catchMe,
     crazyCatchMeSpeed = crazy.catchMeSpeed.key,
     crazyZombie = crazy.zombie,
+    crazyReleaseDelaySeconds = crazy.normalized().releaseDelaySeconds,
 )

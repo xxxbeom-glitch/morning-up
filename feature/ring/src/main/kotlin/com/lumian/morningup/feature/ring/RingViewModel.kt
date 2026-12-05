@@ -55,6 +55,8 @@ data class RingUiState(
     val ask: AskCount? = null,
     /** D0 'n분 뒤 다시'의 n(결정 195). 미루기를 껐거나 횟수를 다 썼거나 울리는 중이 아니면 null이라 버튼이 없어요. */
     val snoozeMinutes: Int? = null,
+    /** 지연 해제 초(FB-07). 0이면 잠그지 않아요. */
+    val releaseDelaySeconds: Int = 0,
 )
 
 /**
@@ -149,6 +151,20 @@ class RingViewModel @Inject constructor(
 
     private fun ButtonTrick.detail() = "speed=${speed.key}"
 
+    /** 울림 한 번([RingUiState.trickKey])마다 지연 해제를 시작한 시각. 화면을 다시 그려도 처음부터 다시 세지 않아요. */
+    private val releaseStarts = mutableMapOf<Long, Long>()
+
+    /**
+     * 이번 D0에 걸 지연 해제(FB-07 1-1). 울리는 단계마다 새로 잠가요: 미루기 뒤, 다시 울림 간격 뒤 다시 울리면 처음부터
+     * 기다려요. 미션 화면, W1, W2에서는 null이에요.
+     */
+    fun releaseLockFor(state: RingUiState): ReleaseLock? {
+        val key = state.trickKey ?: return null
+        if (state.releaseDelaySeconds <= 0) return null
+        val start = releaseStarts.getOrPut(key) { now.millis() }
+        return ReleaseLock(state.releaseDelaySeconds, start)
+    }
+
     companion object {
         /**
          * 보여 줄 화면. 앱이 다시 살아나 이어가는 경우 쉬는 중에는 Show 효과가 없어서 단계로 골라요.
@@ -185,6 +201,7 @@ class RingViewModel @Inject constructor(
             trickKey = session?.takeIf { it.phase == RingPhase.Ringing || it.phase == RingPhase.Resting }?.phaseEndsAt,
             ask = session?.let { askOf(it) },
             snoozeMinutes = session?.takeIf { it.canSnooze }?.plan?.snoozeMinutes,
+            releaseDelaySeconds = session?.plan?.releaseDelaySeconds ?: 0,
         )
 
         /** W3를 여러 번 물을 때 지금 묻는 W3 번호(마친 수 + 1, 결정 176). W2 때와 한 번만 물을 때는 null이에요. */

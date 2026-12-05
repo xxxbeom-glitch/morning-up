@@ -47,13 +47,14 @@ import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.TrickSpeed
 
 /** 테스트에서 Crazy Mode 카드를 찾는 이름표. */
 const val CRAZY_MODE_CARD_TAG = "crazyModeCard"
 
-/** 테스트에서 좀비모드 '횟수' 줄 +, - 버튼을 찾는 이름표 앞부분. */
+/** 테스트에서 지연 해제 '지연 시간' 줄 +, - 버튼을 찾는 이름표 앞부분. */
 const val ZOMBIE_COUNT_TAG = "zombieCount"
 
 private val CardBorder = 1.5.dp
@@ -101,7 +102,8 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
                 // 제목 줄은 피그마처럼 24 높이(글자 칸만 재면 21.7이라 S24+에서 카드가 192로 낮았어요).
                 modifier = Modifier
-                    .padding(bottom = MorningDimens.space24)
+                    // 피그마 `1859:36349`(FB-07): 제목 줄 아래 28.
+                    .padding(bottom = MorningDimens.space28)
                     .heightIn(min = TitleLineHeight),
             ) {
                 Text(
@@ -112,9 +114,11 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 )
                 MorningPlusLabel()
             }
-            // TSK-450 V7: 두 줄 모두 '값 + >'. 누르면 S1-9A 캐치미, S1-8A 좀비모드 시트. 끄기는 시트 안 '안 함'이에요.
+            // FB-07(피그마 `1859:36349`): 두 줄 모두 이름 아래 설명 한 줄, 오른쪽 값 + >. 켜도 꺼도 설명이 보여요.
+            // 누르면 S1-9A 캐치미, S1-8A 지연 해제 시트. 끄기는 시트 안 '안 함'이에요.
             MorningSettingRow(
                 label = stringResource(R.string.edit_catch_me),
+                description = stringResource(R.string.edit_catch_me_desc),
                 value = if (lab.trickEnabled) {
                     stringResource(R.string.edit_catch_me_level, catchMeLevel(lab.trickSpeed))
                 } else {
@@ -126,8 +130,9 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
             )
             MorningSettingRow(
                 label = stringResource(R.string.edit_zombie),
-                value = if (lab.recheckEnabled) {
-                    stringResource(R.string.edit_times, alarm.wakeCheck.normalized().recheckCount)
+                description = stringResource(R.string.edit_zombie_desc),
+                value = if (alarm.crazy.normalized().releaseDelayOn) {
+                    stringResource(R.string.edit_seconds, alarm.crazy.normalized().releaseDelaySeconds)
                 } else {
                     stringResource(R.string.edit_none)
                 },
@@ -171,31 +176,29 @@ private const val CATCH_ME_STEP_MILLIS = 10
 private const val CATCH_ME_MAX_LEVEL = 10
 
 /**
- * S1-8A 좀비모드 시트(피그마 `1511:13288`, TSK-450 V7): 머리(제목 + PLUS+ + X), 예제 칸, '횟수' 카운터('안 함', 1~99번),
- * 아래 '미리보기'와 '14일간 무료 체험하기'. '안 함'이면 좀비모드(전체 설정)가 꺼지고 - 는 흐려요.
- * 피그마의 '해제 지연 시간' 줄은 숨겨요: 울림 엔진에 해제 지연 기능이 아직 없어서, 줄만 두면 값이 아무 일도 안 해요
- * (R5 결정 뒤 엔진과 같이 넣어요).
+ * S1-8A 지연 해제 시트(피그마 `1859:37025`, FB-07, 결정 262~264): 머리(제목 + PLUS+ + X), 예제 칸, '지연 시간' 카운터
+ * ('안 함', 5~30초, 5초씩), 아래 '미리보기'와 '14일간 무료 체험하기'. '안 함'이면 - 는 흐려요.
+ * 옛 좀비모드(W3 다시 묻기)는 쓰지 않아요(DB v11에서 모두 꺼짐).
  */
 @Composable
-internal fun ZombieSheetContent(alarm: Alarm, lab: LabSettings, actions: EditActions, onDone: () -> Unit) {
-    val count = alarm.wakeCheck.normalized().recheckCount
-    val on = lab.recheckEnabled
+internal fun ZombieSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
+    val seconds = alarm.crazy.normalized().releaseDelaySeconds
+    val on = seconds > 0
     CrazySheetFrame(
         title = stringResource(R.string.edit_zombie),
         example = { ZombieExample() },
-        // 좀비모드 전용 미리보기(TSK-463 10번, 12-05 사용자 '일단 자리만'). 지금은 빈 틀이에요. TSK-464 결정 뒤 내용 채우기.
-        onPreview = actions.onZombiePreview,
+        onPreview = { actions.onZombiePreview(seconds) },
         onTrial = { onDone(); actions.onSubscribe() },
     ) {
-        val label = stringResource(R.string.edit_recheck)
+        val label = stringResource(R.string.edit_release_delay_label)
         MorningValueSwitchRow(
             label = label,
-            value = if (on) stringResource(R.string.edit_times, count) else stringResource(R.string.edit_none),
+            value = if (on) stringResource(R.string.edit_seconds, seconds) else stringResource(R.string.edit_none),
             type = ValueSwitchType.Count,
             canDecrease = on,
-            canIncrease = !on || count < EditViewModel.MAX_ZOMBIE_COUNT,
-            onDecrease = { actions.onRecheckStep(-1) },
-            onIncrease = { actions.onRecheckStep(1) },
+            canIncrease = seconds < CrazyMode.RELEASE_DELAY_MAX,
+            onDecrease = { actions.onReleaseDelayStep(-1) },
+            onIncrease = { actions.onReleaseDelayStep(1) },
             decreaseDescription = stringResource(R.string.edit_mission_decrease, label),
             increaseDescription = stringResource(R.string.edit_mission_increase, label),
             tag = ZOMBIE_COUNT_TAG,

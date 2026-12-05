@@ -50,6 +50,11 @@ data class RingPlan(
     val snoozeMinutes: Int = Snooze.DEFAULT_MINUTES,
     /** 한 번 울림 동안 미룰 수 있는 횟수. 미루기를 꺼 두었으면 0이에요. 옛 세션에도 0이라 버튼이 안 보여요. */
     val snoozeCount: Int = 0,
+    /**
+     * 지연 해제(FB-07, 결정 262~264): 울림 화면 큰 버튼('미션 시작', '알람 끄기')이 잠겨 있는 초. 0이면 잠그지 않아요.
+     * 미루기, 미션 포기는 잠그지 않아요(결정 208). 옛 세션에는 0이에요.
+     */
+    val releaseDelaySeconds: Int = 0,
 ) {
     /** [index]번째 미션 설정. 저장된 값이 없거나 종류가 다르면 그 미션의 처음 값이에요. */
     fun missionSetting(index: Int): MissionSetting? {
@@ -80,6 +85,7 @@ data class RingPlan(
             powerOffGuard = alarm.powerOffGuard && alarm.missions.isNotEmpty(),
             background = alarm.background,
             // 결정 184, 265: W3는 이 알람의 좀비모드가 켜져 있을 때만 알람 값대로 물어요.
+            // FB-07: W3 다시 묻기는 2차로 뺐어요. 켤 화면이 없고 v11에서 모든 알람의 좀비모드를 껐어요(코드는 남김).
             recheckEnabled = alarm.wakeCheck.normalized().recheckEnabled && alarm.crazy.zombie,
             recheckWaitMinutes = alarm.wakeCheck.normalized().recheckWaitMinutes,
             recheckCount = alarm.wakeCheck.normalized().recheckCount,
@@ -89,6 +95,7 @@ data class RingPlan(
                 (shakeSupported || MissionType.ShakeShake !in alarm.missionTypes),
             snoozeMinutes = alarm.snooze.normalized().minutes,
             snoozeCount = if (alarm.snooze.enabled) alarm.snooze.normalized().count else 0,
+            releaseDelaySeconds = alarm.crazy.normalized().releaseDelaySeconds,
         )
     }
 }

@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -215,7 +217,13 @@ fun Modifier.trickTouchWatch(run: TrickRun, listener: () -> TrickListener): Modi
  * 움직임은 프레임마다(애니메이션 시계) 계산해요. 빠르기는 1초에 통 너비의 [ButtonTrick.speed] 배예요.
  */
 @Composable
-fun TrickLayer(run: TrickRun, label: String, listener: TrickListener, onReal: (center: Offset) -> Unit) {
+fun TrickLayer(
+    run: TrickRun,
+    label: String,
+    listener: TrickListener,
+    lock: TrickLock? = null,
+    onReal: (center: Offset) -> Unit,
+) {
     val density = LocalDensity.current
     val view = LocalView.current
     val currentListener by rememberUpdatedState(listener)
@@ -230,10 +238,17 @@ fun TrickLayer(run: TrickRun, label: String, listener: TrickListener, onReal: (c
                 .systemBarsPadding()
                 .onGloballyPositioned { run.area = it.boundsInRoot() },
         ) {
-            TrickFace(run, label, touchMin, maxSize) {
-                run.tap(currentListener) { center ->
-                    view.perform(MorningHaptic.Confirm)
-                    currentOnReal(center)
+            val shake = rememberLockShake()
+            val currentLock by rememberUpdatedState(lock)
+            TrickFace(run, label, touchMin, maxSize, lock, shake) {
+                // 지연 해제와 같이 켜면 잠긴 버튼도 날아다니고, 잠긴 동안 누르면 떨기만 해요(FB-07 1-1 표).
+                if (currentLock != null) {
+                    shake.play()
+                } else {
+                    run.tap(currentListener) { center ->
+                        view.perform(MorningHaptic.Confirm)
+                        currentOnReal(center)
+                    }
                 }
             }
         }
@@ -274,7 +289,15 @@ private suspend fun TrickRun.bounce(area: Size, visible: Float, touchMin: Float)
  * 누르는 영역은 보이는 크기와 [touchMin] 중 큰 쪽이에요. 누르는 순간(손가락이 닿을 때) 인정해요.
  */
 @Composable
-private fun TrickFace(run: TrickRun, label: String, touchMin: Float, fullSize: Float, onTap: () -> Unit) {
+private fun TrickFace(
+    run: TrickRun,
+    label: String,
+    touchMin: Float,
+    fullSize: Float,
+    lock: TrickLock?,
+    shake: LockShake,
+    onTap: () -> Unit,
+) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
     val currentOnTap by rememberUpdatedState(onTap)
@@ -283,7 +306,7 @@ private fun TrickFace(run: TrickRun, label: String, touchMin: Float, fullSize: F
             .offset {
                 val touch = max(run.size.value, touchMin)
                 val c = run.center.value
-                IntOffset((c.x - touch / 2).roundToInt(), (c.y - touch / 2).roundToInt())
+                IntOffset((c.x - touch / 2).roundToInt() + shake.offsetPx(), (c.y - touch / 2).roundToInt())
             }
             .layout { measurable, _ ->
                 val touch = max(run.size.value, touchMin).roundToInt()
@@ -306,11 +329,43 @@ private fun TrickFace(run: TrickRun, label: String, touchMin: Float, fullSize: F
                     scaleX = scale
                     scaleY = scale
                 }
-                .background(colors.primaryDefault, CircleShape)
-                .padding(horizontal = MorningDimens.space16),
+                .clip(CircleShape)
+                .background(if (lock != null) colors.controlTrackOff else colors.primaryDefault),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = label, style = typography.titleMedium, color = colors.primaryOn, textAlign = TextAlign.Center)
+            if (lock == null) {
+                Text(
+                    text = label,
+                    style = typography.titleMedium,
+                    color = colors.primaryOn,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = MorningDimens.space16),
+                )
+            } else {
+                // 잠긴 원: 바탕 track-off 위에 아래에서 차오르는 대신 D0 알약처럼 왼쪽부터 차오르는 칠과 남은 초.
+                val wait = releaseWaitLabel(lock.hasMissions, lock.lock.leftSeconds(lock.now))
+                val progress = lock.lock.progress(lock.now)
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .drawBehind {
+                            drawRect(colors.primaryDefault, size = size.copy(width = size.width * progress))
+                        },
+                )
+                Text(
+                    text = wait,
+                    style = typography.titleMedium,
+                    color = if (progress > HALF) colors.primaryOn else colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = MorningDimens.space16),
+                )
+            }
         }
     }
 }
+
+/** 캐치미와 지연 해제를 같이 켰을 때 날아다니는 버튼에 걸 잠금(FB-07). */
+@Stable
+class TrickLock(val lock: ReleaseLock, val now: Long, val hasMissions: Boolean)
+
+private const val HALF = 0.5f

@@ -15,6 +15,7 @@ import com.lumian.morningup.core.data.db.Migration6To7
 import com.lumian.morningup.core.data.db.Migration7To8
 import com.lumian.morningup.core.data.db.Migration8To9
 import com.lumian.morningup.core.data.db.Migration9To10
+import com.lumian.morningup.core.data.db.Migration10To11
 import com.lumian.morningup.core.data.db.MorningDatabase
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.CrazyMode
@@ -284,12 +285,14 @@ class MigrationTest {
 
         val db = openApp(LegacyWakeCheck())
         val repo = AlarmRepository(db.alarmDao())
-        assertThat(repo.all().map { it.crazy }).containsExactly(legacy, legacy)
+        // 앱은 v11까지 올라가며 옛 좀비모드(W3)를 꺼요(FB-07). 캐치미는 그대로 옮겨져요.
+        val moved = legacy.copy(zombie = false)
+        assertThat(repo.all().map { it.crazy }).containsExactly(moved, moved)
         val added = repo.insert(Alarm(time = java.time.LocalTime.of(7, 0)))
         assertThat(repo.get(added.id)?.crazy).isEqualTo(CrazyMode())
         // 한 알람만 끄면 다른 알람은 그대로예요.
-        repo.all().first { it.id == 1L }.let { repo.save(it.copy(crazy = it.crazy.copy(zombie = false))) }
-        assertThat(repo.all().associate { it.id to it.crazy.zombie }).containsAtLeast(1L, false, 2L, true)
+        repo.all().first { it.id == 1L }.let { repo.save(it.copy(crazy = it.crazy.copy(catchMe = false))) }
+        assertThat(repo.all().associate { it.id to it.crazy.catchMe }).containsAtLeast(1L, false, 2L, true)
         db.close()
     }
 
@@ -300,6 +303,28 @@ class MigrationTest {
         val crazy = AlarmRepository(db.alarmDao()).all().single().crazy
         db.close()
         assertThat(crazy).isEqualTo(CrazyMode())
+    }
+
+    @Test
+    fun v10ToV11_releaseDelayStartsOff_andSavesPerAlarm() = runTest {
+        // FB-07: 지연 해제는 새 기능이라 옛 알람 모두 '안 함'(0)으로 시작하고, 알람마다 따로 저장해요(결정 265).
+        createV4(1, 2)
+        helper.runMigrationsAndValidate(dbName, 5, true, Migration4To5 { LegacyWakeCheck() }).close()
+        helper.runMigrationsAndValidate(dbName, 6, true, Migration5To6).close()
+        helper.runMigrationsAndValidate(dbName, 7, true, Migration6To7).close()
+        helper.runMigrationsAndValidate(dbName, 8, true, Migration7To8).close()
+        helper.runMigrationsAndValidate(dbName, 9, true, Migration8To9).close()
+        helper.runMigrationsAndValidate(dbName, 10, true, Migration9To10 { CrazyMode(zombie = true) }).close()
+        helper.runMigrationsAndValidate(dbName, 11, true, Migration10To11).close()
+
+        val db = openApp(LegacyWakeCheck())
+        val repo = AlarmRepository(db.alarmDao())
+        assertThat(repo.all().map { it.crazy.releaseDelaySeconds }).containsExactly(0, 0)
+        // 옛 좀비모드(W3)는 2차로 빼서 모두 꺼요.
+        assertThat(repo.all().map { it.crazy.zombie }).containsExactly(false, false)
+        repo.all().first { it.id == 1L }.let { repo.save(it.copy(crazy = it.crazy.copy(releaseDelaySeconds = 15))) }
+        assertThat(repo.all().associate { it.id to it.crazy.releaseDelaySeconds }).containsExactly(1L, 15, 2L, 0)
+        db.close()
     }
 
     private fun insertV1(id: Long, missions: String, sound: String = "default") =

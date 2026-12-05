@@ -22,11 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.CircleCheck
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import com.composables.icons.lucide.X
 import com.lumian.morningup.core.alarm.ring.TrickAccessibility
 import com.lumian.morningup.core.designsystem.component.MorningIconButton
@@ -45,8 +48,8 @@ import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 
-/** '잘했어요'를 보여 주고 설정으로 돌아가기까지. */
-private const val PREVIEW_DONE_MILLIS = 1_500L
+/** 체크를 보여 주고 시트로 돌아가기까지(결정 266, 기획 1-4). */
+private const val PREVIEW_DONE_MILLIS = 1_000L
 
 /**
  * 미리보기에서 버튼이 움직일 빠르기. 길 인자 [TRICK_PREVIEW_SPEED_KEY]가 없거나 [TRICK_PREVIEW_SAVED]면 T3-3처럼 저장된
@@ -94,6 +97,7 @@ fun TrickPreviewScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     trickOff: Boolean = false,
+    releaseLock: ReleaseLock? = null,
     date: LocalDate = remember { LocalDate.now() },
     time: LocalTime = remember { LocalTime.now().withSecond(0).withNano(0) },
 ) {
@@ -115,11 +119,13 @@ fun TrickPreviewScreen(
                     date = date,
                     time = time,
                     dayPart = dayPart,
-                    hasMissions = true,
+                    // 미션은 돌리지 않고 '알람 끄기' 모양으로 보여요(결정 266, 기획 1-4).
+                    hasMissions = false,
                     onMainButton = { done = true },
                     background = Alarm.BACKGROUND_PLAIN,
                     trick = trick,
                     trickKey = Unit,
+                    releaseLock = releaseLock,
                 )
             }
             PreviewTopBar(trickOff, onClose)
@@ -155,7 +161,9 @@ private fun PreviewTopBar(trickOff: Boolean, onClose: () -> Unit) {
     }
 }
 
-/** '잘했어요' 장: 날짜와 시각 그대로, 버튼 자리에 '잘했어요'와 '곧 설정으로 돌아가요'. */
+private val PreviewCheckSize = 56.dp
+
+/** 끝 장(결정 266): 날짜와 시각 그대로, 버튼 자리에 체크(circle-check 56, 지연 해제 예제 끝과 같은 모양)를 1초 보여요. */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.PreviewDone(date: LocalDate, time: LocalTime) {
     val colors = MorningTheme.colors
@@ -172,20 +180,12 @@ private fun androidx.compose.foundation.layout.BoxScope.PreviewDone(date: LocalD
         }
         Spacer(Modifier.height(MorningDimens.space40))
         Box(Modifier.height(MorningDimens.sizeButtonCircle), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = stringResource(R.string.ring_preview_done),
-                    style = typography.headlineLarge,
-                    color = colors.textPrimary,
-                )
-                Spacer(Modifier.height(MorningDimens.space8))
-                Text(
-                    text = stringResource(R.string.ring_preview_back),
-                    style = typography.bodyMedium,
-                    color = colors.textBody,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            Icon(
+                imageVector = Lucide.CircleCheck,
+                contentDescription = stringResource(R.string.ring_preview_done),
+                tint = colors.primaryDefault,
+                modifier = Modifier.size(PreviewCheckSize),
+            )
         }
     }
 }
