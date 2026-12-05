@@ -1,0 +1,12 @@
+12-05 15:23:06.401 I/MorningFlow(  768): at=15:23:06.401 alarm=6 event=debug_case_scheduled case A alarm 6 at 15:25 silent
+12-05 15:23:06.562 I/MorningFlow(  768): at=15:23:06.562 alarm=7 event=debug_case_scheduled case A alarm 7 at 15:27 silent
+12-05 15:25:00.095 I/MorningFlow(  768): at=15:25:00.095 alarm=6 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:25:00.269 W/PowerManagerService( 2824): !@Screen__On  - 14 :  wl: morningup:ring_screen (application) (1ms) groupId=0
+12-05 15:25:00.317 V/APM_AudioPolicyManager( 1963): setOutputDevices: caller startSource[[portId:1][io:13, primary output]] suppressing checkDeviceMuteStrategies
+12-05 15:25:45.668 I/MorningFlow(  768): at=15:25:45.668 alarm=6 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 15:25:50.198 I/MorningFlow(  768): at=15:25:50.198 alarm=- event=wake_up_closed
+12-05 15:27:00.230 I/MorningFlow(  768): at=15:27:00.230 alarm=7 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:27:00.328 V/APM_AudioPolicyManager( 1963): setOutputDevices: caller startSource[[portId:1][io:13, primary output]] suppressing checkDeviceMuteStrategies
+12-05 15:27:00.375 I/AS.AudioService( 2824): AudioHardening background playback would be muted for com.lumian.irnaclock.debug (10381), level: full
+12-05 15:28:31.093 I/MorningFlow(  768): at=15:28:31.093 alarm=7 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 15:28:33.324 I/MorningFlow(  768): at=15:28:33.324 alarm=- event=wake_up_closed

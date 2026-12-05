@@ -1,0 +1,22 @@
+12-05 15:05:00.064 I/ActivityManager( 2824): Background started FGS: Allowed [callingPackage: com.lumian.irnaclock.debug; callingUid: 10380; uidState: RCVR; uidBFSL: n/a; intent: Intent { act=com.lumian.morningup.alarm.FIRE xflg=0x4 cmp=com.lumian.irnaclock.de
+12-05 15:05:00.112 I/MorningFlow(29889): at=15:05:00.112 alarm=1 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:05:00.296 W/NotificationService( 2824): Screen on NOT allowed for notification blocked apps : com.lumian.irnaclock.debug
+12-05 15:05:00.296 D/PowerManagerService( 2824): [api] acquire WakeLock SCREEN_BRIGHT_WAKE_LOCK           'morningup:ring_screen' ACQUIRE_CAUSES_WAKEUP (uid=10380 isFrozen=false pid=29889 displayId=0 lock=64decf1)
+12-05 15:05:00.296 D/PowerManagerService( 2824): Screen__On : Cancel (notifications are disabled : com.lumian.irnaclock.debug)
+12-05 15:05:00.383 I/AS.AudioService( 2824): AudioHardening background playback would be muted for com.lumian.irnaclock.debug (10380), level: full
+12-05 15:05:10.104 E/NotificationService( 2824): Suppressing notification from package com.lumian.irnaclock.debug by user request.
+12-05 15:05:10.309 D/PowerManagerService( 2824): [api] release WakeLock SCREEN_BRIGHT_WAKE_LOCK           'morningup:ring_screen' ACQUIRE_CAUSES_WAKEUP ACQ=-10s13ms (uid=10380 isFrozen=false pid=29889 displayId=0 lock=64decf1)
+12-05 15:05:38.309 W/PowerManagerService( 2824): !@Screen__On  - 11 :  wakeUp:  (uid: 1000 pid: 2824) (wake_key) (1ms) groupId=0
+12-05 15:07:00.131 E/NotificationService( 2824): Suppressing notification from package com.lumian.irnaclock.debug by user request.
+12-05 15:07:00.133 I/MorningFlow(29889): at=15:07:00.133 alarm=1 event=timer_ringtimeout phase=Ringing->- effects=StopSound,CancelTimer,PostMissedNotification,SessionEnded
+12-05 15:07:17.456 I/MorningFlow(29889): at=15:07:17.456 alarm=2 event=debug_case_scheduled case A alarm 2 at 15:09 silent
+12-05 15:09:00.070 I/ActivityManager( 2824): Background started FGS: Allowed [callingPackage: com.lumian.irnaclock.debug; callingUid: 10380; uidState: RCVR; uidBFSL: n/a; intent: Intent { act=com.lumian.morningup.alarm.FIRE xflg=0x4 cmp=com.lumian.irnaclock.de
+12-05 15:09:00.228 I/MorningFlow(29889): at=15:09:00.228 alarm=2 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:09:00.336 W/NotificationService( 2824): Screen on NOT allowed for notification blocked apps : com.lumian.irnaclock.debug
+12-05 15:09:00.336 D/PowerManagerService( 2824): [api] acquire WakeLock SCREEN_BRIGHT_WAKE_LOCK           'morningup:ring_screen' ACQUIRE_CAUSES_WAKEUP (uid=10380 isFrozen=false pid=29889 displayId=0 lock=46f1886)
+12-05 15:09:00.336 D/PowerManagerService( 2824): Screen__On : Cancel (notifications are disabled : com.lumian.irnaclock.debug)
+12-05 15:09:00.418 I/AS.AudioService( 2824): AudioHardening background playback would be muted for com.lumian.irnaclock.debug (10380), level: full
+12-05 15:09:10.172 E/NotificationService( 2824): Suppressing notification from package com.lumian.irnaclock.debug by user request.
+12-05 15:09:10.343 D/PowerManagerService( 2824): [api] release WakeLock SCREEN_BRIGHT_WAKE_LOCK           'morningup:ring_screen' ACQUIRE_CAUSES_WAKEUP ACQ=-10s7ms (uid=10380 isFrozen=false pid=29889 displayId=0 lock=46f1886)
+12-05 15:11:00.259 I/MorningFlow(29889): at=15:11:00.259 alarm=2 event=timer_ringtimeout phase=Ringing->- effects=StopSound,CancelTimer,PostMissedNotification,SessionEnded
+12-05 15:11:00.262 E/NotificationService( 2824): Suppressing notification from package com.lumian.irnaclock.debug by user request.

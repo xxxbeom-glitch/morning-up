@@ -1,0 +1,8 @@
+# 정확한 알람 권한 근거 (12-05 15:34, Z플립5 안드로이드 16)
+      android.permission.USE_EXACT_ALARM: granted=true
+appops SCHEDULE_EXACT_ALARM:
+No operations.
+Default mode: default
+      tag=*walarm*:com.lumian.morningup.alarm.FIRE
+      type=RTC_WAKEUP origWhen=2026-12-06 07:00:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+15h26m26s33ms app_standby=-8s830ms device_idle=-- battery_saver=-- gms_manager=--

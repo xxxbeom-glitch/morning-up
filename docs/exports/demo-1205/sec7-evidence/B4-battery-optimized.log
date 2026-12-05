@@ -1,0 +1,11 @@
+12-05 15:29:31.165 I/MorningFlow(  768): at=15:29:31.165 alarm=8 event=debug_case_scheduled case A alarm 8 at 15:31 silent
+12-05 15:29:31.350 I/MorningFlow(  768): at=15:29:31.350 alarm=9 event=debug_case_scheduled case A alarm 9 at 15:33 silent
+12-05 15:31:00.099 I/MorningFlow(  768): at=15:31:00.098 alarm=8 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:31:00.235 W/PowerManagerService( 2824): !@Screen__On  - 15 :  wakeUpWithDisplayId:  (uid: 1000 pid: 2824) (application) (com.lumian.irnaclock.debug) (1ms) groupId=0
+12-05 15:31:00.284 V/APM_AudioPolicyManager( 1963): setOutputDevices: caller startSource[[portId:1][io:13, primary output]] suppressing checkDeviceMuteStrategies
+12-05 15:31:14.374 I/MorningFlow(  768): at=15:31:14.374 alarm=8 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 15:31:18.918 I/MorningFlow(  768): at=15:31:18.918 alarm=- event=wake_up_closed
+12-05 15:33:00.163 I/MorningFlow(  768): at=15:33:00.163 alarm=9 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:33:00.345 V/APM_AudioPolicyManager( 1963): setOutputDevices: caller startSource[[portId:1][io:13, primary output]] suppressing checkDeviceMuteStrategies
+12-05 15:33:15.649 I/MorningFlow(  768): at=15:33:15.649 alarm=9 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 15:33:20.161 I/MorningFlow(  768): at=15:33:20.161 alarm=- event=wake_up_closed

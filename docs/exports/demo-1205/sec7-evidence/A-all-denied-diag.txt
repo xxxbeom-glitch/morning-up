@@ -1,0 +1,32 @@
+12-05 15:00:26  permission_missing   -     Notifications, Overlay
+12-05 15:01:32  scheduled            #1    at=1796508000000
+12-05 15:04:17  scheduled            #1    at=1796450700000
+12-05 15:05:00  fired                #1    
+12-05 15:05:00  sound_play           #1    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:05:00  vibrate_on           -     Basic
+12-05 15:05:00  notifications_disabled -     
+12-05 15:05:00  timer_set            #1    RingTimeout at 15:07:00
+12-05 15:05:00  scheduled            #1    at=1796537100000
+12-05 15:05:00  ring_event           #1    alarm_time: - -> Ringing
+12-05 15:05:00  screen_open_skipped  -     no_overlay
+12-05 15:05:00  notifications_disabled -     
+12-05 15:05:38  screen_on            -     while vibrating
+12-05 15:05:38  vibrate_again        -     
+12-05 15:07:00  sound_stop           #1    
+12-05 15:07:00  vibrate_off          -     
+12-05 15:07:00  missed               #1    
+12-05 15:07:00  ring_event           #1    timer RingTimeout: Ringing -> end
+12-05 15:07:17  scheduled            #2    at=1796450940000
+12-05 15:09:00  fired                #2    
+12-05 15:09:00  sound_play           #2    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:09:00  vibrate_on           -     Basic
+12-05 15:09:00  notifications_disabled -     
+12-05 15:09:00  timer_set            #2    RingTimeout at 15:11:00
+12-05 15:09:00  cancelled            #2    
+12-05 15:09:00  ring_event           #2    alarm_time: - -> Ringing
+12-05 15:09:00  screen_open_skipped  -     no_overlay
+12-05 15:09:00  notifications_disabled -     
+12-05 15:11:00  sound_stop           #2    
+12-05 15:11:00  vibrate_off          -     
+12-05 15:11:00  missed               #2    
+12-05 15:11:00  ring_event           #2    timer RingTimeout: Ringing -> end

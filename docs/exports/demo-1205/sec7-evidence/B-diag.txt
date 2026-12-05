@@ -1,0 +1,200 @@
+12-05 15:20:14  vibrate_off          -     
+12-05 15:20:14  ring_event           #4    dismiss_without_mission: Ringing -> end
+12-05 15:20:14  dismissed            #4    
+12-05 15:20:20  full_screen_intent_denied -     
+12-05 15:20:20  scheduled            #1    at=1796508000000
+12-05 15:20:20  cancelled            #2    
+12-05 15:20:20  cancelled            #3    
+12-05 15:20:20  cancelled            #4    
+12-05 15:20:20  scheduled            #5    at=1796451720000
+12-05 15:22:00  fired                #5    
+12-05 15:22:00  sound_play           #5    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:22:00  vibrate_on           -     Basic
+12-05 15:22:00  timer_set            #5    RingTimeout at 15:24:00
+12-05 15:22:00  cancelled            #5    
+12-05 15:22:00  ring_event           #5    alarm_time: - -> Ringing
+12-05 15:22:00  screen_opened        -     
+12-05 15:22:16  sound_stop           #5    
+12-05 15:22:16  vibrate_off          -     
+12-05 15:22:16  dismissed            #5    
+12-05 15:22:16  ring_event           #5    dismiss_without_mission: Ringing -> end
+12-05 15:22:20  full_screen_intent_denied -     
+12-05 15:22:20  scheduled            #1    at=1796508000000
+12-05 15:22:20  cancelled            #2    
+12-05 15:22:20  cancelled            #3    
+12-05 15:22:20  cancelled            #4    
+12-05 15:22:20  cancelled            #5    
+12-05 15:22:56  permission_missing   -     Overlay
+12-05 15:23:06  scheduled            #6    at=1796451900000
+12-05 15:23:06  scheduled            #7    at=1796452020000
+12-05 15:25:00  fired                #6    
+12-05 15:25:00  sound_play           #6    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:25:00  vibrate_on           -     Basic
+12-05 15:25:00  timer_set            #6    RingTimeout at 15:27:00
+12-05 15:25:00  cancelled            #6    
+12-05 15:25:00  ring_event           #6    alarm_time: - -> Ringing
+12-05 15:25:00  screen_open_skipped  -     no_overlay
+12-05 15:25:00  ring_alert_posted    -     Ringing
+12-05 15:25:00  screen_on            -     while vibrating
+12-05 15:25:00  vibrate_again        -     
+12-05 15:25:03  ring_alert_cleared   -     screen_in_front checks=0
+12-05 15:25:45  sound_stop           #6    
+12-05 15:25:45  vibrate_off          -     
+12-05 15:25:45  dismissed            #6    
+12-05 15:25:45  ring_event           #6    dismiss_without_mission: Ringing -> end
+12-05 15:25:50  scheduled            #1    at=1796508000000
+12-05 15:25:50  cancelled            #2    
+12-05 15:25:50  cancelled            #3    
+12-05 15:25:50  cancelled            #4    
+12-05 15:25:50  cancelled            #5    
+12-05 15:25:50  cancelled            #6    
+12-05 15:25:50  scheduled            #7    at=1796452020000
+12-05 15:27:00  fired                #7    
+12-05 15:27:00  sound_play           #7    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:27:00  vibrate_on           -     Basic
+12-05 15:27:00  timer_set            #7    RingTimeout at 15:29:00
+12-05 15:27:00  cancelled            #7    
+12-05 15:27:00  ring_event           #7    alarm_time: - -> Ringing
+12-05 15:27:00  screen_open_skipped  -     no_overlay
+12-05 15:27:00  ring_alert_posted    -     Ringing
+12-05 15:28:24  ring_alert_cleared   -     screen_in_front checks=27
+12-05 15:28:31  sound_stop           #7    
+12-05 15:28:31  vibrate_off          -     
+12-05 15:28:31  dismissed            #7    
+12-05 15:28:31  ring_event           #7    dismiss_without_mission: Ringing -> end
+12-05 15:28:33  scheduled            #1    at=1796508000000
+12-05 15:28:33  cancelled            #2    
+12-05 15:28:33  cancelled            #3    
+12-05 15:28:33  cancelled            #4    
+12-05 15:28:33  cancelled            #5    
+12-05 15:28:33  cancelled            #6    
+12-05 15:28:33  cancelled            #7    
+12-05 15:28:46  scheduled            #1    at=1796508000000
+12-05 15:28:46  cancelled            #2    
+12-05 15:28:46  cancelled            #3    
+12-05 15:28:46  cancelled            #4    
+12-05 15:28:46  cancelled            #6    
+12-05 15:28:46  cancelled            #5    
+12-05 15:28:46  cancelled            #7    
+12-05 15:29:31  scheduled            #8    at=1796452260000
+12-05 15:29:31  scheduled            #9    at=1796452380000
+12-05 15:31:00  fired                #8    
+12-05 15:31:00  sound_play           #8    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:31:00  vibrate_on           -     Basic
+12-05 15:31:00  timer_set            #8    RingTimeout at 15:33:00
+12-05 15:31:00  cancelled            #8    
+12-05 15:31:00  ring_event           #8    alarm_time: - -> Ringing
+12-05 15:31:00  screen_opened        -     fresh
+12-05 15:31:00  screen_on            -     while vibrating
+12-05 15:31:00  vibrate_again        -     
+12-05 15:31:14  sound_stop           #8    
+12-05 15:31:14  vibrate_off          -     
+12-05 15:31:14  dismissed            #8    
+12-05 15:31:14  ring_event           #8    dismiss_without_mission: Ringing -> end
+12-05 15:31:19  scheduled            #1    at=1796508000000
+12-05 15:31:19  cancelled            #2    
+12-05 15:31:19  cancelled            #3    
+12-05 15:31:19  cancelled            #4    
+12-05 15:31:19  cancelled            #5    
+12-05 15:31:19  cancelled            #6    
+12-05 15:31:19  cancelled            #7    
+12-05 15:31:19  cancelled            #8    
+12-05 15:31:19  scheduled            #9    at=1796452380000
+12-05 15:33:00  fired                #9    
+12-05 15:33:00  sound_play           #9    sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:33:00  vibrate_on           -     Basic
+12-05 15:33:00  timer_set            #9    RingTimeout at 15:35:00
+12-05 15:33:00  cancelled            #9    
+12-05 15:33:00  ring_event           #9    alarm_time: - -> Ringing
+12-05 15:33:00  screen_opened        -     
+12-05 15:33:15  sound_stop           #9    
+12-05 15:33:15  vibrate_off          -     
+12-05 15:33:15  dismissed            #9    
+12-05 15:33:15  ring_event           #9    dismiss_without_mission: Ringing -> end
+12-05 15:33:20  scheduled            #1    at=1796508000000
+12-05 15:33:20  cancelled            #2    
+12-05 15:33:20  cancelled            #3    
+12-05 15:33:20  cancelled            #4    
+12-05 15:33:20  cancelled            #5    
+12-05 15:33:20  cancelled            #6    
+12-05 15:33:20  cancelled            #7    
+12-05 15:33:20  cancelled            #8    
+12-05 15:33:20  cancelled            #9    
+12-05 15:33:53  scheduled            #10   at=1796508000000
+12-05 15:33:53  cancelled            #11   
+12-05 15:33:53  cancelled            #12   
+12-05 15:33:53  cancelled            #13   
+12-05 15:33:53  cancelled            #14   
+12-05 15:33:53  cancelled            #15   
+12-05 15:33:53  cancelled            #16   
+12-05 15:33:53  cancelled            #17   
+12-05 15:33:53  cancelled            #18   
+12-05 15:34:24  cancelled            #1    
+12-05 15:34:24  cancelled            #10   
+12-05 15:34:24  cancelled            #2    
+12-05 15:34:25  cancelled            #11   
+12-05 15:34:25  cancelled            #3    
+12-05 15:34:25  cancelled            #12   
+12-05 15:34:25  cancelled            #4    
+12-05 15:34:25  cancelled            #13   
+12-05 15:34:25  cancelled            #5    
+12-05 15:34:25  cancelled            #14   
+12-05 15:34:25  cancelled            #6    
+12-05 15:34:25  cancelled            #15   
+12-05 15:34:25  cancelled            #7    
+12-05 15:34:25  cancelled            #16   
+12-05 15:34:25  cancelled            #8    
+12-05 15:34:25  cancelled            #17   
+12-05 15:34:25  cancelled            #9    
+12-05 15:34:25  cancelled            #18   
+12-05 15:35:32  permission_missing   -     Notifications
+12-05 15:35:34  scheduled            #19   at=1796452560000
+12-05 15:35:40  system_event         -     MY_PACKAGE_REPLACED
+12-05 15:35:40  scheduled            #19   at=1796452560000
+12-05 15:35:48  permission_missing   -     Notifications
+12-05 15:35:50  scheduled            #19   at=1796452560000
+12-05 15:36:00  fired                #19   
+12-05 15:36:00  sound_play           #19   sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:36:00  vibrate_on           -     Basic
+12-05 15:36:00  notifications_disabled -     
+12-05 15:36:00  timer_set            #19   RingTimeout at 15:38:00
+12-05 15:36:00  cancelled            #19   
+12-05 15:36:00  ring_event           #19   alarm_time: - -> Ringing
+12-05 15:36:00  screen_opened        -     front
+12-05 15:36:00  notifications_disabled -     
+12-05 15:36:13  sound_stop           #19   
+12-05 15:36:13  vibrate_off          -     
+12-05 15:36:13  dismissed            #19   
+12-05 15:36:13  ring_event           #19   dismiss_without_mission: Ringing -> end
+12-05 15:36:15  cancelled            #19   
+12-05 15:36:30  scheduled            #20   at=1796452620000
+12-05 15:36:58  permission_missing   -     FullScreen
+12-05 15:37:00  fired                #20   
+12-05 15:37:00  sound_play           #20   sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:37:00  vibrate_on           -     Basic
+12-05 15:37:00  timer_set            #20   RingTimeout at 15:39:00
+12-05 15:37:00  cancelled            #20   
+12-05 15:37:00  ring_event           #20   alarm_time: - -> Ringing
+12-05 15:37:00  screen_opened        -     front
+12-05 15:37:47  sound_stop           #20   
+12-05 15:37:47  vibrate_off          -     
+12-05 15:37:47  dismissed            #20   
+12-05 15:37:47  ring_event           #20   dismiss_without_mission: Ringing -> end
+12-05 15:37:49  full_screen_intent_denied -     
+12-05 15:37:49  cancelled            #19   
+12-05 15:37:49  cancelled            #20   
+12-05 15:38:06  scheduled            #21   at=1796452740000
+12-05 15:39:00  fired                #21   
+12-05 15:39:00  sound_play           #21   sound=bell_1 volume=0% vibrate=true gentle=off
+12-05 15:39:00  vibrate_on           -     Basic
+12-05 15:39:00  timer_set            #21   RingTimeout at 15:41:00
+12-05 15:39:00  cancelled            #21   
+12-05 15:39:00  ring_event           #21   alarm_time: - -> Ringing
+12-05 15:39:00  screen_opened        -     front
+12-05 15:39:16  sound_stop           #21   
+12-05 15:39:16  vibrate_off          -     
+12-05 15:39:16  dismissed            #21   
+12-05 15:39:16  ring_event           #21   dismiss_without_mission: Ringing -> end
+12-05 15:39:20  cancelled            #19   
+12-05 15:39:20  cancelled            #20   
+12-05 15:39:20  cancelled            #21   

@@ -28,6 +28,8 @@ h2:first-child{margin-top:8px}
 .clip{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:18px}
 .clip h3{grid-column:1/-1;margin:0;font-size:17px;font-weight:700}
 .clip h3 small{color:var(--sub);font-weight:500;margin-left:8px}
+.desc{grid-column:1/-1;display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px;background:#f7f9fc;border-radius:12px;padding:10px 12px}
+.desc dt{font-weight:700;color:var(--sub)}.desc dd{margin:0}
 video{width:100%;max-height:78vh;aspect-ratio:1080/2640;object-fit:contain;background:#0d111a;border-radius:16px;display:block}
 .side{display:flex;flex-direction:column;gap:14px}
 .list{position:relative;max-height:330px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
@@ -65,13 +67,13 @@ textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:
 <body>
 <header>
 <h1>이르나 라이트 시연 피드백</h1>
-<nav id="nav"><a href="#s0">0 온보딩</a><a href="#s1">1 홈</a><a href="#s2">2 알람 편집</a><a href="#s3">3 미션</a><a href="#s4">4 울림</a><a href="#s5">5 설정</a><a href="#s6">6 실제 울림</a></nav>
+<nav id="nav"><a href="#s0">0 온보딩</a><a href="#s1">1 홈</a><a href="#s2">2 알람 편집</a><a href="#s3">3 미션</a><a href="#s4">4 울림</a><a href="#s5">5 설정</a><a href="#s6">6 실제 울림</a><a href="#s7">7 권한 없을 때</a></nav>
 <span id="who">불러오는 중</span>
 </header>
 <main id="main"><p class="empty">영상 목록을 불러오는 중이에요.</p></main>
 <script>
 {
-const SEC={0:'0구간 온보딩',1:'1구간 홈과 알람 생성',2:'2구간 알람 편집 시트',3:'3구간 미션',4:'4구간 울림, 미션 풀기, 깼는지 확인',5:'5구간 설정',6:'6구간 실제 울림'};
+const SEC={0:'0구간 온보딩',1:'1구간 홈과 알람 생성',2:'2구간 알람 편집 시트',3:'3구간 미션',4:'4구간 울림, 미션 풀기, 깼는지 확인',5:'5구간 설정',6:'6구간 실제 울림',7:'7구간 권한 없을 때'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const main=document.getElementById('main'),who=document.getElementById('who');
@@ -82,7 +84,7 @@ function render(){
   let h='',last=-1;
   for(const c of clips){
     if(c.s!==last){h+=`<h2 id="s${c.s}">${esc(SEC[c.s])}</h2>`;last=c.s}
-    h+=`<section class="clip" id="${esc(c.k)}"><h3>${esc(c.t)}<small>${esc(c.m.length)}개 화면</small></h3>
+    h+=`<section class="clip" id="${esc(c.k)}"><h3>${esc(c.t)}<small>${esc(c.m.length)}개 화면</small></h3>${c.d?`<dl class="desc">${c.d.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:''}
 <video src="${esc(c.k)}.mp4" controls playsinline preload="metadata"></video>
 <div class="side"><div class="list">${c.m.map((m,i)=>`<button type="button" data-i="${i}"><span class="tm">${fmt(m[0])}</span><span class="sid">${esc(m[1])}</span><span>${esc(m[2])}</span></button>`).join('')}</div>
 <div class="form"><div class="stamp">영상을 멈추면 그 시각이 의견에 붙어요.</div>

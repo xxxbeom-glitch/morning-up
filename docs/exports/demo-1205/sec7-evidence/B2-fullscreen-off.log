@@ -1,0 +1,9 @@
+12-05 15:18:02.049 I/MorningFlow(  768): at=15:18:02.049 alarm=4 event=debug_case_scheduled case A alarm 4 at 15:20 silent
+12-05 15:18:02.230 I/MorningFlow(  768): at=15:18:02.230 alarm=5 event=debug_case_scheduled case A alarm 5 at 15:22 silent
+12-05 15:20:00.081 I/MorningFlow(  768): at=15:20:00.081 alarm=4 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:20:00.201 W/PowerManagerService( 2824): !@Screen__On  - 13 :  wakeUpWithDisplayId:  (uid: 1000 pid: 2824) (application) (com.lumian.irnaclock.debug) (0ms) groupId=0
+12-05 15:20:14.531 I/MorningFlow(  768): at=15:20:14.531 alarm=4 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 15:20:20.684 I/MorningFlow(  768): at=15:20:20.684 alarm=- event=wake_up_closed
+12-05 15:22:00.063 I/MorningFlow(  768): at=15:22:00.063 alarm=5 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-05 15:22:16.112 I/MorningFlow(  768): at=15:22:16.112 alarm=5 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-05 15:22:20.670 I/MorningFlow(  768): at=15:22:20.669 alarm=- event=wake_up_closed
