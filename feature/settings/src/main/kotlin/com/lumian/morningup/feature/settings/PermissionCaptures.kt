@@ -196,10 +196,10 @@ internal val PowerSavingShots = listOf(
     CaptureShot(R.drawable.perm_cap_pw_7),
 )
 
-/** 알람 음량(1378:10962). */
+/** 알람 음량(1378:10962). 2, 3장은 안내 문단이 걸려 '알람' 카드 아래에서 끝나게 다시 잘랐어요(ISS-181). */
 internal val VolumeShots = listOf(
     CaptureShot(R.drawable.perm_cap_vol_1, 49f, 162f),
-    CaptureShot(R.drawable.perm_cap_vol_2, 93f, 125f),
+    CaptureShot(R.drawable.perm_cap_vol_2, 93f, 156f),
     CaptureShot(R.drawable.perm_cap_vol_3),
 )
 
