@@ -46,12 +46,12 @@ import com.lumian.morningup.feature.ring.TrickPreviewRoute
 import com.lumian.morningup.feature.ring.ZombiePreviewScreen
 import com.lumian.morningup.feature.settings.AppInfoPage
 import com.lumian.morningup.feature.settings.DndGuideRoute
-import com.lumian.morningup.feature.settings.FaqPage
 import com.lumian.morningup.feature.settings.HideEscapeSheet
 import com.lumian.morningup.feature.settings.LabRoute
 import com.lumian.morningup.feature.settings.LicensesPage
 import com.lumian.morningup.feature.settings.PermissionBanner
 import com.lumian.morningup.feature.settings.PermissionRoute
+import com.lumian.morningup.feature.settings.openFaqExternally
 import com.lumian.morningup.feature.settings.PermissionListSheet
 import com.lumian.morningup.feature.settings.PermissionStepSheet
 import com.lumian.morningup.feature.settings.SettingsRoute
@@ -73,10 +73,6 @@ data object MainRoute
 /** 첫 실행(스플래시, 첫 알람 4단계, 필수 권한 목록, 결정 191). */
 @Serializable
 data object OnboardingDestination
-
-/** 자주 묻는 질문. */
-@Serializable
-data object FaqRoute
 
 /** T5 오픈소스 라이선스. */
 @Serializable
@@ -262,12 +258,13 @@ fun MorningNavHost(
                     )
                 },
                 settingsTab = { tabModifier ->
+                    val settingsContext = LocalContext.current
                     SettingsRoute(
                         onOpenPermissions = {
                             navController.navigate(PermissionsRoute) { launchSingleTop = true }
                         },
                         modifier = tabModifier,
-                        onOpenFaq = { navController.navigate(FaqRoute) { launchSingleTop = true } },
+                        onOpenFaq = { openFaqExternally(settingsContext) },
                         onOpenAppInfo = { navController.navigate(AppInfoRoute) { launchSingleTop = true } },
                         onOpenSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
                     )
@@ -356,7 +353,6 @@ fun MorningNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<FaqRoute> { FaqPage(onBack = { navController.popBackStack() }) }
         composable<LicensesRoute> { LicensesPage(onBack = { navController.popBackStack() }) }
         composable<AppInfoRoute> {
             AppInfoPage(

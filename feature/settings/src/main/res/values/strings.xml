@@ -186,8 +186,6 @@
     <string name="power_motion_app_name">이르나</string>
     <!-- T5 오픈소스 라이선스, 자주 묻는 질문(손님이 보는 글: 가운뎃점과 긴 줄표를 쓰지 않아요) -->
     <string name="settings_faq">자주 묻는 질문</string>
-    <!-- T6 FAQ: 인터넷이 없어 노션 FAQ를 못 불러왔을 때(12-05) -->
-    <string name="settings_faq_offline">인터넷에 연결하면 볼 수 있어요</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="licenses_card">사용한 오픈소스</string>
     <string name="licenses_card_desc">이르나는 아래 오픈소스의 도움을 받았어요</string>
