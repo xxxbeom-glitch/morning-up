@@ -138,6 +138,38 @@ class SchedulingAlarmBookTest {
         assertThat(shadow.nextScheduledAlarm!!.triggerAtTime).isEqualTo(tomorrow0630)
     }
 
+    /** 12-05 시연 피드백 FB-04: '되돌리기'가 시각, 반복, 미션, 켜짐 상태까지 지우기 전과 똑같이 되살리는지. */
+    @Test
+    fun restore_bringsBackSameTimeMissionsAndOnOff() = runTest {
+        val on = book.save(
+            Alarm(
+                time = LocalTime.of(7, 45),
+                repeatDays = setOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY),
+                missions = listOf(
+                    com.lumian.morningup.core.model.MissionSetting(com.lumian.morningup.core.model.MissionType.entries.first(), level = 3),
+                    com.lumian.morningup.core.model.MissionSetting(com.lumian.morningup.core.model.MissionType.entries.last()),
+                ),
+                volumePercent = 40,
+            ),
+        )
+        val off = book.save(Alarm(time = LocalTime.of(9, 10), enabled = false))
+        val beforeOn = book.get(on.id)!!
+        val beforeOff = book.get(off.id)!!
+
+        book.restore(book.delete(on.id)!!)
+        book.restore(book.delete(off.id)!!)
+
+        val afterOn = book.get(on.id)!!
+        val afterOff = book.get(off.id)!!
+        // 다시 예약하며 새로 적는 다음 울림 시각만 빼고 모두 같아요.
+        assertThat(afterOn.copy(nextTriggerAt = null)).isEqualTo(beforeOn.copy(nextTriggerAt = null))
+        assertThat(afterOff.copy(nextTriggerAt = null)).isEqualTo(beforeOff.copy(nextTriggerAt = null))
+        assertThat(afterOn.enabled).isTrue()
+        assertThat(afterOff.enabled).isFalse()
+        // 켜진 알람만 다시 예약되고, 꺼진 알람은 예약되지 않아요.
+        assertThat(shadow.scheduledAlarms).hasSize(1)
+    }
+
     @Test
     fun delete_missing_returnsNull() = runTest {
         assertThat(book.delete(99)).isNull()
