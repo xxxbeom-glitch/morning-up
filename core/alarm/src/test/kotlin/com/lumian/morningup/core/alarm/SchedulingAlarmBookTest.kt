@@ -12,10 +12,13 @@ import com.lumian.morningup.core.data.AlarmRepository
 import com.lumian.morningup.core.data.db.MorningDatabase
 import com.lumian.morningup.core.data.diagnostics.DiagnosticLog
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.MissionSetting
+import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.engine.AlarmRescheduler
 import com.lumian.morningup.core.model.engine.CatchUpHandler
 import com.lumian.morningup.core.model.engine.KoreanHolidays
 import com.lumian.morningup.core.testing.FakeWakeCheckGate
+import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -144,10 +147,10 @@ class SchedulingAlarmBookTest {
         val on = book.save(
             Alarm(
                 time = LocalTime.of(7, 45),
-                repeatDays = setOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY),
+                repeatDays = setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY),
                 missions = listOf(
-                    com.lumian.morningup.core.model.MissionSetting(com.lumian.morningup.core.model.MissionType.entries.first(), level = 3),
-                    com.lumian.morningup.core.model.MissionSetting(com.lumian.morningup.core.model.MissionType.entries.last()),
+                    MissionSetting(MissionType.QuickMath, level = 3),
+                    MissionSetting(MissionType.ShakeShake),
                 ),
                 volumePercent = 40,
             ),
