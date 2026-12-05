@@ -109,6 +109,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             FitDesignWidth {
                 // 테마는 지금 시각을 따라요(아침 라이트, 밤 다크). 폰 다크 모드 설정은 보지 않아요.
+                // 12-05부터 DayPart.FOLLOW_CLOCK을 꺼서 늘 라이트예요(TSK-463).
                 // 온보딩 전용 확인 앱만 시각을 무시하고 라이트 한 바퀴, 다크 한 바퀴를 차례로 보여요(11-20 사용자 요청).
                 var demoDark by rememberSaveable { mutableStateOf(false) }
                 val clockNight = rememberNightByClock(now::now)

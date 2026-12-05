@@ -97,7 +97,8 @@ fun RingRoute(
 
     // 디버그 빌드에서 고른 화면 모드(TSK-166)가 있으면 하늘과 테마가 그걸 따라요.
     val dayPart = when (LocalThemeMode.current) {
-        ThemeMode.Auto -> state.dayPart
+        // 시각 따라 바꾸기는 DayPart.FOLLOW_CLOCK으로 껐어요(TSK-463, 지금은 늘 아침 하늘과 라이트).
+        ThemeMode.Auto -> DayPart.forTheme(state.dayPart)
         ThemeMode.Light -> DayPart.Morning
         ThemeMode.Dark -> DayPart.Night
     }

@@ -74,7 +74,7 @@ fun TrickPreviewScreen(
     time: LocalTime = remember { LocalTime.now().withSecond(0).withNano(0) },
 ) {
     var done by rememberSaveable { mutableStateOf(false) }
-    val dayPart = DayPart.of(time)
+    val dayPart = DayPart.themeAt(time)
     BackHandler(onBack = onClose)
     LaunchedEffect(done) {
         if (done) {

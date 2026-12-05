@@ -20,10 +20,11 @@ import kotlinx.coroutines.delay
  * 앱 테마는 폰 다크 모드 설정이 아니라 지금 시각을 따라요(11-18 사용자 지시, 11-16 '아침은 라이트, 밤은 다크').
  * 아침(4시~18시 전)은 라이트, 밤(18시~4시 전)은 다크예요. 울림 화면과 같은 [DayPart] 기준이에요.
  * 앱을 켜 둔 채 경계 시각을 넘으면 30초 안에 바뀌어요.
+ * 12-05부터는 [DayPart.FOLLOW_CLOCK]이 꺼져 있어 늘 라이트예요(TSK-463).
  */
 @Composable
 fun rememberNightByClock(now: () -> ZonedDateTime): Boolean {
-    fun isNight() = DayPart.of(now().toLocalTime()) == DayPart.Night
+    fun isNight() = DayPart.themeAt(now().toLocalTime()) == DayPart.Night
     var night by remember { mutableStateOf(isNight()) }
     LaunchedEffect(Unit) {
         while (true) {
