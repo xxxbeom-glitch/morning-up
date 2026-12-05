@@ -61,15 +61,38 @@ textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:
 .notes .rep .st.ok{background:#e6f6ec;color:#1b7f3b}.notes .rep .st.ask{background:#fdecec;color:var(--warn)}
 .notes .rep video{display:block;width:100%;max-width:300px;margin-top:8px;border-radius:10px;background:#000}
 .notes .rep .fx{font:inherit;font-size:13px;font-weight:700;color:var(--pri);background:var(--pri-soft);border:0;border-radius:99px;padding:4px 12px;margin-top:6px;cursor:pointer}
+.tabs{display:flex;gap:6px;width:100%}
+.tabs button{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border-radius:99px;border:0;background:#e9edf4;color:var(--sub);cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs .n{font-variant-numeric:tabular-nums;margin-left:6px;opacity:.75}
+body[data-v="check"] nav,body[data-v="done"] nav{display:none}
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:14px 20px}
+.card .meta{font-size:13px;color:var(--sub);margin-bottom:4px}
+.card .q{font-size:16px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+.card .a{border-left:3px solid var(--pri);padding:2px 0 2px 10px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .a b{color:var(--pri);font-size:13px;margin-right:6px}
+.card video{max-height:520px;aspect-ratio:auto;height:auto}
+.card .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card .acts input{font:inherit;font-size:15px;flex:1 1 220px;min-height:44px;padding:0 12px;border:1px solid #cfd5e1;border-radius:12px}
+.btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:0 16px;min-height:44px;cursor:pointer}
+.btn.ok{background:#1b7f3b;color:#fff}.btn.re{background:#fdecec;color:var(--warn)}.btn.undo{background:#eef1f6;color:var(--sub)}
+.card .re-note{grid-column:1/-1;font-size:14px;color:var(--warn);white-space:pre-wrap}
+.novid{font-size:13px;color:var(--sub);background:#f7f9fc;border-radius:12px;padding:12px}
+details.wait{margin-top:28px}details.wait summary{font-weight:700;cursor:pointer;color:var(--sub)}
+details.wait ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--sub)}
+@media(max-width:700px){.card{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.clip{grid-template-columns:minmax(0,1fr);padding:12px;border-radius:16px}video{max-height:70vh;width:auto;margin:0 auto;height:70vh}.list{max-height:240px}h2{font-size:21px}}
 </style>
 </head>
 <body>
 <header>
 <h1>이르나 라이트 시연 피드백</h1>
+<div class="tabs" role="tablist"><button type="button" data-v="check">확인할 것<span class="n" id="n-check"></span></button><button type="button" data-v="done">완료<span class="n" id="n-done"></span></button><button type="button" data-v="all">전체 영상</button></div>
 <nav id="nav"><a href="#s0">0 온보딩</a><a href="#s1">1 홈</a><a href="#s2">2 알람 편집</a><a href="#s3">3 미션</a><a href="#s4">4 울림</a><a href="#s5">5 설정</a><a href="#s6">6 실제 울림</a><a href="#s7">7 권한 없을 때</a><a href="#s8">8 자동 시나리오</a></nav>
 <span id="who">불러오는 중</span>
 </header>
+<main id="board" hidden></main>
 <main id="main"><p class="empty">영상 목록을 불러오는 중이에요.</p></main>
 <script>
 {
@@ -132,6 +155,49 @@ function drawNotes(){
   }
 }
 
+const board=document.getElementById('board');
+const okFix=f=>f&&/^fix\/[\w.-]+\.mp4$/.test(f);
+const stamp2=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const kind=n=>n.ok?'done':(n.recheck||n.status==='반영됨'||n.status==='결정 필요'||okFix(n.fix))?'check':'wait';
+const label=n=>{const c=clips.find(x=>x.k===n.video);return [c?SEC[c.s]:'수정 확인',n.time,n.screen,n.screenName].filter(Boolean).join(' / ')};
+let view='check';
+function card(n){
+  const k=kind(n);
+  return `<article class="card" data-id="${esc(n.id)}"><div><div class="meta">${esc(label(n))}</div><p class="q">${esc(n.text)}</p>${n.reply?`<div class="a"><b>Claude${n.replyAt?' '+esc(n.replyAt):''}</b>${esc(n.reply)}</div>`:''}</div>
+<div>${okFix(n.fix)?`<video src="${esc(n.fix)}" controls playsinline preload="metadata"></video>`:'<div class="novid">수정 영상이 아직 없어요.</div>'}</div>
+${n.recheck?`<div class="re-note">다시 고쳐 달라고 남김${n.recheckAt?' ('+esc(n.recheckAt)+')':''}: ${esc(n.recheck)}</div>`:''}
+<div class="acts">${k==='done'?`<span class="msg">확인 완료${n.okAt?' '+esc(n.okAt):''}</span><button class="btn undo" type="button" data-a="undo">되돌리기</button>`:`<button class="btn ok" type="button" data-a="ok">확인 완료</button><input type="text" placeholder="아직이면 무엇이 다른지 적어 주세요"><button class="btn re" type="button" data-a="re">다시 고쳐 주세요</button>`}<span class="msg"></span></div></article>`;
+}
+function drawBoard(){
+  const by=a=>a.sort((x,y)=>(x.sec??9)-(y.sec??9)||(x.t??0)-(y.t??0)||(x.ts??0)-(y.ts??0));
+  const g={check:by(notes.filter(n=>kind(n)==='check')),done:by(notes.filter(n=>kind(n)==='done')),wait:by(notes.filter(n=>kind(n)==='wait'))};
+  document.getElementById('n-check').textContent=g.check.length;document.getElementById('n-done').textContent=g.done.length;
+  if(view==='all')return;
+  const list=g[view];
+  board.innerHTML=(list.length?`<div class="cards">${list.map(card).join('')}</div>`:`<p class="empty">${view==='check'?'지금 확인할 것이 없어요.':'아직 확인 완료한 것이 없어요.'}</p>`)
+    +(view==='check'&&g.wait.length?`<details class="wait"><summary>아직 고치는 중 ${g.wait.length}개</summary><ul>${g.wait.map(n=>`<li>${esc(n.text)} <small>(${esc(label(n))})</small></li>`).join('')}</ul></details>`:'');
+  board.querySelectorAll('.card').forEach(el=>{
+    const id=el.dataset.id,m=el.querySelectorAll('.msg'),msg=m[m.length-1],inp=el.querySelector('input');
+    el.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',async()=>{
+      if(!db){msg.textContent='로그인하면 남길 수 있어요';return}
+      let patch;
+      if(b.dataset.a==='ok')patch={ok:true,okAt:stamp2()};
+      else if(b.dataset.a==='undo')patch={ok:false};
+      else{const t=inp.value.trim();if(!t){inp.focus();msg.textContent='무엇이 다른지 먼저 적어 주세요';return}patch={ok:false,recheck:t,recheckAt:stamp2()}}
+      b.disabled=true;msg.textContent='저장하는 중';
+      try{const r=db.collection('feedback').doc(id);if(typeof r.update==='function')await r.update(patch);else{const cur=notes.find(n=>n.id===id)||{};const {id:_i,...rest}=cur;await r.set({...rest,...patch})}}catch(e){b.disabled=false;msg.textContent='저장하지 못했어요. 다시 눌러 주세요.'}
+    }));
+  });
+}
+function setView(v){
+  view=v;document.body.dataset.v=v;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  board.hidden=v==='all';main.hidden=v!=='all';
+  drawBoard();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+b.dataset.v);setView(b.dataset.v);window.scrollTo(0,0)}));
+const fromHash=()=>{const h=location.hash.slice(1);return h==='check'||h==='done'?h:h?'all':'check'};
+
 async function connect(){
   const timer=setTimeout(()=>{if(!db)who.textContent='저장소 연결 안 됨'},10000);
   try{
@@ -140,12 +206,14 @@ async function connect(){
     if(!d){who.textContent='로그인하면 의견을 저장할 수 있어요';return}
     db=d;clearTimeout(timer);who.textContent='의견 저장 가능';
     for(const c of clips)if(c.el)c.el.save.disabled=!c.el.ta.value.trim();
-    db.collection('feedback').onSnapshot(s=>{notes=(s.docs||s).map(x=>({id:x.id,...(typeof x.data==='function'?x.data():x.data)}));drawNotes()},()=>{who.textContent='의견을 불러오지 못했어요'});
+    db.collection('feedback').onSnapshot(s=>{notes=(s.docs||s).map(x=>({id:x.id,...(typeof x.data==='function'?x.data():x.data)}));drawNotes();drawBoard()},()=>{who.textContent='의견을 불러오지 못했어요'});
   }catch(e){who.textContent='저장소 연결 안 됨'}
 }
 
-fetch('screens.json').then(r=>r.json()).then(j=>{clips=j;render();drawNotes();connect()}).catch(()=>{main.innerHTML='<p class="empty">영상 목록을 불러오지 못했어요. 새로 고쳐 주세요.</p>'});
-window.addEventListener('hashchange',()=>{const el=document.getElementById(location.hash.slice(1));el&&el.scrollIntoView()});
+setView(fromHash());
+fetch('screens.json').then(r=>r.json()).then(j=>{clips=j;render();drawNotes();drawBoard();connect()}).catch(()=>{main.innerHTML='<p class="empty">영상 목록을 불러오지 못했어요. 새로 고쳐 주세요.</p>'});
+window.addEventListener('hashchange',()=>{const v=fromHash();if(v!==view)setView(v);if(v==='all'){const el=document.getElementById(location.hash.slice(1));el&&el.scrollIntoView()}});
+document.getElementById('nav').addEventListener('click',()=>{if(view!=='all')setView('all')});
 }
 </script>
 </body>
