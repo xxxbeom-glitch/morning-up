@@ -20,6 +20,7 @@ import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.RingAgain
 import com.lumian.morningup.core.model.InMemoryWakeCheckSettingsStore
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.WakeCheck
 import com.lumian.morningup.core.model.WakeCheckSettings
@@ -310,9 +311,10 @@ class AlarmWiringTest {
         // 결정 180: W2, W3 값은 알람마다예요. 전체 설정(3분, 60초)이 아니라 알람 값으로 울려요.
         val sessions = sessionStore(tmp.newFile("g.preferences_pb").also { it.delete() })
         val check = WakeCheck(true, 5, 30, recheckEnabled = true, recheckWaitMinutes = 1, recheckCount = 2)
-        // 결정 184: W3는 실험실 '한 번 더 확인'을 켜야 물어요.
-        val settings = InMemoryWakeCheckSettingsStore(WakeCheckSettings(lab = LabSettings(recheckEnabled = true)))
-        RingController(sessions, FakeAlarms(mathAlarm.copy(wakeCheck = check)), RecordingRunner(), now, settings)
+        // 결정 184, 265: W3는 이 알람의 좀비모드를 켜야 물어요.
+        val settings = InMemoryWakeCheckSettingsStore(WakeCheckSettings())
+        val alarm = mathAlarm.copy(wakeCheck = check, crazy = CrazyMode(zombie = true))
+        RingController(sessions, FakeAlarms(alarm), RecordingRunner(), now, settings)
             .fire(3)
         val plan = sessions.load()!!.plan
         assertThat(plan.wakeCheckAskAfterMinutes).isEqualTo(5)
@@ -346,7 +348,8 @@ class AlarmWiringTest {
             WakeCheckSettings(askAfterMinutes = 3, answerSeconds = 60, lab = LabSettings(recheckEnabled = true)),
         )
         val runner = RecordingRunner()
-        val controller = RingController(sessions, FakeAlarms(checkAlarm), runner, now, settings)
+        val zombie = checkAlarm.copy(crazy = CrazyMode(zombie = true))
+        val controller = RingController(sessions, FakeAlarms(zombie), runner, now, settings)
         controller.fire(3)
         controller.send(RingEvent.MissionStarted)
         controller.send(RingEvent.MissionCompleted)

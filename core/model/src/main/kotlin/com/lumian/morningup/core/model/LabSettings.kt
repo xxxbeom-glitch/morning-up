@@ -85,6 +85,22 @@ internal object TrickSpeedSerializer : KSerializer<TrickSpeed> {
 data class ButtonTrick(val speed: TrickSpeed = TrickSpeed.Default)
 
 /**
+ * 알람마다 저장하는 Crazy Mode 두 기능(결정 265, D88의 '앱 전체 값'을 바꿈). 새 알람은 모두 '안 함'이에요(결정 261).
+ * - [catchMe], [catchMeSpeed]: 캐치미(움직이는 버튼, 옛 [LabSettings.trickEnabled], [LabSettings.trickSpeed]).
+ * - [zombie]: 좀비모드(W3 '정말 깼어요?', 옛 [LabSettings.recheckEnabled]). 이름과 엔진은 '지연 해제'로 바꿀 예정이에요
+ *   (결정 262~264, 피그마 확정 뒤).
+ * 옛 앱 전체 값은 DB v9 → v10(Migration9To10)에서 그때 있던 알람에 한 번 옮겨요.
+ */
+data class CrazyMode(
+    val catchMe: Boolean = false,
+    val catchMeSpeed: TrickSpeed = TrickSpeed.Default,
+    val zombie: Boolean = false,
+) {
+    /** 이번 울림에 걸 캐치미. 꺼져 있으면 null. */
+    val trick: ButtonTrick? get() = if (catchMe) ButtonTrick(catchMeSpeed) else null
+}
+
+/**
  * 'Crazy Mode' 실험실(결정 146, 이름은 결정 188). 모두 처음 꺼짐이에요.
  * - 움직이는 버튼(옛 버튼 속이기): [trickEnabled], [trickSpeed]. 버튼 하나가 울림 화면 안에서 공처럼 튕겨요(결정 155).
  *   울리는 내내 튕겨요(결정 190, 옛 20초 제한을 없앰).

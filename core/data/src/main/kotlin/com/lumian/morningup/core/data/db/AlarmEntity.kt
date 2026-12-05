@@ -4,8 +4,10 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.RingAgain
 import com.lumian.morningup.core.model.Snooze
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.VibrationPattern
 import com.lumian.morningup.core.model.WakeCheck
 import com.lumian.morningup.core.model.WakeCheckSettings
@@ -53,6 +55,12 @@ data class AlarmEntity(
     @ColumnInfo(defaultValue = "5") val snoozeMinutes: Int = Snooze.DEFAULT_MINUTES,
     /** v8: 미루기 횟수. */
     @ColumnInfo(defaultValue = "3") val snoozeCount: Int = Snooze.DEFAULT_COUNT,
+    /** v10: 캐치미(결정 265, 알람마다). 처음 꺼짐(결정 261). */
+    @ColumnInfo(defaultValue = "0") val crazyCatchMe: Boolean = false,
+    /** v10: 캐치미 빠르기([TrickSpeed.key], ms 숫자). */
+    @ColumnInfo(defaultValue = "1250") val crazyCatchMeSpeed: String = TrickSpeed.Default.key,
+    /** v10: 좀비모드(결정 265, 알람마다). 처음 꺼짐(결정 261). */
+    @ColumnInfo(defaultValue = "0") val crazyZombie: Boolean = false,
 )
 
 internal fun Set<DayOfWeek>.toMask(): Int = fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }
@@ -77,6 +85,7 @@ fun AlarmEntity.toModel(): Alarm = Alarm(
         recheckCount = recheckCount,
     ).normalized(),
     snooze = Snooze(snoozeEnabled, snoozeMinutes, snoozeCount).normalized(),
+    crazy = CrazyMode(crazyCatchMe, TrickSpeed.of(crazyCatchMeSpeed), crazyZombie),
     powerOffGuard = powerOffGuard,
     soundId = soundId,
     volumePercent = volumePercent,
@@ -118,4 +127,7 @@ fun Alarm.toEntity(): AlarmEntity = AlarmEntity(
     snoozeEnabled = snooze.enabled,
     snoozeMinutes = snooze.minutes,
     snoozeCount = snooze.count,
+    crazyCatchMe = crazy.catchMe,
+    crazyCatchMeSpeed = crazy.catchMeSpeed.key,
+    crazyZombie = crazy.zombie,
 )

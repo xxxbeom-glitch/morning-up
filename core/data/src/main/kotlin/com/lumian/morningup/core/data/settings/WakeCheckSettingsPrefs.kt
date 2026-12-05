@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import com.lumian.morningup.core.data.db.AlarmDao
 import com.lumian.morningup.core.data.db.AlarmEntity
 import com.lumian.morningup.core.data.db.LegacyWakeCheck
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.WakeCheck
@@ -141,6 +142,15 @@ class WakeCheckSettingsPrefs internal constructor(
                 recheckEnabled = prefs.getBoolean(KEY_LAB_RECHECK, false),
             ),
         )
+
+        /** DB v9 → v10에서 알람마다 옮길 옛 앱 전체 캐치미, 좀비모드 값(결정 265). DB를 처음 열 때 한 번 불려요. */
+        fun legacyCrazy(deviceContext: Context): CrazyMode =
+            legacyCrazy(deviceContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
+
+        internal fun legacyCrazy(prefs: SharedPreferences): CrazyMode {
+            val lab = read(prefs).lab
+            return CrazyMode(catchMe = lab.trickEnabled, catchMeSpeed = lab.trickSpeed, zombie = lab.recheckEnabled)
+        }
 
         /** 앱 설정 파일(기기 보호 저장소)에서 [legacyWakeCheck]를 읽어요. DB를 처음 열 때 한 번 불려요. */
         fun legacyWakeCheck(deviceContext: Context): LegacyWakeCheck =

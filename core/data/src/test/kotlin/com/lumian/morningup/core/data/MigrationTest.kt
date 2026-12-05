@@ -14,10 +14,13 @@ import com.lumian.morningup.core.data.db.Migration5To6
 import com.lumian.morningup.core.data.db.Migration6To7
 import com.lumian.morningup.core.data.db.Migration7To8
 import com.lumian.morningup.core.data.db.Migration8To9
+import com.lumian.morningup.core.data.db.Migration9To10
 import com.lumian.morningup.core.data.db.MorningDatabase
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.VibrationPattern
 import com.lumian.morningup.core.model.WakeCheck
 import kotlinx.coroutines.test.runTest
@@ -127,7 +130,7 @@ class MigrationTest {
         ApplicationProvider.getApplicationContext(),
         MorningDatabase::class.java,
         dbName,
-    ).apply { MorningDatabase.migrations { legacy }.forEach { addMigrations(it) } }.allowMainThreadQueries().build()
+    ).apply { MorningDatabase.migrations(legacyWakeCheck = { legacy }).forEach { addMigrations(it) } }.allowMainThreadQueries().build()
 
     @Test
     fun v4ToV5_putsOldGlobalValuesIntoEveryAlarm_andSurvivesReadThenSave() = runTest {
@@ -265,6 +268,38 @@ class MigrationTest {
         }
         db.close()
         assertThat(sounds).containsExactly("bell_1", "bell_1", "bell_1", "jazz_3", "silent", "bell_1").inOrder()
+    }
+
+    @Test
+    fun v9ToV10_copiesOldGlobalCatchMeAndZombieIntoEveryAlarm_newAlarmStartsOff() = runTest {
+        // 결정 265: 이미 켜 둔 사용자는 그때 있던 알람에 지금 값이 그대로 들어가요. 새 알람은 '안 함'(결정 261).
+        createV4(1, 2)
+        helper.runMigrationsAndValidate(dbName, 5, true, Migration4To5 { LegacyWakeCheck() }).close()
+        helper.runMigrationsAndValidate(dbName, 6, true, Migration5To6).close()
+        helper.runMigrationsAndValidate(dbName, 7, true, Migration6To7).close()
+        helper.runMigrationsAndValidate(dbName, 8, true, Migration7To8).close()
+        helper.runMigrationsAndValidate(dbName, 9, true, Migration8To9).close()
+        val legacy = CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(140), zombie = true)
+        helper.runMigrationsAndValidate(dbName, 10, true, Migration9To10 { legacy }).close()
+
+        val db = openApp(LegacyWakeCheck())
+        val repo = AlarmRepository(db.alarmDao())
+        assertThat(repo.all().map { it.crazy }).containsExactly(legacy, legacy)
+        val added = repo.insert(Alarm(time = java.time.LocalTime.of(7, 0)))
+        assertThat(repo.get(added.id)?.crazy).isEqualTo(CrazyMode())
+        // 한 알람만 끄면 다른 알람은 그대로예요.
+        repo.all().first { it.id == 1L }.let { repo.save(it.copy(crazy = it.crazy.copy(zombie = false))) }
+        assertThat(repo.all().associate { it.id to it.crazy.zombie }).containsAtLeast(1L, false, 2L, true)
+        db.close()
+    }
+
+    @Test
+    fun v9ToV10_offUser_keepsEveryAlarmOff() = runTest {
+        createV4(1)
+        val db = openApp(LegacyWakeCheck())
+        val crazy = AlarmRepository(db.alarmDao()).all().single().crazy
+        db.close()
+        assertThat(crazy).isEqualTo(CrazyMode())
     }
 
     private fun insertV1(id: Long, missions: String, sound: String = "default") =

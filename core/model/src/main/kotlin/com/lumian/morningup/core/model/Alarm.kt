@@ -114,6 +114,8 @@ data class Alarm(
     /** 미루기(결정 195). 처음 꺼짐이에요. */
     val snooze: Snooze = Snooze(),
     val wakeCheck: WakeCheck = WakeCheck(),
+    /** Crazy Mode 캐치미, 좀비모드(결정 265, 알람마다). 처음 모두 '안 함'(결정 261). */
+    val crazy: CrazyMode = CrazyMode(),
     val powerOffGuard: Boolean = false,
     /** 새 알람은 기본 알람음(기본벨 '봄')으로 시작해요(TSK-453, 피그마 S5에 '랜덤'이 없어요). */
     val soundId: String = DEFAULT_SOUND_ID,

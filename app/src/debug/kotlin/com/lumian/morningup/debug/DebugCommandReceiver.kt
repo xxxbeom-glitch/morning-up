@@ -152,6 +152,8 @@ class DebugCommandReceiver : BroadcastReceiver() {
                                 recheckWaitMinutes = intent.intOr(EXTRA_RECHECK_WAIT, old.recheckWaitMinutes),
                                 recheckCount = intent.intOr(EXTRA_RECHECK_COUNT, old.recheckCount),
                             ),
+                            // 결정 265: 좀비모드 켜고 끄기도 알람마다예요. `recheck`가 이 알람 값을 바꿔요.
+                            crazy = alarm.crazy.copy(zombie = intent.boolOr(EXTRA_RECHECK, alarm.crazy.zombie)),
                         ),
                     )
                 }
@@ -187,9 +189,35 @@ class DebugCommandReceiver : BroadcastReceiver() {
                 ),
             )
         }
+        if (intent.hasExtra(EXTRA_TRICK) || intent.hasExtra(EXTRA_SPEED)) {
+            setCatchMeOnAlarms(intent)
+            return
+        }
         val result = "lab ${wakeSettings.settings.value.lab}"
         FlowLog.event("debug_lab", detail = result)
         resultData = result
+    }
+
+    /** 결정 265: 캐치미는 알람마다라서 `trick`, `speed`를 모든 알람에도 넣어요. 빠진 값은 그대로 둬요. */
+    private fun setCatchMeOnAlarms(intent: Intent) {
+        val pending = goAsync()
+        scope.launch {
+            try {
+                repository.all().forEach { alarm ->
+                    val old = alarm.crazy
+                    val crazy = old.copy(
+                        catchMe = intent.boolOr(EXTRA_TRICK, old.catchMe),
+                        catchMeSpeed = intent.getStringExtra(EXTRA_SPEED)?.let { TrickSpeed.of(it) } ?: old.catchMeSpeed,
+                    )
+                    repository.save(alarm.copy(crazy = crazy))
+                }
+                val result = "lab ${wakeSettings.settings.value.lab} alarms " + repository.all().map { it.id to it.crazy }
+                FlowLog.event("debug_lab", detail = result)
+                pending.resultData = result
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     /**

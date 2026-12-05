@@ -5,6 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.Ringtones
 import com.lumian.morningup.core.model.WakeCheckSettings
 
@@ -14,7 +15,7 @@ import com.lumian.morningup.core.model.WakeCheckSettings
  */
 @Database(
     entities = [AlarmEntity::class, DiagnosticLogEntity::class],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class MorningDatabase : RoomDatabase() {
@@ -27,9 +28,13 @@ abstract class MorningDatabase : RoomDatabase() {
 
         /**
          * 앱이 여는 모든 구조 옮기기. 빌더에 이것만 넘겨요. [legacyWakeCheck]는 v4 → v5에서 알람에 넣을 옛 전체
-         * 다시 잠들기 방지 값이에요(앱은 설정 저장소에서 읽어요, 결정 180).
+         * 다시 잠들기 방지 값이에요(앱은 설정 저장소에서 읽어요, 결정 180). [legacyCrazy]는 v9 → v10에서 그때 있던 알람에
+         * 넣을 옛 앱 전체 Crazy Mode 값이에요(결정 265).
          */
-        fun migrations(legacyWakeCheck: () -> LegacyWakeCheck = { LegacyWakeCheck() }): List<Migration> =
+        fun migrations(
+            legacyWakeCheck: () -> LegacyWakeCheck = { LegacyWakeCheck() },
+            legacyCrazy: () -> CrazyMode = { CrazyMode() },
+        ): List<Migration> =
             listOf(
                 Migration1To2,
                 Migration2To3,
@@ -39,6 +44,7 @@ abstract class MorningDatabase : RoomDatabase() {
                 Migration6To7,
                 Migration7To8,
                 Migration8To9,
+                Migration9To10(legacyCrazy),
             )
     }
 }
@@ -170,6 +176,24 @@ object Migration8To9 : Migration(8, 9) {
         db.execSQL(
             "UPDATE alarms SET soundId = ? WHERE soundId NOT IN (${keep.joinToString { "?" }})",
             arrayOf<Any>(Alarm.DEFAULT_SOUND_ID, *keep.toTypedArray()),
+        )
+    }
+}
+
+/**
+ * v9 → v10: 캐치미, 좀비모드를 앱 전체 값(D88)에서 알람마다로 옮겨요(결정 265). 칸 세 개를 더하고, 이미 켜 둔 사용자가
+ * 그대로 쓰도록 그때 있던 모든 알람에 옛 전체 값([legacy])을 복사해요. 그 뒤 새로 만드는 알람은 '안 함'이에요(결정 261).
+ */
+@Suppress("MagicNumber") // 판 번호예요.
+class Migration9To10(private val legacy: () -> CrazyMode) : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE alarms ADD COLUMN crazyCatchMe INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE alarms ADD COLUMN crazyCatchMeSpeed TEXT NOT NULL DEFAULT '1250'")
+        db.execSQL("ALTER TABLE alarms ADD COLUMN crazyZombie INTEGER NOT NULL DEFAULT 0")
+        val values = legacy()
+        db.execSQL(
+            "UPDATE alarms SET crazyCatchMe = ?, crazyCatchMeSpeed = ?, crazyZombie = ?",
+            arrayOf<Any>(if (values.catchMe) 1 else 0, values.catchMeSpeed.key, if (values.zombie) 1 else 0),
         )
     }
 }

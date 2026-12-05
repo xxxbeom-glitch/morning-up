@@ -32,7 +32,8 @@ object DataModule {
         Room.databaseBuilder(context.deviceProtected(), MorningDatabase::class.java, MorningDatabase.NAME)
             .apply {
                 val legacy = { WakeCheckSettingsPrefs.legacyWakeCheck(context.deviceProtected()) }
-                MorningDatabase.migrations(legacy).forEach { addMigrations(it) }
+                val crazy = { WakeCheckSettingsPrefs.legacyCrazy(context.deviceProtected()) }
+                MorningDatabase.migrations(legacy, crazy).forEach { addMigrations(it) }
             }
             .build()
 

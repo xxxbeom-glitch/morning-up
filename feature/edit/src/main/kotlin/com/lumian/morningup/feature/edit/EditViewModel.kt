@@ -8,6 +8,7 @@ import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ShakeSupport
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.AlarmBook
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
@@ -93,8 +94,8 @@ data class EditUiState(
     /** 저장 전에 띄운 경고 창 S0-2, S0-3(TSK-177 답 1, 2). 두 버튼 모두 저장해요. */
     val saveWarning: SaveWarning? = null,
     /**
-     * 편집 중인 전체 설정 Crazy Mode 값(결정함 D88): 캐치미 [LabSettings.trickEnabled], 좀비모드
-     * [LabSettings.recheckEnabled], 미션 포기 사용하기 `!`[LabSettings.escapeHidden]. 알람마다가 아니라 앱 전체 값이고
+     * 편집 중인 Crazy Mode 값: 캐치미 [LabSettings.trickEnabled], 좀비모드 [LabSettings.recheckEnabled]는 이 알람 값
+     * ([Alarm.crazy], 결정 265)이고, 미션 포기 사용하기 `!`[LabSettings.escapeHidden]는 앱 전체 값이에요(D88).
      * '저장'을 누를 때 함께 저장해요.
      */
     val lab: LabSettings = LabSettings(),
@@ -166,7 +167,7 @@ class EditViewModel @Inject constructor(
         val lastBackground: String? = null,
         val ringingBlocked: Boolean = false,
         val saveWarning: SaveWarning? = null,
-        /** 전체 설정 Crazy Mode 값. 연 때 값([labOriginal])과 다르면 저장할 때 써요(D88). */
+        /** Crazy Mode 값. 캐치미, 좀비모드는 알람에, 미션 포기는 전체 설정에 저장해요(결정 265, D88). */
         val lab: LabSettings = LabSettings(),
         val labOriginal: LabSettings = LabSettings(),
     ) {
@@ -204,26 +205,19 @@ class EditViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), EditUiState())
 
     init {
-        labStore?.settings?.value?.lab?.let { saved ->
-            // 12-05 시연 FB-02, 결정 261: 새 알람은 좀비모드와 캐치미 모두 '안 함'으로 시작해요. 켜고 끄기가 아직
-            // 전체 설정 하나(D88)라 원래 값도 같이 '안 함'으로 두어, 손대지 않고 저장하면 전체 설정은 그대로예요
-            // (알람마다 저장, 결정 265는 따로 고쳐요).
-            val lab = if (alarmId == EditRoute.NEW_ALARM) {
-                saved.copy(recheckEnabled = false, trickEnabled = false)
-            } else {
-                saved
-            }
-            editor.update { it.copy(lab = lab, labOriginal = lab) }
-        }
         viewModelScope.launch {
             val loaded = alarmId.takeIf { it != EditRoute.NEW_ALARM }?.let { book.get(it) }
                 ?: newAlarm(startTimeAt(now.now().toLocalTime()))
+            // 결정 265: 캐치미, 좀비모드는 이 알람 값이에요. 새 알람은 모두 '안 함'(결정 261, FB-02).
+            val lab = (labStore?.settings?.value?.lab ?: LabSettings()).withCrazy(loaded.crazy)
             editor.update {
                 it.copy(
                     loading = false,
                     original = loaded,
                     draft = loaded,
                     lastBackground = loaded.background.takeUnless { b -> b == Alarm.BACKGROUND_PLAIN },
+                    lab = lab,
+                    labOriginal = lab,
                 )
             }
         }
@@ -545,7 +539,9 @@ class EditViewModel @Inject constructor(
         editor.update { it.copy(saving = true) }
         val released = restingAt(current.original, now.now()) && timingChanged(current.original, current.draft)
         viewModelScope.launch {
-            val saved = book.save(toSave(current.original, current.draft).copy(enabled = true))
+            val saved = book.save(
+                toSave(current.original, current.draft).copy(enabled = true, crazy = current.lab.toCrazy()),
+            )
             writeLab(current.labOriginal, current.lab)
             // 울린 뒤 남은 확인(W2, W3)이 있던 알람을 저장하면 그 확인을 멈춰요(결정 145, 홈 토스트).
             val stopped = current.draft.id != 0L && checks?.cancelFor(saved.id) == true
@@ -554,22 +550,12 @@ class EditViewModel @Inject constructor(
     }
 
     /**
-     * 편집에서 바꾼 Crazy Mode 값을 전체 설정에 써요(D88). 바꾼 칸만 써서, 편집 중 설정 탭에서 바꾼 다른 값은 그대로 둬요.
-     * 좀비모드를 껐으면 기다리는 W3를 취소해요(설정 실험실과 같음).
+     * 편집에서 바꾼 '미션 포기 사용하기'를 전체 설정에 써요(D88). 캐치미, 좀비모드는 알람에 저장해서 여기서 쓰지 않아요
+     * (결정 265). 이 알람에 남은 W3는 저장할 때 [WakeCheckGate.cancelFor]가 멈춰요.
      */
-    private suspend fun writeLab(before: LabSettings, after: LabSettings) {
-        if (before == after) return
-        val store = labStore ?: return
-        store.update { settings ->
-            var lab = settings.lab
-            if (before.trickEnabled != after.trickEnabled) lab = lab.copy(trickEnabled = after.trickEnabled)
-            // 캐치미 레벨(빠르기)도 써요. 빠져 있어서 시트에서 고른 레벨이 저장되지 않았어요(TSK-463 9번).
-            if (before.trickSpeed != after.trickSpeed) lab = lab.copy(trickSpeed = after.trickSpeed)
-            if (before.escapeHidden != after.escapeHidden) lab = lab.copy(escapeHidden = after.escapeHidden)
-            if (before.recheckEnabled != after.recheckEnabled) lab = lab.copy(recheckEnabled = after.recheckEnabled)
-            settings.copy(lab = lab)
-        }
-        if (before.recheckEnabled && !after.recheckEnabled) checks?.recheckTurnedOff()
+    private fun writeLab(before: LabSettings, after: LabSettings) {
+        if (before.escapeHidden == after.escapeHidden) return
+        labStore?.update { it.copy(lab = it.lab.copy(escapeHidden = after.escapeHidden)) }
     }
 
     /** 저장 막음 토스트가 닫혔어요. */
@@ -641,3 +627,10 @@ internal fun stepOffMinutes(enabled: Boolean, now: Int, delta: Int, min: Int, ma
     now + delta < min -> false to now
     else -> true to (now + delta).coerceAtMost(max)
 }
+
+/** 알람의 캐치미, 좀비모드 값을 편집 화면 값에 넣어요(결정 265). */
+private fun LabSettings.withCrazy(crazy: CrazyMode) =
+    copy(trickEnabled = crazy.catchMe, trickSpeed = crazy.catchMeSpeed, recheckEnabled = crazy.zombie)
+
+/** 편집 화면 값에서 알람에 저장할 캐치미, 좀비모드 값. */
+private fun LabSettings.toCrazy() = CrazyMode(catchMe = trickEnabled, catchMeSpeed = trickSpeed, zombie = recheckEnabled)

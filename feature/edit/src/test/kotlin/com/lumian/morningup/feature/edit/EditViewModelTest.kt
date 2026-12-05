@@ -7,10 +7,12 @@ import com.lumian.morningup.core.alarm.MinuteTicker
 import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ShakeSupport
 import com.lumian.morningup.core.model.Alarm
+import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.InMemoryWakeCheckSettingsStore
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.RingAgain
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.VibrationPattern
 import com.lumian.morningup.core.model.WakeCheck
 import com.lumian.morningup.core.model.engine.HolidayCalendar
@@ -339,22 +341,26 @@ class EditViewModelTest {
             vm.save()
             var next = awaitItem()
             while (next.exit == null) next = awaitItem()
-            // 손대지 않았으니 전체 설정(다른 알람의 좀비모드)은 그대로예요.
+            // 손대지 않았으니 전체 설정은 그대로이고, 새 알람에는 '안 함'이 저장돼요(결정 265).
             assertThat(store.settings.value.lab.recheckEnabled).isTrue()
             assertThat(store.settings.value.lab.trickEnabled).isTrue()
         }
     }
 
     @Test
-    fun editingExistingAlarm_keepsZombieOn() = runTest {
+    fun editingExistingAlarm_showsThatAlarmsOwnCrazyValues() = runTest {
+        // 결정 265: 편집 화면 캐치미, 좀비모드는 이 알람 값이에요. 전체 설정이 꺼져 있어도 알람 값대로 보여요.
         val store = InMemoryWakeCheckSettingsStore()
-        store.update { it.copy(lab = it.lab.copy(recheckEnabled = true)) }
+        val crazy = CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(130), zombie = true)
         val vm = EditViewModel(
-            FakeAlarmBook(listOf(withMission)), now, noHolidays, MinuteTicker { ticks },
+            FakeAlarmBook(listOf(withMission.copy(crazy = crazy))), now, noHolidays, MinuteTicker { ticks },
             SavedStateHandle(mapOf("alarmId" to 4L)), ShakeSupport { true }, FakeWakeCheckGate(), null, store,
         )
         vm.uiState.test {
-            assertThat(loaded().lab.recheckEnabled).isTrue()
+            val lab = loaded().lab
+            assertThat(lab.recheckEnabled).isTrue()
+            assertThat(lab.trickEnabled).isTrue()
+            assertThat(lab.trickSpeed.millis).isEqualTo(130)
         }
     }
 
@@ -377,11 +383,12 @@ class EditViewModelTest {
     }
 
     @Test
-    fun crazyMode_writtenToLabSettingsOnSave_only() = runTest {
-        // D88: 캐치미, 미션 포기, 좀비모드는 전체 설정에 이어요. '저장'을 눌러야 써요.
+    fun crazyMode_catchMeAndZombieSavedOnAlarm_escapeOnGlobal() = runTest {
+        // 결정 265: 캐치미, 좀비모드는 이 알람에, 미션 포기는 전체 설정(D88)에 '저장'을 눌러야 써요.
         val store = InMemoryWakeCheckSettingsStore()
+        val book = FakeAlarmBook()
         val vm = EditViewModel(
-            FakeAlarmBook(), now, noHolidays, MinuteTicker { ticks }, SavedStateHandle(mapOf("alarmId" to 0L)),
+            book, now, noHolidays, MinuteTicker { ticks }, SavedStateHandle(mapOf("alarmId" to 0L)),
             ShakeSupport { true }, FakeWakeCheckGate(), null, store,
         )
         vm.uiState.test {
@@ -395,11 +402,13 @@ class EditViewModelTest {
             vm.save()
             var state = awaitItem()
             while (state.exit == null) state = awaitItem()
+            val crazy = book.alarms.value.single().crazy
+            assertThat(crazy).isEqualTo(CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(130), zombie = true))
             val lab = store.settings.value.lab
-            assertThat(lab.trickEnabled).isTrue()
-            assertThat(lab.trickSpeed.millis).isEqualTo(130)
             assertThat(lab.escapeHidden).isTrue()
-            assertThat(lab.recheckEnabled).isTrue()
+            // 전체 설정의 캐치미, 좀비모드는 건드리지 않아요.
+            assertThat(lab.trickEnabled).isFalse()
+            assertThat(lab.recheckEnabled).isFalse()
         }
     }
 
