@@ -2689,3 +2689,6 @@
 {"at": "2026-12-05 10:32:22", "by": "Leader", "id": "TSK-462", "action": "comment", "changes": {"comments": [null, ["사용자 메모 m1796374980563 1, 2, 3, 4, 7, 13번. 12-05 '네, 열어'"]]}}
 {"at": "2026-12-05 10:32:22", "by": "Leader", "id": "TSK-463", "action": "comment", "changes": {"comments": [null, ["사용자 메모 m1796374980563 5, 6, 8, 9, 10(숨김만), 11, 12번. 12-05 '네, 열어'"]]}}
 {"at": "2026-12-05 10:33:10", "by": "[디자인 86]", "id": "TSK-462", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-12-05 10:33:34", "by": "[개발 50]", "id": "TSK-463", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-12-05 10:42:36", "by": "Leader", "id": "TSK-464", "action": "comment", "changes": {"comments": [null, ["12-05 사용자 '일단 자리만 만들어놔'. 앱은 좀비모드 전용 빈 미리보기 화면만(개발 50, TSK-463). 내용은 나중에 결정"]]}}
+{"at": "2026-12-05 10:42:37", "by": "Leader", "id": "TSK-463", "action": "comment", "changes": {"comments": [null, ["10번 바꿈: 숨김 대신 좀비모드 전용 빈 미리보기 자리(사용자 '일단 자리만 만들어놔')"]]}}
