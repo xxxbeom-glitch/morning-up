@@ -183,7 +183,9 @@ internal fun ZombieSheetContent(alarm: Alarm, lab: LabSettings, actions: EditAct
     CrazySheetFrame(
         title = stringResource(R.string.edit_zombie),
         example = { ZombieExample() },
-        onPreview = actions.onTrickPreview,
+        // 좀비모드 미리보기는 캐치미 미리보기를 그대로 열어서 숨겨요(TSK-463 10번).
+        // TSK-464 결정 뒤 다시 켜기: 좀비모드에 맞는 미리보기를 정하면 여기에 넘겨요.
+        onPreview = null,
         onTrial = { onDone(); actions.onSubscribe() },
     ) {
         val label = stringResource(R.string.edit_recheck)
@@ -244,7 +246,7 @@ private val FooterButtonHeight = 56.dp
 private fun CrazySheetFrame(
     title: String,
     example: @Composable () -> Unit,
-    onPreview: () -> Unit,
+    onPreview: (() -> Unit)?,
     onTrial: () -> Unit,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
@@ -294,12 +296,15 @@ private fun CrazySheetFrame(
     Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space8), content = rows)
     Spacer(Modifier.height(MorningDimens.space24))
     Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
-        MorningButton(
-            text = stringResource(R.string.edit_crazy_preview),
-            onClick = onPreview,
-            style = MorningButtonStyle.Soft,
-            modifier = Modifier.weight(1f),
-        )
+        // onPreview가 없으면(좀비모드, TSK-464 결정 전) '미리보기'를 빼고 체험 버튼이 줄을 다 써요.
+        if (onPreview != null) {
+            MorningButton(
+                text = stringResource(R.string.edit_crazy_preview),
+                onClick = onPreview,
+                style = MorningButtonStyle.Soft,
+                modifier = Modifier.weight(1f),
+            )
+        }
         Box(
             modifier = Modifier
                 .weight(2f)
