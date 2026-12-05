@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSK-462 누를 곳 표시 레퍼런스</title>
+<style>
+  :root { --bg:#f4f6fa; --card:#fff; --ink:#1a2330; --sub:#556274; --line:#e3e8f0; --pri:#2f6bff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+  .wrap { max-width:1200px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .lead { color:var(--sub); margin:0 0 32px; }
+  h2 { font-size:18px; margin:40px 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:20px; }
+  figure { margin:0; background:var(--card); border-radius:16px; padding:12px; }
+  figure img { width:100%; border-radius:10px; display:block; }
+  .meta { display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; }
+  .app { font-weight:600; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:999px; background:#e9edf5; color:var(--sub); white-space:nowrap; }
+  .t1 { background:#e6eeff; color:#2350c8; } .t2 { background:#f0e9ff; color:#6a3fd0; } .t3 { background:#e3f6ee; color:#00875a; }
+  a { color:inherit; text-decoration:none; }
+  .ours { background:var(--card); border-radius:16px; padding:16px; }
+  .ours img { width:100%; display:block; border-radius:10px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:16px; overflow:hidden; margin-top:16px; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef2f8; font-size:13px; color:var(--sub); }
+  .pick { color:var(--pri); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>누를 곳 표시 레퍼런스 (TSK-462 2번)</h1>
+  <p class="lead">권한 안내 벡터 장면에서 "여기를 누르세요"를 탭 원과 손가락 없이 보여 주는 방법. Mobbin에서 고른 6장과 우리 장면에 입힌 세 안이에요.</p>
+
+  <h2>Mobbin 레퍼런스</h2>
+  <div class="grid">
+    <a href="https://mobbin.com/screens/0097ac1d-84dc-445c-811a-09fc690c286d" target="_blank" rel="noopener"><figure><img src="meta-ai.jpg" alt="Meta AI 화면"><div class="meta"><span class="app">Meta AI</span><span class="tag t1">① 떠오른 줄</span></div></figure></a>
+    <a href="https://mobbin.com/screens/d24ba239-fb9f-450d-9cfd-3c68b41ff9cd" target="_blank" rel="noopener"><figure><img src="wispr-flow.jpg" alt="Wispr Flow 화면"><div class="meta"><span class="app">Wispr Flow</span><span class="tag t1">① 떠오른 줄</span></div></figure></a>
+    <a href="https://mobbin.com/screens/677eab73-6d00-40de-9f7d-565489e8e878" target="_blank" rel="noopener"><figure><img src="truecaller.jpg" alt="Truecaller 화면"><div class="meta"><span class="app">Truecaller</span><span class="tag t2">② 스포트라이트</span></div></figure></a>
+    <a href="https://mobbin.com/screens/a59beead-470c-436e-a0db-171756098968" target="_blank" rel="noopener"><figure><img src="up.jpg" alt="Up 화면"><div class="meta"><span class="app">Up</span><span class="tag t2">② 스포트라이트</span></div></figure></a>
+    <a href="https://mobbin.com/screens/7d5dab88-717a-41d4-b048-0285f20021f5" target="_blank" rel="noopener"><figure><img src="bumble.jpg" alt="Bumble 화면"><div class="meta"><span class="app">Bumble</span><span class="tag t2">② 스포트라이트</span></div></figure></a>
+    <a href="https://mobbin.com/screens/e0ef8ed4-4c3d-4853-af22-1362e091b783" target="_blank" rel="noopener"><figure><img src="greenlight.jpg" alt="Greenlight 화면"><div class="meta"><span class="app">Greenlight</span><span class="tag t3">③ 줄 눌림 칠</span></div></figure></a>
+  </div>
+
+  <h2>우리 장면에 입힌 세 안 (피그마 1832:29475 셋째 줄)</h2>
+  <div class="ours"><img src="ours.png" alt="세 안 나란히: 떠오른 줄, 스포트라이트, 줄 눌림 칠"></div>
+
+  <table>
+    <tr><th>안</th><th>피그마 노드</th><th>값</th><th>판단</th></tr>
+    <tr><td><span class="pick">① 떠오른 줄 (추천)</span></td><td>1844:30679</td><td>누를 줄 1.08배, 흰 카드 ss/card, 둥글기 ss/radius-card, 그림자 y6 흐림 18 16%</td><td>손이나 원 없이 누를 곳이 가장 분명하고 벡터 장면과 잘 어울려요</td></tr>
+    <tr><td>② 스포트라이트</td><td>1844:30875</td><td>나머지를 background/scrim 노드 투명도 40%로 덮고 줄만 뚫음</td><td>눈에 잘 띄지만 화면 전체가 어두워져 장면이 무거워요</td></tr>
+    <tr><td>③ 줄 눌림 칠</td><td>1844:31070</td><td>줄 위 primary/default 14%, 둥글기 ss/radius-card</td><td>가장 조용하지만 작은 그림에서는 잘 안 보여요</td></tr>
+  </table>
+</div>
+</body>
+</html>
