@@ -323,6 +323,42 @@ class EditViewModelTest {
     }
 
     @Test
+    fun newAlarm_startsZombieAndCatchMeOff_andSavingUntouchedKeepsGlobal() = runTest {
+        // 12-05 시연 FB-02, 결정 261: 다른 알람에서 켰어도 새 알람은 좀비모드, 캐치미 모두 '안 함'으로 시작해요.
+        val store = InMemoryWakeCheckSettingsStore()
+        store.update { it.copy(lab = it.lab.copy(recheckEnabled = true, trickEnabled = true)) }
+        val vm = EditViewModel(
+            FakeAlarmBook(), now, noHolidays, MinuteTicker { ticks }, SavedStateHandle(mapOf("alarmId" to 0L)),
+            ShakeSupport { true }, FakeWakeCheckGate(), null, store,
+        )
+        vm.uiState.test {
+            val state = loaded()
+            assertThat(state.lab.recheckEnabled).isFalse()
+            assertThat(state.lab.trickEnabled).isFalse()
+            assertThat(state.changed).isFalse()
+            vm.save()
+            var next = awaitItem()
+            while (next.exit == null) next = awaitItem()
+            // 손대지 않았으니 전체 설정(다른 알람의 좀비모드)은 그대로예요.
+            assertThat(store.settings.value.lab.recheckEnabled).isTrue()
+            assertThat(store.settings.value.lab.trickEnabled).isTrue()
+        }
+    }
+
+    @Test
+    fun editingExistingAlarm_keepsZombieOn() = runTest {
+        val store = InMemoryWakeCheckSettingsStore()
+        store.update { it.copy(lab = it.lab.copy(recheckEnabled = true)) }
+        val vm = EditViewModel(
+            FakeAlarmBook(listOf(withMission)), now, noHolidays, MinuteTicker { ticks },
+            SavedStateHandle(mapOf("alarmId" to 4L)), ShakeSupport { true }, FakeWakeCheckGate(), null, store,
+        )
+        vm.uiState.test {
+            assertThat(loaded().lab.recheckEnabled).isTrue()
+        }
+    }
+
+    @Test
     fun catchMeLevel_offToLevel1_upTo10_andBackOff() = runTest {
         // TSK-450 V7: S1-9A '레벨' 카운터. '안 함' ↔ 레벨 1(140ms) ~ 10(50ms).
         val vm = viewModel(FakeAlarmBook())

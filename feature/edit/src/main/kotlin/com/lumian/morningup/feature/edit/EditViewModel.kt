@@ -204,7 +204,17 @@ class EditViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), EditUiState())
 
     init {
-        labStore?.settings?.value?.lab?.let { lab -> editor.update { it.copy(lab = lab, labOriginal = lab) } }
+        labStore?.settings?.value?.lab?.let { saved ->
+            // 12-05 시연 FB-02, 결정 261: 새 알람은 좀비모드와 캐치미 모두 '안 함'으로 시작해요. 켜고 끄기가 아직
+            // 전체 설정 하나(D88)라 원래 값도 같이 '안 함'으로 두어, 손대지 않고 저장하면 전체 설정은 그대로예요
+            // (알람마다 저장, 결정 265는 따로 고쳐요).
+            val lab = if (alarmId == EditRoute.NEW_ALARM) {
+                saved.copy(recheckEnabled = false, trickEnabled = false)
+            } else {
+                saved
+            }
+            editor.update { it.copy(lab = lab, labOriginal = lab) }
+        }
         viewModelScope.launch {
             val loaded = alarmId.takeIf { it != EditRoute.NEW_ALARM }?.let { book.get(it) }
                 ?: newAlarm(startTimeAt(now.now().toLocalTime()))
