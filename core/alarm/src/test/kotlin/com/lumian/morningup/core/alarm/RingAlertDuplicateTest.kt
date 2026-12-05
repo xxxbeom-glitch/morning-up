@@ -56,7 +56,7 @@ class RingAlertDuplicateTest {
     @Test
     fun ringScreenInFront_alertRemoved_oneLeft() {
         var front = false
-        notifications.appInFront = { front }
+        notifications.ringScreenVisible = { front }
         notifications.showRinging(RingPhase.Ringing)
         notifications.alertRinging(RingPhase.Ringing)
         assertThat(activeIds()).containsExactly(RingNotifications.RING_NOTIFICATION_ID, 4)
@@ -72,9 +72,20 @@ class RingAlertDuplicateTest {
     }
 
     @Test
+    fun appHomeInFront_ringScreenHidden_alertKept() {
+        // ISS-189: 화면이 켜졌는데 울림 화면 대신 앱 홈이 보이면, 앱이 맨 앞이어도 깨우기 알림을 지우지 않아요.
+        notifications.appInFront = { true }
+        notifications.ringScreenVisible = { false }
+        notifications.showRinging(RingPhase.Ringing)
+        notifications.alertRinging(RingPhase.Ringing)
+        afterChecks()
+        assertThat(activeIds()).containsExactly(RingNotifications.RING_NOTIFICATION_ID, 4)
+    }
+
+    @Test
     fun alertAgain_postsFreshAlert() {
         // 결정 73: 다시 울릴 때 깨우기 알림을 새로 올려 화면을 다시 깨워요. 지운 뒤에도 다시 올라와야 해요.
-        notifications.appInFront = { true }
+        notifications.ringScreenVisible = { true }
         notifications.showRinging(RingPhase.Ringing)
         notifications.alertRinging(RingPhase.Ringing)
         afterChecks()

@@ -97,6 +97,20 @@ class RingService : LifecycleService() {
         handler.postDelayed(chimeNudge, delay)
     }
 
+    /**
+     * 울림 화면을 띄운 뒤 잠시 뒤에 정말 보이는지 봐요(ISS-190). 화면은 켜졌는데 앱 홈만 보인 적이 있어요(3번 중 1번).
+     * 안 보이면 한 번 더 띄우고, 그래도 막히면 깨우기 알림으로 알려요.
+     */
+    private val verifyScreen = Runnable {
+        val session = controller.session.value
+        if (RingScreenPresence.needsScreen(session) && session?.phase != RingPhase.InMission &&
+            !RingScreenPresence.visible
+        ) {
+            diagnostics.record("screen_not_visible", session?.plan?.alarmId, session?.phase?.name.orEmpty())
+            if (!notifications.openScreenNow()) notifications.alertRinging(session?.phase)
+        }
+    }
+
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             handler.removeCallbacks(relight)
@@ -220,6 +234,8 @@ class RingService : LifecycleService() {
                 val opened = notifications.openScreenNow()
                 val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
                 if (!opened || locked) notifications.alertRinging(phase)
+                handler.removeCallbacks(verifyScreen)
+                handler.postDelayed(verifyScreen, VERIFY_SCREEN_MILLIS)
             }
         }
     }
@@ -280,6 +296,7 @@ class RingService : LifecycleService() {
         if (quiet) sound.stop()
         handler.removeCallbacks(relight)
         handler.removeCallbacks(chimeNudge)
+        handler.removeCallbacks(verifyScreen)
         calls.stop(CALL_KEY)
         unregisterReceiver(screenOffReceiver)
         super.onDestroy()
@@ -291,6 +308,9 @@ class RingService : LifecycleService() {
 
         /** 화면이 꺼지고 잠시 뒤 다시 켜요. 끄자마자 열면 꺼지는 중과 겹쳐요. */
         private const val RELIGHT_DELAY_MILLIS = 600L
+
+        /** 울림 화면을 띄우고 정말 보이는지 다시 보는 때(ISS-190). */
+        private const val VERIFY_SCREEN_MILLIS = 4_000L
 
         private const val CALL_KEY = "ring_checks"
 

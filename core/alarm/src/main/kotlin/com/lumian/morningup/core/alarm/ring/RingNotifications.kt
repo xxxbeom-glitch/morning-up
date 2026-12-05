@@ -195,7 +195,11 @@ class RingNotifications @Inject constructor(
     @SuppressLint("MissingPermission")
     fun alertRinging(phase: RingPhase?) {
         ensureChannels()
-        if (!manager.areNotificationsEnabled()) return
+        if (!manager.areNotificationsEnabled()) {
+            // 알림이 꺼져 있으면 깨울 길이 없어요. 앱을 열면 홈이 울림 화면으로 보내요(ISS-188).
+            diagnostics.record("ring_alert_blocked", detail = "notifications_off")
+            return
+        }
         val open = screenPendingIntent()
         // setSilent는 쓰지 않아요. 알림이 조용한 묶음에 들어가 전체 화면 Intent가 막혀요. 채널이 이미 조용해요.
         val notification = ringBuilder(CHANNEL_RINGING, phase)
@@ -218,7 +222,8 @@ class RingNotifications @Inject constructor(
     private var alertChecks = 0
     private val alertCheck = object : Runnable {
         override fun run() {
-            if (appInFront()) {
+            // ISS-189: 앱 홈이 맨 앞인 것만으로는 울림 화면이 뜬 게 아니에요. 울림 화면이 보일 때만 지워요.
+            if (ringScreenVisible()) {
                 manager.cancel(ALERT_NOTIFICATION_ID)
                 diagnostics.record("ring_alert_cleared", detail = "screen_in_front checks=$alertChecks")
             } else if (++alertChecks < ALERT_MAX_CHECKS) {
@@ -460,6 +465,9 @@ class RingNotifications @Inject constructor(
             false
         }
     }
+
+    /** 울림 화면(RingActivity)이 지금 보이는지(ISS-189). 시험에서 바꿔 끼워요. */
+    internal var ringScreenVisible: () -> Boolean = { RingScreenPresence.visible }
 
     /** 우리 앱 화면이 지금 맨 앞(사용자가 보는 중)인지. 울림 서비스만 돌 때는 맨 앞이 아니에요. 시험에서 바꿔 끼워요. */
     internal var appInFront: () -> Boolean = {

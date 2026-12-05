@@ -27,6 +27,7 @@ import com.lumian.morningup.core.alarm.guard.RingWindowFocus
 import com.lumian.morningup.core.alarm.ring.RingController
 import com.lumian.morningup.core.alarm.ring.RingNotifications
 import com.lumian.morningup.core.alarm.ring.RingScreen
+import com.lumian.morningup.core.alarm.ring.RingScreenPresence
 import com.lumian.morningup.core.alarm.ring.RingService
 import com.lumian.morningup.core.data.session.RingSessionStore
 import com.lumian.morningup.core.designsystem.theme.FitDesignWidth
@@ -83,6 +84,16 @@ class RingActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         windowFocus.focused = hasFocus
+    }
+
+    override fun onStart() {
+        super.onStart()
+        RingScreenPresence.started()
+    }
+
+    override fun onStop() {
+        RingScreenPresence.stopped()
+        super.onStop()
     }
 
     override fun onDestroy() {

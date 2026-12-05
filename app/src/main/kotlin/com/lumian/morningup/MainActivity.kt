@@ -22,7 +22,9 @@ import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.PreRingCheck
 import com.lumian.morningup.core.alarm.SilencedRingLog
 import com.lumian.morningup.core.alarm.ring.AlarmDndOverride
+import com.lumian.morningup.core.alarm.ring.RingController
 import com.lumian.morningup.core.alarm.ring.RingNotifications
+import com.lumian.morningup.core.alarm.ring.RingScreenPresence
 import com.lumian.morningup.core.data.session.RingSessionStore
 import com.lumian.morningup.core.designsystem.component.MorningOverlayRoot
 import com.lumian.morningup.core.designsystem.theme.FitDesignWidth
@@ -70,6 +72,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var forceStop: ForceStopTrace
 
     @Inject lateinit var silencedRings: SilencedRingLog
+
+    @Inject lateinit var ringController: RingController
 
     /** 지난 알람이 방해 금지 때문에 소리 없이 울렸으면 true(TSK-177 R2). 홈이 창을 한 번 띄우고 비워요. */
     private val silencedRingNotice = MutableStateFlow(false)
@@ -200,10 +204,22 @@ class MainActivity : ComponentActivity() {
     /** 기기 설정에서 권한을 바꾸고 돌아오면 바로 다시 확인해요(3번 흐름 표 14). */
     override fun onResume() {
         super.onResume()
+        if (!BuildConfig.MISSION_ONLY) openRingScreenIfRinging()
         permissions.refresh()
         // 방해 금지 접근 권한을 켜고 돌아오면 남아 있던 '알람만 허용'을 바로 꺼요(ISS-059). 앱을 새로 열 때만 하던 일이에요.
         dndOverride.recoverLeftover()
         if (!BuildConfig.MISSION_ONLY && silencedRings.takePending()) silencedRingNotice.value = true
+    }
+
+    /**
+     * ISS-188: 권한이 없어 울림 화면이 못 떴어도, 울리는 중에 앱을 열면(다시 앞으로 오거나 화면을 켜 홈이 보이면)
+     * 끌 수 있는 울림 화면으로 보내요. 처음 켤 때(onCreate)만 하던 일이라 떠 있던 홈으로 돌아오면 그대로였어요.
+     */
+    private fun openRingScreenIfRinging() {
+        val session = ringController.session.value
+        if (!RingScreenPresence.needsScreen(session)) return
+        diagnostics.record("ring_screen_from_app", session?.plan?.alarmId, session?.phase?.name.orEmpty())
+        startActivity(Intent(this, RingActivity::class.java))
     }
 
     override fun onNewIntent(intent: Intent) {
