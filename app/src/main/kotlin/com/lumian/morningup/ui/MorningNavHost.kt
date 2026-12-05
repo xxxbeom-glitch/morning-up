@@ -353,14 +353,7 @@ fun MorningNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable<FaqRoute> {
-            FaqPage(
-                onBack = { navController.popBackStack() },
-                onOpenPermissions = { navController.navigate(PermissionsRoute) { launchSingleTop = true } },
-                onOpenDndGuide = { navController.navigate(DndGuideDestination) { launchSingleTop = true } },
-                onNotFound = rememberOpenSupportMail(BuildConfig.VERSION_NAME),
-            )
-        }
+        composable<FaqRoute> { FaqPage(onBack = { navController.popBackStack() }) }
         composable<LicensesRoute> { LicensesPage(onBack = { navController.popBackStack() }) }
         composable<AppInfoRoute> {
             AppInfoPage(
