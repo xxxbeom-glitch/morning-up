@@ -35,6 +35,7 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 72px;display:flex
 .q{margin:8px 0 0;color:var(--sub);font-size:15px}
 .q a{color:var(--pri);font-weight:600;white-space:nowrap}
 .ask{margin:10px 0 0;font-weight:600}
+.rule{border-collapse:collapse;margin:10px 0;font-size:14px}.rule th,.rule td{border:1px solid #ddd;padding:6px 8px;text-align:left}.note{margin:4px 0;font-size:13px;color:#666}
 .shots{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x proximity}
 figure{margin:0;flex:none;width:220px;scroll-snap-align:start}
 figure button{display:block;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f7f9fc;cursor:zoom-in;width:100%}
@@ -93,8 +94,17 @@ const CARDS=[
 {fb:'FB-07-1',v:'sec2a-edit',q:'좀비모드를 지연 해제로 바꿔요. 알람 편집 Crazy Mode 두 줄에 이름 아래 설명 한 줄, 값은 오른쪽(결정 266).',ask:'이 알람 편집 카드로 갈까요? 새 알람은 둘 다 안 함으로 시작해요(결정 261).',opt:[],img:[F('FB-07-1-a','지금','1859:36279'),F('FB-07-1-b','새 레벨 1, 5초','1859:36320'),F('FB-07-1-c','새 알람 처음, 둘 다 안 함','1859:36497')]},
 {fb:'FB-07-2',v:'sec2a-edit',q:'지연 해제 시트는 제목 지연 해제, 횟수 없이 지연 시간 카운터 한 줄(안 함, 5~30초, 켤 때 5초).',ask:'이 시트로 갈까요? 예제 끝의 다시 울림은 피그마 장에는 없고 움직임에서만 빼면 돼요.',opt:[],img:[F('FB-07-2-a','지금','1859:36855'),F('FB-07-2-b','새 5초','1859:37025'),F('FB-07-2-c','새 안 함','1859:37395')]},
 {fb:'FB-07-3',v:'sec2a-edit',q:'울림 화면 큰 버튼이 정한 시간 동안 잠겼다가 켜져요. 미션 없음은 알람 해제, 미션 있음은 미션 시작.',ask:'잠긴 버튼을 이렇게 그릴까요? 찬 부분은 흰 글, 남은 부분은 진한 글로 나눠 읽히게 했어요.',opt:[],img:[F('FB-07-3-a','미션 없음 낮','1859:37950'),F('FB-07-3-b','미션 없음 밤','1859:38017'),F('FB-07-3-c','미션 있음 낮','1859:38084'),F('FB-07-3-d','미션 있음 밤','1859:38151')]},
-{fb:'FB-07-4',v:'sec2a-edit',q:'설정 Crazy Mode(T3)와 구독 소개 기능 카드의 좀비모드를 지연 해제로, 그림은 늦게 켜지는 버튼으로.',ask:'이 이름과 그림으로 갈까요?',opt:[],img:[F('FB-07-4-a','T3 지금','1859:38243'),F('FB-07-4-b','T3 새','1859:38298'),F('FB-07-4-c','구독 소개 지금','1859:38354'),F('FB-07-4-d','구독 소개 새','1859:38382')]},
-{fb:'FB-27',v:'sec5b-settings',q:'자주 묻는 질문 아코디언은 빼고, 누르면 머리 줄만 있는 빈 화면(결정 267).',ask:'이 빈 화면으로 갈까요? 확정하면 옛 아코디언 장은 보관으로 옮겨요.',opt:[],img:[F('FB-27-a','지금 아코디언','1859:38449'),F('FB-27-b','새 빈 화면','1859:38488')]}
+{fb:'FB-27',v:'sec5b-settings',q:'자주 묻는 질문 아코디언은 빼고, 누르면 머리 줄만 있는 빈 화면(결정 267).',ask:'이 빈 화면으로 갈까요? 확정하면 옛 아코디언 장은 보관으로 옮겨요.',opt:[],img:[F('FB-27-a','지금 아코디언','1859:38449'),F('FB-27-b','새 빈 화면','1859:38488')]},
+{fb:'FB-06-2',v:'sec2a-edit',q:'시트 머리와 항목 16, 항목끼리 4로 맞춘 시안이에요.',ask:'16/4로 모든 시트를 맞출까요?',opt:[],img:[F('FB-06-a','지금 12, 12','1854:31523'),F('FB-06-b','지난 A 20/4','1854:31574'),F('FB-06-2-a','새 16/4','1861:35857')]},
+{fb:'FB-08-2',v:'sec2a-edit',q:'막대 굵기를 원래 굵기(6)로 되돌렸어요. 아이콘 3단계와 한 덩어리 손잡이는 그대로예요.',ask:'이 굵기로 갈까요?',opt:[],img:[F('FB-08-a','지금','1854:32166'),F('FB-08-2-a','0%','1861:36115'),F('FB-08-2-b','40%','1861:36324'),F('FB-08-2-c','80%','1861:36533')]},
+{fb:'FB-10-2',v:'sec3a-mission',q:'입체감과 그라데이션 없이 단색 바탕에 흰 오브제 하나로 그린 플랫 아이콘이에요.',ask:'이 플랫 아이콘으로 갈까요?',opt:[],img:[F('FB-10-b','지난 입체 시안','1855:32805'),F('FB-10-2-a','플랫 시트','1861:37353'),F('FB-10-2-b','크게 보기','1861:37451')]},
+{fb:'FB-11-2',v:'sec3a-mission',q:'Flow Words 정답 수 라벨을 피그마에 넣었어요. 흐르는 칸 아래 8, 라벨과 입력 칸 사이 16 (앱과 같음).',ask:'이 간격으로 확정할까요?',opt:[],img:[F('FB-11-2-a','지금 피그마','1863:38541'),F('FB-11-2-b','라벨 넣음','1863:38576')]},
+{fb:'FB-15-2',v:'sec3b-mission',q:'알림 패널이 위에서 내려와 그림 칸 가운데에 멈춰요.',ask:'이 세 장면으로 갈까요?',opt:[],img:[F('FB-15-d','지난 시안','1855:34065'),F('FB-15-2-a','1 내려오기','1861:37878'),F('FB-15-2-b','2 거의 도착','1861:37964'),F('FB-15-2-c','3 가운데 멈춤','1861:38050')]},
+{fb:'FB-18-2',v:'sec4a-ring',q:'둘째 줄이 잘리지 않게 하는 두 방법이에요. A는 글을 한 줄에 맞게 줄이고(켜기 띠 약 15자, 미션 하기 띠 약 12자), B는 단어 단위로 두 줄까지 보여요.',ask:'어느 쪽으로 할까요?',opt:['A 짧은 글 한 줄 (추천)','B 단어 단위 두 줄'],img:[F('FB-18-b','지난 시안 (잘림)','1855:41561'),F('FB-18-2-a1','A H2-2','1861:38187'),F('FB-18-2-a2','A H2-2 비상구','1861:38217'),F('FB-18-2-a3','A H2-4','1861:38247'),F('FB-18-2-a4','A H2-3','1861:38277'),F('FB-18-2-a5','A H2-5','1861:38307'),F('FB-18-2-a6','A H0','1861:38337'),F('FB-18-2-b1','B H2-2','1861:38198'),F('FB-18-2-b4','B H2-3','1861:38288'),F('FB-18-2-b6','B H0','1861:38351')]},
+{fb:'FB-20-2',v:'sec4b-mission',q:'버튼 없는 스낵바는 글 너비만큼(토스트처럼), 버튼 있는 스낵바는 전체 폭이에요. 이상하지 않고 흔한 방식이라 추천해요.',ask:'어느 쪽으로 할까요?',opt:['A 버튼 없으면 글 너비 (추천)','B 모두 전체 폭'],img:[F('FB-20-c','지난 시안 (전체 폭)','1855:41959'),F('FB-20-2-a','글 너비','1861:38505'),F('FB-20-2-b','짧은 글','1861:38623'),F('FB-20-2-c','버튼 있음 (전체 폭)','1861:38741')]},
+{fb:'FB-24-2',v:'sec5a-settings',q:'B는 느낌표 항목을 맨 위로 올려요. 고친 뒤 순서는 다음에 들어올 때만 바뀌어 목록이 갑자기 움직이지 않아요.',ask:'어느 순서로 할까요?',opt:['B 느낌표 항목 맨 위 (추천)','A 기본 순서'],img:[F('FB-24-2-a','A 기본 순서','1861:38860'),F('FB-24-2-b','B 느낌표 맨 위','1861:38883')]},
+{fb:'FB-28-2',v:'sec5b-settings',q:'문의하기, 이용약관, 개인정보 처리방침, 오픈소스 라이선스, 저작권 순서로 바꿨어요.',ask:'이 순서로 갈까요?',opt:[],img:[F('FB-28-b','지난 시안','1857:34775'),F('FB-28-2-a','새 순서','1861:39039')]},
+{fb:'FB-29-2',v:'sec5b-settings',q:'화면 전환 규칙을 네 가지로 정리했어요. 설정의 \'>\'와 탭 바꾸기가 둘 다 좌우라 탭은 짧게 밀리며 흐려지게 구분했어요. 구독하기는 따로 하는 일이라 아래에서 올라와요.',ask:'이 규칙으로 갈까요?',opt:[],t:"<table class='rule'><tr><th>종류</th><th>움직임</th><th>대상</th></tr><tr><td>① 탭 바꾸기 (알람, 설정)</td><td>옆으로 조금(1/5) 밀리며 흐려졌다 나타남, 0.22초</td><td>아래 탭바</td></tr><tr><td>② 한 단계 더 들어가기</td><td>오른쪽에서 들어옴, 뒤로 가면 오른쪽으로 나감, 약 0.3초</td><td>설정의 '>' 항목, 구독 관리, S5</td></tr><tr><td>③ 따로 하는 일</td><td>아래에서 올라옴, 닫으면 아래로, 열기 0.35초 닫기 0.25초</td><td>알람 만들기와 편집, 구독하기, 미션과 미리 해보기</td></tr><tr><td>④ 시트와 팝업</td><td>지금 그대로</td><td>바텀시트, 팝업</td></tr></table><p class='note'>울림 화면은 전환 없이 바로 떠요. '애니메이션 줄이기'를 켠 폰은 0.15초 흐려지기만 해요.</p>",img:[F('FB-29-a','1 배너 누름','1857:35077'),F('FB-29-b','2 올라오는 중','1857:35105'),F('FB-29-c','3 다 올라옴','1857:35194')]}
 ];
 const FIX='수정 필요',OK='이대로 확정';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,7 +112,7 @@ const main=document.getElementById('main'),nav=document.getElementById('nav'),wh
 let db=null,me='',saved={};
 const opts=c=>[...c.opt,...(c.opt.length?[]:[OK]),FIX];
 main.innerHTML=CARDS.map(c=>`<section class="fb" id="${c.fb}"><h2>${c.fb}<span class="st">결정 전</span></h2>
-<p class="q">${esc(c.q)} <a href="${V}${c.v}">영상 보기</a></p><p class="ask">${esc(c.ask)}</p>
+<p class="q">${esc(c.q)} <a href="${V}${c.v}">영상 보기</a></p><p class="ask">${esc(c.ask)}</p>${c.t||''}
 <div class="shots">${c.img.map(i=>`<figure><button type="button" data-src="${i.f}.png" aria-label="${esc(i.l)} 크게 보기"><img src="${i.f}.png" alt="${esc(i.l)}" loading="lazy"></button><figcaption><b>${esc(i.l)}</b><code>${i.n}</code></figcaption></figure>`).join('')}</div>
 <div class="pick">${opts(c).map(o=>`<button type="button" class="${o===FIX?'fixb':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
 <textarea placeholder="의견 (고칠 점, 바라는 점)"></textarea>
