@@ -18,6 +18,7 @@ class FakeWakeCheckGate(
 
     override val restingUntil = MutableStateFlow<Long?>(null)
     override val restingSnoozed = MutableStateFlow(false)
+    override val restingHasMissions = MutableStateFlow(true)
     override val wakeCheckWaiting = MutableStateFlow(false)
     override val wakeCheckAt = MutableStateFlow<Long?>(null)
 

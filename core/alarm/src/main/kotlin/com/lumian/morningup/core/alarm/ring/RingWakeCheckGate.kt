@@ -46,6 +46,10 @@ class RingWakeCheckGate @Inject constructor(
         .map { it?.phase == RingPhase.Resting && it.snoozed }
         .distinctUntilChanged()
 
+    override val restingHasMissions: Flow<Boolean> = controller.session
+        .map { it?.phase != RingPhase.Resting || it.plan.missions.isNotEmpty() }
+        .distinctUntilChanged()
+
     override val wakeCheckWaiting: Flow<Boolean> = controller.session
         .map { it?.phase == RingPhase.AwaitingWakeCheck }
         .distinctUntilChanged()

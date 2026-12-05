@@ -137,17 +137,21 @@ class HomeViewModel @Inject constructor(
     val status: StateFlow<HomeStatus?> = combine(
         checks.recheckPending,
         checks.recheckLeft,
-        checks.restingUntil.combine(checks.restingSnoozed) { at, snoozed -> at?.let { it to snoozed } },
+        combine(checks.restingUntil, checks.restingSnoozed, checks.restingHasMissions) { at, snoozed, missions ->
+            at?.let { Rest(it, snoozed, missions) }
+        },
         checks.wakeCheckWaiting,
         checks.wakeCheckAt,
     ) { recheck, left, rest, waiting, askAt ->
         when {
             recheck -> HomeStatus.Recheck(left)
-            rest != null -> HomeStatus.Resting(localTime(rest.first), snoozed = rest.second)
+            rest != null -> HomeStatus.Resting(localTime(rest.at), snoozed = rest.snoozed, hasMissions = rest.hasMissions)
             waiting -> HomeStatus.WakeCheckSoon(askAt?.let(::localTime))
             else -> null
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    private data class Rest(val at: Long, val snoozed: Boolean, val hasMissions: Boolean)
 
     private fun localTime(epochMillis: Long): java.time.LocalTime =
         java.time.Instant.ofEpochMilli(epochMillis).atZone(now.now().zone).toLocalTime().withSecond(0).withNano(0)

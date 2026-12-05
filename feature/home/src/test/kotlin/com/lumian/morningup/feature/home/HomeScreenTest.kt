@@ -230,4 +230,22 @@ class HomeScreenTest {
         compose.onNodeWithText("복제").assertExists()
         compose.onNodeWithText("삭제").assertExists()
     }
+
+    /** FB-19 문구와 ISS-186: 미션 있는 알람은 '미션을 끝내면 알람이 꺼져요'와 '미션 하기', 없는 알람은 둘 다 빼요. */
+    @Test
+    fun restingBanner_missionCopy_andNoMissionHidesAction() {
+        val withMissions = androidx.compose.runtime.mutableStateOf(true)
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                RestingBanner(at = LocalTime.of(12, 20), onClick = {}, snoozed = true, hasMissions = withMissions.value)
+            }
+        }
+        compose.onNodeWithText("알람을 미뤘어요. 미션을 끝내면 알람이 꺼져요").assertExists()
+        compose.onNodeWithText("미션 하기").assertExists()
+        withMissions.value = false
+        compose.waitForIdle()
+        compose.onNodeWithText("알람을 미뤘어요").assertExists()
+        compose.onNodeWithText("미션을 끝내면 알람이 꺼져요", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("미션 하기").assertDoesNotExist()
+    }
 }

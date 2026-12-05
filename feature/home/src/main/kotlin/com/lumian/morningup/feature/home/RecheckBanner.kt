@@ -48,7 +48,7 @@ private val TextGap = MorningDimens.space2
 sealed interface HomeStatus {
     data class Recheck(val left: Int? = null) : HomeStatus
 
-    data class Resting(val at: LocalTime, val snoozed: Boolean = false) : HomeStatus
+    data class Resting(val at: LocalTime, val snoozed: Boolean = false, val hasMissions: Boolean = true) : HomeStatus
 
     data class WakeCheckSoon(val at: LocalTime? = null) : HomeStatus
 }
@@ -113,16 +113,29 @@ fun RecheckBanner(onClick: () -> Unit, modifier: Modifier = Modifier, left: Int?
 }
 
 /**
- * 쉬는 중 띠 '오전 6:40에 다시 울려요 / 지금 미션을 하면 바로 끝나요 / 미션 하기'(결정 165, 시안 TSK-201).
+ * 쉬는 중 띠 '오전 6:40에 다시 울려요 / 미션을 끝내면 알람이 꺼져요 / 미션 하기'(결정 165, 시안 TSK-201, 12-05 FB-19 문구).
  * 누르면 쉬는 중 알림과 같이 울림 화면이 열려요.
+ * 미션 없는 알람([hasMissions] false)은 미션 문구와 '미션 하기'를 빼요(ISS-186). 미뤘으면 '알람을 미뤘어요'만 남아요.
  */
 @Composable
-fun RestingBanner(at: LocalTime, onClick: () -> Unit, modifier: Modifier = Modifier, snoozed: Boolean = false) {
+fun RestingBanner(
+    at: LocalTime,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    snoozed: Boolean = false,
+    hasMissions: Boolean = true,
+) {
     val time = AlarmText.time(alarmResources(), at)
+    val desc = when {
+        hasMissions && snoozed -> stringResource(R.string.home_snoozed_band_desc)
+        hasMissions -> stringResource(R.string.home_resting_band_desc)
+        snoozed -> stringResource(R.string.home_snoozed_band_desc_no_mission)
+        else -> null
+    }
     StatusBanner(
         title = stringResource(R.string.home_resting_band, time),
-        desc = stringResource(if (snoozed) R.string.home_snoozed_band_desc else R.string.home_resting_band_desc),
-        action = stringResource(R.string.home_resting_band_action),
+        desc = desc,
+        action = stringResource(R.string.home_resting_band_action).takeIf { hasMissions },
         icon = Lucide.AlarmClock,
         iconTint = MorningTheme.colors.statusError,
         onClick = onClick,
@@ -173,7 +186,12 @@ internal fun withStatusBanner(
         Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space12)) {
             when (status) {
                 is HomeStatus.Recheck -> RecheckBanner(onClick = onOpenRelease, left = status.left)
-                is HomeStatus.Resting -> RestingBanner(at = status.at, onClick = onOpenRest, snoozed = status.snoozed)
+                is HomeStatus.Resting -> RestingBanner(
+                    at = status.at,
+                    onClick = onOpenRest,
+                    snoozed = status.snoozed,
+                    hasMissions = status.hasMissions,
+                )
                 is HomeStatus.WakeCheckSoon -> WakeCheckSoonBanner(at = status.at, onClick = onOpenRelease)
             }
             banner?.invoke()

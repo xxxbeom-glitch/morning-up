@@ -618,6 +618,20 @@ class HomeViewModelTest {
         assertThat(checks.calls).containsExactly("open_rest")
     }
 
+    /** ISS-186: 미션 없는 알람을 미뤘으면 띠가 미션 없음으로 알아요(미션 문구와 '미션 하기'를 빼요). */
+    @Test
+    fun restingBand_noMissionAlarm_marksNoMissions() = runTest {
+        val vm = viewModel(FakeAlarmBook(listOf(a630)))
+        vm.status.test {
+            assertThat(awaitItem()).isNull()
+            checks.restingHasMissions.value = false
+            checks.restingSnoozed.value = true
+            checks.restingUntil.value = clock.plusMinutes(5).toInstant().toEpochMilli()
+            assertThat(awaitItem())
+                .isEqualTo(HomeStatus.Resting(LocalTime.of(23, 15), snoozed = true, hasMissions = false))
+        }
+    }
+
     @Test
     fun ringingAlarm_toggleIsBlocked_withToast() = runTest {
         checks.ringingFor = setOf(1L)

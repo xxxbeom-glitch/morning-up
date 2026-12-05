@@ -101,6 +101,9 @@ interface WakeCheckGate {
     /** 지금 쉬는 중이 미루기로 시작됐는지(결정 195). 홈 띠 설명이 '알람을 미뤘어요'로 바뀌어요. */
     val restingSnoozed: Flow<Boolean> get() = flowOf(false)
 
+    /** 쉬는 중인 알람에 미션이 있는지. 없으면 홈 띠에서 미션 문구와 '미션 하기'를 빼요(ISS-186). */
+    val restingHasMissions: Flow<Boolean> get() = flowOf(true)
+
     /** 미션 끝 뒤 W2를 기다리는 중인지. 홈 띠 '곧 깼는지 물어볼게요'가 봐요(결정 168). */
     val wakeCheckWaiting: Flow<Boolean> get() = flowOf(false)
 
