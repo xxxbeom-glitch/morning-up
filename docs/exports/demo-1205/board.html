@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라이트 화면 시연 2~5구간 (12-05)</title><style>
+body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;background:#eef1f5;color:#141821}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #d6dbe4;padding:14px 24px;z-index:2}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;color:#5b6475}
+nav a{display:inline-block;margin:8px 12px 0 0;font-size:14px;color:#2563eb;text-decoration:none}
+section{padding:24px}h2{font-size:22px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.card{background:#fff;border-radius:12px;padding:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card img{width:100%;border-radius:8px;display:block;background:#dde2ea}
+.card b{display:block;font-size:14px;margin-top:8px}.card span{font-size:13px;color:#2563eb}
+.card small{display:block;font-size:11px;color:#8a93a3;margin-top:2px;word-break:break-all}
+.flag{outline:3px solid #ef4444}
+table{border-collapse:collapse;background:#fff;width:100%;font-size:14px}
+td,th{border:1px solid #d6dbe4;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f6f7f9}
+</style></head><body>
+<header><h1>이르나 라이트 화면 시연 2~5구간</h1><p>12-05 Z플립5 디버그 앱에서 캡처. 화면마다 번호(구간-번호)로 의견을 주세요. 빨간 테두리는 깨짐 후보예요. 1구간은 <a href="sec1-home-s0.png">sec1-home-s0.png</a></p><nav>
+<a href="#sec2-edit">2구간 알람 편집 (36)</a>
+<a href="#sec3-mission">3구간 미션 (17)</a>
+<a href="#sec4-ring">4구간 울림과 울린 뒤 (20)</a>
+<a href="#sec5-settings">5구간 설정 (20)</a>
+<a href="#issues">깨짐 후보 목록</a></nav></header>
+<section id="sec2-edit"><h2>2구간 알람 편집</h2><p><a href="sec2-edit.png">한 장으로 보기</a></p><div class="grid">
+<div class="card" id="s2-1"><a href="raw/s0-top.png"><img loading="lazy" src="raw/s0-top.png" alt=""></a><b>2-1. 알람 생성 처음</b><span>S0</span><small>s0-top.png</small></div>
+<div class="card" id="s2-2"><a href="raw/s0-holiday-on.png"><img loading="lazy" src="raw/s0-holiday-on.png" alt=""></a><b>2-2. 공휴일에는 끄기 켬</b><span>S0</span><small>s0-holiday-on.png</small></div>
+<div class="card" id="s2-3"><a href="raw/s0-repeat-weekdays.png"><img loading="lazy" src="raw/s0-repeat-weekdays.png" alt=""></a><b>2-3. 반복 월~금 고름</b><span>S0</span><small>s0-repeat-weekdays.png</small></div>
+<div class="card" id="s2-4"><a href="raw/s3-snooze-sheet.png"><img loading="lazy" src="raw/s3-snooze-sheet.png" alt=""></a><b>2-4. 다시 울림 시트 / 안 함</b><span>S3</span><small>s3-snooze-sheet.png</small></div>
+<div class="card" id="s2-5"><a href="raw/s3-snooze-sheet-on.png"><img loading="lazy" src="raw/s3-snooze-sheet-on.png" alt=""></a><b>2-5. 다시 울림 시트 / 5분, 3번</b><span>S3</span><small>s3-snooze-sheet-on.png</small></div>
+<div class="card" id="s2-6"><a href="raw/s0-snooze-on.png"><img loading="lazy" src="raw/s0-snooze-on.png" alt=""></a><b>2-6. 다시 울림 켠 뒤</b><span>S0</span><small>s0-snooze-on.png</small></div>
+<div class="card" id="s2-7"><a href="raw/s9-delay-sheet.png"><img loading="lazy" src="raw/s9-delay-sheet.png" alt=""></a><b>2-7. 미루기 시트 / 안 함</b><span>S9</span><small>s9-delay-sheet.png</small></div>
+<div class="card" id="s2-8"><a href="raw/s9-delay-sheet-on.png"><img loading="lazy" src="raw/s9-delay-sheet-on.png" alt=""></a><b>2-8. 미루기 시트 / 1분, 3번</b><span>S9</span><small>s9-delay-sheet-on.png</small></div>
+<div class="card" id="s2-9"><a href="raw/s0-mid.png"><img loading="lazy" src="raw/s0-mid.png" alt=""></a><b>2-9. 편집 가운데 (Crazy Mode, 알람 사운드)</b><span>S0</span><small>s0-mid.png</small></div>
+<div class="card" id="s2-10"><a href="raw/s4-resleep-sheet.png"><img loading="lazy" src="raw/s4-resleep-sheet.png" alt=""></a><b>2-10. 다시 잠들기 방지 시트 / 안 함</b><span>S4</span><small>s4-resleep-sheet.png</small></div>
+<div class="card" id="s2-11"><a href="raw/s4-resleep-sheet-on.png"><img loading="lazy" src="raw/s4-resleep-sheet-on.png" alt=""></a><b>2-11. 다시 잠들기 방지 시트 / 1분</b><span>S4</span><small>s4-resleep-sheet-on.png</small></div>
+<div class="card" id="s2-12"><a href="raw/s9-1-catchme-sheet.png"><img loading="lazy" src="raw/s9-1-catchme-sheet.png" alt=""></a><b>2-12. 캐치미 시트 / 안 함</b><span>S9-1</span><small>s9-1-catchme-sheet.png</small></div>
+<div class="card" id="s2-13"><a href="raw/s9-1-catchme-sheet-on.png"><img loading="lazy" src="raw/s9-1-catchme-sheet-on.png" alt=""></a><b>2-13. 캐치미 시트 / 레벨 1</b><span>S9-1</span><small>s9-1-catchme-sheet-on.png</small></div>
+<div class="card" id="s2-14"><a href="raw/s0-crazy-catchme-on.png"><img loading="lazy" src="raw/s0-crazy-catchme-on.png" alt=""></a><b>2-14. 캐치미 켠 뒤</b><span>S0</span><small>s0-crazy-catchme-on.png</small></div>
+<div class="card" id="s2-15"><a href="raw/s9-2-zombie-sheet.png"><img loading="lazy" src="raw/s9-2-zombie-sheet.png" alt=""></a><b>2-15. 좀비모드 시트 / 안 함</b><span>S9-2</span><small>s9-2-zombie-sheet.png</small></div>
+<div class="card" id="s2-16"><a href="raw/s9-2-zombie-sheet-on.png"><img loading="lazy" src="raw/s9-2-zombie-sheet-on.png" alt=""></a><b>2-16. 좀비모드 시트 / 1번</b><span>S9-2</span><small>s9-2-zombie-sheet-on.png</small></div>
+<div class="card" id="s2-17"><a href="raw/s6-volume-sheet.png"><img loading="lazy" src="raw/s6-volume-sheet.png" alt=""></a><b>2-17. 볼륨 시트 / 100%</b><span>S6</span><small>s6-volume-sheet.png</small></div>
+<div class="card flag" id="s2-18"><a href="raw/s6-volume-sheet-0.png"><img loading="lazy" src="raw/s6-volume-sheet-0.png" alt=""></a><b>2-18. 볼륨 시트 / 0%, 천천히 10초</b><span>S6</span><small>s6-volume-sheet-0.png</small></div>
+<div class="card" id="s2-19"><a href="raw/s5-sound.png"><img loading="lazy" src="raw/s5-sound.png" alt=""></a><b>2-19. 알람음 / 기본벨</b><span>S5</span><small>s5-sound.png</small></div>
+<div class="card" id="s2-20"><a href="raw/s5-sound-2.png"><img loading="lazy" src="raw/s5-sound-2.png" alt=""></a><b>2-20. 알람음 / 가운데</b><span>S5</span><small>s5-sound-2.png</small></div>
+<div class="card" id="s2-21"><a href="raw/s5-sound-end.png"><img loading="lazy" src="raw/s5-sound-end.png" alt=""></a><b>2-21. 알람음 / 목록 끝 (탭 따라감)</b><span>S5</span><small>s5-sound-end.png</small></div>
+<div class="card" id="s2-22"><a href="raw/s0-top-set.png"><img loading="lazy" src="raw/s0-top-set.png" alt=""></a><b>2-22. 시각 07:15로 바꿈</b><span>S0</span><small>s0-top-set.png</small></div>
+<div class="card" id="s2-23"><a href="raw/s0-missions-4.png"><img loading="lazy" src="raw/s0-missions-4.png" alt=""></a><b>2-23. 미션 4개 고른 뒤</b><span>S0</span><small>s0-missions-4.png</small></div>
+<div class="card" id="s2-24"><a href="raw/s0-mid-missions.png"><img loading="lazy" src="raw/s0-mid-missions.png" alt=""></a><b>2-24. 미션 포기 사용하기 줄</b><span>S0</span><small>s0-mid-missions.png</small></div>
+<div class="card" id="s2-25"><a href="raw/s0-bottom.png"><img loading="lazy" src="raw/s0-bottom.png" alt=""></a><b>2-25. 맨 아래 저장 버튼</b><span>S0</span><small>s0-bottom.png</small></div>
+<div class="card" id="s2-26"><a href="raw/s0-1-exit-confirm.png"><img loading="lazy" src="raw/s0-1-exit-confirm.png" alt=""></a><b>2-26. 저장 안 하고 나가기</b><span>S0-1</span><small>s0-1-exit-confirm.png</small></div>
+<div class="card flag" id="s2-27"><a href="raw/h6-saved-toast.png"><img loading="lazy" src="raw/h6-saved-toast.png" alt=""></a><b>2-27. 저장 토스트</b><span>H6</span><small>h6-saved-toast.png</small></div>
+<div class="card" id="s2-28"><a href="raw/h0-home-card.png"><img loading="lazy" src="raw/h0-home-card.png" alt=""></a><b>2-28. 홈 / 알람 카드 1개</b><span>H0</span><small>h0-home-card.png</small></div>
+<div class="card flag" id="s2-29"><a href="raw/h3-more-menu.png"><img loading="lazy" src="raw/h3-more-menu.png" alt=""></a><b>2-29. 더보기 메뉴</b><span>H3</span><small>h3-more-menu.png</small></div>
+<div class="card" id="s2-30"><a href="raw/h3-1-select-mode.png"><img loading="lazy" src="raw/h3-1-select-mode.png" alt=""></a><b>2-30. 알람 선택 / 0개</b><span>H3-1</span><small>h3-1-select-mode.png</small></div>
+<div class="card" id="s2-31"><a href="raw/h-dup-toast.png"><img loading="lazy" src="raw/h-dup-toast.png" alt=""></a><b>2-31. 복제 토스트</b><span>H6</span><small>h-dup-toast.png</small></div>
+<div class="card flag" id="s2-32"><a href="raw/h8-1-skip-once.png"><img loading="lazy" src="raw/h8-1-skip-once.png" alt=""></a><b>2-32. 반복 알람 끈 직후</b><span>H8-1</span><small>h8-1-skip-once.png</small></div>
+<div class="card" id="s2-33"><a href="raw/h8-2-resting.png"><img loading="lazy" src="raw/h8-2-resting.png" alt=""></a><b>2-33. 쉬는 중 + 안내 토스트</b><span>H8-2</span><small>h8-2-resting.png</small></div>
+<div class="card" id="s2-34"><a href="raw/h3-1-select-one.png"><img loading="lazy" src="raw/h3-1-select-one.png" alt=""></a><b>2-34. 알람 선택 / 쉬는 카드 1개</b><span>H3-3</span><small>h3-1-select-one.png</small></div>
+<div class="card" id="s2-35"><a href="raw/h7-delete-snackbar.png"><img loading="lazy" src="raw/h7-delete-snackbar.png" alt=""></a><b>2-35. 삭제 스낵바</b><span>H7</span><small>h7-delete-snackbar.png</small></div>
+<div class="card" id="s2-36"><a href="raw/s0-edit.png"><img loading="lazy" src="raw/s0-edit.png" alt=""></a><b>2-36. 알람 편집 (저장된 알람)</b><span>S0</span><small>s0-edit.png</small></div>
+</div></section>
+<section id="sec3-mission"><h2>3구간 미션</h2><p><a href="sec3-mission.png">한 장으로 보기</a></p><div class="grid">
+<div class="card" id="s3-1"><a href="raw/s1-1-mission-pick.png"><img loading="lazy" src="raw/s1-1-mission-pick.png" alt=""></a><b>3-1. 미션 추가 시트</b><span>S1-1</span><small>s1-1-mission-pick.png</small></div>
+<div class="card" id="s3-2"><a href="raw/s1-5a-flowwords-sheet.png"><img loading="lazy" src="raw/s1-5a-flowwords-sheet.png" alt=""></a><b>3-2. Flow Words 설정 시트</b><span>S1-5A</span><small>s1-5a-flowwords-sheet.png</small></div>
+<div class="card" id="s3-3"><a href="raw/s1-5a-flowwords-sheet-2.png"><img loading="lazy" src="raw/s1-5a-flowwords-sheet-2.png" alt=""></a><b>3-3. Flow Words 설정 시트 / 예제 움직임</b><span>S1-5A</span><small>s1-5a-flowwords-sheet-2.png</small></div>
+<div class="card" id="s3-4"><a href="raw/m1-flowwords-preview.png"><img loading="lazy" src="raw/m1-flowwords-preview.png" alt=""></a><b>3-4. Flow Words 미리보기</b><span>M1</span><small>m1-flowwords-preview.png</small></div>
+<div class="card" id="s3-5"><a href="raw/m1-1-flowwords-wrong.png"><img loading="lazy" src="raw/m1-1-flowwords-wrong.png" alt=""></a><b>3-5. Flow Words 오답</b><span>M1-1</span><small>m1-1-flowwords-wrong.png</small></div>
+<div class="card" id="s3-6"><a href="raw/s1-6a-popquiz-sheet.png"><img loading="lazy" src="raw/s1-6a-popquiz-sheet.png" alt=""></a><b>3-6. Pop Quiz 설정 시트</b><span>S1-6A</span><small>s1-6a-popquiz-sheet.png</small></div>
+<div class="card" id="s3-7"><a href="raw/m2-popquiz-preview.png"><img loading="lazy" src="raw/m2-popquiz-preview.png" alt=""></a><b>3-7. Pop Quiz 미리보기</b><span>M2</span><small>m2-popquiz-preview.png</small></div>
+<div class="card" id="s3-8"><a href="raw/m2-1-popquiz-wrong.png"><img loading="lazy" src="raw/m2-1-popquiz-wrong.png" alt=""></a><b>3-8. Pop Quiz 오답</b><span>M2-1</span><small>m2-1-popquiz-wrong.png</small></div>
+<div class="card" id="s3-9"><a href="raw/s1-3a-quickmath-sheet.png"><img loading="lazy" src="raw/s1-3a-quickmath-sheet.png" alt=""></a><b>3-9. Quick Math 설정 시트</b><span>S1-3A</span><small>s1-3a-quickmath-sheet.png</small></div>
+<div class="card" id="s3-10"><a href="raw/m3-quickmath-preview.png"><img loading="lazy" src="raw/m3-quickmath-preview.png" alt=""></a><b>3-10. Quick Math 미리보기</b><span>M3</span><small>m3-quickmath-preview.png</small></div>
+<div class="card" id="s3-11"><a href="raw/m3-1-quickmath-wrong.png"><img loading="lazy" src="raw/m3-1-quickmath-wrong.png" alt=""></a><b>3-11. Quick Math 오답</b><span>M3-1</span><small>m3-1-quickmath-wrong.png</small></div>
+<div class="card" id="s3-12"><a href="raw/s1-4a-shake-sheet.png"><img loading="lazy" src="raw/s1-4a-shake-sheet.png" alt=""></a><b>3-12. Shake Shake 설정 시트</b><span>S1-4A</span><small>s1-4a-shake-sheet.png</small></div>
+<div class="card" id="s3-13"><a href="raw/m4-shake-preview.png"><img loading="lazy" src="raw/m4-shake-preview.png" alt=""></a><b>3-13. Shake Shake 미리보기</b><span>M4</span><small>m4-shake-preview.png</small></div>
+<div class="card" id="s3-14"><a href="raw/m-catchme-preview.png"><img loading="lazy" src="raw/m-catchme-preview.png" alt=""></a><b>3-14. 캐치미 미리보기</b><span>ID 없음</span><small>m-catchme-preview.png</small></div>
+<div class="card" id="s3-15"><a href="raw/m-catchme-preview-2.png"><img loading="lazy" src="raw/m-catchme-preview-2.png" alt=""></a><b>3-15. 캐치미 미리보기 / 버튼 옮겨감</b><span>ID 없음</span><small>m-catchme-preview-2.png</small></div>
+<div class="card" id="s3-16"><a href="raw/m-zombie-preview.png"><img loading="lazy" src="raw/m-zombie-preview.png" alt=""></a><b>3-16. 좀비모드 미리보기 (빈 화면)</b><span>ID 없음</span><small>m-zombie-preview.png</small></div>
+<div class="card" id="s3-17"><a href="raw/m5-giveup-sheet.png"><img loading="lazy" src="raw/m5-giveup-sheet.png" alt=""></a><b>3-17. &#x27;미션 포기&#x27;를 끌까요? 시트</b><span>ID 없음</span><small>m5-giveup-sheet.png</small></div>
+</div></section>
+<section id="sec4-ring"><h2>4구간 울림과 울린 뒤</h2><p><a href="sec4-ring.png">한 장으로 보기</a></p><div class="grid">
+<div class="card" id="s4-1"><a href="raw/d0-ring.png"><img loading="lazy" src="raw/d0-ring.png" alt=""></a><b>4-1. 알람 울림 / 캐치미 켬</b><span>D0</span><small>d0-ring.png</small></div>
+<div class="card" id="s4-2"><a href="raw/d0-ring-2.png"><img loading="lazy" src="raw/d0-ring-2.png" alt=""></a><b>4-2. 알람 울림 / 캐치미 버튼 옮겨감</b><span>D0</span><small>d0-ring-2.png</small></div>
+<div class="card flag" id="s4-3"><a href="raw/d0-ring-catchme-overlap.png"><img loading="lazy" src="raw/d0-ring-catchme-overlap.png" alt=""></a><b>4-3. 알람 울림 / &#x27;미션 시작&#x27;이 &#x27;1분 뒤 다시&#x27;와 겹침</b><span>D0</span><small>d0-ring-catchme-overlap.png</small></div>
+<div class="card" id="s4-4"><a href="raw/m1-flowwords-ring.png"><img loading="lazy" src="raw/m1-flowwords-ring.png" alt=""></a><b>4-4. Flow Words 플레이</b><span>M1</span><small>m1-flowwords-ring.png</small></div>
+<div class="card" id="s4-5"><a href="raw/m2-popquiz-ring.png"><img loading="lazy" src="raw/m2-popquiz-ring.png" alt=""></a><b>4-5. Pop Quiz 플레이</b><span>M2</span><small>m2-popquiz-ring.png</small></div>
+<div class="card" id="s4-6"><a href="raw/m3-quickmath-ring.png"><img loading="lazy" src="raw/m3-quickmath-ring.png" alt=""></a><b>4-6. Quick Math 플레이</b><span>M3</span><small>m3-quickmath-ring.png</small></div>
+<div class="card flag" id="s4-7"><a href="raw/m4-shake-ring.png"><img loading="lazy" src="raw/m4-shake-ring.png" alt=""></a><b>4-7. Shake Shake 플레이</b><span>M4</span><small>m4-shake-ring.png</small></div>
+<div class="card" id="s4-8"><a href="raw/n-ring-notifications.png"><img loading="lazy" src="raw/n-ring-notifications.png" alt=""></a><b>4-8. 알림 창 / 미션 포기 알림</b><span>N8</span><small>n-ring-notifications.png</small></div>
+<div class="card" id="s4-9"><a href="raw/m5-giveup-ring.png"><img loading="lazy" src="raw/m5-giveup-ring.png" alt=""></a><b>4-9. 미션 포기 따라 쓰기</b><span>M5</span><small>m5-giveup-ring.png</small></div>
+<div class="card" id="s4-10"><a href="raw/m5-giveup-typing.png"><img loading="lazy" src="raw/m5-giveup-typing.png" alt=""></a><b>4-10. 미션 포기 / 쓰는 중</b><span>M5</span><small>m5-giveup-typing.png</small></div>
+<div class="card flag" id="s4-11"><a href="raw/w1-good-morning-dialog.png"><img loading="lazy" src="raw/w1-good-morning-dialog.png" alt=""></a><b>4-11. 좋은 아침이에요 (해제 완료)</b><span>W1</span><small>w1-good-morning-dialog.png</small></div>
+<div class="card" id="s4-12"><a href="raw/h0-recheck-band.png"><img loading="lazy" src="raw/h0-recheck-band.png" alt=""></a><b>4-12. 홈 / 다시 잠들었는지 확인 띠</b><span>H0</span><small>h0-recheck-band.png</small></div>
+<div class="card" id="s4-13"><a href="raw/w2-awake-check.png"><img loading="lazy" src="raw/w2-awake-check.png" alt=""></a><b>4-13. 깨어 있나요 확인</b><span>W2</span><small>w2-awake-check.png</small></div>
+<div class="card" id="s4-14"><a href="raw/w2-pressing.png"><img loading="lazy" src="raw/w2-pressing.png" alt=""></a><b>4-14. 깨어 있나요 확인 / 누르는 중</b><span>W2</span><small>w2-pressing.png</small></div>
+<div class="card" id="s4-15"><a href="raw/w3-really-awake.png"><img loading="lazy" src="raw/w3-really-awake.png" alt=""></a><b>4-15. 한 번 더 확인</b><span>W3</span><small>w3-really-awake.png</small></div>
+<div class="card flag" id="s4-16"><a href="raw/n-recheck-notification.png"><img loading="lazy" src="raw/n-recheck-notification.png" alt=""></a><b>4-16. W3 뜬 동안 알림 창</b><span>N11</span><small>n-recheck-notification.png</small></div>
+<div class="card" id="s4-17"><a href="raw/d0-ring-plain.png"><img loading="lazy" src="raw/d0-ring-plain.png" alt=""></a><b>4-17. 알람 울림 / 기본 (캐치미 끔)</b><span>D0</span><small>d0-ring-plain.png</small></div>
+<div class="card flag" id="s4-18"><a href="raw/h0-snoozed.png"><img loading="lazy" src="raw/h0-snoozed.png" alt=""></a><b>4-18. 홈 / 미루기 중 띠</b><span>H0</span><small>h0-snoozed.png</small></div>
+<div class="card" id="s4-19"><a href="raw/m-next-mission.png"><img loading="lazy" src="raw/m-next-mission.png" alt=""></a><b>4-19. 다음 미션 2 / 3</b><span>ID 없음</span><small>m-next-mission.png</small></div>
+<div class="card" id="s4-20"><a href="raw/h0-all-off.png"><img loading="lazy" src="raw/h0-all-off.png" alt=""></a><b>4-20. 홈 / 알람 모두 꺼짐</b><span>H0</span><small>h0-all-off.png</small></div>
+</div></section>
+<section id="sec5-settings"><h2>5구간 설정</h2><p><a href="sec5-settings.png">한 장으로 보기</a></p><div class="grid">
+<div class="card" id="s5-1"><a href="raw/t1-settings.png"><img loading="lazy" src="raw/t1-settings.png" alt=""></a><b>5-1. 설정 첫 화면</b><span>T1</span><small>t1-settings.png</small></div>
+<div class="card" id="s5-2"><a href="raw/t2-permissions.png"><img loading="lazy" src="raw/t2-permissions.png" alt=""></a><b>5-2. 알람 권한 체크하기</b><span>T2</span><small>t2-permissions.png</small></div>
+<div class="card" id="s5-3"><a href="raw/t2-dnd-open.png"><img loading="lazy" src="raw/t2-dnd-open.png" alt=""></a><b>5-3. 방해 금지 펼침</b><span>T2</span><small>t2-dnd-open.png</small></div>
+<div class="card" id="s5-4"><a href="raw/t2-sleepmode-open.png"><img loading="lazy" src="raw/t2-sleepmode-open.png" alt=""></a><b>5-4. 수면 모드 펼침</b><span>T2</span><small>t2-sleepmode-open.png</small></div>
+<div class="card" id="s5-5"><a href="raw/t2-battery-open.png"><img loading="lazy" src="raw/t2-battery-open.png" alt=""></a><b>5-5. 배터리 사용 제한 펼침</b><span>T2</span><small>t2-battery-open.png</small></div>
+<div class="card" id="s5-6"><a href="raw/t2-powersave-open.png"><img loading="lazy" src="raw/t2-powersave-open.png" alt=""></a><b>5-6. 절전 예외 펼침</b><span>T2</span><small>t2-powersave-open.png</small></div>
+<div class="card flag" id="s5-7"><a href="raw/t2-volume-open.png"><img loading="lazy" src="raw/t2-volume-open.png" alt=""></a><b>5-7. 알람 음량 펼침</b><span>T2</span><small>t2-volume-open.png</small></div>
+<div class="card" id="s5-8"><a href="raw/t7-inquiry-mail.png"><img loading="lazy" src="raw/t7-inquiry-mail.png" alt=""></a><b>5-8. 문의하기 (메일 앱이 열림)</b><span>T7</span><small>t7-inquiry-mail.png</small></div>
+<div class="card" id="s5-9"><a href="raw/p6-powerguard-consent.png"><img loading="lazy" src="raw/p6-powerguard-consent.png" alt=""></a><b>5-9. 전원 종료 방지 동의 시트</b><span>P6</span><small>p6-powerguard-consent.png</small></div>
+<div class="card" id="s5-10"><a href="raw/t1-nextalarm-on.png"><img loading="lazy" src="raw/t1-nextalarm-on.png" alt=""></a><b>5-10. 다음 알람 항상 표시 켬</b><span>T1</span><small>t1-nextalarm-on.png</small></div>
+<div class="card" id="s5-11"><a href="raw/t1-4-speaker.png"><img loading="lazy" src="raw/t1-4-speaker.png" alt=""></a><b>5-11. 외부 스피커, 이어폰 확인 창</b><span>T1-4</span><small>t1-4-speaker.png</small></div>
+<div class="card" id="s5-12"><a href="raw/p5-weather.png"><img loading="lazy" src="raw/p5-weather.png" alt=""></a><b>5-12. 날씨 테마 위치 권한 시트</b><span>P5</span><small>p5-weather.png</small></div>
+<div class="card" id="s5-13"><a href="raw/t6-faq.png"><img loading="lazy" src="raw/t6-faq.png" alt=""></a><b>5-13. 자주 묻는 질문 / 알람 문제</b><span>T6</span><small>t6-faq.png</small></div>
+<div class="card" id="s5-14"><a href="raw/t6-faq-open.png"><img loading="lazy" src="raw/t6-faq-open.png" alt=""></a><b>5-14. 자주 묻는 질문 / 답 펼침</b><span>T6</span><small>t6-faq-open.png</small></div>
+<div class="card" id="s5-15"><a href="raw/t6-faq-perm.png"><img loading="lazy" src="raw/t6-faq-perm.png" alt=""></a><b>5-15. 자주 묻는 질문 / 권한</b><span>T6</span><small>t6-faq-perm.png</small></div>
+<div class="card" id="s5-16"><a href="raw/t6-faq-feature.png"><img loading="lazy" src="raw/t6-faq-feature.png" alt=""></a><b>5-16. 자주 묻는 질문 / 기능</b><span>T6</span><small>t6-faq-feature.png</small></div>
+<div class="card" id="s5-17"><a href="raw/t1-5-appinfo.png"><img loading="lazy" src="raw/t1-5-appinfo.png" alt=""></a><b>5-17. 앱 정보</b><span>T1-5</span><small>t1-5-appinfo.png</small></div>
+<div class="card" id="s5-18"><a href="raw/t5-licenses.png"><img loading="lazy" src="raw/t5-licenses.png" alt=""></a><b>5-18. 오픈소스 라이선스</b><span>T5</span><small>t5-licenses.png</small></div>
+<div class="card" id="s5-19"><a href="raw/t1-9-subscribe.png"><img loading="lazy" src="raw/t1-9-subscribe.png" alt=""></a><b>5-19. 구독하기</b><span>T1-9</span><small>t1-9-subscribe.png</small></div>
+<div class="card" id="s5-20"><a href="raw/t1-9-subscribe-bottom.png"><img loading="lazy" src="raw/t1-9-subscribe-bottom.png" alt=""></a><b>5-20. 구독하기 / 아래</b><span>T1-9</span><small>t1-9-subscribe-bottom.png</small></div>
+</div></section>
+<section id="issues"><h2>깨짐 후보 (고치지 않고 적기만 했어요)</h2><table><tr><th>번호</th><th>화면</th><th>내용</th></tr>
+<tr><td><a href="#s4-3">4-3</a></td><td>D0 캐치미</td><td>움직이는 &#x27;미션 시작&#x27; 원이 &#x27;1분 뒤 다시&#x27; 버튼 위로 겹쳐 지나가요. 글자가 서로 덮여요.</td></tr>
+<tr><td><a href="#s2-29">2-29</a></td><td>H3 더보기 메뉴</td><td>&#x27;모든 알람 끄기&#x27;가 &#x27;모든 알람 / 끄기&#x27; 두 줄로 줄바꿈돼요.</td></tr>
+<tr><td><a href="#s2-32">2-32</a></td><td>H8-1 꺼진 반복 알람 카드</td><td>버튼 글이 &#x27;내일 다시 켜기&#x27;예요. 다음 울림은 월요일이라(오늘 토요일) 말이 안 맞아요. 11-16 확정 이름은 &#x27;이번만 쉬기&#x27;였어요(ISS-037은 해결로 닫혀 있음). 확인 필요.</td></tr>
+<tr><td><a href="#s4-18">4-18</a></td><td>H0 미루기 중</td><td>11:41에 다시 울릴 알람이 있는데 위 제목이 &#x27;알람이 모두 꺼져 있어요&#x27;예요. 확인 필요.</td></tr>
+<tr><td><a href="#s4-11">4-11</a></td><td>울림 뒤 좀비모드</td><td>좀비모드 1번을 켰는데 미션을 다 푼 뒤 좀비모드 없이 바로 W1로 갔어요. 구독 전이라 잠긴 것이라면, 같은 구독 전 상태에서 캐치미는 울림에서 작동해서 둘이 달라요. 확인 필요.</td></tr>
+<tr><td><a href="#s5-7">5-7</a></td><td>T2 알람 음량 펼침</td><td>그림 안 아래 안내 글(시계 설정에서 …)이 그림 칸 끝에서 잘려요.</td></tr>
+<tr><td><a href="#s2-18">2-18</a></td><td>S6 볼륨 0%</td><td>0%인데 왼쪽 스피커 아이콘이 소리 나는 모양 그대로예요(작은 것).</td></tr>
+<tr><td><a href="#s2-27">2-27</a></td><td>H6 저장 토스트 직후 홈</td><td>해가 떠오르는 움직임 도중이라 큰 해가 &#x27;다음 알람까지&#x27; 제목 글자 바로 뒤에 겹쳐 보여요. 잠시 뒤에는 위로 올라가 괜찮아요.</td></tr>
+<tr><td><a href="#s4-7">4-7</a></td><td>M4 Shake Shake 플레이</td><td>다른 미션과 달리 위쪽 남은 시간 막대가 없어요. 흔든 횟수 숫자도 adb로는 볼 수 없었어요(폰에서 직접 확인 필요).</td></tr>
+<tr><td><a href="#s4-16">4-16</a></td><td>W3 뜬 동안 알림 창</td><td>알림 창에 깼는지 묻는 알림(N11)이 보이지 않았어요. 원래 안 띄우는 것인지 확인 필요.</td></tr>
+</table><p>다크 섞임: 없음. 미션(M), 미션 포기(M5) 화면이 어두운 것은 모드 없는 화면이라 규칙대로예요.</p></section></body></html>

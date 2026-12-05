@@ -2701,3 +2701,4 @@
 {"at": "2026-12-05 11:19:17", "by": "[QA 15]", "id": "TSK-465", "action": "claim", "changes": {"status": ["todo", "doing"], "start": [null, "2026-12-05"]}}
 {"at": "2026-12-05 11:19:21", "by": "[QA 15]", "id": "TSK-465", "action": "set", "changes": {"verify": [null, "agent"]}}
 {"at": "2026-12-05 11:25:10", "by": "Leader", "id": "TSK-463", "action": "comment", "changes": {"comments": [null, ["12-05 사용자: Flow Words 정답 수 라벨이 입력 칸에 붙음 → 라벨 아래 4를 12로. 시험, 빌드 통과. 폰 확인은 QA 15가 폰 쓰는 중이라 뒤에"]]}}
+{"at": "2026-12-05 11:49:10", "by": "[QA 15]", "id": "TSK-465", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["Z플립5 라이트 2~5구간 93장 캡처. docs/exports/demo-1205/ (raw/, sec2~5 묶음 그림, board.html, issues.md). 깨짐 후보 10건은 issues.md. 시험 알람 지움, 회전 0/0 그대로"]]}}
