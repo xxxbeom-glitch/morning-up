@@ -184,7 +184,7 @@ class HomeScreenTest {
                 resting = mapOf(3L to RestLabel.OnDay(DayOfWeek.WEDNESDAY)),
             ),
         )
-        compose.onNodeWithText("내일 다시 켜기").assertExists()
+        compose.onNodeWithText("다음 알람만 쉬기").assertExists()
         compose.onNodeWithText("수요일에 다시 울려요").assertExists()
     }
 

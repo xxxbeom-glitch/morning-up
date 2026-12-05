@@ -25,7 +25,7 @@
     <string name="home_deleted_many">알람 %1$d개를 지웠어요</string>
     <string name="home_undo">되돌리기</string>
     <!-- H8 이번만 쉬기 -->
-    <string name="home_rest_offer">내일 다시 켜기</string>
+    <string name="home_rest_offer">다음 알람만 쉬기</string>
     <string name="home_resting">%1$s요일에 다시 울려요</string>
     <!-- 쉬는 중 7일 넘게 남음(결정 162): 12월 3일(목)에 다시 울려요 -->
     <string name="home_resting_date">%1$d월 %2$d일(%3$s)에 다시 울려요</string>
