@@ -49,20 +49,24 @@ private val MessageMinHeight = 52.dp
 /** 이만큼 옆으로 밀면 스낵바를 닫아요. */
 private val SwipeDismissDistance = 96.dp
 
-/** 저장 토스트(H6). 짙은 바탕(`text/primary`)에 흰 글자(`text/inverse`). */
+/**
+ * 저장 토스트(H6). 그레이 바탕(`text/secondary`)에 흰 글자(`text/inverse`).
+ * 12-05 FB-20-3(시안 `1867:38991`): 버튼이 없으면 글 너비만큼만 차지하고 가운데에 떠요.
+ */
 @Composable
 fun MorningToast(text: String, modifier: Modifier = Modifier) {
-    MessageBody(modifier) {
-        Text(
-            text = text,
-            style = MorningTheme.typography.bodyMedium,
-            color = MorningTheme.colors.textInverse,
-            modifier = Modifier.weight(1f),
-        )
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        MessageBody(fill = false) {
+            Text(
+                text = text,
+                style = MorningTheme.typography.bodyMedium,
+                color = MorningTheme.colors.textInverse,
+            )
+        }
     }
 }
 
-/** 삭제 스낵바(H7). 토스트와 같은 몸체에 오른쪽 '되돌리기'. 옆으로 밀면 닫혀요. */
+/** 삭제 스낵바(H7). 토스트와 같은 몸체에 오른쪽 '되돌리기'. 버튼이 있어 전체 폭이에요(FB-20-3 `1867:39002`). 옆으로 밀면 닫혀요. */
 @Composable
 fun MorningSnackbar(
     text: String,
@@ -110,17 +114,21 @@ fun MorningSnackbar(
 }
 
 @Composable
-private fun MessageBody(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    // 피그마 Snackbar 모서리 `radius/button`(12).
-    val shape = RoundedCornerShape(MorningDimens.radiusButton)
+private fun MessageBody(
+    modifier: Modifier = Modifier,
+    fill: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    // 12-05 FB-20-3: 모서리 `radius/full`(999), 바탕 `text/secondary`, 안쪽 16.
+    val shape = RoundedCornerShape(MorningDimens.radiusFull)
     Row(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (fill) Modifier.fillMaxWidth() else Modifier)
             .heightIn(min = MessageMinHeight)
             .morningShadow(MorningShadows.float, shape)
-            .background(MorningTheme.colors.textPrimary, shape)
+            .background(MorningTheme.colors.textSecondary, shape)
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = MorningDimens.space16),
+            .padding(MorningDimens.space16),
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

@@ -169,18 +169,19 @@ private val NoticeShadow = Shadow(
     alpha = 0.12f,
     offset = DpOffset(0.dp, 4.dp),
 )
-private val NoticeShape = RoundedCornerShape(MorningDimens.radiusCard)
+/** 12-05 FB-15-3(시안 `1867:38906`): 모서리 20 → `radius/16`. */
+private val NoticeShape = RoundedCornerShape(MorningDimens.radius16)
 
 /** 한 바퀴 4.6초(TSK-377 타임라인 유지). */
 private const val ESCAPE_LOOP_MS = 4600
 
-/** 패널 자리: 피그마 칸 안 왼쪽 16, 다 내려온 위 16. 들어오기 전 위 -120(칸 밖). */
-private const val NOTICE_TOP = 16f
+/** 패널 자리: 피그마 칸 안 왼쪽 16, 다 내려온 위 49(FB-15-2, 3: 칸 200 가운데). 들어오기 전 위 -120(칸 밖). */
+private const val NOTICE_TOP = 49f
 private const val NOTICE_START = -120f
 
 /**
  * T3-4 움직임(12-05 FB-15, 16): 폰 그림 없이 움직임 칸을 화면으로 보고, '미션 포기' 알림 패널만 위(-120)에서
- * 내려와(-40 → 16) 머물렀다 다시 올라가요(4.6초 되풀이, 누름 없음). 글은 N8 최종 문구예요.
+ * 내려와 칸 가운데(위 49)에 머물렀다 다시 올라가요(4.6초 되풀이, 누름 없음). 글은 N8 최종 문구예요.
  * 폰의 '애니메이션 줄이기'가 켜져 있으면 패널이 다 내려온 장면에 멈춰요.
  */
 @Composable
