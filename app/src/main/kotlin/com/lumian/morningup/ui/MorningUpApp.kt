@@ -1,5 +1,6 @@
 package com.lumian.morningup.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,11 +59,19 @@ fun MorningUpApp(
         reduceMotion = MorningTheme.reduceMotion,
     ) {
         SystemBarIcons(dark = MorningTheme.colors.isDark)
+        val reduceMotion = MorningTheme.reduceMotion
         AppFrame(modifier, tabs, tab, settingsAlert, hideNav, onSelect = { tab = it }) {
-            when (tab) {
-                TopTab.Alarm -> alarmTab(Modifier.fillMaxSize())
-                TopTab.Sleep -> sleepTab(Modifier.fillMaxSize())
-                TopTab.Settings -> settingsTab(Modifier.fillMaxSize())
+            // 12-05 FB-29-2 ①: 탭을 바꾸면 옆으로 1/5 밀리며 흐려졌다 나타나요(0.22초).
+            AnimatedContent(
+                targetState = tab,
+                transitionSpec = { tabTransform(forward = targetState.ordinal > initialState.ordinal, reduceMotion) },
+                label = "topTab",
+            ) { shown ->
+                when (shown) {
+                    TopTab.Alarm -> alarmTab(Modifier.fillMaxSize())
+                    TopTab.Sleep -> sleepTab(Modifier.fillMaxSize())
+                    TopTab.Settings -> settingsTab(Modifier.fillMaxSize())
+                }
             }
         }
     }

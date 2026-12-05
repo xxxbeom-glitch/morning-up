@@ -1,11 +1,7 @@
 package com.lumian.morningup.ui
 
 import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -182,10 +178,11 @@ fun MorningNavHost(
             else -> MainRoute
         },
         modifier = modifier,
-        enterTransition = { pageEnter(reduceMotion) },
-        exitTransition = { pageExit(reduceMotion) },
-        popEnterTransition = { pagePopEnter(reduceMotion) },
-        popExitTransition = { pagePopExit(reduceMotion) },
+        // 화면 전환 규칙(12-05 FB-29-2)은 ScreenTransitions.kt에 모았어요.
+        enterTransition = { screenEnter(reduceMotion) },
+        exitTransition = { screenExit(reduceMotion) },
+        popEnterTransition = { screenPopEnter(reduceMotion) },
+        popExitTransition = { screenPopExit(reduceMotion) },
     ) {
         composable<MainRoute> { entry ->
             val savedId by entry.savedStateHandle.getStateFlow<Long?>(SAVED_ALARM_KEY, null)
@@ -397,42 +394,6 @@ fun MorningNavHost(
         }
     }
 }
-
-/** 새 화면은 오른쪽에서 들어오고, 아래 화면은 조금만 왼쪽으로 비켜요. '애니메이션 줄이기'면 페이드만 해요. */
-private fun pageEnter(reduceMotion: Boolean): EnterTransition =
-    if (reduceMotion) {
-        fadeIn(MorningMotion.effects(MorningMotion.EffectsDefault))
-    } else {
-        slideInHorizontally(MorningMotion.spatial(MorningMotion.SpatialSlow, false)) { it } +
-            fadeIn(MorningMotion.effects(MorningMotion.EffectsDefault))
-    }
-
-private fun pageExit(reduceMotion: Boolean): ExitTransition =
-    if (reduceMotion) {
-        fadeOut(MorningMotion.effects(MorningMotion.EffectsDefault))
-    } else {
-        slideOutHorizontally(MorningMotion.spatial(MorningMotion.SpatialSlow, false)) { -it / PARALLAX } +
-            fadeOut(MorningMotion.effects(MorningMotion.EffectsDefault))
-    }
-
-private fun pagePopEnter(reduceMotion: Boolean): EnterTransition =
-    if (reduceMotion) {
-        fadeIn(MorningMotion.effects(MorningMotion.EffectsDefault))
-    } else {
-        slideInHorizontally(MorningMotion.spatial(MorningMotion.SpatialSlow, false)) { -it / PARALLAX } +
-            fadeIn(MorningMotion.effects(MorningMotion.EffectsDefault))
-    }
-
-private fun pagePopExit(reduceMotion: Boolean): ExitTransition =
-    if (reduceMotion) {
-        fadeOut(MorningMotion.effects(MorningMotion.EffectsDefault))
-    } else {
-        slideOutHorizontally(MorningMotion.spatial(MorningMotion.SpatialSlow, false)) { it } +
-            fadeOut(MorningMotion.effects(MorningMotion.EffectsDefault))
-    }
-
-/** 아래 화면이 비켜나는 비율(폭의 1/4). */
-private const val PARALLAX = 4
 
 /**
  * 지난 알람이 방해 금지 때문에 소리 없이 울렸다고 한 번 알려요(TSK-177 R2 '울린 뒤'). 시안이 없어 기존 Dialog 부품과
