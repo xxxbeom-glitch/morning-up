@@ -187,6 +187,16 @@ class MainActivity : ComponentActivity() {
         checkAlertPermissions()
     }
 
+    override fun onStart() {
+        super.onStart()
+        HomeVisibility.started()
+    }
+
+    override fun onStop() {
+        HomeVisibility.stopped()
+        super.onStop()
+    }
+
     /** 기기 설정에서 권한을 바꾸고 돌아오면 바로 다시 확인해요(3번 흐름 표 14). */
     override fun onResume() {
         super.onResume()

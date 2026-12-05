@@ -19,6 +19,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.lumian.morningup.BuildConfig
+import com.lumian.morningup.HomeVisibility
 import com.lumian.morningup.MainActivity
 import com.lumian.morningup.core.alarm.AlarmDiagnostics
 import com.lumian.morningup.core.alarm.AlarmIntents
@@ -76,6 +77,9 @@ class RingActivity : ComponentActivity() {
     /** 홈 띠 '해제'나 기다림 알림 '재확인 해제'로 열었어요(TSK-266). 저장된 울림을 읽은 뒤 W4를 열어요. */
     private var openedForRelease = false
 
+    /** 울림 화면이 뜰 때 이르나 홈이 보이고 있었는지(ISS-185). 아니면 끈 뒤 쓰던 앱으로 돌아가요. */
+    private var fromHome = false
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         windowFocus.focused = hasFocus
@@ -124,6 +128,7 @@ class RingActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        fromHome = savedInstanceState?.getBoolean(STATE_FROM_HOME) ?: HomeVisibility.visible
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         openedFromRest = intent?.getBooleanExtra(RingNotifications.EXTRA_FROM_REST, false) == true
         if (openedFromRest) controller.openDuringRest()
@@ -204,11 +209,19 @@ class RingActivity : ComponentActivity() {
         }
     }
 
-    /** W1 '확인'. 잠긴 채 껐으면 닫기만, 풀려 있었으면 앱 홈으로 가요. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_FROM_HOME, fromHome)
+    }
+
+    /**
+     * W1 '확인'. 잠긴 채 껐으면 닫기만 해요. 풀려 있으면 이르나 홈에서 울렸을 때만 홈으로 가고,
+     * 다른 앱을 쓰다 울렸으면 닫기만 해서 쓰던 앱으로 돌아가요(12-05 사용자 결정 '쓰던 앱으로', ISS-185).
+     */
     private fun afterWakeUp() {
         val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked ?: true
-        Timber.i("wake_up_closed locked=%s", locked)
-        if (!locked) {
+        Timber.i("wake_up_closed locked=%s from_home=%s", locked, fromHome)
+        if (!locked && fromHome) {
             startActivity(
                 Intent(this, MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -271,5 +284,7 @@ class RingActivity : ComponentActivity() {
 }
 
 private const val RESUME_WAIT_MILLIS = 5_000L
+
+private const val STATE_FROM_HOME = "from_home"
 
 private val VOLUME_KEYS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
