@@ -2763,3 +2763,4 @@
 {"at": "2026-12-05 15:09:22", "by": "Leader", "id": "ISS-185", "action": "comment", "changes": {"comments": [null, ["12-05 사용자 결정: 끈 뒤 쓰던 앱으로 돌아감. [개발 51]에 맡김"]]}}
 {"at": "2026-12-05 15:10:28", "by": "[기획 15]", "id": "TSK-472", "action": "comment", "changes": {"comments": [null, ["FB-02 사용자 결정을 결정 261(docs/decisions-12-05.md)로 기록(8fe79333). 남은 결정은 FB-07(기획안 3절 1~5번), FB-27(6번)"]]}}
 {"at": "2026-12-05 15:16:15", "by": "[기획 15]", "id": "TSK-472", "action": "comment", "changes": {"comments": [null, ["사용자 결정 261~267 반영 확정본 완료: docs/plan/plan-15-delay-release-faq.md(3절 디자인, 개발 몫), docs/decisions-12-05.md. waiting_user라 submit이 안 돼요. Leader가 approve 해 주세요"]]}}
+{"at": "2026-12-05 15:16:49", "by": "Leader", "id": "TSK-472", "action": "approve", "changes": {"status": ["waiting_user", "done"], "due": ["2026-12-06", "2026-12-05"]}}
