@@ -187,6 +187,16 @@ class RingViewModelTest {
     }
 
     @Test
+    fun trick_isPassedWhileResting_fromHomeBand() = runTest {
+        // ISS-179: 쉬는 중에 홈 띠 '미션 하기'로 연 울림 화면에도 캐치미가 걸려요.
+        val session = trickSession().copy(phase = RingPhase.Resting)
+        val vm = viewModel(FakeRingLink(session, RingScreen.Ringing))
+        val state = vm.uiState.value
+        assertThat(state.trickKey).isEqualTo(5_000L)
+        assertThat(vm.trickFor(state)).isNotNull()
+    }
+
+    @Test
     fun trick_sameRing_keepsRun_andRecordsShownOnce() = runTest {
         // ISS-048: 울림 중 화면을 껐다 켜면 화면이 다시 그려지고 뷰모델도 새로 생길 수 있어요.
         // 같은 울림이면 같은 TrickRun(처음 만진 때, 자리)을 받고 trick_shown은 한 번만 찍혀요.

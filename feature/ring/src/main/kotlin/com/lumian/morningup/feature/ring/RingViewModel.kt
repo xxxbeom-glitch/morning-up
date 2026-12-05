@@ -181,7 +181,8 @@ class RingViewModel @Inject constructor(
             background = session?.plan?.background,
             alarmId = session?.plan?.alarmId,
             trick = session?.plan?.trick,
-            trickKey = session?.takeIf { it.phase == RingPhase.Ringing }?.phaseEndsAt,
+            // 쉬는 중(Resting)에 홈 띠 '미션 하기'나 쉬는 중 알림으로 연 울림 화면에도 걸어요(ISS-179, 피해 가는 길 막기).
+            trickKey = session?.takeIf { it.phase == RingPhase.Ringing || it.phase == RingPhase.Resting }?.phaseEndsAt,
             ask = session?.let { askOf(it) },
             snoozeMinutes = session?.takeIf { it.canSnooze }?.plan?.snoozeMinutes,
         )
