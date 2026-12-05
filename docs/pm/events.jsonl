@@ -2723,3 +2723,14 @@
 {"at": "2026-12-05 13:39:31", "by": "Leader", "id": "ISS-178", "action": "comment", "changes": {"comments": [null, ["결함 아님: 11-19 사용자 결정으로 한 번 울림 2분(결정 70, RING_MILLIS 120000)"]]}}
 {"at": "2026-12-05 13:39:31", "by": "Leader", "id": "ISS-178", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-05"]}}
 {"at": "2026-12-05 13:42:39", "by": "Leader", "id": "ISS-176", "action": "comment", "changes": {"comments": [null, ["12-05 사용자 결정: 버튼 글 '다음 알람만 쉬기'. 피그마 Rest Offer 글(266:7338) 바꿈, design-system.md 542, 544 고침. 앱 strings home_rest_offer와 HomeScreenTest는 개발 50"]]}}
+{"at": "2026-12-05 13:47:17", "by": "[개발 50]", "id": "ISS-180", "action": "comment", "changes": {"comments": [null, ["고침 d79608e2: 홈 '다음 알람까지'가 쉬는 중(미루기, 다시 울림) 알람의 다시 울릴 시각이 더 이르면 그 시각 기준. 시험 추가, 빌드 통과. 폰 확인은 Leader 몫"]]}}
+{"at": "2026-12-05 13:47:17", "by": "[개발 50]", "id": "ISS-179", "action": "comment", "changes": {"comments": [null, ["고침 c039ecc9: 쉬는 중(Resting)에 연 울림 화면에도 trickKey를 줘서 캐치미가 걸림. 시험 추가, 빌드 통과. 폰 확인은 Leader 몫"]]}}
+{"at": "2026-12-05 13:52:19", "by": "[개발 50]", "id": "ISS-176", "action": "comment", "changes": {"comments": [null, ["버튼 글을 '다음 알람만 쉬기'로 바꿈(home_rest_offer, HomeScreenTest). 버튼이 카드 폭을 꽉 채워 넘침 없음. 홈 시험 통과. 커밋 0fbf0952"]]}}
+{"at": "2026-12-05 13:52:20", "by": "[개발 50]", "id": "ISS-181", "action": "comment", "changes": {"comments": [null, ["음량 캡처 2, 3장을 원본 y 1680~2390으로 다시 잘라 '알람' 카드 아래에서 끝나게 함. 탭 원 vol_2 (93,125)→(93,156). 피그마용 그림: docs/exports/iss-181/perm_cap_vol_2.png, perm_cap_vol_3.png. 시험, 빌드 통과. 커밋 396bacd5"]]}}
+{"at": "2026-12-05 13:52:20", "by": "[개발 50]", "id": "ISS-179", "action": "comment", "changes": {"comments": [null, ["고쳐서 푸시함. 커밋 c039ecc9"]]}}
+{"at": "2026-12-05 13:52:20", "by": "[개발 50]", "id": "ISS-180", "action": "comment", "changes": {"comments": [null, ["고쳐서 푸시함. 커밋 d79608e2"]]}}
+{"at": "2026-12-05 14:01:21", "by": "Leader", "id": "ISS-181", "action": "comment", "changes": {"comments": [null, ["Leader: 피그마 T2 음량 칸 그림(1817:27870)을 새 자르기로 바꾸고 탭 원과 커서를 알람 막대 손잡이(93,156)로 옮김"]]}}
+{"at": "2026-12-05 14:01:21", "by": "Leader", "id": "ISS-176", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-05"]}}
+{"at": "2026-12-05 14:01:21", "by": "Leader", "id": "ISS-179", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-05"]}}
+{"at": "2026-12-05 14:01:22", "by": "Leader", "id": "ISS-180", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-05"]}}
+{"at": "2026-12-05 14:01:22", "by": "Leader", "id": "ISS-181", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-05"]}}
