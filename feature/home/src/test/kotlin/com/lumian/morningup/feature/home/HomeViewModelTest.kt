@@ -77,6 +77,31 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun restingAlarm_ringsSooner_headlineUsesIt() = runTest {
+        // ISS-180: 미루기나 다시 울림으로 5분 뒤 다시 울릴 알람이 있으면 위 제목은 그 시각 기준이에요.
+        checks.ringingFor = setOf(2L)
+        checks.restingUntil.value = clock.plusMinutes(5).toInstant().toEpochMilli()
+        val vm = viewModel(FakeAlarmBook(listOf(a630, a710)))
+        vm.uiState.test {
+            val state = awaitItem().let { if (it.loading) awaitItem() else it }
+            assertThat(state.next!!.alarm.id).isEqualTo(2)
+            assertThat(state.next!!.until).isEqualTo(TimeUntil(0, 0, 5))
+        }
+    }
+
+    @Test
+    fun restingLaterThanNextAlarm_keepsNextAlarm() = runTest {
+        checks.ringingFor = setOf(2L)
+        checks.restingUntil.value = clock.plusHours(9).toInstant().toEpochMilli()
+        val vm = viewModel(FakeAlarmBook(listOf(a630, a710)))
+        vm.uiState.test {
+            val state = awaitItem().let { if (it.loading) awaitItem() else it }
+            assertThat(state.next!!.alarm.id).isEqualTo(1)
+            assertThat(state.next!!.until).isEqualTo(TimeUntil(0, 7, 20))
+        }
+    }
+
+    @Test
     fun minuteTick_recalculates() = runTest {
         val vm = viewModel(FakeAlarmBook(listOf(a630)))
         vm.uiState.test {

@@ -181,18 +181,19 @@ class HomeViewModel @Inject constructor(
     /** 처음 한 번, 그 뒤 분이 바뀔 때마다 지금 시각. */
     private val clock = merge(flowOf(Unit), ticker.ticks()).map { now.now() }
 
-    val uiState: StateFlow<HomeUiState> = combine(book.alarms, clock, overlay, weatherSource.weather) {
-            alarms,
-            at,
-            o,
-            weather,
-        ->
+    val uiState: StateFlow<HomeUiState> = combine(
+        book.alarms,
+        clock,
+        overlay,
+        weatherSource.weather,
+        checks.restingUntil,
+    ) { alarms, at, o, weather, restUntil ->
         val ids = alarms.mapTo(HashSet()) { it.id }
         val resting = alarms.mapNotNull { a -> restingLabel(a, at)?.let { a.id to it } }.toMap()
         HomeUiState(
             loading = false,
             alarms = sortForHome(alarms, at),
-            next = NextAlarm.find(alarms, at, holidays),
+            next = nearestRing(NextAlarm.find(alarms, at, holidays), alarms, at, restUntil),
             today = at.toLocalDate(),
             time = at.toLocalTime().withSecond(0).withNano(0),
             weather = weather,
@@ -203,6 +204,18 @@ class HomeViewModel @Inject constructor(
             selection = o.selection?.filterTo(LinkedHashSet()) { it in ids },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HomeUiState())
+
+    /**
+     * 홈 위 '다음 알람까지'는 가장 먼저 울릴 것 기준이에요(ISS-180). 미루기나 다시 울림으로 쉬는 중인 알람의 다시 울릴
+     * 시각([restUntil])이 다음 정규 알람보다 이르면 그 시각을 써요. 누르면 쉬는 중인 그 알람을 열어요.
+     */
+    private fun nearestRing(next: NextAlarm?, alarms: List<Alarm>, at: ZonedDateTime, restUntil: Long?): NextAlarm? {
+        if (restUntil == null) return next
+        val ring = java.time.Instant.ofEpochMilli(restUntil).atZone(at.zone)
+        if (!ring.isAfter(at) || (next != null && !ring.isBefore(next.at))) return next
+        val alarm = alarms.firstOrNull { checks.isRinging(it.id) } ?: next?.alarm ?: return next
+        return NextAlarm(alarm, ring, TimeUntil.between(at, ring))
+    }
 
     /**
      * '이번만 쉬기' 중이면 다시 울릴 때까지의 글. 아니면 null이라 보통 카드로 돌아가요. 쉬는 중은 두 가지예요.
