@@ -86,14 +86,14 @@ internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions,
                 .height(HeaderFillHeight)
                 .background(plusHorizontalBrush(HEADER_FILL_ALPHA)),
         )
-        // 피그마 `1542:12814`(TSK-433): 테두리 1.5 안쪽에서 옆 24, 위 20, 아래 16. 제목 줄 48(제목 24 + 아래 24),
+        // 피그마 `1542:12814`(TSK-433, 12-05 테두리는 여백 계산에서 뺌, 다른 카드와 글자 줄 맞춤): 카드 바깥에서 옆 24, 위 20, 아래 16. 제목 줄 48(제목 24 + 아래 24),
         // 줄은 54 높이로 줄 사이 간격 없이 붙어요.
         Column(
             modifier = Modifier.padding(
-                start = MorningDimens.layoutCardPadding + CardBorder,
-                end = MorningDimens.layoutCardPadding + CardBorder,
-                top = MorningDimens.space20 + CardBorder,
-                bottom = MorningDimens.space16 + CardBorder,
+                start = MorningDimens.layoutCardPadding,
+                end = MorningDimens.layoutCardPadding,
+                top = MorningDimens.space20,
+                bottom = MorningDimens.space16,
             ),
         ) {
             Row(
