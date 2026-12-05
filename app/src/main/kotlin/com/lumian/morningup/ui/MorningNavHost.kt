@@ -43,6 +43,7 @@ import com.lumian.morningup.feature.mission.play.MissionPreviewRoute
 import com.lumian.morningup.feature.ring.TRICK_PREVIEW_OFF
 import com.lumian.morningup.feature.ring.TRICK_PREVIEW_SAVED
 import com.lumian.morningup.feature.ring.TrickPreviewRoute
+import com.lumian.morningup.feature.ring.ZombiePreviewScreen
 import com.lumian.morningup.feature.settings.AppInfoPage
 import com.lumian.morningup.feature.settings.DndGuideRoute
 import com.lumian.morningup.feature.settings.FaqPage
@@ -111,6 +112,10 @@ data object LabDestination
  */
 @Serializable
 data class TrickPreviewDestination(val speedMillis: Int = TRICK_PREVIEW_SAVED)
+
+/** 좀비모드 미리보기(TSK-463 10번). 지금은 빈 틀이에요. TSK-464 결정 뒤 내용 채우기. */
+@Serializable
+data object ZombiePreviewDestination
 
 /** 편집 화면이 저장한 알람 id를 첫 화면에 넘기는 열쇠. */
 private const val SAVED_ALARM_KEY = "savedAlarmId"
@@ -336,6 +341,9 @@ fun MorningNavHost(
                 onPreview = { navController.navigate(TrickPreviewDestination()) { launchSingleTop = true } },
             )
         }
+        composable<ZombiePreviewDestination> {
+            ZombiePreviewScreen(onClose = { navController.popBackStack<ZombiePreviewDestination>(inclusive = true) })
+        }
         composable<TrickPreviewDestination> {
             TrickPreviewRoute(onClose = { navController.popBackStack<TrickPreviewDestination>(inclusive = true) })
         }
@@ -384,6 +392,7 @@ fun MorningNavHost(
                     val millis = speed?.millis ?: TRICK_PREVIEW_OFF
                     navController.navigate(TrickPreviewDestination(millis)) { launchSingleTop = true }
                 },
+                onZombiePreview = { navController.navigate(ZombiePreviewDestination) { launchSingleTop = true } },
                 onSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
             )
         }

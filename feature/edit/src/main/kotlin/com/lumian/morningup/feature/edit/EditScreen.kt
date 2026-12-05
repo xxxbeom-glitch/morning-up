@@ -98,10 +98,12 @@ fun AlarmEditRoute(
     hideEscapeSheet: HideEscapeSheetSlot = { _, _ -> },
     /** 캐치미 미리보기. 편집 중인 값을 넘겨요: 꺼져 있으면 null(버튼이 움직이지 않아요, TSK-463 9번). */
     onTrickPreview: (TrickSpeed?) -> Unit = {},
+    onZombiePreview: () -> Unit = {},
     onSubscribe: () -> Unit = {},
     viewModel: EditViewModel = hiltViewModel(),
 ) {
     val trickPreview by rememberUpdatedState(onTrickPreview)
+    val zombiePreview by rememberUpdatedState(onZombiePreview)
     val subscribe by rememberUpdatedState(onSubscribe)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val saved by rememberUpdatedState(onSaved)
@@ -134,6 +136,7 @@ fun AlarmEditRoute(
                     val lab = viewModel.uiState.value.lab
                     trickPreview(lab.trickSpeed.takeIf { lab.trickEnabled })
                 },
+                onZombiePreview = { zombiePreview() },
                 onSubscribe = { subscribe() },
                 onEscapeUsed = viewModel::setEscapeUsed,
                 onSnooze = viewModel::setSnooze,
@@ -202,6 +205,8 @@ data class EditActions(
     val onCatchMeStep: (Int) -> Unit = {},
     /** Crazy Mode 시트 '미리보기': 캐치미 미리 해보기 화면. */
     val onTrickPreview: () -> Unit = {},
+    /** 좀비모드 시트 '미리보기': 좀비모드 전용 미리보기 화면(TSK-463 10번, 지금은 빈 틀. TSK-464 결정 뒤 내용 채우기). */
+    val onZombiePreview: () -> Unit = {},
     /** Crazy Mode 시트 '14일간 무료 체험하기': T1-9 구독하기. */
     val onSubscribe: () -> Unit = {},
     /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). */

@@ -152,7 +152,7 @@ fun RingingScreen(
  * 어두운 배경 위에서는 글자를 다크 모드 색으로 바꿔요. 고르지 않았거나 사진을 못 읽으면 기본 하늘이에요.
  */
 @Composable
-private fun ChosenBackground(
+internal fun ChosenBackground(
     background: String?,
     dayPart: DayPart,
     modifier: Modifier,
