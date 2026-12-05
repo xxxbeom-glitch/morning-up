@@ -147,8 +147,8 @@
 | 완전히 일어나셨으면 재확인을 해제해주세요 | 좀비모드 W3 띠 제목 아래 | 띠 설명 | `home_recheck_desc_one` (home:59)<br>쓰는 곳: RecheckBanner.kt:108 |
 | 해제 | W3 띠 오른쪽 | 띠 글자 버튼 | `home_recheck_action` (home:60)<br>쓰는 곳: RecheckBanner.kt:109 |
 | %1$s에 다시 울려요 | H0 위쪽 띠, 다시 울림이나 미루기로 쉬는 중. 예: '오전 6:35에 다시 울려요' | 띠 제목 | `home_resting_band` (home:61)<br>쓰는 곳: RecheckBanner.kt:124 |
-| 지금 미션을 하면 바로 끝나요 | 다시 울림으로 쉬는 중 띠 아래 | 띠 설명 | `home_resting_band_desc` (home:62)<br>쓰는 곳: RecheckBanner.kt:125 |
-| 알람을 미뤘어요. 지금 미션을 하면 바로 끝나요 | 미루기로 쉬는 중 띠 아래 | 띠 설명 | `home_snoozed_band_desc` (home:65)<br>쓰는 곳: RecheckBanner.kt:125 |
+| 미션을 끝내면 알람이 꺼져요 | 다시 울림으로 쉬는 중 띠 아래 | 띠 설명 | `home_resting_band_desc` (home:62)<br>쓰는 곳: RecheckBanner.kt:125 |
+| 알람을 미뤘어요. 미션을 끝내면 알람이 꺼져요 (미션 없는 알람은 '알람을 미뤘어요'만, ISS-186) | 미루기로 쉬는 중 띠 아래 | 띠 설명 | `home_snoozed_band_desc` (home:65)<br>쓰는 곳: RecheckBanner.kt:125 |
 | 미션 하기 | 쉬는 중 띠 오른쪽 | 띠 글자 버튼 | `home_resting_band_action` (home:63)<br>쓰는 곳: RecheckBanner.kt:126 |
 | 알람이 소리 없이 울렸어요 | 앱을 열었을 때, 지난 알람이 방해 금지 모드로 소리 없이 울렸으면 한 번 | 대화상자 제목 | `silenced_ring_title` (app:15)<br>쓰는 곳: MorningNavHost.kt:407 |
 | 방해 금지 모드가 알람 소리를 막고 있었어요. '알람'을 켜 두면 다음부터 소리가 나요. | 같은 대화상자 | 대화상자 본문 | `silenced_ring_message` (app:16)<br>쓰는 곳: MorningNavHost.kt:408 |
