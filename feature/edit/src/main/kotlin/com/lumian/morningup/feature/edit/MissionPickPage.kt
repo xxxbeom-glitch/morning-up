@@ -146,6 +146,8 @@ internal fun MissionCard(
     thumbGap: Dp = MorningDimens.space12,
     /** 고른 카드 서브 글을 설정 값 대신 이 글로(첫 실행 O4-4, 12-04 메모 3). */
     selectedText: String? = null,
+    /** 서브 글 줄 수. 첫 실행 O4-4는 두 줄까지(TSK-463 6번, '난이도는 알람을 만든 뒤…'가 잘리지 않게). */
+    textMaxLines: Int = 1,
 ) {
     val colors = MorningTheme.colors
     val typography = MorningTheme.typography
@@ -175,7 +177,7 @@ internal fun MissionCard(
                 text = selected?.let { selectedText ?: missionValue(it) } ?: stringResource(descriptionOf(type)),
                 style = typography.bodySmall,
                 color = colors.textSecondary,
-                maxLines = 1,
+                maxLines = textMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
