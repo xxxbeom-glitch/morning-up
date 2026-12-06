@@ -96,7 +96,8 @@ private fun CaptureFrame(height: Dp, content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(MorningDimens.radiusCard))
+            // 12-06 M-4: 그림 칸 둥글기 `radius/tile` 12(T2 칸, T2-2 시트 칸 같이).
+            .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .background(MorningTheme.colors.backgroundRaised),
         contentAlignment = Alignment.TopCenter,
     ) { content() }

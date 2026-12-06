@@ -98,9 +98,9 @@ internal object MissionText {
     val key: TextStyle
         @Composable get() = MorningTheme.typography.missionKey
 
-    /** 흘러가는 단어: `Mission/Word` Bold 20/28(`383:7648`). */
+    /** 흘러가는 단어: 12-06 M-18 `Mission/Input Large` Bold 28/36(Drop Word items `383:7649`, 화면 `1591:13017`). */
     val word: TextStyle
-        @Composable get() = MorningTheme.typography.missionWord
+        @Composable get() = MorningTheme.typography.missionInputLarge
 
     /** 입력칸 값: 화면 인스턴스 `Mission/Label` Bold 24/32(`373:7661`). */
     val input: TextStyle

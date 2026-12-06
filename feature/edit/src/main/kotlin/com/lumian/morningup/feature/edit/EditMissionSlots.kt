@@ -191,7 +191,8 @@ private fun MissionPickRow(type: MissionType, enabled: Boolean, onClick: () -> U
             .testTag("$MISSION_PICK_ROW_TAG${type.name}")
             .morningClickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
-            .padding(vertical = MorningDimens.space12),
+            // 12-06 M-12: 줄 높이 72 → 64(그림 48, 위아래 8, 피그마 Mission List Row `524:12116`).
+            .padding(vertical = MorningDimens.space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(

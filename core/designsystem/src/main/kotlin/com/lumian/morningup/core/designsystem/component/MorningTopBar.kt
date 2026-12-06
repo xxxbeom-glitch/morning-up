@@ -17,13 +17,13 @@ import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
-/** 피그마 Top Bar(`113:153`, 화면 장 97곳) 높이 56. 12-02 '피그마가 최종'으로 11-18의 64와 위 8을 되돌림(ISS-100). */
-private val TopBarHeight = 56.dp
+/** 피그마 Top Bar(`113:140` Back, `113:151` Title Only) 높이 64(12-06 M-8, 옛 56). 제목과 뒤로 버튼은 세로 가운데예요. */
+private val TopBarHeight = 64.dp
 
 /** 아이콘 버튼(48) 안에서 아이콘(24)이 화면 왼쪽 16에 오도록 버튼을 4 들여요. */
 private val BackButtonInset = MorningDimens.space4
 
-/** 피그마 Top Bar(Type: Back, Title Only). 높이 56, 상태 표시줄 바로 아래, 제목은 가운데 `Title/Medium`. [backIcon]은 T1-9처럼 X로 바꿀 때 써요. */
+/** 피그마 Top Bar(Type: Back, Title Only). 높이 64, 상태 표시줄 바로 아래, 제목은 가운데 `Title/Medium`. [backIcon]은 T1-9처럼 X로 바꿀 때 써요. */
 @Composable
 fun MorningTopBar(
     title: String,

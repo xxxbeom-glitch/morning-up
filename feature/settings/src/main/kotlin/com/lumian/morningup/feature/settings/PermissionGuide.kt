@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -44,10 +45,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronDown
+import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningButton
-import com.lumian.morningup.core.designsystem.component.MorningSheetTextButton
 import com.lumian.morningup.core.designsystem.component.MorningToggle
 import com.lumian.morningup.core.designsystem.component.MorningToggleSize
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
@@ -66,6 +67,9 @@ import com.lumian.morningup.core.model.PermissionReport
 
 /** 접는 카드 머리 줄 아래 12 + 카드 아래 8(펼친 내용 아래 12와 합쳐 카드 아래 20). */
 private val CardBottomRest = MorningDimens.space8
+
+/** 선 버튼 바깥 열기 아이콘(12-06 M-5). */
+private val ExternalLinkSize = 14.dp
 
 /** Permission Row Compact: 높이 20, 상태 칸 44(왼쪽 4). */
 private val CompactRowHeight = 20.dp
@@ -117,7 +121,8 @@ internal fun AccordionCard(
                     start = MorningDimens.space24,
                     end = MorningDimens.space24,
                     top = MorningDimens.space20,
-                    bottom = MorningDimens.space12,
+                    // 12-06 M-9: 펼치면 제목과 내용 사이 16(question 아래 4 더함, 부품 `1418:75449`).
+                    bottom = if (expanded) MorningDimens.space16 else MorningDimens.space12,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
@@ -233,7 +238,10 @@ internal fun GuideSteps(steps: List<Int>, rowGap: Dp, modifier: Modifier = Modif
     }
 }
 
-/** 선 버튼(피그마 button/line): 글 폭에 맞춤, `radius/chip`, `border/default` 1, 안쪽 8/12, `Body/Small Strong` `text/primary`. */
+/**
+ * 선 버튼(피그마 button/line `1418:75447`): 글 폭에 맞춤, `radius/chip`, `border/default` 1, 안쪽 8/12, `Body/Small Strong`
+ * `text/primary`. 12-06 M-5: 글 오른쪽 4 띄워 Lucide external-link 14(글과 같은 색, `1892:86`).
+ */
 @Composable
 internal fun GuideLineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MorningTheme.colors
@@ -245,7 +253,11 @@ internal fun GuideLineButton(text: String, onClick: () -> Unit, modifier: Modifi
             .morningClickable(haptic = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = MorningDimens.space12, vertical = MorningDimens.space8),
     ) {
-        Text(text = text, style = MorningTheme.typography.bodySmallStrong, color = colors.textPrimary)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = text, style = MorningTheme.typography.bodySmallStrong, color = colors.textPrimary)
+            Spacer(Modifier.width(MorningDimens.space4))
+            Icon(Lucide.ExternalLink, null, Modifier.size(ExternalLinkSize), tint = colors.textPrimary)
+        }
     }
 }
 
@@ -256,8 +268,6 @@ internal fun GuideContent(
     motion: @Composable () -> Unit,
     @StringRes buttonLabel: Int? = null,
     onButton: () -> Unit = {},
-    /** 앱이 못 읽는 카드의 '했어요' 버튼(12-04 메모 4, R2). null이면 없어요. */
-    onDone: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -267,14 +277,8 @@ internal fun GuideContent(
     ) {
         motion()
         GuideSteps(steps, rowGap = MorningDimens.space12)
+        // 12-06 M-5: 앱이 못 읽는 카드의 '했어요' 버튼은 지웠어요.
         if (buttonLabel != null) GuideLineButton(stringResource(buttonLabel), onButton)
-        if (onDone != null) {
-            MorningSheetTextButton(
-                text = stringResource(R.string.t2_status_done_button),
-                onClick = onDone,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-        }
     }
 }
 

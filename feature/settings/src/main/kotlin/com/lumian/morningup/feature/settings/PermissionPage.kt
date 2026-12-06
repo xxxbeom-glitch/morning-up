@@ -304,6 +304,7 @@ fun PermissionPage(
     onOpenBatteryCard: () -> Unit = { onOpen(AlarmPermission.Battery) },
     /** '했어요'를 누른 카드 키(수면 모드, 절전 예외 앱). 폰에만 저장해요(12-04 메모 4). */
     manualChecked: Set<String> = emptySet(),
+    @Suppress("UNUSED_PARAMETER") // 12-06 M-5로 '했어요' 버튼을 지웠어요. 부르는 쪽 모양을 지키려고 남겨 둬요.
     onToggleManual: (String) -> Unit = {},
 ) {
     val auto: (Boolean) -> PermissionCardStatus = { on -> if (on) PermissionCardStatus.Done else PermissionCardStatus.Needed }
@@ -391,7 +392,6 @@ fun PermissionPage(
                         GuideContent(
                             steps = listOf(R.string.t2_sleep_step1, R.string.t2_sleep_step2),
                             motion = { GuideCaptureSlides(SleepShots) },
-                            onDone = { onToggleManual(Section.SLEEP_MODE) },
                         )
                     }
                 }
@@ -420,7 +420,6 @@ fun PermissionPage(
                             motion = { GuideCaptureSlides(PowerSavingShots) },
                             buttonLabel = R.string.t2_battery_open,
                             onButton = onOpenSamsungSleep,
-                            onDone = { onToggleManual(Section.POWER_SAVING) },
                         )
                     }
                 }

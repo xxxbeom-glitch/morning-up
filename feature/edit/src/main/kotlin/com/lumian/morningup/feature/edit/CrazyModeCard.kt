@@ -316,7 +316,8 @@ private fun CrazySheetFrame(
         ) {
             Text(
                 text = stringResource(R.string.edit_crazy_trial),
-                style = MorningTheme.typography.bodyMediumStrong,
+                // 12-06 M-21: 버튼 글 기본 Title/Medium 16 SemiBold(피그마 `1511:13288`, `1511:13792`).
+                style = MorningTheme.typography.titleMedium,
                 color = MorningFixedColors.White,
             )
         }
