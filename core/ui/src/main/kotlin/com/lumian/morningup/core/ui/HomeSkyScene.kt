@@ -53,22 +53,16 @@ import kotlin.random.Random
 enum class SkyScene { Dawn, Noon, Dusk, Night }
 
 /**
- * 시각으로 고르는 장면. 12-06 사용자 지시(TSK-489): 홈 하늘은 밤에도, 다크 화면에서도 밤 하늘로 바꾸지 않고
- * 해 뜬 하늘을 유지해요. 낮(10시~16시)은 '한낮', 그 밖의 시간은 모두 '아침' 하늘에 해예요.
- * 노을([SkyScene.Dusk])과 밤([SkyScene.Night])은 홈에서 쓰지 않아요(저녁 노을색 위 해가 밤에 해 뜬 것처럼 보였어요).
+ * 홈 장면. 12-06 사용자 결정 '낮과 똑같이'(TSK-489): 시각, 화면 모드와 상관없이 하루 종일 '한낮' 장면 하나예요.
+ * 아침, 노을, 밤 장면은 홈에서 쓰지 않아요. 날씨(비, 눈)만 따로 반영해요.
  */
-@Suppress("UNUSED_PARAMETER") // dark: TSK-489 뒤로 화면 모드와 상관없어요. 부르는 쪽 모양을 지키려고 남겨 둬요.
-fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = when {
-    time.hour in NOON_START until DUSK_START -> SkyScene.Noon
-    else -> SkyScene.Dawn
-}
+@Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant") // 부르는 쪽 모양을 지키려고 남겨 둬요.
+fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = SkyScene.Noon
 
 /** 해 대신 달을 띄울지. TSK-489 뒤로 홈은 늘 해예요. */
 @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
 fun showsMoon(time: LocalTime, dark: Boolean): Boolean = false
 
-private const val NOON_START = 10
-private const val DUSK_START = 16
 
 /** 피그마 Home Sky 칸 크기. 빛 덩어리와 별 자리를 이 비율로 옮겨요. */
 private const val SKY_W = 360f
