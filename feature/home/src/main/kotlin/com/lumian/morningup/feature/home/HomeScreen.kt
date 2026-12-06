@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -771,11 +770,12 @@ private val ActionItemGap = MorningDimens.space2
 private const val DISABLED_ALPHA = 0.4f
 
 /** '이번만 쉬기' 칸은 다른 칸(56)보다 넓은 64예요(피그마 H3-3). */
-private const val REST_ITEM_WEIGHT = 64f / 56f
+private val RestItemWidth = 64.dp
 
 /**
- * H3-1 하단 바(피그마 `179:1436`, ISS-078): 화면 좌우 20, 아래 24에 화면 폭만큼 떠 있는 흰 알약.
- * 켜기, 끄기, 이번만 쉬기, 복제, 삭제 칸이 폭을 나눠 가져요(높이 48, 사이 4, 안 여백 8).
+ * H3-1 하단 바(피그마 `179:1436` 안 `184:1480`, ISS-078): 아래 24에 가운데로 떠 있는 흰 알약.
+ * 폭은 칸 수에 맞춰 줄어들고(칸 56, '이번만 쉬기' 64, 사이 4, 안 여백 8), 화면 좌우 20 안쪽이 최대예요(TSK-479).
+ * 3칸이면 192, 5칸이면 320(360 폭 화면에서 최대 폭과 같음).
  * '이번만 쉬기'는 고른 것 중 쉴 울림이 있는 켜진 반복 알람이 있을 때만 보여요(결정 158).
  * 켜진 것과 꺼진 것이 섞이면 켜기와 끄기 둘 다, 모두 꺼져 있으면 켜기만, 모두 켜져 있으면 끄기만.
  */
@@ -787,7 +787,6 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
     val pill = RoundedCornerShape(MorningDimens.radiusFull)
     Row(
         modifier = modifier
-            .fillMaxWidth()
             .morningShadow(MorningShadows.float, pill)
             .background(colors.surfaceCard, pill)
             .padding(MorningDimens.space8),
@@ -805,7 +804,7 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
                 stringResource(R.string.home_action_rest),
                 true,
                 extra.onRestSelected,
-                weight = REST_ITEM_WEIGHT,
+                minWidth = RestItemWidth,
             )
         }
         ActionItem(Lucide.Copy, stringResource(R.string.home_action_copy), any, extra.onCopySelected)
@@ -815,20 +814,19 @@ private fun SelectionBar(state: HomeUiState, extra: HomeExtraActions, modifier: 
 
 /** 피그마 Action Bar Item: 아이콘 20 위에 `Caption/Medium` 글자. */
 @Composable
-private fun RowScope.ActionItem(
+private fun ActionItem(
     icon: ImageVector,
     label: String,
     enabled: Boolean,
     onClick: () -> Unit,
-    weight: Float = 1f,
+    minWidth: Dp = ActionItemWidth,
 ) {
     val colors = MorningTheme.colors
     Column(
         modifier = Modifier
-            // 칸이 바 폭을 나눠 가져요. '이번만 쉬기'처럼 긴 글은 최소 폭보다 넓을 수 있어요(H3-3 다섯 칸).
             // 피그마 H3-3: 칸 56/56/64/56/56, 안쪽 좌우 여백 없음. 여백을 두면 360 폭에서 '이번만 쉬기'가 잘려요(ISS-146).
-            .weight(weight)
-            .widthIn(min = ActionItemWidth)
+            // 바 폭을 나눠 갖지 않고 칸 폭 그대로 둬요(TSK-479). 글자를 키우면 글 폭만큼 넓어져요.
+            .widthIn(min = minWidth)
             .height(ActionItemHeight)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .morningClickable(haptic = MorningHaptic.Tick, role = Role.Button, enabled = enabled, onClick = onClick),
