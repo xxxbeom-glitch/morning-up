@@ -1,0 +1,13 @@
+12-06 11:16:14.878 28218 28309 I MorningFlow: at=11:16:14.878 alarm=20 event=timer_wakecheckask phase=AwaitingWakeCheck->WakeCheckAsking eff
+12-06 11:16:14.936 28218 28309 I AlarmDiagnostics: alarm chime id=20 w2
+12-06 11:16:24.879 28218 28218 I AlarmDiagnostics: alarm chime_nudge id=20 w2
+12-06 11:16:24.915 28218 28309 I AlarmDiagnostics: alarm chime id=20 w2
+12-06 11:16:34.878 28218 28218 I AlarmDiagnostics: alarm chime_nudge id=20 w2
+12-06 11:16:34.921 28218 28309 I AlarmDiagnostics: alarm chime id=20 w2
+12-06 11:16:44.880 28218 28218 I AlarmDiagnostics: alarm chime_nudge id=20 w2
+12-06 11:16:44.923 28218 28321 I AlarmDiagnostics: alarm chime id=20 w2
+12-06 11:16:54.877 28218 28218 I AlarmDiagnostics: alarm chime_nudge id=20 w2
+12-06 11:16:54.904 28218 28321 I AlarmDiagnostics: alarm chime id=20 w2
+12-06 11:17:04.880 28218 28218 I AlarmDiagnostics: alarm chime_nudge id=20 w2
+12-06 11:17:04.923 28218 28309 I AlarmDiagnostics: alarm chime id=20 w2
+12-06 11:17:14.905 28218 28309 I MorningFlow: at=11:17:14.905 alarm=20 event=timer_wakechecktimeout phase=WakeCheckAsking->Ringing effects=P
