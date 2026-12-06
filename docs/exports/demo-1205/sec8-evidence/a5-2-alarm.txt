@@ -1,0 +1,37 @@
+        com.google.ambient.streaming
+        com.lumian.irnaclock.debug
+        com.samsung.android.skpm.agent
+        com.samsung.android.agent.storage
+        com.sec.android.app.camera
+    
+--
+      operation=PendingIntent{5da2dd1: PendingIntentRecord{60b79c5 com.samsung.android.rubin.app broadcastIntent}}
+    RTC_WAKEUP #46: Alarm{4206e4 type 0 origWhen 1796558400000 whenElapsed 67952089 com.lumian.irnaclock.debug}
+      tag=*walarm*:com.lumian.morningup.alarm.BATTERY_REMINDER
+      type=RTC_WAKEUP origWhen=2026-12-06 21:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+8h51m38s124ms app_standby=-1m43s125ms device_idle=-- battery_saver=-1m43s125ms gms_manager=--
+      whenElapsed=+8h51m38s124ms maxWhenElapsed=+9h51m38s124ms
+      operation=PendingIntent{28e974d: PendingIntentRecord{afeaaac com.lumian.irnaclock.debug broadcastIntent}}
+    ELAPSED_WAKEUP #47: Alarm{2f908a4 type 2 origWhen 68852088 whenElapsed 68852088 com.samsung.android.mcfds}
+      tag=*walarm*:com.samsung.android.mcfds.ACTION_EXPIRE_ADVERTISE_ACCOUNT
+      type=ELAPSED_WAKEUP origWhen=+9h6m38s123ms window=+9h0m0s0ms repeatInterval=43200000 count=0 flags=0x0
+      policyWhenElapsed: requester=+9h6m38s123ms app_standby=-5m52s216ms device_idle=-2h2m10s325ms battery_saver=-1h30m18s649ms gms_manager=--
+--
+      operation=PendingIntent{f76943a: PendingIntentRecord{373d893 com.facebook.appmanager broadcastIntent}}
+    RTC_WAKEUP #94: Alarm{b5e1202 type 0 origWhen 1796612280000 whenElapsed 121832088 com.lumian.irnaclock.debug}
+      tag=*walarm*:com.lumian.morningup.alarm.PRE_RING_CHECK
+      type=RTC_WAKEUP origWhen=2026-12-07 11:58:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+23h49m38s123ms app_standby=-1m42s974ms device_idle=-- battery_saver=-1m42s974ms gms_manager=--
+      whenElapsed=+23h49m38s123ms maxWhenElapsed=+1d0h49m38s123ms
+      operation=PendingIntent{167713: PendingIntentRecord{23e86f3 com.lumian.irnaclock.debug broadcastIntent}}
+    RTC_WAKEUP #95: Alarm{2f440e8 type 0 origWhen 1796618266475 whenElapsed 127818563 com.samsung.android.rubin.app}
+      tag=*walarm*:com.samsung.android.rubin.alarm.ACTION_PENDING_INTENT
+      type=RTC_WAKEUP origWhen=2026-12-07 13:37:46.475 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x1
+      policyWhenElapsed: requester=+1d1h29m24s598ms app_standby=-10m21s492ms device_idle=-2h2m10s325ms battery_saver=-14m59s192ms gms_manager=--
+--
+      *walarm*:com.samsung.android.drivingplus.EXACT_ALARM_TICK
+  u0a382:com.lumian.irnaclock.debug +37ms running, 1 wakeups:
+    +37ms 1 wakes 1 alarms, last -21s877ms:
+      *walarm*:com.lumian.morningup.alarm.FIRE
+  
+  Alarm manager stats:

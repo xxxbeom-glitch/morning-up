@@ -1,0 +1,1 @@
+Locales for com.lumian.irnaclock.debug for user 0 are [en-US]
