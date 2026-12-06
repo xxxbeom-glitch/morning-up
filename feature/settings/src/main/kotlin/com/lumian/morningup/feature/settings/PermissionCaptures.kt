@@ -3,10 +3,13 @@ package com.lumian.morningup.feature.settings
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,14 +29,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /*
@@ -53,6 +60,16 @@ internal class CaptureShot(
     val tapY: Float? = null,
     val rowTop: Float = 0f,
     val rowHeight: Float = 0f,
+    /**
+     * 12-06 M-3 방식(지금은 배터리만): 사각 강조와 마우스 커서 대신 원형 커서가 [tapFrom]에서 [tapTo]로 움직여요
+     * (칸 안 dp, 원 가운데). 캡처는 블러 없이 폰 화면 폭 전체를 칸 폭에 맞춰요. 끝 장처럼 누를 곳이 없으면 null이에요.
+     */
+    val tapFrom: Offset? = null,
+    val tapTo: Offset? = null,
+    /** 이 장을 보여 주는 시간(디졸브 전). M-3 방식은 1초예요. */
+    val holdMs: Long = SHOT_HOLD_MS,
+    /** M-3 방식 장인지(커서가 없는 끝 장도 폭 맞춤으로 그려요). */
+    val fitWidth: Boolean = false,
 )
 
 private const val SHOT_HOLD_MS = 1400L
@@ -69,6 +86,16 @@ private val CursorSize = 24.dp
 private const val CURSOR_TIP = 4f
 /** 커서 그림자(피그마 drop-shadow 0 1 1.5, ink-18). 흐림은 안드로이드 12부터라 그 아래는 그림자를 빼요. */
 private const val CURSOR_SHADOW_ALPHA = 0.18f
+
+/** M-3 원형 커서: 지름 44, 칠 `primary/default` 16%, 안쪽 테두리 2 `primary/default`(피그마 `1366:10870`). */
+private val TapCircleSize = 44.dp
+private val TapCircleBorder = 2.dp
+private const val TAP_CIRCLE_ALPHA = 0.16f
+
+/** M-3: 장이 바뀌고 0.4초 뒤 0.6초 동안 커서가 다음 자리로 가요. 장마다 1초. */
+private const val TAP_MOVE_DELAY_MS = 400L
+private const val TAP_MOVE_MS = 600
+private const val FIT_SHOT_HOLD_MS = 1000L
 
 /** 시트 칸 크기(T2-2, 312x200). */
 private val SheetShotWidth = 312.dp
@@ -110,7 +137,7 @@ private fun CaptureSlides(shots: List<CaptureShot>, modifier: Modifier) {
     if (!still && shots.size > 1) {
         LaunchedEffect(shots) {
             while (true) {
-                delay(if (index == shots.lastIndex) LAST_SHOT_HOLD_MS else SHOT_HOLD_MS)
+                delay(if (index == shots.lastIndex) LAST_SHOT_HOLD_MS else shots[index].holdMs)
                 index = (index + 1) % shots.size
             }
         }
@@ -129,14 +156,44 @@ private fun Shot(shot: CaptureShot) {
         Image(
             painter = painterResource(shot.image),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            // M-3: 좌우를 자르지 않고 폭에 맞춰 위부터 보여요.
+            contentScale = if (shot.fitWidth) ContentScale.FillWidth else ContentScale.Crop,
+            alignment = Alignment.TopCenter,
             modifier = Modifier.fillMaxSize(),
         )
-        if (shot.tapX != null && shot.tapY != null) {
+        if (shot.tapTo != null) {
+            TapCircle(shot.tapFrom ?: shot.tapTo, shot.tapTo)
+        } else if (shot.tapX != null && shot.tapY != null) {
             RowHighlight(shot.rowTop, shot.rowHeight)
             GuideCursor(shot.tapX, shot.tapY)
         }
     }
+}
+
+/** M-3 원형 커서. [from]에서 0.4초 기다렸다 0.6초 동안 [to]로 가요. 애니메이션 줄이기면 [to]에 멈춰 있어요. */
+@Composable
+private fun TapCircle(from: Offset, to: Offset) {
+    val still = MorningTheme.reduceMotion
+    val move = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (still) return@LaunchedEffect
+        delay(TAP_MOVE_DELAY_MS)
+        move.animateTo(1f, tween(TAP_MOVE_MS, easing = EaseInOut))
+    }
+    val color = MorningTheme.colors.primaryDefault
+    Box(
+        Modifier
+            .offset {
+                val t = move.value
+                val x = from.x + (to.x - from.x) * t
+                val y = from.y + (to.y - from.y) * t
+                val half = TapCircleSize.toPx() / 2
+                IntOffset((x.dp.toPx() - half).roundToInt(), (y.dp.toPx() - half).roundToInt())
+            }
+            .size(TapCircleSize)
+            .background(color.copy(alpha = TAP_CIRCLE_ALPHA), CircleShape)
+            .border(TapCircleBorder, color, CircleShape),
+    )
 }
 
 @Composable
@@ -192,9 +249,10 @@ internal val SleepShots = listOf(
 
 /** 배터리(1366:10870). */
 internal val BatteryShots = listOf(
-    CaptureShot(R.drawable.perm_cap_bat_1, 64f, 139f, 108f, 66f),
-    CaptureShot(R.drawable.perm_cap_bat_2, 37f, 163f, 130f, 66f),
-    CaptureShot(R.drawable.perm_cap_bat_3),
+    // 12-06 M-3(피그마 1366:10870, 1817:27034, 1817:27135): 출발 (140, 92) → 배터리 (40, 150) → 제한 없음 (37, 104).
+    CaptureShot(R.drawable.perm_cap_bat_1, tapFrom = Offset(140f, 92f), tapTo = Offset(40f, 150f), holdMs = FIT_SHOT_HOLD_MS, fitWidth = true),
+    CaptureShot(R.drawable.perm_cap_bat_2, tapFrom = Offset(40f, 150f), tapTo = Offset(37f, 104f), holdMs = FIT_SHOT_HOLD_MS, fitWidth = true),
+    CaptureShot(R.drawable.perm_cap_bat_3, holdMs = FIT_SHOT_HOLD_MS, fitWidth = true),
 )
 
 /** 절전 예외 앱(1378:10880). */
