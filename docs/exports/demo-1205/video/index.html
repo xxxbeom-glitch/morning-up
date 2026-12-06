@@ -148,15 +148,15 @@ function drawNotes(){
   for(const c of clips){
     if(!c.el)continue;
     const mine=notes.filter(n=>n.video===c.k).sort((a,b)=>a.t-b.t||a.ts-b.ts);
-    c.el.ul.innerHTML=mine.length?mine.map(n=>`<li><button class="go tm" type="button" data-t="${esc(n.t)}">${esc(n.time)}</button><span class="txt">${esc(n.text)}<small>${esc(n.screen)} ${esc(n.screenName)}${n.done?' / 반영됨':''}</small></span>${(owner||(me&&n.by===me))?`<button class="del" type="button" data-id="${esc(n.id)}">지우기</button>`:'<span></span>'}${n.reply?`<div class="rep"><span class="st${n.status==='반영됨'?' ok':n.status==='결정 필요'?' ask':''}">${esc(n.status||'검토 중')}</span><b>Claude${n.replyAt?' '+esc(n.replyAt):''}</b>${esc(n.reply)}${n.fix&&/^fix\/[\w.-]+\.mp4$/.test(n.fix)?`<br><button class="fx" type="button" data-src="${esc(n.fix)}">수정 영상 보기</button>`:''}</div>`:''}</li>`).join(''):'<li class="empty" style="background:none;padding:0">아직 의견이 없어요.</li>';
-    c.el.ul.querySelectorAll('.fx').forEach(b=>b.addEventListener('click',()=>{const v=document.createElement('video');v.src=b.dataset.src;v.controls=true;v.playsInline=true;v.preload='metadata';b.replaceWith(v)}));
+    c.el.ul.innerHTML=mine.length?mine.map(n=>`<li><button class="go tm" type="button" data-t="${esc(n.t)}">${esc(n.time)}</button><span class="txt">${esc(n.text)}<small>${esc(n.screen)} ${esc(n.screenName)}${n.done?' / 반영됨':''}</small></span>${(owner||(me&&n.by===me))?`<button class="del" type="button" data-id="${esc(n.id)}">지우기</button>`:'<span></span>'}${n.reply?`<div class="rep"><span class="st${n.status==='반영됨'?' ok':n.status==='결정 필요'?' ask':''}">${esc(n.status||'검토 중')}</span><b>Claude${n.replyAt?' '+esc(n.replyAt):''}</b>${esc(n.reply)}${okFix(n.fix)?`<br><button class="fx" type="button" data-src="${esc(n.fix)}">${isImg(n.fix)?'수정 캡처 보기':'수정 영상 보기'}</button>`:''}</div>`:''}</li>`).join(''):'<li class="empty" style="background:none;padding:0">아직 의견이 없어요.</li>';
+    c.el.ul.querySelectorAll('.fx').forEach(b=>b.addEventListener('click',()=>{if(isImg(b.dataset.src)){const i=document.createElement('img');i.src=b.dataset.src;i.alt='수정 캡처';i.style.maxWidth='100%';b.replaceWith(i);return}const v=document.createElement('video');v.src=b.dataset.src;v.controls=true;v.playsInline=true;v.preload='metadata';b.replaceWith(v)}));
     c.el.ul.querySelectorAll('.go').forEach(b=>b.addEventListener('click',()=>{c.el.v.currentTime=+b.dataset.t;c.el.v.pause()}));
     c.el.ul.querySelectorAll('.del').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await db.collection('feedback').doc(b.dataset.id).delete()}catch(e){b.disabled=false;b.textContent='못 지웠어요'}}));
   }
 }
 
 const board=document.getElementById('board');
-const okFix=f=>f&&/^fix\/[\w.-]+\.mp4$/.test(f);
+const okFix=f=>f&&/^fix\/[\w.-]+\.(mp4|png)$/.test(f);const isImg=f=>/\.png$/.test(f);
 const stamp2=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const kind=n=>n.ok?'done':(n.recheck||n.status==='반영됨'||n.status==='결정 필요'||okFix(n.fix))?'check':'wait';
 const label=n=>{const c=clips.find(x=>x.k===n.video);return [c?SEC[c.s]:'수정 확인',n.time,n.screen,n.screenName].filter(Boolean).join(' / ')};
@@ -164,7 +164,7 @@ let view='check';
 function card(n){
   const k=kind(n);
   return `<article class="card" data-id="${esc(n.id)}"><div><div class="meta">${esc(label(n))}</div><p class="q">${esc(n.text)}</p>${n.reply?`<div class="a"><b>Claude${n.replyAt?' '+esc(n.replyAt):''}</b>${esc(n.reply)}</div>`:''}</div>
-<div>${okFix(n.fix)?`<video src="${esc(n.fix)}" controls playsinline preload="metadata"></video>`:'<div class="novid">수정 영상이 아직 없어요.</div>'}</div>
+<div>${okFix(n.fix)?(isImg(n.fix)?`<img src="${esc(n.fix)}" alt="수정 캡처" style="max-width:100%;border-radius:12px">`:`<video src="${esc(n.fix)}" controls playsinline preload="metadata"></video>`):'<div class="novid">수정 영상이 아직 없어요.</div>'}</div>
 ${n.recheck?`<div class="re-note">다시 고쳐 달라고 남김${n.recheckAt?' ('+esc(n.recheckAt)+')':''}: ${esc(n.recheck)}</div>`:''}
 <div class="acts">${k==='done'?`<span class="msg">확인 완료${n.okAt?' '+esc(n.okAt):''}</span><button class="btn undo" type="button" data-a="undo">되돌리기</button>`:`<button class="btn ok" type="button" data-a="ok">확인 완료</button><input type="text" placeholder="아직이면 무엇이 다른지 적어 주세요"><button class="btn re" type="button" data-a="re">다시 고쳐 주세요</button>`}<span class="msg"></span></div></article>`;
 }
