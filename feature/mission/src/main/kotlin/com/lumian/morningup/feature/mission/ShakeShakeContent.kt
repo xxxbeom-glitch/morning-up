@@ -6,10 +6,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,9 +78,8 @@ private val MotionLinesOffsetX = 108.dp
 private val MotionLineStroke = 5.dp
 private val IntroGap = MorningDimens.space40
 
-/** 안내 장면 3장(-20°, 0°, +20°)을 차례로 오가는 한 바퀴 시간. */
-private const val TILT_DEGREES = 20f
-private const val TILT_STEP_MILLIS = 350
+/** 왼쪽 흔들림 선은 오른쪽 선을 180도 돌린 것이에요(FB-14-2 A안). */
+private const val MIRROR_DEGREES = 180f
 
 /** Lucide smartphone 원본 좌표(24 칸): 몸통 x 5, y 2, 14×20, 모서리 2, 점 (12, 18). */
 
@@ -157,12 +152,12 @@ internal fun ColumnScope.ShakeShakeContent(play: MissionPlay.Shake) {
     }
 }
 
-/** 처음 안내 장면. 움직임 줄이기면 똑바로 선 폰 한 장만 보여요. */
+/**
+ * 처음 안내 장면(12-06 FB-14-2 A안, 피그마 `1883:39754`). 폰은 기울이지 않고 가운데 똑바로 서 있고,
+ * 흔들림 선은 오른쪽과 왼쪽(180도 돌림)에 하나씩 대칭으로 둬요.
+ */
 @Composable
 private fun ColumnScope.ShakeIntro() {
-    val reduceMotion = MorningTheme.reduceMotion
-    // 흔들림 시계는 움직임 줄이기가 아닐 때만 돌아요(ISS-113).
-    val angle = if (reduceMotion) 0f else shakeIntroAngle()
     Box(
         modifier = Modifier.weight(1f).fillMaxWidth().testTag(SHAKE_INTRO_TAG),
         contentAlignment = Alignment.Center,
@@ -173,14 +168,18 @@ private fun ColumnScope.ShakeIntro() {
                     imageVector = PhoneIcon,
                     contentDescription = null,
                     tint = MissionColors.Text,
-                    modifier = Modifier
-                        .size(PhoneSize)
-                        .graphicsLayer { rotationZ = angle },
+                    modifier = Modifier.size(PhoneSize),
                 )
                 Canvas(
                     Modifier
                         .offset(x = MotionLinesOffsetX)
                         .size(MotionLinesSize),
+                ) { drawMotionLines(MissionColors.Text, MotionLineStroke.toPx()) }
+                Canvas(
+                    Modifier
+                        .offset(x = -MotionLinesOffsetX)
+                        .size(MotionLinesSize)
+                        .graphicsLayer { rotationZ = MIRROR_DEGREES },
                 ) { drawMotionLines(MissionColors.Text, MotionLineStroke.toPx()) }
             }
             Spacer(Modifier.height(IntroGap))
@@ -193,7 +192,7 @@ private fun ColumnScope.ShakeIntro() {
     }
 }
 
-/** 폰 오른쪽 흔들림 선 두 줄(피그마 `motion lines`). */
+/** 폰 옆 흔들림 선 두 줄(피그마 `motion lines`). 왼쪽 것은 돌려서 그려요. */
 private fun DrawScope.drawMotionLines(color: Color, stroke: Float) {
     val style = Stroke(width = stroke, cap = StrokeCap.Round)
     listOf(INNER_LINE, OUTER_LINE).forEach { ratio ->
@@ -238,23 +237,3 @@ internal fun ShakeSensor(onShake: () -> Unit) {
     }
 }
 
-/** 안내 장면 폰이 좌우로 기우는 각도. */
-@Composable
-private fun shakeIntroAngle(): Float {
-    val tilt = rememberInfiniteTransition(label = "shakeIntro")
-    val angle by tilt.animateFloat(
-        initialValue = 0f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = TILT_STEP_MILLIS * 4
-                0f at 0
-                -TILT_DEGREES at TILT_STEP_MILLIS
-                0f at TILT_STEP_MILLIS * 2
-                TILT_DEGREES at TILT_STEP_MILLIS * 3
-            },
-        ),
-        label = "tilt",
-    )
-    return angle
-}

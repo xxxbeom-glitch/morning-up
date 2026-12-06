@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
@@ -37,6 +38,9 @@ enum class MorningButtonSize { Large, Medium, Circle, Pill }
 
 private val PillWidth = 208.dp
 private val PillHeight = 60.dp
+
+/** [MorningButtonSize.Pill] 크기. 캐치미 날아다니는 버튼도 같은 알약이에요(12-06 FB-17-2 A안). */
+val MorningPillButtonSize = DpSize(PillWidth, PillHeight)
 
 /**
  * 칠 종류. Primary 파랑, Secondary 회색(다이얼로그 '취소', 시트 '선택 해제'), Danger 빨강(다이얼로그 '삭제', Button Alt Danger),

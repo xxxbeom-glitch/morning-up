@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningButtonSize
+import com.lumian.morningup.core.designsystem.component.MorningPillButtonSize
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.FixedFontScale
@@ -209,14 +210,14 @@ private fun BoxScope.RingingContent(
     ) {
         RingColumn(date, time, showHeader = true, snoozeMinutes, snoozeActive = trickRun == null, onSnooze) {
             if (trickRun != null) {
-                Spacer(Modifier.size(MorningDimens.sizeButtonCircle))
+                Spacer(Modifier.size(MorningPillButtonSize))
             } else if (lock != null) {
                 LockedReleaseButton(lock, now, hasMissions)
             } else {
                 MorningButton(
                     text = label,
                     onClick = onMainButton,
-                    // ISS-072: 피그마 D0 확정은 208×60 알약이에요(옛 원형 112). 버튼 속이기 층은 그대로 원형이에요.
+                    // ISS-072: 피그마 D0 확정은 208×60 알약이에요(옛 원형 112). 버튼 속이기 층도 같은 알약이에요(FB-17-2 A안).
                     size = MorningButtonSize.Pill,
                     haptic = MorningHaptic.Confirm,
                     modifier = Modifier.onGloballyPositioned { onButtonCenter(it.boundsInRoot().center) },
@@ -230,7 +231,7 @@ private fun BoxScope.RingingContent(
             }
             if (snoozeMinutes != null) {
                 RingColumn(date, time, showHeader = false, snoozeMinutes, snoozeActive = true, onSnooze) {
-                    Spacer(Modifier.size(MorningDimens.sizeButtonCircle))
+                    Spacer(Modifier.size(MorningPillButtonSize))
                 }
             }
         }

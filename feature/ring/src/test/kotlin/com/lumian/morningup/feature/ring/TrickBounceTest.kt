@@ -100,4 +100,17 @@ class TrickBounceTest {
         val tiny = TrickBounce.randomCenter(Size(80f, 80f), half, Random(1))
         assertThat(tiny).isEqualTo(Offset(40f, 40f))
     }
+
+    @Test
+    fun pill_staysInside_withWideHalf() {
+        // FB-17-2 A안: 알약(가로가 긴 버튼)은 가로세로 반 크기를 따로 봐요.
+        val pill = Size(312f, 90f)
+        val random = Random(11)
+        var b = TrickBounce.start(TrickBounce.randomCenter(area, pill, random), speed, random)
+        repeat(20 * 60) {
+            b = TrickBounce.step(b, 1f / 60, area, pill, random)
+            assertThat(b.center.x).isIn(com.google.common.collect.Range.closed(pill.width, area.width - pill.width))
+            assertThat(b.center.y).isIn(com.google.common.collect.Range.closed(pill.height, area.height - pill.height))
+        }
+    }
 }

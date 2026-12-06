@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.systemBarsPadding
+import com.lumian.morningup.core.designsystem.component.MorningPillButtonSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +30,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -102,14 +102,18 @@ object TrickBounce {
     }
 
     /** [seconds]만큼 움직여요. 벽([half]만큼 안쪽)에 닿으면 반사하고 방향을 조금 틀어요. */
-    fun step(state: Bounce, seconds: Float, area: Size, half: Float, random: Random): Bounce {
+    fun step(state: Bounce, seconds: Float, area: Size, half: Float, random: Random): Bounce =
+        step(state, seconds, area, Size(half, half), random)
+
+    /** 가로세로 반 크기가 다른 버튼(알약)용이에요. */
+    fun step(state: Bounce, seconds: Float, area: Size, half: Size, random: Random): Bounce {
         var x = state.center.x + state.velocity.x * seconds
         var y = state.center.y + state.velocity.y * seconds
         var vx = state.velocity.x
         var vy = state.velocity.y
         var bounced = false
-        val (minX, maxX) = range(half, area.width)
-        val (minY, maxY) = range(half, area.height)
+        val (minX, maxX) = range(half.width, area.width)
+        val (minY, maxY) = range(half.height, area.height)
         if (x < minX) {
             x = minX + (minX - x)
             vx = abs(vx)
@@ -150,9 +154,12 @@ object TrickBounce {
         if (length - half < half) length / 2 to length / 2 else half to length - half
 
     /** 통 안 무작위 자리(누르는 영역이 밖으로 나가지 않게). */
-    fun randomCenter(area: Size, half: Float, random: Random): Offset {
-        val (minX, maxX) = range(half, area.width)
-        val (minY, maxY) = range(half, area.height)
+    fun randomCenter(area: Size, half: Float, random: Random): Offset = randomCenter(area, Size(half, half), random)
+
+    /** 가로세로 반 크기가 다른 버튼(알약)용이에요. */
+    fun randomCenter(area: Size, half: Size, random: Random): Offset {
+        val (minX, maxX) = range(half.width, area.width)
+        val (minY, maxY) = range(half.height, area.height)
         return Offset(minX + random.nextFloat() * (maxX - minX), minY + random.nextFloat() * (maxY - minY))
     }
 }
@@ -169,7 +176,7 @@ class TrickRun(val trick: ButtonTrick, internal val random: Random = Random.Defa
 
     /** 버튼 가운데(통 기준 px), 보이는 크기(px). 크기는 처음 자리 잡을 때 한 번 정해요. */
     internal val center = Animatable(Offset.Zero, Offset.VectorConverter)
-    internal val size = Animatable(0f)
+    internal var size by mutableStateOf(Size.Zero)
     internal var velocity = Offset.Zero
     internal var placed = false
 
@@ -228,7 +235,7 @@ fun TrickLayer(
     val view = LocalView.current
     val currentListener by rememberUpdatedState(listener)
     val currentOnReal by rememberUpdatedState(onReal)
-    val maxSize = with(density) { MorningDimens.sizeButtonCircle.toPx() }
+    val pill = with(density) { Size(MorningPillButtonSize.width.toPx(), MorningPillButtonSize.height.toPx()) }
     val touchMin = with(density) { TrickTouchMin.toPx() }
 
     Box(Modifier.fillMaxSize()) {
@@ -240,7 +247,7 @@ fun TrickLayer(
         ) {
             val shake = rememberLockShake()
             val currentLock by rememberUpdatedState(lock)
-            TrickFace(run, label, touchMin, maxSize, lock, shake) {
+            TrickFace(run, label, touchMin, lock, shake) {
                 // 지연 해제와 같이 켜면 잠긴 버튼도 날아다니고, 잠긴 동안 누르면 떨기만 해요(FB-07 1-1 표).
                 if (currentLock != null) {
                     shake.play()
@@ -258,21 +265,21 @@ fun TrickLayer(
     val area = run.area
     LaunchedEffect(run, area?.size) {
         if (area == null) return@LaunchedEffect
-        run.bounce(area.size, maxSize, touchMin)
+        run.bounce(area.size, pill, touchMin)
     }
 }
 
-/** 처음이면 자리와 방향을 정하고, 그 뒤로는 프레임마다 움직여요. 크기는 지금 버튼 크기(112dp) 그대로예요(결정 155). */
-private suspend fun TrickRun.bounce(area: Size, visible: Float, touchMin: Float) {
+/** 처음이면 자리와 방향을 정하고, 그 뒤로는 프레임마다 움직여요. 크기는 D0 알약(208×60) 그대로예요(FB-17-2 A안). */
+private suspend fun TrickRun.bounce(area: Size, visible: Size, touchMin: Float) {
     val speed = trick.speed.widthsPerSecond * area.width
     if (!placed) {
-        size.snapTo(visible)
-        val start = TrickBounce.start(TrickBounce.randomCenter(area, max(visible, touchMin) / 2, random), speed, random)
+        size = visible
+        val start = TrickBounce.start(TrickBounce.randomCenter(area, touchHalf(visible, touchMin), random), speed, random)
         center.snapTo(start.center)
         velocity = start.velocity
         placed = true
     }
-    val half = max(size.value, touchMin) / 2
+    val half = touchHalf(size, touchMin)
     var last = withFrameNanos { it }
     while (currentCoroutineContext().isActive) {
         val now = withFrameNanos { it }
@@ -284,16 +291,19 @@ private suspend fun TrickRun.bounce(area: Size, visible: Float, touchMin: Float)
     }
 }
 
+/** 누르는 영역(보이는 크기와 [touchMin] 중 큰 쪽)의 가로세로 반. */
+private fun touchHalf(visible: Size, touchMin: Float) =
+    Size(max(visible.width, touchMin) / 2, max(visible.height, touchMin) / 2)
+
 /**
- * 버튼 하나. 피그마 Button Circle(112)을 비율 그대로 줄여 그려요(글자도 같이 줄어요).
- * 누르는 영역은 보이는 크기와 [touchMin] 중 큰 쪽이에요. 누르는 순간(손가락이 닿을 때) 인정해요.
+ * 버튼 하나. 12-06 FB-17-2 A안(피그마 `1883:39788`): D0 '미션 시작'과 같은 알약 208×60, 모서리 `radius/full`,
+ * 같은 색과 글이에요. 누르는 영역은 보이는 크기와 [touchMin] 중 큰 쪽이에요. 누르는 순간(손가락이 닿을 때) 인정해요.
  */
 @Composable
 private fun TrickFace(
     run: TrickRun,
     label: String,
     touchMin: Float,
-    fullSize: Float,
     lock: TrickLock?,
     shake: LockShake,
     onTap: () -> Unit,
@@ -304,14 +314,16 @@ private fun TrickFace(
     Box(
         modifier = Modifier
             .offset {
-                val touch = max(run.size.value, touchMin)
+                val half = touchHalf(run.size, touchMin)
                 val c = run.center.value
-                IntOffset((c.x - touch / 2).roundToInt() + shake.offsetPx(), (c.y - touch / 2).roundToInt())
+                IntOffset((c.x - half.width).roundToInt() + shake.offsetPx(), (c.y - half.height).roundToInt())
             }
             .layout { measurable, _ ->
-                val touch = max(run.size.value, touchMin).roundToInt()
-                val placeable = measurable.measure(Constraints.fixed(touch, touch))
-                layout(touch, touch) { placeable.place(0, 0) }
+                val half = touchHalf(run.size, touchMin)
+                val w = (half.width * 2).roundToInt()
+                val h = (half.height * 2).roundToInt()
+                val placeable = measurable.measure(Constraints.fixed(w, h))
+                layout(w, h) { placeable.place(0, 0) }
             }
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -323,12 +335,7 @@ private fun TrickFace(
     ) {
         Box(
             modifier = Modifier
-                .requiredSize(MorningDimens.sizeButtonCircle)
-                .graphicsLayer {
-                    val scale = run.size.value / fullSize
-                    scaleX = scale
-                    scaleY = scale
-                }
+                .requiredSize(MorningPillButtonSize)
                 .clip(CircleShape)
                 .background(if (lock != null) colors.controlTrackOff else colors.primaryDefault),
             contentAlignment = Alignment.Center,
@@ -342,7 +349,7 @@ private fun TrickFace(
                     modifier = Modifier.padding(horizontal = MorningDimens.space16),
                 )
             } else {
-                // 잠긴 원: 바탕 track-off 위에 아래에서 차오르는 대신 D0 알약처럼 왼쪽부터 차오르는 칠과 남은 초.
+                // 잠긴 알약: 바탕 track-off 위에 아래에서 차오르는 대신 D0 알약처럼 왼쪽부터 차오르는 칠과 남은 초.
                 val wait = releaseWaitLabel(lock.hasMissions, lock.lock.leftSeconds(lock.now))
                 val progress = lock.lock.progress(lock.now)
                 Box(
