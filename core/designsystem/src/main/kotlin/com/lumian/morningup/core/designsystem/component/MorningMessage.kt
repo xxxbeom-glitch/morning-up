@@ -119,7 +119,7 @@ private fun MessageBody(
     fill: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    // 12-05 FB-20-3: 모서리 `radius/full`(999), 바탕 `text/secondary`, 안쪽 16.
+    // 12-05 FB-20-3: 모서리 `radius/full`(999), 바탕 `text/secondary`, 안쪽 위아래 16, 좌우 20(TSK-488, 피그마 `1867:38990`).
     val shape = RoundedCornerShape(MorningDimens.radiusFull)
     Row(
         modifier = modifier
@@ -128,7 +128,7 @@ private fun MessageBody(
             .morningShadow(MorningShadows.float, shape)
             .background(MorningTheme.colors.textSecondary, shape)
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(MorningDimens.space16),
+            .padding(horizontal = MorningDimens.space20, vertical = MorningDimens.space16),
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
