@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.MorningColors
+import com.lumian.morningup.core.designsystem.theme.lightMorningColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.WeatherKind
 import java.time.LocalTime
@@ -53,12 +54,12 @@ enum class SkyScene { Dawn, Noon, Dusk, Night }
 
 /**
  * 시각으로 고르는 장면. 12-06 사용자 지시(TSK-489): 홈 하늘은 밤에도, 다크 화면에서도 밤 하늘로 바꾸지 않고
- * 해 뜬 하늘을 유지해요. 밤 시간(7시~5시)은 '새벽' 하늘에 해를 띄워요. [SkyScene.Night]는 홈에서 쓰지 않아요.
+ * 해 뜬 하늘을 유지해요. 낮(10시~16시)은 '한낮', 그 밖의 시간은 모두 '아침' 하늘에 해예요.
+ * 노을([SkyScene.Dusk])과 밤([SkyScene.Night])은 홈에서 쓰지 않아요(저녁 노을색 위 해가 밤에 해 뜬 것처럼 보였어요).
  */
 @Suppress("UNUSED_PARAMETER") // dark: TSK-489 뒤로 화면 모드와 상관없어요. 부르는 쪽 모양을 지키려고 남겨 둬요.
 fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = when {
     time.hour in NOON_START until DUSK_START -> SkyScene.Noon
-    time.hour in DUSK_START until NIGHT_START -> SkyScene.Dusk
     else -> SkyScene.Dawn
 }
 
@@ -68,7 +69,6 @@ fun showsMoon(time: LocalTime, dark: Boolean): Boolean = false
 
 private const val NOON_START = 10
 private const val DUSK_START = 16
-private const val NIGHT_START = 19
 
 /** 피그마 Home Sky 칸 크기. 빛 덩어리와 별 자리를 이 비율로 옮겨요. */
 private const val SKY_W = 360f
@@ -154,7 +154,9 @@ data class Star(
  */
 @Composable
 fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, weather: WeatherKind? = null) {
-    val colors = MorningTheme.colors
+    // TSK-489: 하늘 그림은 화면 모드와 상관없이 늘 라이트 색 묶음이에요. 다크 묶음은 '아침' 하늘 색(sky/2, sky/5)도
+    // 밤처럼 어두워서, 다크 화면에서는 어두운 하늘 위에 해가 그려졌어요. 아래 끝만 화면 바탕으로 이어요.
+    val colors = remember { lightMorningColors() }
     val reduceMotion = MorningTheme.reduceMotion
     // TSK-489: 다크 화면이어도 낮 하늘이에요. 비, 눈도 낮 모양을 써요.
     val dark = false
@@ -173,7 +175,7 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
     val fall = fallState(reduceMotion || !falling, weather == WeatherKind.Snow)
     val particles = remember(weather) { particles(weather) }
     val soft = rememberSoftOvals()
-    val base = colors.backgroundBase
+    val base = MorningTheme.colors.backgroundBase
     Canvas(modifier.fillMaxWidth().height(height)) {
         drawRect(Brush.verticalGradient(0f to sky.top, SKY_MID_STOP to sky.bottom, 1f to base))
         // ISS-157: 낮 장면(해)의 노란 glow는 피그마 홈 장(H6 `138:358`, H8-4 `269:9013`)에서 거의 보이지 않는데
@@ -503,7 +505,7 @@ private fun DrawScope.drawFalling(
 fun HomeWeatherFrontLayer(time: LocalTime, weather: WeatherKind?, modifier: Modifier = Modifier) {
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     if (!falling || MorningTheme.reduceMotion) return
-    val colors = MorningTheme.colors
+    val colors = remember { lightMorningColors() } // TSK-489: 하늘과 같이 늘 낮 색이에요.
     val snow = weather == WeatherKind.Snow
     // 하늘과 같이 늘 낮 비, 낮 눈 모양이에요(TSK-489).
     val night = false
