@@ -206,22 +206,40 @@ internal fun RingAgainSheetContent(alarm: Alarm, actions: EditActions, onDone: (
 /** 테스트에서 다시 잠들기 방지 '간격' 줄 +, - 버튼을 찾는 이름표 앞부분. */
 const val WAKE_CHECK_ASK_TAG = "wakeCheckAsk"
 
+/** 테스트에서 다시 잠들기 방지 '횟수' 줄 +, - 버튼을 찾는 이름표 앞부분. */
+const val WAKE_CHECK_COUNT_TAG = "wakeCheckCount"
+
 /**
- * S4 다시 잠들기 방지 시트(피그마 `1406:11416`, '안 함' `1406:11618`, 결정 226, 245, ISS-074). 헤더는 제목만,
- * '간격' 카운터 하나('안 함', 1~30분). '안 함'이면 - 가 흐려지고 다시 잠들기 방지가 꺼져요.
- * 좀비모드 '횟수'는 Crazy Mode 카드의 S9-2 시트로 옮겼어요(D88). 고르는 즉시 편집 중인 알람에 반영돼요.
- * W2 대답할 시간 1분, W3까지 3분, W3 대답할 시간 1분은 고정이에요.
+ * S4 다시 잠들기 방지 시트(결정 269, 270, 기획 17 2절). 헤더는 제목만. FB-05 미루기 시트와 같은 부품, 같은 규칙이에요.
+ * ① '간격' 카운터 안 함 ↔ 1, 3, 5, 10분 ② '횟수' 카운터 1~5번(깼는지 모두 묻는 번 수).
+ * '안 함'이면 다시 잠들기 방지가 꺼지고 '횟수' 줄은 보이되 흐리게 잠가요. 고르는 즉시 편집 중인 알람에 반영돼요.
+ * W2, W3 대답할 시간 1분은 고정이고, 물을 때마다 고른 간격만큼 기다려요.
  */
 @Composable
 internal fun WakeCheckSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
-    val check = alarm.wakeCheck
+    val check = alarm.wakeCheck.normalized()
     EditSheetFrame(title = stringResource(R.string.edit_wake_check), description = null, onDone = onDone) {
         OffMinutesRow(
             on = check.enabled,
-            minutes = check.normalized().askAfterMinutes,
+            minutes = check.askAfterMinutes,
             max = WakeCheckSettings.MAX_ASK_MINUTES,
             onStep = actions.onWakeCheckAskStep,
             tag = WAKE_CHECK_ASK_TAG,
+        )
+        val label = stringResource(R.string.edit_recheck)
+        val count = check.askCount
+        MorningValueSwitchRow(
+            label = label,
+            value = stringResource(R.string.edit_times, count),
+            type = ValueSwitchType.Count,
+            canDecrease = count > WakeCheckSettings.MIN_ASK_COUNT,
+            canIncrease = count < WakeCheckSettings.MAX_ASK_COUNT,
+            onDecrease = { actions.onRecheckStep(-1) },
+            onIncrease = { actions.onRecheckStep(1) },
+            decreaseDescription = stringResource(R.string.edit_mission_decrease, label),
+            increaseDescription = stringResource(R.string.edit_mission_increase, label),
+            tag = WAKE_CHECK_COUNT_TAG,
+            enabled = check.enabled,
         )
     }
 }
@@ -291,7 +309,9 @@ internal fun SnoozeSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
     }
 }
 
-/** '다시 잠들기 방지' 줄 값: '3분 후'(피그마 `1542:12813`). 좀비모드 횟수는 Crazy Mode 카드로 옮겼어요(D88). */
+/** '다시 잠들기 방지' 줄 값: 켬 '1분, 2번'(간격, 횟수, 기획 17 2절). 끔 '안 함'은 줄이 따로 써요. */
 @Composable
-internal fun wakeCheckValue(alarm: Alarm): String =
-    stringResource(R.string.edit_wake_check_value_no_recheck, alarm.wakeCheck.askAfterMinutes)
+internal fun wakeCheckValue(alarm: Alarm): String {
+    val check = alarm.wakeCheck.normalized()
+    return stringResource(R.string.edit_wake_check_value, check.askAfterMinutes, check.askCount)
+}

@@ -255,7 +255,8 @@ class RingViewModelTest {
         val base = testRingSession(RingPhase.RecheckAsking, recheckEnabled = true)
         assertThat(viewModel(FakeRingLink(base, RingScreen.Recheck)).uiState.value.ask).isNull()
         val multi = testRingSession(RingPhase.RecheckAsking, recheckEnabled = true, recheckCount = 3, checksDone = 1)
-        assertThat(viewModel(FakeRingLink(multi, RingScreen.Recheck)).uiState.value.ask).isEqualTo(AskCount(2, 3))
+        // 결정 270: 번호와 전체는 W2를 포함해 모두 묻는 번 수예요(W3 3번 = 모두 4번, 두 번째 W3는 3번째).
+        assertThat(viewModel(FakeRingLink(multi, RingScreen.Recheck)).uiState.value.ask).isEqualTo(AskCount(3, 4))
         val last = multi.copy(checksDone = 2)
         assertThat(viewModel(FakeRingLink(last, RingScreen.Recheck)).uiState.value.ask!!.isLast).isTrue()
         // W2를 묻는 동안은 W3 번호를 보이지 않아요.

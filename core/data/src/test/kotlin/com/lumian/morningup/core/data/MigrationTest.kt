@@ -16,6 +16,7 @@ import com.lumian.morningup.core.data.db.Migration7To8
 import com.lumian.morningup.core.data.db.Migration8To9
 import com.lumian.morningup.core.data.db.Migration9To10
 import com.lumian.morningup.core.data.db.Migration10To11
+import com.lumian.morningup.core.data.db.Migration11To12
 import com.lumian.morningup.core.data.db.MorningDatabase
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.CrazyMode
@@ -144,7 +145,8 @@ class MigrationTest {
         val db = openApp(LegacyWakeCheck())
         val repo = AlarmRepository(db.alarmDao())
         // 앱으로 열면 v6까지 옮겨서 대답할 시간은 1분, 확인까지는 3분으로 고정돼요(결정 183).
-        val expected = WakeCheck(true, 5, 60, recheckEnabled = true, recheckWaitMinutes = 3, recheckCount = 2)
+        // v12(결정 269, 270): W3까지 기다림은 간격과 같고, 옛 좀비모드가 꺼져 있었으니 횟수는 1번(W3 끔)이에요.
+        val expected = WakeCheck(true, 5, 60, recheckEnabled = false, recheckWaitMinutes = 5, recheckCount = 2)
         assertThat(repo.all().map { it.wakeCheck }).containsExactly(expected, expected)
         // 앱을 열 때 다시 맞추기(rescheduleAll)처럼 읽은 알람을 통째로 다시 써도 값은 그대로예요.
         repo.all().forEach { repo.save(it.copy(nextTriggerAt = 1L)) }
@@ -161,7 +163,7 @@ class MigrationTest {
         db.close()
         assertThat(check)
             // 결정 186: v6 → v7에서 옛 '안 함'은 횟수 1이 돼요.
-            .isEqualTo(WakeCheck(true, 10, 60, recheckEnabled = true, recheckWaitMinutes = 3, recheckCount = 1))
+            .isEqualTo(WakeCheck(true, 10, 60, recheckEnabled = false, recheckWaitMinutes = 10, recheckCount = 1))
     }
 
     @Test
@@ -304,6 +306,34 @@ class MigrationTest {
         val crazy = AlarmRepository(db.alarmDao()).all().single().crazy
         db.close()
         assertThat(crazy).isEqualTo(CrazyMode())
+    }
+
+    @Test
+    fun v11ToV12_askMinutesGoToNearest_andCountComesFromOldZombie() = runTest {
+        // 결정 269, 270(기획 17 2절): 간격은 1, 3, 5, 10분 중 가까운 값(같으면 큰 쪽), 횟수는 모두 묻는 번 수예요.
+        createV4(1, 2, 3, 4)
+        helper.runMigrationsAndValidate(dbName, 5, true, Migration4To5 { LegacyWakeCheck() }).close()
+        helper.runMigrationsAndValidate(dbName, 6, true, Migration5To6).close()
+        helper.runMigrationsAndValidate(dbName, 7, true, Migration6To7).close()
+        helper.runMigrationsAndValidate(dbName, 8, true, Migration7To8).close()
+        helper.runMigrationsAndValidate(dbName, 9, true, Migration8To9).close()
+        helper.runMigrationsAndValidate(dbName, 10, true, Migration9To10 { CrazyMode() }).close()
+        helper.runMigrationsAndValidate(dbName, 11, true, Migration10To11).apply {
+            execSQL("UPDATE alarms SET wakeCheckAskAfterMinutes = 2, recheckEnabled = 1, recheckCount = 1 WHERE id = 1")
+            execSQL("UPDATE alarms SET wakeCheckAskAfterMinutes = 7, crazyZombie = 1, recheckCount = 2 WHERE id = 2")
+            execSQL("UPDATE alarms SET wakeCheckAskAfterMinutes = 8, crazyZombie = 1, recheckCount = 9 WHERE id = 3")
+            execSQL("UPDATE alarms SET wakeCheckAskAfterMinutes = 30, crazyZombie = 1, recheckEnabled = 0 WHERE id = 4")
+            close()
+        }
+        helper.runMigrationsAndValidate(dbName, 12, true, Migration11To12).close()
+
+        val db = openApp(LegacyWakeCheck())
+        val checks = AlarmRepository(db.alarmDao()).all().associate { it.id to it.wakeCheck }
+        db.close()
+        assertThat(checks.mapValues { it.value.askAfterMinutes }).containsExactly(1L, 3, 2L, 5, 3L, 10, 4L, 10)
+        assertThat(checks.mapValues { it.value.recheckWaitMinutes }).containsExactly(1L, 3, 2L, 5, 3L, 10, 4L, 10)
+        // 좀비모드 끔 → 1번, 켬 → W3 횟수 + 1(최대 5번), 켬이어도 옛 '한 번 더 확인' 끔 → 1번.
+        assertThat(checks.mapValues { it.value.askCount }).containsExactly(1L, 1, 2L, 3, 3L, 5, 4L, 1)
     }
 
     @Test

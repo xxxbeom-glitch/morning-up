@@ -15,6 +15,7 @@ import com.lumian.morningup.core.model.RingAgain
 import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.VibrationPattern
 import com.lumian.morningup.core.model.WakeCheck
+import com.lumian.morningup.core.model.WakeCheckSettings
 import com.lumian.morningup.core.model.engine.HolidayCalendar
 import com.lumian.morningup.core.model.engine.TimeUntil
 import com.lumian.morningup.core.testing.FakeAlarmBook
@@ -259,7 +260,7 @@ class EditViewModelTest {
 
     @Test
     fun offMinutesCounter_noneBelowOne_upToThirty() = runTest {
-        // 결정 215, 226(ISS-074): '간격' 카운터는 '안 함', 1~30분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요.
+        // 결정 269: '간격' 카운터는 안 함 ↔ 1 ↔ 3 ↔ 5 ↔ 10분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요.
         val vm = viewModel(FakeAlarmBook())
         vm.uiState.test {
             loaded()
@@ -271,9 +272,13 @@ class EditViewModelTest {
             vm.stepWakeCheckAsk(-1)
             assertThat(expectMostRecentItem().draft.wakeCheck.enabled).isFalse()
             vm.stepWakeCheckAsk(1)
-            repeat(40) { vm.stepWakeCheckAsk(1) }
+            vm.stepWakeCheckAsk(1)
+            assertThat(expectMostRecentItem().draft.wakeCheck.askAfterMinutes).isEqualTo(3)
+            vm.stepWakeCheckAsk(1)
+            assertThat(expectMostRecentItem().draft.wakeCheck.askAfterMinutes).isEqualTo(5)
+            repeat(5) { vm.stepWakeCheckAsk(1) }
             check = expectMostRecentItem().draft.wakeCheck
-            assertThat(check.askAfterMinutes).isEqualTo(30)
+            assertThat(check.askAfterMinutes).isEqualTo(10)
             assertThat(check.enabled).isTrue()
             // 미루기: 새 알람은 꺼짐(5분 기억). + 하면 1분으로 켜지고, 3분까지 올린 뒤 1분 아래로 내리면 꺼져요.
             vm.stepSnoozeMinutes(1)
@@ -303,24 +308,23 @@ class EditViewModelTest {
     }
 
     @Test
-    fun zombieCount_offBelowOne_upTo99_andDoesNotTouchWakeCheck() = runTest {
-        // D88, 결정 217: '안 함', 1~99번. 1번에서 - 는 좀비모드(전체 설정)를 꺼요.
+    fun askCount_lockedWhenOff_oneToFive_andDoesNotTouchZombie() = runTest {
+        // 결정 270: '횟수'는 1~5번(W2 포함). 간격 '안 함'이면 바뀌지 않고, 좀비모드와 상관없어요.
         val vm = viewModel(FakeAlarmBook())
         vm.uiState.test {
-            assertThat(loaded().lab.recheckEnabled).isFalse()
-            vm.stepRecheckCount(-1) // '안 함'에서 - 는 아무것도 바꾸지 않아요.
-            vm.stepRecheckCount(1)
+            assertThat(loaded().draft.wakeCheck.enabled).isFalse()
+            vm.stepRecheckCount(1) // 꺼져 있으면 아무것도 바꾸지 않아요.
+            vm.stepWakeCheckAsk(1)
             var state = expectMostRecentItem()
-            assertThat(state.lab.recheckEnabled).isTrue()
-            assertThat(state.draft.wakeCheck.recheckCount).isEqualTo(1)
-            assertThat(state.draft.wakeCheck.enabled).isFalse()
-            assertThat(state.changed).isTrue()
-            repeat(120) { vm.stepRecheckCount(1) }
-            assertThat(expectMostRecentItem().draft.wakeCheck.recheckCount).isEqualTo(99)
-            repeat(99) { vm.stepRecheckCount(-1) }
+            assertThat(state.draft.wakeCheck.askAfterMinutes).isEqualTo(1)
+            assertThat(state.draft.wakeCheck.askCount).isEqualTo(WakeCheckSettings.DEFAULT_ASK_COUNT)
+            repeat(10) { vm.stepRecheckCount(1) }
+            assertThat(expectMostRecentItem().draft.wakeCheck.askCount).isEqualTo(5)
+            repeat(10) { vm.stepRecheckCount(-1) }
             state = expectMostRecentItem()
+            assertThat(state.draft.wakeCheck.askCount).isEqualTo(1)
+            assertThat(state.draft.wakeCheck.recheckEnabled).isFalse()
             assertThat(state.lab.recheckEnabled).isFalse()
-            assertThat(state.draft.wakeCheck.recheckCount).isEqualTo(1)
         }
     }
 
@@ -415,7 +419,6 @@ class EditViewModelTest {
             vm.setCatchMe(true)
             vm.stepCatchMe(1) // 레벨 1(1250ms 옛 값) → 레벨 2(130ms). 빠르기도 저장돼야 해요(TSK-463 9번).
             vm.setEscapeUsed(false)
-            vm.stepRecheckCount(1)
             vm.stepReleaseDelay(1)
             expectMostRecentItem()
             assertThat(store.settings.value.lab.trickEnabled).isFalse()
@@ -424,7 +427,7 @@ class EditViewModelTest {
             while (state.exit == null) state = awaitItem()
             val crazy = book.alarms.value.single().crazy
             assertThat(crazy).isEqualTo(
-                CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(130), zombie = true, releaseDelaySeconds = 5),
+                CrazyMode(catchMe = true, catchMeSpeed = TrickSpeed(130), zombie = false, releaseDelaySeconds = 5),
             )
             val lab = store.settings.value.lab
             assertThat(lab.escapeHidden).isTrue()

@@ -34,7 +34,7 @@
     <string name="edit_snooze">미루기</string>
     <string name="edit_snooze_value">%1$d분, %2$d번</string>
     <!-- 편집 줄 값: 3분 후, 한 번 더 확인 1번 -->
-    <string name="edit_wake_check_value_no_recheck">%1$d분 후</string>
+    <string name="edit_wake_check_value">%1$d분, %2$d번</string>
     <string name="edit_power_off">전원 종료 방지</string>
     <string name="edit_power_off_value">해제할 때까지</string>
 

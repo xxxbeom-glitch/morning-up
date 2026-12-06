@@ -52,23 +52,37 @@ class RecheckCountTest {
         val check = WakeCheck(enabled = true, askAfterMinutes = 10, recheckWaitMinutes = 1, recheckCount = 3)
         val p = RingPlan.from(Alarm(time = LocalTime.of(6, 30), wakeCheck = check), WakeCheckSettings())
         assertThat(p.wakeCheckAskAfterMinutes).isEqualTo(10)
-        // 결정 183: W3까지 기다리는 시간은 3분 고정이라 옛 값 1분은 3분이 돼요. 횟수는 알람 값 그대로예요.
-        assertThat(p.recheckWaitMinutes).isEqualTo(3)
+        // 결정 270: W3까지 기다리는 시간은 고른 간격과 같아요(옛 값 1분은 간격 10분이 돼요). 횟수는 알람 값 그대로예요.
+        assertThat(p.recheckWaitMinutes).isEqualTo(10)
         assertThat(p.recheckCount).isEqualTo(3)
         assertThat(p.recheckAnswerMinutes).isEqualTo(1)
     }
 
     @Test
-    fun normalized_fixesOldAnswerAndWait_turnsOldNoneIntoOne() {
-        // 결정 183: 대답할 시간 30초, 3분 → 1분 / 확인까지 1분, 5분 → 3분.
-        // 결정 186: 옛 '안 함'(끔)은 횟수 1(켬)로, 켬이면 횟수 그대로. 최대는 없어요.
-        val old = WakeCheck(true, 5, 180, recheckEnabled = false, recheckWaitMinutes = 5, recheckCount = 2)
+    fun normalized_fixesAnswer_waitFollowsInterval_countUpToFive() {
+        // 결정 183: 대답할 시간은 1분 고정. 결정 269, 270: 간격은 1, 3, 5, 10분 중 가장 가까운 값,
+        // W3까지 기다림은 간격과 같고, 횟수(W2 포함)는 1~5번이라 W3는 많아야 4번이에요. 끔(1번)은 그대로 둬요.
+        val old = WakeCheck(true, 5, 180, recheckEnabled = false, recheckWaitMinutes = 3, recheckCount = 2)
         assertThat(old.normalized())
-            .isEqualTo(WakeCheck(true, 5, 60, recheckEnabled = true, recheckWaitMinutes = 3, recheckCount = 1))
+            .isEqualTo(WakeCheck(true, 5, 60, recheckEnabled = false, recheckWaitMinutes = 5, recheckCount = 2))
         assertThat(WakeCheck(answerSeconds = 30, recheckWaitMinutes = 1).normalized().answerSeconds).isEqualTo(60)
-        assertThat(WakeCheck(recheckCount = 7).normalized().recheckCount).isEqualTo(7)
+        assertThat(WakeCheck(recheckCount = 7).normalized().recheckCount).isEqualTo(4)
         assertThat(WakeCheck(recheckCount = 0).normalized().recheckCount).isEqualTo(1)
         assertThat(WakeCheck(askAfterMinutes = 1).normalized().askAfterMinutes).isEqualTo(1)
+        assertThat(WakeCheck(askAfterMinutes = 2).normalized().askAfterMinutes).isEqualTo(3)
+        assertThat(WakeCheck(askAfterMinutes = 7).normalized().askAfterMinutes).isEqualTo(5)
+        assertThat(WakeCheck(askAfterMinutes = 8).normalized().askAfterMinutes).isEqualTo(10)
+        assertThat(WakeCheck(askAfterMinutes = 30).normalized().askAfterMinutes).isEqualTo(10)
+    }
+
+    @Test
+    fun askCount_isW2PlusRechecks_oneToFive() {
+        assertThat(WakeCheck(recheckEnabled = false, recheckCount = 3).askCount).isEqualTo(1)
+        assertThat(WakeCheck(recheckEnabled = true, recheckCount = 1).askCount).isEqualTo(2)
+        assertThat(WakeCheck(recheckEnabled = true, recheckCount = 4).askCount).isEqualTo(5)
+        assertThat(WakeCheck().withAskCount(1).recheckEnabled).isFalse()
+        assertThat(WakeCheck().withAskCount(3)).isEqualTo(WakeCheck(recheckEnabled = true, recheckCount = 2))
+        assertThat(WakeCheck().withAskCount(9).askCount).isEqualTo(5)
     }
 
     @Test

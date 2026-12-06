@@ -311,34 +311,32 @@ class AlarmWiringTest {
         // 결정 180: W2, W3 값은 알람마다예요. 전체 설정(3분, 60초)이 아니라 알람 값으로 울려요.
         val sessions = sessionStore(tmp.newFile("g.preferences_pb").also { it.delete() })
         val check = WakeCheck(true, 5, 30, recheckEnabled = true, recheckWaitMinutes = 1, recheckCount = 2)
-        // 결정 184, 265: W3는 이 알람의 좀비모드를 켜야 물어요.
+        // 결정 270: W3는 이 알람의 '횟수'만 따라요(좀비모드와 상관없어요).
         val settings = InMemoryWakeCheckSettingsStore(WakeCheckSettings())
-        val alarm = mathAlarm.copy(wakeCheck = check, crazy = CrazyMode(zombie = true))
+        val alarm = mathAlarm.copy(wakeCheck = check)
         RingController(sessions, FakeAlarms(alarm), RecordingRunner(), now, settings)
             .fire(3)
         val plan = sessions.load()!!.plan
         assertThat(plan.wakeCheckAskAfterMinutes).isEqualTo(5)
-        // 결정 183: W2 대답할 시간 1분, W3까지 3분은 고정이라 옛 값(30초, 1분)이 남아 있어도 고정값으로 울려요.
+        // 결정 183: W2 대답할 시간 1분은 고정. 결정 270: W3까지는 간격(5분)과 같아요. 옛 값(30초, 1분)은 쓰지 않아요.
         assertThat(plan.wakeCheckAnswerSeconds).isEqualTo(60)
         assertThat(plan.recheckEnabled).isTrue()
         assertThat(plan.recheckAnswerMinutes).isEqualTo(1)
-        assertThat(plan.recheckWaitMinutes).isEqualTo(3)
+        assertThat(plan.recheckWaitMinutes).isEqualTo(5)
         assertThat(plan.recheckCount).isEqualTo(2)
     }
 
     @Test
-    fun fire_labRecheckOff_skipsW3_butKeepsAlarmCount() = runTest {
-        // 결정 184: 실험실 '한 번 더 확인'이 꺼져 있으면(처음 값) 알람에 횟수가 있어도 W3를 묻지 않아요.
+    fun fire_askCountOne_skipsW3_evenWithZombieOn() = runTest {
+        // 결정 270: 좀비모드와 연결을 끊었어요. 횟수 1번(W2만)이면 좀비모드, 실험실이 켜져 있어도 W3를 묻지 않아요.
         val sessions = sessionStore(tmp.newFile("g2.preferences_pb").also { it.delete() })
-        val check = WakeCheck(true, 5, recheckEnabled = true, recheckCount = 2)
-        val alarm = mathAlarm.copy(wakeCheck = check)
-        val settings = InMemoryWakeCheckSettingsStore(WakeCheckSettings())
+        val check = WakeCheck(true, 5).withAskCount(1)
+        val alarm = mathAlarm.copy(wakeCheck = check, crazy = CrazyMode(zombie = true))
+        val settings = InMemoryWakeCheckSettingsStore(WakeCheckSettings(lab = LabSettings(recheckEnabled = true)))
         RingController(sessions, FakeAlarms(alarm), RecordingRunner(), now, settings).fire(3)
         val plan = sessions.load()!!.plan
         assertThat(plan.wakeCheckEnabled).isTrue()
         assertThat(plan.recheckEnabled).isFalse()
-        // 알람에 저장된 횟수는 그대로예요.
-        assertThat(alarm.wakeCheck.recheckCount).isEqualTo(2)
     }
 
     @Test

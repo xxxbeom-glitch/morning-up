@@ -319,34 +319,21 @@ class EditViewModel @Inject constructor(
         if (minutes in WakeCheckSettings.ASK_MINUTES) editCheck { it.copy(askAfterMinutes = minutes) }
     }
 
-    /** S4 '간격' 카운터(결정 226, ISS-074): '안 함', 1~30분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요. */
+    /**
+     * S4 '간격' 카운터(결정 269): 안 함 ↔ 1 ↔ 3 ↔ 5 ↔ 10분. 1분에서 - 는 끄고, '안 함'에서 + 는 1분으로 켜요.
+     * 켜면 '횟수'는 이 알람에 저장된 값 그대로예요(FB-05 미루기 시트와 같은 규칙).
+     */
     fun stepWakeCheckAsk(delta: Int) = edit {
         val check = it.wakeCheck
-        val (on, minutes) = stepOffMinutes(
-            check.enabled, check.normalized().askAfterMinutes, delta,
-            WakeCheckSettings.MIN_ASK_MINUTES, WakeCheckSettings.MAX_ASK_MINUTES,
-        )
+        val (on, minutes) = stepAskMinutes(check.enabled, check.normalized().askAfterMinutes, delta)
         it.copy(wakeCheck = check.copy(enabled = on, askAfterMinutes = minutes))
     }
 
-    /**
-     * S9-2 좀비모드 '횟수' 카운터(결정 217, D88): '안 함', 1~99번. 1번에서 - 는 좀비모드(전체 설정)를 끄고, '안 함'에서 + 는
-     * 1번으로 켜요. 횟수는 알람마다(`wakeCheck.recheckCount`), 켜고 끄기는 전체 설정이에요.
-     */
-    fun stepRecheckCount(delta: Int) = editor.update { e ->
-        val now = e.draft.wakeCheck.normalized().recheckCount
-        val on = e.lab.recheckEnabled
-        val (nextOn, nextCount) = when {
-            !on -> if (delta > 0) true to WakeCheckSettings.MIN_RECHECK_COUNT else false to now
-            now + delta < WakeCheckSettings.MIN_RECHECK_COUNT -> false to now
-            else -> true to (now + delta).coerceAtMost(MAX_ZOMBIE_COUNT)
-        }
-        e.copy(
-            lab = e.lab.copy(recheckEnabled = nextOn),
-            draft = e.draft.copy(
-                wakeCheck = e.draft.wakeCheck.copy(recheckEnabled = true, recheckCount = nextCount),
-            ),
-        )
+    /** S4 '횟수' 카운터(결정 270): 깼는지 모두 묻는 번 수 1~5번. 간격이 '안 함'이면 흐려서 바꾸지 않아요. */
+    fun stepRecheckCount(delta: Int) = edit {
+        val check = it.wakeCheck
+        if (!check.enabled) return@edit it
+        it.copy(wakeCheck = check.withAskCount(check.askCount + delta))
     }
 
     /**
@@ -605,9 +592,6 @@ class EditViewModel @Inject constructor(
         val RING_AGAIN_COUNT_STEPS: List<Int?> = listOf(1, 3, 5, null)
         const val MAX_VOLUME = 100
 
-        /** 좀비모드 횟수 위 끝(결정 217). */
-        const val MAX_ZOMBIE_COUNT = 99
-
         private val OPENABLE_DETAILS = setOf(
             EditDetail.Mission,
             EditDetail.Sound,
@@ -629,6 +613,14 @@ class EditViewModel @Inject constructor(
         /** 새 알람 처음 시각: 지금 시각을 분 단위로(초는 버림). */
         fun startTimeAt(now: LocalTime): LocalTime = now.truncatedTo(ChronoUnit.MINUTES)
     }
+}
+
+/** S4 '간격'(결정 269) 한 칸: 안 함 ↔ 1 ↔ 3 ↔ 5 ↔ 10분. 끝에서는 멈춰요. */
+internal fun stepAskMinutes(enabled: Boolean, now: Int, delta: Int): Pair<Boolean, Int> {
+    val steps = WakeCheckSettings.ASK_MINUTES
+    val index = if (enabled) steps.indexOf(WakeCheckSettings.nearestAskMinutes(now)) else -1
+    val next = (index + delta).coerceIn(-1, steps.lastIndex)
+    return if (next < 0) false to now else true to steps[next]
 }
 
 /**

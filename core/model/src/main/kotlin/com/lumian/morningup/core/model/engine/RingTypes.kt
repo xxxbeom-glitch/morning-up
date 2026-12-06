@@ -84,9 +84,9 @@ data class RingPlan(
             wakeCheckAnswerSeconds = alarm.wakeCheck.normalized().answerSeconds,
             powerOffGuard = alarm.powerOffGuard && alarm.missions.isNotEmpty(),
             background = alarm.background,
-            // 결정 184, 265: W3는 이 알람의 좀비모드가 켜져 있을 때만 알람 값대로 물어요.
-            // FB-07: W3 다시 묻기는 2차로 뺐어요. 켤 화면이 없고 v11에서 모든 알람의 좀비모드를 껐어요(코드는 남김).
-            recheckEnabled = alarm.wakeCheck.normalized().recheckEnabled && alarm.crazy.zombie,
+            // 결정 270: W3는 '횟수'가 2번 이상이면 물어요. 옛 좀비모드 스위치와는 연결을 끊었어요(12-06 TSK-487).
+            // W3까지 기다림은 고른 간격이에요(normalized가 간격과 같게 맞춰요).
+            recheckEnabled = alarm.wakeCheck.normalized().recheckEnabled,
             recheckWaitMinutes = alarm.wakeCheck.normalized().recheckWaitMinutes,
             recheckCount = alarm.wakeCheck.normalized().recheckCount,
             minuteMillis = settings.lab.debugMinuteMillis,

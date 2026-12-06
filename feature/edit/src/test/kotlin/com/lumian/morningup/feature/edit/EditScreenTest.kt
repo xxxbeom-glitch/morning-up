@@ -177,14 +177,15 @@ class EditScreenTest {
     }
 
     @Test
-    fun wakeCheckSheet_onlyIntervalRow_valueIsIntervalOnly() {
-        // D88: 좀비모드 '횟수'는 Crazy Mode 카드로 옮겨서 S4 시트는 '간격' 한 줄, 줄 값은 '3분 후'예요.
+    fun wakeCheckSheet_intervalAndCountRows_valueIsIntervalAndCount() {
+        // 결정 269, 270: S4 시트는 '간격', '횟수' 두 줄, 줄 값은 '3분, 3번'(W2 포함 모두 묻는 번 수)이에요.
         val draft = EditViewModel.newAlarm().copy(wakeCheck = WakeCheck(enabled = true, recheckCount = 2))
-        show(EditUiState(loading = false, draft = draft, lab = LabSettings(recheckEnabled = true)), EditActions())
-        compose.onNodeWithText("3분 후").performScrollTo().assertExists()
+        show(EditUiState(loading = false, draft = draft), EditActions())
+        compose.onNodeWithText("3분, 3번").performScrollTo().assertExists()
         compose.onNodeWithText("다시 잠들기 방지").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("간격").assertExists()
-        compose.onNodeWithText("횟수").assertDoesNotExist()
+        compose.onNodeWithText("횟수").assertExists()
+        compose.onNodeWithTag(WAKE_CHECK_COUNT_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

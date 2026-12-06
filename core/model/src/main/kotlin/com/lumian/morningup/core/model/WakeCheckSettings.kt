@@ -39,14 +39,25 @@ data class WakeCheckSettings(
         /** W3 '정말 깼어요?'까지(그리고 W3와 다음 W3 사이) 기다리는 시간(분). 결정 183부터 고르기 없이 3분이에요. */
         const val FIXED_RECHECK_WAIT_MINUTES = 3
 
-        /** S4 '간격' 카운터 맨 아래 값. 그 아래는 '안 함'(꺼짐)이에요(결정 226, ISS-074). */
+        /** S4 '간격' 맨 아래 값. 그 아래는 '안 함'(꺼짐)이에요(결정 226, 269). */
         const val MIN_ASK_MINUTES = 1
 
-        /** S4 '간격' 카운터 맨 위 값(피그마 `1406:11416`, 1~30분). */
-        const val MAX_ASK_MINUTES = 30
+        /** S4 '간격' 맨 위 값(결정 269). */
+        const val MAX_ASK_MINUTES = 10
 
-        /** S4 '간격' 1~30분, 1분 단위(결정 226, 245. 결정 186의 1, 3, 5, 10분을 바꿈). 옛 값도 모두 들어 있어요. */
-        val ASK_MINUTES = (MIN_ASK_MINUTES..MAX_ASK_MINUTES).toList()
+        /** S4 '간격' 안 함 ↔ 1, 3, 5, 10분(결정 269, 12-06 사용자 메모 1. 결정 226, 245의 1~30분을 바꿈). */
+        val ASK_MINUTES = listOf(1, 3, 5, 10)
+
+        /** S4 '횟수' 깼는지 모두 묻는 번 수 1~5번(결정 270). 켤 때 처음 값은 2번(W2 + W3 한 번)이에요. */
+        const val MIN_ASK_COUNT = 1
+        const val MAX_ASK_COUNT = 5
+        const val DEFAULT_ASK_COUNT = 2
+
+        /**
+         * 옛 간격(1~30분)을 [ASK_MINUTES]에서 가장 가까운 값으로 옮겨요(기획 17 2절). 거리가 같으면 큰 쪽, 10분이 넘으면 10분이에요.
+         */
+        fun nearestAskMinutes(minutes: Int): Int =
+            ASK_MINUTES.minWith(compareBy<Int> { kotlin.math.abs(it - minutes) }.thenByDescending { it })
 
         /** 옛 '대답할 시간' 30초, 1분, 3분. 옛 저장값을 읽을 때만 써요(결정 183부터 [FIXED_ANSWER_SECONDS]). */
         val ANSWER_SECONDS = listOf(30, 60, 180)
@@ -54,10 +65,7 @@ data class WakeCheckSettings(
         /** 옛 '확인까지' 1분 후, 3분 후, 5분 후. 옛 저장값을 읽을 때만 써요(결정 183부터 [FIXED_RECHECK_WAIT_MINUTES]). */
         val RECHECK_WAIT_MINUTES = listOf(1, 3, 5)
 
-        /**
-         * S4 '횟수'(옛 '한 번 더 확인')의 최소. 최대는 없어요(결정 186). 미션 설정의 +, - 부품으로 골라요.
-         * 켜고 끄기는 실험실 스위치([LabSettings.recheckEnabled])가 맡아서 '안 함' 칸은 없어요.
-         */
+        /** W3를 묻는 수([WakeCheck.recheckCount])의 최소. 최대는 [MAX_ASK_COUNT] - 1이에요(결정 270). */
         const val MIN_RECHECK_COUNT = 1
     }
 }

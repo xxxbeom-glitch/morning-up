@@ -202,8 +202,7 @@
 | 미루기 | S0 미루기 줄, 미루기 시트 | 줄 이름, 시트 제목 | `edit_snooze` (edit:36)<br>쓰는 곳: EditScreen.kt:578, EditSheets.kt:276 |
 | %1$d분, %2$d번 | S0 미루기 줄 값. 예: '5분, 3번' | 줄 값 | `edit_snooze_value` (edit:37)<br>쓰는 곳: EditScreen.kt:580 |
 | 다시 잠들기 방지 | S0 다시 잠들기 방지 줄, S4 시트 | 줄 이름, 시트 제목 | `edit_wake_check` (edit:27)<br>쓰는 곳: EditScreen.kt:594, EditSheets.kt:250 |
-| %1$d분 후, 횟수 %2$d번 | S0 다시 잠들기 방지 줄 값. 예: '3분 후, 횟수 1번' | 줄 값 | `edit_wake_check_value` (edit:39)<br>쓰는 곳: EditSheets.kt:328 |
-| %1$d분 후 | 같은 줄, 재확인 없음. 예: '3분 후' | 줄 값 | `edit_wake_check_value_no_recheck` (edit:40)<br>쓰는 곳: EditSheets.kt:330 |
+| %1$d분, %2$d번 | S0 다시 잠들기 방지 줄 값(간격, W2 포함 모두 묻는 번 수, 결정 269, 270). 예: '1분, 2번' | 줄 값 | `edit_wake_check_value` (edit:37)<br>쓰는 곳: EditSheets.kt |
 | 사용 안 함 | S0 꺼진 줄의 값, S3/S6/S7/S8 '사용 안 함' 칩, S1 미션 없음 | 줄 값, 선택 칩 | `edit_off_value` (edit:183)<br>쓰는 곳: BackgroundPage.kt:160, DetailPages.kt:129, DetailPages.kt:264, DetailPages.kt:293, EditScreen.kt:631, MissionPickPage.kt:113 |
 | 알람 사운드 | S0 소리 카드 | 카드 제목 | `edit_card_sound` (edit:44)<br>쓰는 곳: EditScreen.kt:609 |
 | 알람음 | S0 알람음 줄, S5 알람음 화면 | 줄 이름, 화면 제목 | `edit_sound` (edit:45)<br>쓰는 곳: EditScreen.kt:612, SoundPage.kt:94 |
@@ -1027,10 +1026,9 @@
 | 알람 생성 | `edit_title_new`, `home_empty_button` |
 | 뒤로 | `edit_back`, `settings_back` |
 | 미리 해보기 | `edit_preview`, `settings_lab_preview` |
-| %1$d분, %2$d번 | `edit_ring_again_value`, `edit_snooze_value` |
+| %1$d분, %2$d번 | `edit_ring_again_value`, `edit_snooze_value`, `edit_wake_check_value` |
 | 간격 | `edit_ring_again_interval_title`, `edit_wake_check_ask` |
 | 횟수 | `edit_recheck`, `edit_ring_again_count_title` |
-| %1$d분 후 | `edit_minutes_after`, `edit_wake_check_value_no_recheck` |
 | %1$d번 | `edit_mission_shakes_value`, `edit_mission_value_shakes`, `edit_ring_again_count_option`, `edit_ring_again_count_sheet`, `edit_times` |
 | 전원 종료 방지 | `edit_power_off`, `first_run_perm_power`, `permission_power`, `settings_power_guard` |
 | 해제할 때까지 | `edit_power_off_value`, `edit_ring_again_count_until_off` |

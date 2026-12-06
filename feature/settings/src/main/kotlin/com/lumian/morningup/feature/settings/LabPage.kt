@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import com.lumian.morningup.core.alarm.ring.LabLog
 import com.lumian.morningup.core.alarm.ring.TrickAccessibility
 import com.lumian.morningup.core.designsystem.component.MorningButton
@@ -40,14 +39,11 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.TrickSpeed
-import com.lumian.morningup.core.model.WakeCheckGate
 import com.lumian.morningup.core.model.WakeCheckSettings
 import com.lumian.morningup.core.model.WakeCheckSettingsStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 /** T3에서 여는 시트(결정 146 1절). */
 enum class LabSheet { Trick, HideEscape }
@@ -63,7 +59,6 @@ const val LAB_ESCAPE_SHEET_TAG = "lab_escape_sheet"
 class LabViewModel @Inject constructor(
     private val store: WakeCheckSettingsStore,
     private val labLog: LabLog,
-    private val checks: WakeCheckGate,
 ) : ViewModel() {
     val settings: StateFlow<WakeCheckSettings> = store.settings
 
@@ -87,20 +82,12 @@ class LabViewModel @Inject constructor(
     }
 
     /**
-     * '한 번 더 확인'(결정 184). 끄면 지금 기다리는 W3(와 W2 뒤에 이어질 W3)를 취소해요. 알람마다 저장된 횟수는 그대로예요.
-     * 켜고 끄기와 취소 여부를 폰 안 진단 기록에 남겨요.
+     * 옛 '한 번 더 확인'(결정 184, 좀비모드) 스위치. 12-06 TSK-487(결정 270)부터 W3는 알람마다 '횟수'가 정해서
+     * 이 스위치는 울림과 연결이 끊겼어요. 값만 저장하고, 기다리는 W3를 취소하지 않아요. 켜고 끄기는 진단 기록에 남겨요.
      */
     fun setRecheck(on: Boolean) {
         updateLab { it.copy(recheckEnabled = on) }
-        if (on) {
-            labLog.record(LabLog.RECHECK_LAB_ON, kept = true)
-            return
-        }
-        viewModelScope.launch {
-            val pending = checks.recheckPending.first()
-            checks.recheckTurnedOff()
-            labLog.record(LabLog.RECHECK_LAB_OFF, detail = "pending_cancelled=$pending", kept = true)
-        }
+        labLog.record(if (on) LabLog.RECHECK_LAB_ON else LabLog.RECHECK_LAB_OFF, kept = true)
     }
 
     private fun updateLab(transform: (LabSettings) -> LabSettings): LabSettings {

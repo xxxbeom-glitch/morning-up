@@ -15,7 +15,7 @@ import com.lumian.morningup.core.model.WakeCheckSettings
  */
 @Database(
     entities = [AlarmEntity::class, DiagnosticLogEntity::class],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 abstract class MorningDatabase : RoomDatabase() {
@@ -46,6 +46,7 @@ abstract class MorningDatabase : RoomDatabase() {
                 Migration8To9,
                 Migration9To10(legacyCrazy),
                 Migration10To11,
+                Migration11To12,
             )
     }
 }
@@ -208,5 +209,28 @@ object Migration10To11 : Migration(10, 11) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE alarms ADD COLUMN crazyReleaseDelaySeconds INTEGER NOT NULL DEFAULT 0")
         db.execSQL("UPDATE alarms SET crazyZombie = 0")
+    }
+}
+
+/**
+ * v11 → v12: 다시 잠들기 방지 간격과 횟수(결정 269, 270, 기획 17 2절). 표 구조는 그대로이고 값만 옮겨요.
+ * - 간격 1~30분 → 1, 3, 5, 10분 중 가장 가까운 값(같으면 큰 쪽, 10분 넘으면 10분). W3까지 기다림도 같은 값이에요.
+ * - 횟수(모두 묻는 번 수): 옛 좀비모드가 꺼져 있었으면 1번(W2만, 지금 동작 그대로), 켜져 있었으면 W3 횟수 + 1, 최대 5번.
+ *   v11에서 모든 알람의 좀비모드를 껐으니 옮긴 뒤에는 모두 1번이에요. 횟수는 W3 수(recheckCount)와 켬(recheckEnabled)에 담아요.
+ */
+@Suppress("MagicNumber") // 판 번호와 간격 경계예요.
+object Migration11To12 : Migration(11, 12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val ask = "CASE WHEN wakeCheckAskAfterMinutes <= 1 THEN 1 " +
+            "WHEN wakeCheckAskAfterMinutes <= 3 THEN 3 " +
+            "WHEN wakeCheckAskAfterMinutes <= 7 THEN 5 ELSE 10 END"
+        db.execSQL("UPDATE alarms SET wakeCheckAskAfterMinutes = $ask")
+        db.execSQL("UPDATE alarms SET recheckWaitMinutes = wakeCheckAskAfterMinutes")
+        db.execSQL(
+            "UPDATE alarms SET " +
+                "recheckEnabled = CASE WHEN crazyZombie = 1 AND recheckEnabled = 1 THEN 1 ELSE 0 END, " +
+                "recheckCount = MIN(MAX(recheckCount, ?), ?)",
+            arrayOf<Any>(WakeCheckSettings.MIN_RECHECK_COUNT, WakeCheckSettings.MAX_ASK_COUNT - 1),
+        )
     }
 }

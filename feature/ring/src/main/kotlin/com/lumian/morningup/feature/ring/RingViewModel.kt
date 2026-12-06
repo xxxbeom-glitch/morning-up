@@ -204,11 +204,14 @@ class RingViewModel @Inject constructor(
             releaseDelaySeconds = session?.plan?.releaseDelaySeconds ?: 0,
         )
 
-        /** W3를 여러 번 물을 때 지금 묻는 W3 번호(마친 수 + 1, 결정 176). W2 때와 한 번만 물을 때는 null이에요. */
+        /**
+         * W3를 여러 번 물을 때 '3번 중 2번째'(결정 260). 번호와 전체는 깼는지 모두 묻는 번 수예요(W2가 1번째, 결정 270).
+         * W2 때와 W3를 한 번만 물을 때(횟수 2번 이하)는 null이에요.
+         */
         private fun askOf(session: RingSession): AskCount? {
             val recheck = session.phase == RingPhase.AwaitingRecheck || session.phase == RingPhase.RecheckAsking
-            val total = session.plan.recheckCount.takeIf { it > 1 && recheck } ?: return null
-            return AskCount(number = (session.checksDone + 1).coerceAtMost(total), total = total)
+            val total = (session.plan.recheckCount + 1).takeIf { session.plan.recheckCount > 1 && recheck } ?: return null
+            return AskCount(number = (session.checksDone + 2).coerceAtMost(total), total = total)
         }
     }
 }

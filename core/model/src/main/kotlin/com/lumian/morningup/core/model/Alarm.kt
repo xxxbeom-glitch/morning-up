@@ -54,14 +54,14 @@ data class Snooze(
 }
 
 /**
- * 다시 잠들기 방지(W2, W3)를 이 알람에 쓸지와 그 값(결정 180, 알람마다). 알람 편집 S4 시트 두 줄에서 정해요(결정 183, 186).
- * - [askAfterMinutes]: W2 '간격'. 미션을 끝낸 뒤 W2까지예요. 1~30분(결정 226, 옛 결정 186은 1, 3, 5, 10분).
+ * 다시 잠들기 방지(W2, W3)를 이 알람에 쓸지와 그 값(결정 180, 알람마다). 알람 편집 S4 시트 두 줄에서 정해요(결정 269, 270).
+ * - [enabled]: 켬, 끔. 시트 '간격'의 '안 함'이 끔이에요.
+ * - [askAfterMinutes]: '간격' 1, 3, 5, 10분(결정 269). 미션을 끝낸 뒤 W2까지, 그리고 물을 때마다 다음 W3까지 기다려요.
  * - [answerSeconds]: W2 대답할 시간. 결정 183부터 1분 고정이라 [normalized]가 늘 1분으로 맞춰요.
- * - [recheckEnabled]: 옛 '한 번 더 확인' 끔('안 함'). 결정 186부터 켜고 끄기는 실험실 스위치가 맡아서 [normalized]가
- *   늘 켬으로 맞춰요. 옛 '안 함'은 횟수 1로 옮겨요(DB v6 → v7, Migration6To7).
- * - [recheckWaitMinutes]: W2 '깼어요' 뒤 W3까지, W3와 다음 W3 사이. 결정 183부터 3분 고정이에요.
- * - [recheckCount]: '횟수'(W3를 몇 번 물을지). 최소 1, 최대 없음(결정 186).
- * 처음 값은 결정 145의 전체 설정 처음 값과 같아요. 옛 전체 설정 값은 한 번 모든 알람에 옮겨요(DB v4 → v5, Migration4To5).
+ * - [recheckEnabled], [recheckCount]: '횟수'([askCount], 모두 묻는 번 수 1~5번, 결정 270)를 담는 칸이에요.
+ *   1번이면 W2만(끔), n번이면 W2 뒤 W3를 n-1번 물어요. 옛 실험실 좀비모드 스위치와는 상관없어요(12-06 TSK-487).
+ * - [recheckWaitMinutes]: W3까지 기다리는 시간. 결정 270부터 [askAfterMinutes]와 같아서 [normalized]가 맞춰요.
+ * 새 알람은 끔, 켜면 1분, 2번(W2 + W3 한 번)이에요. 옛 값은 DB v11 → v12에서 옮겨요(Migration11To12).
  */
 data class WakeCheck(
     val enabled: Boolean = false,
@@ -71,19 +71,33 @@ data class WakeCheck(
     val recheckWaitMinutes: Int = WakeCheckSettings.DEFAULT_RECHECK_WAIT_MINUTES,
     val recheckCount: Int = WakeCheckSettings.DEFAULT_RECHECK_COUNT,
 ) {
-    /** 고를 수 없는 값(옛 저장값)은 처음 값으로, 고정값(결정 183)은 고정값으로 바꿔요. */
-    fun normalized(): WakeCheck = copy(
-        askAfterMinutes = askAfterMinutes.takeIf { it in WakeCheckSettings.ASK_MINUTES }
-            ?: WakeCheckSettings.DEFAULT_ASK_MINUTES,
-        answerSeconds = WakeCheckSettings.FIXED_ANSWER_SECONDS,
-        recheckWaitMinutes = WakeCheckSettings.FIXED_RECHECK_WAIT_MINUTES,
-        recheckEnabled = true,
-        recheckCount = if (recheckEnabled) {
-            recheckCount.coerceAtLeast(WakeCheckSettings.MIN_RECHECK_COUNT)
-        } else {
-            WakeCheckSettings.MIN_RECHECK_COUNT
-        },
-    )
+    /** '횟수': 깼는지 모두 몇 번 묻는지(W2 한 번 + W3 [recheckCount]번), 1~5번(결정 270). */
+    val askCount: Int
+        get() = (if (recheckEnabled) recheckCount + 1 else 1)
+            .coerceIn(WakeCheckSettings.MIN_ASK_COUNT, WakeCheckSettings.MAX_ASK_COUNT)
+
+    /** '횟수'를 [count]번(1~5)으로 바꿔요. 1번이면 W3를 묻지 않아요. */
+    fun withAskCount(count: Int): WakeCheck {
+        val total = count.coerceIn(WakeCheckSettings.MIN_ASK_COUNT, WakeCheckSettings.MAX_ASK_COUNT)
+        return copy(
+            recheckEnabled = total > 1,
+            recheckCount = (total - 1).coerceAtLeast(WakeCheckSettings.MIN_RECHECK_COUNT),
+        )
+    }
+
+    /** 고를 수 없는 값(옛 저장값)은 가까운 값으로, 고정값(결정 183)은 고정값으로, W3까지 기다림은 간격으로 맞춰요. */
+    fun normalized(): WakeCheck {
+        val ask = WakeCheckSettings.nearestAskMinutes(askAfterMinutes)
+        return copy(
+            askAfterMinutes = ask,
+            answerSeconds = WakeCheckSettings.FIXED_ANSWER_SECONDS,
+            recheckWaitMinutes = ask,
+            recheckCount = recheckCount.coerceIn(
+                WakeCheckSettings.MIN_RECHECK_COUNT,
+                WakeCheckSettings.MAX_ASK_COUNT - 1,
+            ),
+        )
+    }
 
     companion object {
         /** 옛 전체 설정 값을 알람에 옮길 때 써요(결정 180). 켜고 끄기([enabled])는 알람 것 그대로예요. */
