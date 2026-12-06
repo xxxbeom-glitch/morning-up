@@ -1,0 +1,12 @@
+--------- beginning of main
+12-06 11:33:59.781 I/MorningFlow( 1049): at=11:33:59.781 alarm=22 event=debug_case_scheduled case D alarm 22 at 11:35 silent
+12-06 11:34:00.274 I/MorningFlow( 1049): at=11:34:00.274 alarm=- event=debug_wake_check wake check 2 alarms [(21, WakeCheck(enabled=false, askAfterMinutes=1, answerSeconds=60, recheckEnabled=true, recheckWaitMinutes=1, recheckCount=1)), (22, WakeCheck(enabled=true, askAfterMinutes=1, answerSeconds=60, recheckEnabled=true, recheckWaitMinutes=1, recheckCount=1))]
+12-06 11:35:00.037 I/MorningFlow( 1049): at=11:35:00.037 alarm=22 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-06 11:35:09.289 I/MorningFlow( 1049): at=11:35:09.288 alarm=22 event=mission_started phase=Ringing->InMission effects=StopSound,ShowMission,ScheduleTimer,ShowEscape
+12-06 11:35:09.335 I/MorningFlow( 1049): at=11:35:09.335 alarm=22 event=escape_shown sentence=1 tier=1 fresh=true posted=true
+12-06 11:35:17.895 I/MorningFlow( 1049): at=11:35:17.895 alarm=22 event=mission_completed phase=InMission->AwaitingWakeCheck effects=StopSound,ShowWakeUp,ScheduleTimer,ClearEscape
+12-06 11:35:33.138 I/MorningFlow( 1049): at=11:35:33.138 alarm=22 event=wake_up_closed
+12-06 11:36:17.930 I/MorningFlow( 1049): at=11:36:17.930 alarm=22 event=timer_wakecheckask phase=AwaitingWakeCheck->WakeCheckAsking effects=ShowWakeCheck,PlayChime,ScheduleTimer
+12-06 11:37:17.952 I/MorningFlow( 1049): at=11:37:17.952 alarm=22 event=timer_wakechecktimeout phase=WakeCheckAsking->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 11:39:17.980 I/MorningFlow( 1049): at=11:39:17.980 alarm=22 event=timer_ringtimeout phase=Ringing->- effects=StopSound,CancelTimer,PostMissedNotification,WakeResultRecorded,SessionEnded
+12-06 11:39:18.039 I/MorningFlow( 1049): at=11:39:18.039 alarm=22 event=wake_result result=Missed rounds=1

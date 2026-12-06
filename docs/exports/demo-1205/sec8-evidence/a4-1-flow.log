@@ -1,0 +1,10 @@
+--------- beginning of main
+12-06 11:39:35.137 I/MorningFlow( 1049): at=11:39:35.137 alarm=23 event=debug_case_scheduled case B alarm 23 at 11:41 silent
+12-06 11:41:00.030 I/MorningFlow( 1049): at=11:41:00.030 alarm=23 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-06 11:43:00.054 I/MorningFlow( 1049): at=11:43:00.054 alarm=23 event=timer_ringtimeout phase=Ringing->Resting effects=StopSound,RestStarted,ScheduleTimer
+12-06 11:46:00.104 I/MorningFlow( 1049): at=11:46:00.104 alarm=23 event=timer_restended phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 11:48:00.134 I/MorningFlow( 1049): at=11:48:00.133 alarm=23 event=timer_ringtimeout phase=Ringing->Resting effects=StopSound,RestStarted,ScheduleTimer
+12-06 11:51:00.173 I/MorningFlow( 1049): at=11:51:00.173 alarm=23 event=timer_restended phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 11:53:00.203 I/MorningFlow( 1049): at=11:53:00.202 alarm=23 event=timer_ringtimeout phase=Ringing->Resting effects=StopSound,RestStarted,ScheduleTimer
+12-06 11:56:00.229 I/MorningFlow( 1049): at=11:56:00.229 alarm=23 event=timer_restended phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 11:58:00.255 I/MorningFlow( 1049): at=11:58:00.255 alarm=23 event=timer_ringtimeout phase=Ringing->- effects=StopSound,CancelTimer,PostMissedNotification,SessionEnded

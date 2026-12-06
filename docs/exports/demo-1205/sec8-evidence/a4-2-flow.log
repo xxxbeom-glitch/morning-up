@@ -1,0 +1,12 @@
+--------- beginning of main
+12-06 11:29:55.392 I/MorningFlow( 1049): at=11:29:55.392 alarm=21 event=debug_case_scheduled case A alarm 21 at 11:31 silent
+12-06 11:29:55.864 I/MorningFlow( 1049): at=11:29:55.864 alarm=- event=debug_snooze snooze [(21, Snooze(enabled=true, minutes=1, count=2))]
+12-06 11:31:00.061 I/MorningFlow( 1049): at=11:31:00.060 alarm=21 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-06 11:31:12.866 I/MorningFlow( 1049): at=11:31:12.866 alarm=21 event=snoozed phase=Ringing->Resting effects=StopSound,SnoozeStarted,ScheduleTimer
+12-06 11:31:12.914 I/MorningFlow( 1049): at=11:31:12.914 alarm=21 event=snooze_started next=11:32:12 min=1 left=1
+12-06 11:32:12.900 I/MorningFlow( 1049): at=11:32:12.900 alarm=21 event=timer_restended phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 11:32:25.658 I/MorningFlow( 1049): at=11:32:25.658 alarm=21 event=snoozed phase=Ringing->Resting effects=StopSound,SnoozeStarted,ScheduleTimer
+12-06 11:32:25.694 I/MorningFlow( 1049): at=11:32:25.694 alarm=21 event=snooze_started next=11:33:25 min=1 left=0
+12-06 11:33:25.679 I/MorningFlow( 1049): at=11:33:25.679 alarm=21 event=timer_restended phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 11:33:39.793 I/MorningFlow( 1049): at=11:33:39.793 alarm=21 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-06 11:33:48.588 I/MorningFlow( 1049): at=11:33:48.588 alarm=- event=wake_up_closed
