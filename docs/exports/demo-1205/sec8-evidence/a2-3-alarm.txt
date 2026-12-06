@@ -1,0 +1,25 @@
+      User 0
+        com.lumian.irnaclock.debug
+    
+    Restricted packages:
+      u0a154 com.touchtype.swiftkey
+      u0a330 com.microsoft.skydrive
+--
+      listener=android.app.AlarmManager$ListenerWrapper@b64f1b7
+    RTC_WAKEUP #42: Alarm{381489b type 0 origWhen 1796472000000 whenElapsed 127216536 com.lumian.irnaclock.debug}
+      tag=*walarm*:com.lumian.morningup.alarm.BATTERY_REMINDER
+      type=RTC_WAKEUP origWhen=2026-12-05 21:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+4h11m22s727ms app_standby=-23s414ms device_idle=-- battery_saver=-23s414ms gms_manager=--
+      whenElapsed=+4h11m22s727ms maxWhenElapsed=+5h11m22s727ms
+      operation=PendingIntent{50d5438: PendingIntentRecord{2d7917 com.lumian.irnaclock.debug broadcastIntent}}
+    ELAPSED_WAKEUP #43: Alarm{c343bb7 type 2 origWhen 127987856 whenElapsed 127987856 com.samsung.android.mcfds}
+      tag=*walarm*:com.samsung.android.ce.inference.ALARM_EVENT_PLACE_INFERENCE_INTENT
+      type=ELAPSED_WAKEUP origWhen=+4h24m14s47ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+4h24m14s47ms app_standby=-8m6s649ms device_idle=-- battery_saver=-4m12s116ms gms_manager=--
+--
+      *walarm*:com.kakao.talk.pilsner.intent.action.ACTION_PING
+  u0a381:com.lumian.irnaclock.debug +1s54ms running, 13 wakeups:
+    +1s54ms 13 wakes 13 alarms, last -37s274ms:
+      *walarm*:com.lumian.morningup.alarm.FIRE
+  
+  Alarm manager stats:
