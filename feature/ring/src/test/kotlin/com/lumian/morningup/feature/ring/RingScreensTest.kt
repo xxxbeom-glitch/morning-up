@@ -7,6 +7,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -167,8 +169,8 @@ class RingScreensTest {
         compose.waitForIdle()
         compose.mainClock.advanceTimeByFrame()
         compose.mainClock.advanceTimeBy(3_000)
-        // 누르는 동안 글은 남은 초 숫자로 줄어들고(FB-22), 톡백도 남은 초를 읽어요.
-        compose.onNodeWithText("8").assertExists()
+        // 누르는 동안 문장은 두고 숫자만 줄어들고(FB-22, 12-06 메모 16), 톡백도 남은 초를 읽어요.
+        compose.onAllNodesWithText("8초간 눌러 주세요", useUnmergedTree = true).onFirst().assertExists()
         compose.onNodeWithText("10초간 눌러 주세요").assertDoesNotExist()
         compose.onNodeWithTag(HOLD_BUTTON_TAG)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "8초 남았어요"))

@@ -169,7 +169,10 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     val twinkle = twinkleState(reduceMotion || scene != SkyScene.Night || falling)
     val stars = remember { randomStars(Random.Default) }
-    val sky = if (falling) weatherColors(weather, moon, colors) else sceneColors(scene, colors)
+    // 12-06 메모 20: 비, 눈 하늘도 맑은 날과 같은 규칙이에요. 라이트 화면은 밤 시각에도 아침 비, 눈 하늘을 써요.
+    // 시각(달)으로 밤 비 하늘을 고르면 위는 밤, 아래는 흰 바탕이고 글과 아이콘이 검정이라 묻혔어요.
+    // 피그마 '밤 비', '밤 눈'은 다크 화면에만 써요.
+    val sky = if (falling) weatherColors(weather, dark, colors) else sceneColors(scene, colors)
     val fall = fallState(reduceMotion || !falling, weather == WeatherKind.Snow)
     val particles = remember(weather) { particles(weather) }
     val soft = rememberSoftOvals()
@@ -190,7 +193,7 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
         }
         // 비, 눈이 오면 해, 달, 별을 숨기고 빗줄기나 눈송이만 내려요(피그마 비, 눈 장면은 해, 달 투명도 0).
         if (falling) {
-            drawFalling(particles, fall.value, weather == WeatherKind.Snow, moon, colors, soft)
+            drawFalling(particles, fall.value, weather == WeatherKind.Snow, dark, colors, soft)
         } else {
             drawOrbit {
                 if (scene == SkyScene.Night) drawStars(stars, twinkle?.value, colors, soft)
@@ -498,13 +501,15 @@ private fun DrawScope.drawFalling(
  * 눈은 지름 아침 6.4~9.4, 밤 6~10, 12개, 100%, 그림자 빛 번짐(아침 `#4D6180` 40% 흐림 3 아래 1, 밤 흰 50% 흐림 5),
  * 8초에 화면 1번이에요. 터치는 받지 않아요. 비, 눈이 아니거나 '애니메이션 줄이기'면 그리지 않아요.
  */
+@Suppress("UNUSED_PARAMETER") // time: 12-06 메모 20 뒤로 밤 모양은 다크 화면만 따라요. 부르는 쪽 모양을 지키려고 남겨 둬요.
 @Composable
 fun HomeWeatherFrontLayer(time: LocalTime, weather: WeatherKind?, modifier: Modifier = Modifier) {
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     if (!falling || MorningTheme.reduceMotion) return
     val colors = MorningTheme.colors
     val snow = weather == WeatherKind.Snow
-    val night = showsMoon(time, colors.isDark)
+    // 하늘과 같이 다크 화면일 때만 밤 비, 밤 눈 모양이에요(12-06 메모 20).
+    val night = colors.isDark
     val fall = fallState(still = false, snow = snow)
     val drops = remember(weather) { frontParticles(snow) }
     val soft = rememberSoftOvals()

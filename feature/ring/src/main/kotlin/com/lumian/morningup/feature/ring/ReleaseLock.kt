@@ -115,12 +115,14 @@ internal fun LockedReleaseButton(lock: ReleaseLock, now: Long, hasMissions: Bool
     ) {
         Text(label, style = MorningTheme.typography.exampleButton, color = colors.textSecondary, textAlign = TextAlign.Center)
         // 칠: 왼쪽에서 차오르고, 그 안의 글은 같은 자리에 흰 글로 겹쳐 그려요(피그마 'fill' 묶음).
+        // 12-06 메모 17: 흰 글 판(208)을 칠 폭 가운데에 놓으면 바탕 글과 자리가 어긋나 글이 두 번 보였어요.
+        // 판은 늘 버튼 왼쪽 끝에 붙이고, 칠 폭만큼만 잘라 보여요.
         Box(
             Modifier
                 .align(Alignment.CenterStart)
                 .fillMaxHeight()
-                .widthFraction(lock.progress(now))
-                .clipToBounds(),
+                .clipToBounds()
+                .widthFraction(lock.progress(now)),
             contentAlignment = Alignment.CenterStart,
         ) {
             Box(
@@ -133,11 +135,14 @@ internal fun LockedReleaseButton(lock: ReleaseLock, now: Long, hasMissions: Bool
     }
 }
 
-/** 부모 폭의 [fraction]만큼 차지해요(칠이 0에서 다 찰 때까지). */
+/**
+ * 부모 폭의 [fraction]만큼 차지해요(칠이 0에서 다 찰 때까지). 안쪽은 부모 폭 그대로 재서 왼쪽 끝(0)에 놓아요.
+ * 바깥의 clipToBounds가 이 폭만큼만 잘라 보여요.
+ */
 private fun Modifier.widthFraction(fraction: Float): Modifier =
     layout { measurable, constraints ->
-        val width = (constraints.maxWidth * fraction).toInt().coerceAtLeast(0)
-        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        val width = (constraints.maxWidth * fraction).toInt().coerceIn(0, constraints.maxWidth)
+        val placeable = measurable.measure(constraints.copy(minWidth = constraints.maxWidth))
         layout(width, placeable.height) { placeable.place(0, 0) }
     }
 
