@@ -52,22 +52,20 @@ import kotlin.random.Random
 enum class SkyScene { Dawn, Noon, Dusk, Night }
 
 /**
- * 시각으로 고르는 장면. 다크 모드는 늘 밤이에요(밝은 하늘 위 흰 글자는 읽기 어려워서요).
- * 라이트 모드의 밤 시간은 '새벽' 하늘에 달만 띄워요(아침 컨셉 하나, 글자 대비 유지).
- * 피그마의 밤 장면(`Scene=밤`)은 화면 페이지에서 모두 Dark 모드 장(`H0 궤도 4 밤` 등)에만 쓰여서 그대로 둬요.
+ * 시각으로 고르는 장면. 12-06 사용자 지시(TSK-489): 홈 하늘은 밤에도, 다크 화면에서도 밤 하늘로 바꾸지 않고
+ * 해 뜬 하늘을 유지해요. 밤 시간(7시~5시)은 '새벽' 하늘에 해를 띄워요. [SkyScene.Night]는 홈에서 쓰지 않아요.
  */
+@Suppress("UNUSED_PARAMETER") // dark: TSK-489 뒤로 화면 모드와 상관없어요. 부르는 쪽 모양을 지키려고 남겨 둬요.
 fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = when {
-    dark -> SkyScene.Night
     time.hour in NOON_START until DUSK_START -> SkyScene.Noon
     time.hour in DUSK_START until NIGHT_START -> SkyScene.Dusk
     else -> SkyScene.Dawn
 }
 
-/** 해 대신 달을 띄우는 시각(밤 7시부터 새벽 5시 전까지). */
-fun showsMoon(time: LocalTime, dark: Boolean): Boolean =
-    dark || time.hour >= NIGHT_START || time.hour < DAWN_START
+/** 해 대신 달을 띄울지. TSK-489 뒤로 홈은 늘 해예요. */
+@Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
+fun showsMoon(time: LocalTime, dark: Boolean): Boolean = false
 
-private const val DAWN_START = 5
 private const val NOON_START = 10
 private const val DUSK_START = 16
 private const val NIGHT_START = 19
@@ -158,7 +156,8 @@ data class Star(
 fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, weather: WeatherKind? = null) {
     val colors = MorningTheme.colors
     val reduceMotion = MorningTheme.reduceMotion
-    val dark = colors.isDark
+    // TSK-489: 다크 화면이어도 낮 하늘이에요. 비, 눈도 낮 모양을 써요.
+    val dark = false
     val scene = skySceneAt(time, dark)
     val moon = showsMoon(time, dark)
     val rise = remember { Animatable(if (reduceMotion) 0f else 1f) }
@@ -169,9 +168,7 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     val twinkle = twinkleState(reduceMotion || scene != SkyScene.Night || falling)
     val stars = remember { randomStars(Random.Default) }
-    // 12-06 메모 20: 비, 눈 하늘도 맑은 날과 같은 규칙이에요. 라이트 화면은 밤 시각에도 아침 비, 눈 하늘을 써요.
-    // 시각(달)으로 밤 비 하늘을 고르면 위는 밤, 아래는 흰 바탕이고 글과 아이콘이 검정이라 묻혔어요.
-    // 피그마 '밤 비', '밤 눈'은 다크 화면에만 써요.
+    // 12-06 메모 20, TSK-489: 비, 눈 하늘도 맑은 날과 같이 늘 낮 모양이에요(밤 비, 밤 눈은 홈에서 쓰지 않아요).
     val sky = if (falling) weatherColors(weather, dark, colors) else sceneColors(scene, colors)
     val fall = fallState(reduceMotion || !falling, weather == WeatherKind.Snow)
     val particles = remember(weather) { particles(weather) }
@@ -501,15 +498,15 @@ private fun DrawScope.drawFalling(
  * 눈은 지름 아침 6.4~9.4, 밤 6~10, 12개, 100%, 그림자 빛 번짐(아침 `#4D6180` 40% 흐림 3 아래 1, 밤 흰 50% 흐림 5),
  * 8초에 화면 1번이에요. 터치는 받지 않아요. 비, 눈이 아니거나 '애니메이션 줄이기'면 그리지 않아요.
  */
-@Suppress("UNUSED_PARAMETER") // time: 12-06 메모 20 뒤로 밤 모양은 다크 화면만 따라요. 부르는 쪽 모양을 지키려고 남겨 둬요.
+@Suppress("UNUSED_PARAMETER") // time: TSK-489 뒤로 늘 낮 모양이에요. 부르는 쪽 모양을 지키려고 남겨 둬요.
 @Composable
 fun HomeWeatherFrontLayer(time: LocalTime, weather: WeatherKind?, modifier: Modifier = Modifier) {
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     if (!falling || MorningTheme.reduceMotion) return
     val colors = MorningTheme.colors
     val snow = weather == WeatherKind.Snow
-    // 하늘과 같이 다크 화면일 때만 밤 비, 밤 눈 모양이에요(12-06 메모 20).
-    val night = colors.isDark
+    // 하늘과 같이 늘 낮 비, 낮 눈 모양이에요(TSK-489).
+    val night = false
     val fall = fallState(still = false, snow = snow)
     val drops = remember(weather) { frontParticles(snow) }
     val soft = rememberSoftOvals()
