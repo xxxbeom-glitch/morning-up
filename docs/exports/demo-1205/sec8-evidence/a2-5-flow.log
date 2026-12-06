@@ -1,0 +1,12 @@
+--------- beginning of main
+12-06 10:39:14.154 I/MorningFlow(17551): at=10:39:14.154 alarm=13 event=debug_case_scheduled case A alarm 13 at 10:41 silent
+12-06 10:39:14.763 I/MorningFlow(17551): at=10:39:14.763 alarm=14 event=debug_case_scheduled case A alarm 14 at 10:42 silent
+12-06 10:39:15.301 I/MorningFlow(17551): at=10:39:15.301 alarm=- event=debug_snooze snooze [(6, Snooze(enabled=true, minutes=1, count=2)), (7, Snooze(enabled=true, minutes=1, count=2)), (8, Snooze(enabled=true, minutes=1, count=2)), (9, Snooze(enabled=true, minutes=1, count=2)), (10, Snooze(enabled=true, minutes=1, count=2)), (11, Snooze(enabled=true, minutes=1, count=2)), (12, Snooze(enabled=true, minutes=1, count=2)), (13, Snooze(enabled=true, minutes=1, count=2)), (14, Snooze(enabled=true, minutes=1, count=2)), (5, Snooze(enabled=true, minutes=1, count=2))]
+12-06 10:41:00.052 I/MorningFlow(17551): at=10:41:00.052 alarm=13 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-06 10:41:14.061 I/MorningFlow(17551): at=10:41:14.061 alarm=13 event=snoozed phase=Ringing->Resting effects=StopSound,SnoozeStarted,ScheduleTimer
+12-06 10:41:14.100 I/MorningFlow(17551): at=10:41:14.100 alarm=13 event=snooze_started next=10:42:14 min=1 left=1
+12-06 10:42:00.045 I/MorningFlow(17551): at=10:42:00.045 alarm=14 event=fired phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-06 10:42:27.901 I/MorningFlow(17551): at=10:42:27.901 alarm=13 event=dismiss_without_mission phase=Ringing->Resting effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded,ScheduleTimer
+12-06 10:42:32.974 I/MorningFlow(17551): at=10:42:32.974 alarm=13 event=timer_restended phase=Resting->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 10:42:50.724 I/MorningFlow(17551): at=10:42:50.724 alarm=13 event=dismiss_without_mission phase=Ringing->- effects=StopSound,CancelTimer,ShowWakeUp,SessionEnded
+12-06 10:43:00.558 I/MorningFlow(17551): at=10:43:00.558 alarm=- event=wake_up_closed
