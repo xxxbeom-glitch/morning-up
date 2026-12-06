@@ -1,0 +1,67 @@
+        com.google.ambient.streaming
+        com.lumian.irnaclock.debug
+        com.samsung.android.skpm.agent
+        com.samsung.android.agent.storage
+        com.sec.android.app.camera
+    
+--
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #15: Alarm{c833b21 type 0 origWhen 1796522760000 whenElapsed 32312089 com.lumian.irnaclock.debug}
+      tag=*walarm*:com.lumian.morningup.alarm.PRE_RING_CHECK
+      type=RTC_WAKEUP origWhen=2026-12-06 11:06:00.000 window=+17m14s301ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+17m36s826ms app_standby=-5m22s240ms device_idle=-- battery_saver=-5m22s240ms gms_manager=--
+      whenElapsed=+17m36s826ms maxWhenElapsed=+34m51s127ms
+      operation=PendingIntent{c6a6b46: PendingIntentRecord{22b9d26 com.lumian.irnaclock.debug broadcastIntent}}
+    ELAPSED #16: Alarm{2179781 type 3 origWhen 32433369 whenElapsed 32433369 android}
+      tag=*alarm*:StatsCompanionService.pull
+      type=ELAPSED origWhen=+19m38s106ms window=0 exactAllowReason=listener repeatInterval=0 count=0 flags=0x9
+      policyWhenElapsed: requester=+19m38s106ms app_standby=-9m15s133ms device_idle=-- battery_saver=-- gms_manager=--
+--
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #23: Alarm{c51f5d2 type 0 origWhen 1796523360000 whenElapsed 32912088 com.lumian.irnaclock.debug}
+      tag=*walarm*:com.lumian.morningup.alarm.FIRE
+      type=RTC_WAKEUP origWhen=2026-12-06 11:16:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+27m36s825ms app_standby=-5m22s250ms device_idle=-- battery_saver=-- gms_manager=--
+      whenElapsed=+27m36s825ms maxWhenElapsed=+27m36s825ms
+--
+        triggerTime=2026-12-06 11:16:00.000
+        showIntent=PendingIntent{a37d6a3: PendingIntentRecord{f67edfe com.lumian.irnaclock.debug startActivity}}
+      operation=PendingIntent{23e3da0: PendingIntentRecord{4335fc1 com.lumian.irnaclock.debug broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED_WAKEUP #24: Alarm{1637fac type 2 origWhen 33847284 whenElapsed 33847284 com.google.android.networkstack}
+      tag=*walarm*:DhcpClient.wlan0.REBIND
+      type=ELAPSED_WAKEUP origWhen=+43m12s21ms window=0 exactAllowReason=listener repeatInterval=0 count=0 flags=0x9
+--
+      operation=PendingIntent{5da2dd1: PendingIntentRecord{60b79c5 com.samsung.android.rubin.app broadcastIntent}}
+    RTC_WAKEUP #51: Alarm{5072d59 type 0 origWhen 1796558400000 whenElapsed 67952088 com.lumian.irnaclock.debug}
+      tag=*walarm*:com.lumian.morningup.alarm.BATTERY_REMINDER
+      type=RTC_WAKEUP origWhen=2026-12-06 21:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x8
+      policyWhenElapsed: requester=+10h11m36s825ms app_standby=-5m22s506ms device_idle=-- battery_saver=-5m22s506ms gms_manager=--
+      whenElapsed=+10h11m36s825ms maxWhenElapsed=+11h11m36s825ms
+      operation=PendingIntent{fb59d1e: PendingIntentRecord{9a622c0 com.lumian.irnaclock.debug broadcastIntent}}
+    ELAPSED_WAKEUP #52: Alarm{2f908a4 type 2 origWhen 68852088 whenElapsed 68852088 com.samsung.android.mcfds}
+      tag=*walarm*:com.samsung.android.mcfds.ACTION_EXPIRE_ADVERTISE_ACCOUNT
+      type=ELAPSED_WAKEUP origWhen=+10h26m36s825ms window=+9h0m0s0ms repeatInterval=43200000 count=0 flags=0x0
+      policyWhenElapsed: requester=+10h26m36s825ms app_standby=-1m35s163ms device_idle=-42m11s623ms battery_saver=-10m19s947ms gms_manager=--
+--
+  
+  Next wake from idle: Alarm{c51f5d2 type 0 origWhen 1796523360000 whenElapsed 32912088 com.lumian.irnaclock.debug}
+    tag=*walarm*:com.lumian.morningup.alarm.FIRE
+    type=RTC_WAKEUP origWhen=2026-12-06 11:16:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+    policyWhenElapsed: requester=+27m36s825ms app_standby=-5m22s250ms device_idle=-- battery_saver=-- gms_manager=--
+    whenElapsed=+27m36s825ms maxWhenElapsed=+27m36s825ms
+--
+      triggerTime=2026-12-06 11:16:00.000
+      showIntent=PendingIntent{a37d6a3: PendingIntentRecord{f67edfe com.lumian.irnaclock.debug startActivity}}
+    operation=PendingIntent{23e3da0: PendingIntentRecord{4335fc1 com.lumian.irnaclock.debug broadcastIntent}}
+    idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+  
+  Past-due non-wakeup alarms: (none)
+    Number of delayed alarms: 319, total delay time: +5h39m55s695ms
+--
+      *walarm*:com.samsung.android.drivingplus.EXACT_ALARM_TICK
+  u0a382:com.lumian.irnaclock.debug +552ms running, 14 wakeups:
+    +437ms 10 wakes 10 alarms, last -2m23s175ms:
+      *walarm*:com.lumian.morningup.alarm.FIRE
+    +115ms 4 wakes 4 alarms, last -23s132ms:
+      *walarm*:com.lumian.morningup.alarm.TIMER

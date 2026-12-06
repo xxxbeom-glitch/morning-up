@@ -1,0 +1,22 @@
+# A3 울리는 중 키 시험 (12-06, Z플립5, 디버그 0.1.3, 1d5004a8). 맨 위 화면은 dumpsys activity topResumedActivity
+## A3-1 (alarm 15, 10:46:00 울림, 다른 앱 위에 표시 allow)
+10:46:07 RingActivity
+HOME → 10:46:08 Launcher, +2초 Launcher
+BACK → 10:46:15 Launcher
+HOME 다시 10:46:49 → 3초마다 10번(10:47:24까지) 계속 Launcher. 울림 상태는 그대로(Ringing), 10:48:00 timer_ringtimeout 놓친 알람
+## A3-2 POWER 3번
+POWER1 +0.3초 Dozing, +1.5초 Awake RingActivity (10:46:18)
+POWER2 +0.3초 Dozing, +1.5초 Awake RingActivity (10:46:20)
+POWER3 +0.3초 Dozing, +1.5초 Awake RingActivity (10:46:22)
+## A3-3 VOLUME_DOWN 3번
+알람 볼륨 15 → 15 (바뀌지 않음), 맨 위 RingActivity 그대로, MorningFlow 기록 없음
+## A3-5 알림창
+expand-notifications → RingActivity 위에 알림창. 이르나 알림 '알람이 시작됐어요 / 눌러서 알람을 해제하세요' (ring_status, ONGOING|NO_CLEAR|FOREGROUND_SERVICE, 버튼 없음)
+collapse → RingActivity
+10:47:39 알림을 누름 → 10:47:47 RingActivity(울림 화면이 열림, 알람은 꺼지지 않음)
+## A3-4 (case D, alarm 16)
+10:50:16 mission_started → HOME → 10:50:27~10:50:44 Launcher
+10:51:15 timer_missiontimeout InMission->Ringing → 10:51:23 RingActivity 맨 위
+## A3-6 (alarm 17)
+10:55:00 울림 → 10:55:06 force-stop → Launcher, 프로세스 없음, 알람 예약 모두 지워짐
+10:55:42 그대로 Launcher. 앱을 다시 열자 10:55:49 event=resumed(두 번 찍힘) 울림 화면으로 이어짐, 10:57:00 놓친 알람

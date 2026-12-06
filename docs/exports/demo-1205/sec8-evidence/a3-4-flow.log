@@ -1,0 +1,8 @@
+--------- beginning of main
+12-06 10:48:58.881 I/MorningFlow(17551): at=10:48:58.881 alarm=16 event=debug_case_scheduled case D alarm 16 at 10:50 silent
+12-06 10:50:00.085 I/MorningFlow(17551): at=10:50:00.085 alarm=16 event=fired phase=-->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer,RescheduleAlarm
+12-06 10:50:16.686 I/MorningFlow(17551): at=10:50:16.686 alarm=16 event=mission_started phase=Ringing->InMission effects=StopSound,ShowMission,ScheduleTimer,ShowEscape
+12-06 10:50:16.739 I/MorningFlow(17551): at=10:50:16.739 alarm=16 event=escape_shown sentence=1 tier=1 fresh=true posted=true
+12-06 10:51:15.719 I/MorningFlow(17551): at=10:51:15.719 alarm=16 event=timer_missiontimeout phase=InMission->Ringing effects=PlaySound,ShowRingScreen,ScheduleTimer
+12-06 10:53:15.747 I/MorningFlow(17551): at=10:53:15.747 alarm=16 event=timer_ringtimeout phase=Ringing->- effects=StopSound,CancelTimer,PostMissedNotification,WakeResultRecorded,ClearEscape,SessionEnded
+12-06 10:53:15.831 I/MorningFlow(17551): at=10:53:15.831 alarm=16 event=wake_result result=Missed rounds=0
