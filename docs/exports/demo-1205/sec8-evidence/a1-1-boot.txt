@@ -1,0 +1,5 @@
+12-06 12:13:34.739 I/AlarmDiagnostics(10265): alarm system_event id=null LOCKED_BOOT_COMPLETED
+12-06 12:13:35.169 I/AlarmDiagnostics(10265): alarm scheduled id=28 at=1796526960000
+12-06 12:13:35.375 I/AlarmDiagnostics(10265): alarm system_event id=null BOOT_COMPLETED
+12-06 12:13:35.532 I/AlarmDiagnostics(10265): alarm scheduled id=28 at=1796526960000
+12-06 12:16:00.460 I/AlarmDiagnostics(24462): alarm fired id=28 
