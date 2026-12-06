@@ -77,8 +77,8 @@ class RingService : LifecycleService() {
     }
 
     /**
-     * W2 '깨어 있나요?'와 W3 '정말 깼어요?'가 떠 있는 1분 중 30초 지점에 알림음을 한 번 더 내고 화면을 켜요(결정 182, 185).
-     * 뜰 때 한 번은 상태 기계의 PlayChime이 내요. 옛 2분 반복은 없앴어요.
+     * W2 '깨어 있나요?'와 W3 '정말 깼어요?'가 떠 있는 1분 동안 10초마다 알림음을 내고 화면을 켜요(결정 182, 185, M-14 A안).
+     * 뜰 때 한 번은 상태 기계의 PlayChime이 내요. 울린 뒤 다음 지점을 다시 걸어요.
      */
     private val chimeNudge = Runnable {
         val session = controller.session.value
@@ -87,10 +87,11 @@ class RingService : LifecycleService() {
             diagnostics.record("chime_nudge", session.plan.alarmId, label)
             scope.launch { chime.playSiren(session.plan.alarmId, label) }
             notifications.openScreenNow()
+            scheduleChimeNudge()
         }
     }
 
-    /** W2, W3가 끝나기 30초 전에 [chimeNudge]를 걸어요. 서비스가 여러 번 불려도 끝 시각 기준이라 한 번만 울려요. */
+    /** W2, W3의 다음 10초 지점에 [chimeNudge]를 걸어요. 서비스가 여러 번 불려도 끝 시각 기준이라 지점마다 한 번만 울려요. */
     private fun scheduleChimeNudge() {
         handler.removeCallbacks(chimeNudge)
         val delay = ChimeNudge.delayMillis(controller.session.value, System.currentTimeMillis()) ?: return
