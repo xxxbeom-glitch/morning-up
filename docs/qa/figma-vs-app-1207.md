@@ -169,3 +169,26 @@
 | S1-8A, S1-9A, S9-2, S1-3A, S1-4A, S0 쉬는 알람, 구독 뒤, S5-2, T3-4, T1-9, T1-8B, T1 알림 창, 푸시 N, S0-3, O2-2, O2-3 | 시간이 모자라 못 봄. S0-3은 방해 금지 설정을 바꿔야 해서, O2-2와 O2-3은 해당 권한을 꺼야 해서 남김 | 못 봄 |
 
 - 폰 정리: 알림 권한, 다른 앱 위 표시 다시 켬. 시험 알람 모두 지움(온보딩이 만든 7:00 포함). 글자 1.08, 회전 0/0, 음량 15, 테마 그대로, 잠금 파일 비움.
+
+## 넘김 메모 ([QA 23] → 다음 QA 방, 12-07 4차 시작 전)
+
+[QA 23] 대화가 꽉 차서 4차는 시작하지 못했어요. 다음 방이 할 일은 아래와 같아요.
+
+**할 일 (Leader 4차 지시)**
+1. 최신 APK(2b8561ea, d226e52b 포함)가 Z플립5에 있는지 `dumpsys package com.lumian.irnaclock.debug | grep lastUpdateTime`로 확인. 없으면 빌드해서 `--user 0`으로 설치.
+2. ISS-208~218을 다시 잼. 맞으면 `comment '4차 맞음'`, 틀리면 `reopen`. ISS-208은 개발이 남긴 근거 comment를 읽고 판단. ISS-199는 보지 않음(사용자 판단으로 넘어감).
+3. 위 3차 표의 '못 본 것' 16장 대조: S1-8A 1511:13288, S1-9A 1511:13792, S9-2 1385:11549, S1-3A 1218:20783, S1-4A 1218:20933, S0 쉬는 알람 1119:15134, S0 구독 뒤 1455:34787, S5-2 162:1494, T3-4 1414:48439, T1-9 1455:34014, T1-8B 1455:34091, T1 알림 창 1418:71833, 푸시 N 구역 1313:11208, S0-3 1153:15343, O2-2 1479:12540, O2-3 1479:12554. W2 누르는 중(1455:34383)도 한 번 더 보기.
+4. 결과는 이 문서에 '4차' 절로 쓰고, 새 차이는 `add-issue task=TSK-496`. 커밋, 푸시하고 Leader에 한 단락으로 보고.
+
+**방법**
+- 도구: `docs/qa/tools-qa23/`. `python dump.py 이름`은 캡처를 `docs/exports/qa23/app/이름.png`에, 글자와 위치(dp, 피그마 좌표)를 화면에 찍고, xml과 json은 `docs/qa/tools-qa23/work/`에 둬요. `python nodes.py work/이름 [-a]`는 누를 수 있는 상자의 위치와 크기. 셸에서는 `MSYS_NO_PATHCONV=1 PYTHONIOENCODING=utf-8`.
+- 좌표: 앱 y = (px−94)/3+52, x = px/3. 거꾸로 px y = (dp−52)×3+94. 폰 내용 아래 끝 852.7. 피그마 온보딩과 M 장은 내비게이션 바가 752부터라 아래에 붙은 것은 +101 차이가 정상. 홈과 D0은 800 기준. 판정은 1dp 이하 맞음, 2dp 이상 틀림.
+- 대조 전에 `settings put system font_scale 1.0`, 끝나면 1.08.
+- 피그마: use_figma에서 노드를 찾은 뒤 `await figma.setCurrentPageAsync(page)`를 먼저 해야 findAll이 돌아감. 시트는 장의 자식 'Bottom Sheet'.
+- 디버그 입구: `adb shell am broadcast -n com.lumian.irnaclock.debug/com.lumian.morningup.debug.DebugCommandReceiver -a com.lumian.morningup.debug.<ALARM_CASE|SNOOZE|WAKE_CHECK|LAB|THEME|ESCAPE> ...` (액션 이름은 전체 이름이어야 함). 예: `ALARM_CASE --es case A --ei in_minutes 1 --ez silent true`(A 미션 없음, C Flow Words, D Quick Math와 깨어 있나요 확인).
+- 미션 화면은 편집 → 미션 추가 → 미션 고르기 → 설정 시트의 '미리보기'로 열면 빠름(미리보기에는 닫기 X와 남은 시간 막대가 더 붙음).
+- 권한을 꺼야 보이는 화면: 처음 값은 알림 granted, `SYSTEM_ALERT_WINDOW allow`, `USE_FULL_SCREEN_INTENT`와 `SCHEDULE_EXACT_ALARM` default, 배터리 예외 목록에 있음. 끄기는 `pm revoke --user 0 <패키지> android.permission.POST_NOTIFICATIONS`, `appops set --user 0 <패키지> SYSTEM_ALERT_WINDOW deny`. 끝나면 `pm grant`, `appops ... allow`로 꼭 되돌리기.
+- 온보딩 다시 보기: `run-as <패키지>`로 `shared_prefs/onboarding.xml`의 done을 false로. 온보딩을 끝까지 가면 7:00 매일 알람이 생기니 끝에 지우기.
+- 알람 지우기: 홈 카드 길게 누르기 → '전체 선택'(px 280, 799) → 막대 맨 오른쪽 '삭제'.
+- 폰 처음 값: 회전 0/0, font_scale 1.08, 알람 음량 15, ui_night_mode 1, 앱 테마 Auto, LAB minute_seconds 60. 잠금 파일 `D:\project\adb-lock\zflip5.json`은 쓰는 동안만 채우고 끝나면 `{}`.
+- 지금 폰 상태: 처음 값 그대로, 시험 알람 없음, 잠금 파일 비어 있음.
