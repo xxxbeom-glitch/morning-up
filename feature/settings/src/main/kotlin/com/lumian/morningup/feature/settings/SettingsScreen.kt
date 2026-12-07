@@ -145,7 +145,8 @@ fun SettingsScreen(
     externalOutput: Boolean = false,
     onExternalOutput: (Boolean) -> Unit = {},
 ) {
-    val rowModifier = Modifier.height(MorningDimens.sizeRowPlain)
+    // ISS-197: 높이를 44로 묶으면 글자가 커져 두 줄이 될 때 둘째 줄이 잘려요. 44는 최소로만 둬요.
+    val rowModifier = Modifier.heightIn(min = MorningDimens.sizeRowPlain)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -315,7 +316,7 @@ internal fun NavRow(
             .fillMaxWidth()
             .then(
                 if (desc == null) {
-                    Modifier.height(MorningDimens.sizeRowPlain)
+                    Modifier.heightIn(min = MorningDimens.sizeRowPlain)
                 } else {
                     Modifier.heightIn(min = MorningDimens.sizeRowTall)
                 },
