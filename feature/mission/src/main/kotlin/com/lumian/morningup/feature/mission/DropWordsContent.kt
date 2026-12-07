@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -66,6 +67,7 @@ private data class KeyLook(val gap: Dp, val fontSp: Int)
 private val KeyLookWide = KeyLook(MorningDimens.space8, 24)
 private val KeyLookNarrow = KeyLook(MorningDimens.space8, 22)
 private const val NARROW_COLUMNS = 6
+private const val FOUR_COLUMNS = 4
 
 private fun keyLook(columns: Int): KeyLook = if (columns >= NARROW_COLUMNS) KeyLookNarrow else KeyLookWide
 
@@ -144,7 +146,8 @@ internal fun ColumnScope.DropWordsContent(
         placeholder = stringResource(R.string.mission_drop_placeholder),
         modifier = Modifier.align(Alignment.CenterHorizontally),
     )
-    Spacer(Modifier.height(MorningDimens.space16))
+    // ISS-207: 피그마 M1 `1591:13017` 입력칸(y 399, 56) 아래 19에 키패드(y 474). 토큰 20으로 맞춰요(1 차이는 맞음 범위).
+    Spacer(Modifier.height(MorningDimens.space20))
     SyllableKeys(
         keypad = game.keypad,
         layout = DropKeypadLayout.of(game.level),
@@ -244,7 +247,12 @@ private fun SyllableRows(
     val look = keyLook(layout.columns)
     val keyHeight = (KeypadAreaHeight - look.gap * (layout.rows - 1)) / layout.rows
     val keyText = MissionText.key.copy(fontSize = look.fontSp.sp)
-    Column(verticalArrangement = Arrangement.spacedBy(look.gap)) {
+    // ISS-207: 피그마 4x4(`1591:13017`) 키는 72.5(줄 314)예요. 4열은 양옆 3씩 좁혀 같은 폭으로 둬요.
+    val inset = if (layout.columns == FOUR_COLUMNS) MorningDimens.space6 / 2 else 0.dp
+    Column(
+        modifier = Modifier.padding(horizontal = inset),
+        verticalArrangement = Arrangement.spacedBy(look.gap),
+    ) {
         cells.chunked(layout.columns).forEachIndexed { row, rowCells ->
             Row(horizontalArrangement = Arrangement.spacedBy(look.gap)) {
                 rowCells.forEachIndexed { column, syllable ->

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -693,6 +694,7 @@ private fun MissionCard(
                 value = null,
                 state = onOff(!state.lab.escapeHidden),
                 onCheckedChange = { use -> if (use) actions.onEscapeUsed(true) else onOpenSheet(EditSheet.HideEscape) },
+                modifier = EditToggleRowHeight,
             )
         }
     }
@@ -731,9 +733,13 @@ private fun SoundCard(
             value = null,
             state = onOff(alarm.vibrate),
             onCheckedChange = onVibrate,
+            modifier = EditToggleRowHeight,
         )
     }
 }
+
+/** ISS-200: 편집 카드 줄은 토글만 있어도 피그마 S0(`1455:34591`)처럼 `size/row-tall` 54예요. */
+private val EditToggleRowHeight = Modifier.heightIn(min = MorningDimens.sizeRowTall)
 
 /** 꺼진 줄의 값 글자. 고른 것처럼 보이는 값을 남기지 않아요. */
 @Composable

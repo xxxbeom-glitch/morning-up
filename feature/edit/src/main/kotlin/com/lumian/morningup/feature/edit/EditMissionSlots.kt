@@ -171,7 +171,8 @@ private fun EmptySlot(index: Int, onClick: () -> Unit, modifier: Modifier) {
 internal fun MissionPickSheetContent(state: EditUiState, onPick: (MissionType) -> Unit) {
     MorningSheetHeader(
         title = stringResource(R.string.edit_mission_add_title),
-        modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space8),
+        // 피그마 S1-1 `522:396`: 머리(76) 아래 8에 첫 줄(ISS-201).
+        modifier = Modifier.padding(bottom = MorningDimens.space8),
     )
     Column {
         EditUiState.MISSION_LIST_ORDER.forEach { type ->

@@ -21,7 +21,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningDimens
 /** 시트 판(좌우 24) 밖으로 8씩 넓혀 피그마 footer(좌우 16)와 맞춰요(편집 시트와 같음). */
 internal val FooterBleed = 8.dp
 
-/** 설정 시트 공통 틀: 머리, 내용(머리 아래 12, 줄 사이 4, 12-05 FB-06-3), 아래 '완료' 버튼(위 24). 편집 시트와 같아요. */
+/** 설정 시트 공통 틀: 머리, 내용(머리 아래 12, 줄 사이 4, 12-05 FB-06-3), 아래 '완료' 버튼(위 20). 편집 시트와 같아요. */
 @Composable
 internal fun SheetFrame(
     title: String,
@@ -32,11 +32,11 @@ internal fun SheetFrame(
     MorningSheetHeader(
         title = title,
         description = description,
-        modifier = Modifier.padding(top = MorningDimens.space8),
     )
     Spacer(Modifier.height(MorningDimens.space12))
     Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space4), content = content)
-    Spacer(Modifier.height(MorningDimens.space24))
+    // 피그마 footer: 내용 끝에서 버튼까지 20(ISS-201, 편집 시트와 같음).
+    Spacer(Modifier.height(MorningDimens.space20))
     MorningButton(
         text = stringResource(R.string.pl_done),
         onClick = onDone,

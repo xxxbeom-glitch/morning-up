@@ -20,8 +20,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+/** 화면은 Z플립5 크기(카드 두 장이 기본 시험 화면 밖으로 밀리지 않게, ISS-202). */
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
 class HomeScreenTest {
     @get:Rule
     val compose = createComposeRule()

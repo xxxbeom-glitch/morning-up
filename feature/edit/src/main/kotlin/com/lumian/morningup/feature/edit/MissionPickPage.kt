@@ -224,7 +224,7 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
     MorningSheetHeader(
         title = AlarmText.missionName(alarmResources(), setting.type),
         // 12-05 FB-06-3: 머리와 첫 항목(예제 칸) 사이 12.
-        modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space12),
+        modifier = Modifier.padding(bottom = MorningDimens.space12),
     )
     // 결정 87: 머리 아래 예제 영역(피그마 size/example-h: 수학, 단어 184, 퀴즈 160, 흔들기 240). 미션 화면을 줄인 예제가 움직여요(11-18 사용자 지시).
     Box(
@@ -254,11 +254,15 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
         MorningButton(
             text = stringResource(R.string.edit_mission_start),
             onClick = onStart,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().bleed(FooterBleed),
         )
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
+    // 피그마 S1-6A `1290:29174`: 버튼 줄은 시트 좌우 16(미리보기 106, 선택 완료 214, ISS-201).
+    Row(
+        modifier = Modifier.fillMaxWidth().bleed(FooterBleed),
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
+    ) {
         MorningButton(
             text = stringResource(R.string.edit_mission_preview),
             onClick = { actions.onPreview(listOf(setting)) },

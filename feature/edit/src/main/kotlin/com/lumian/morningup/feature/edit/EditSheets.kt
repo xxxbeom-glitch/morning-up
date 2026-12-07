@@ -34,9 +34,9 @@ import com.lumian.morningup.core.model.WakeCheckSettings
 enum class EditSheet { Volume, RingAgain, Snooze, MissionPick, WakeCheck, Zombie, CatchMe, HideEscape }
 
 /** 시트 판(좌우 24) 밖으로 8씩 넓혀 피그마 footer(좌우 16)와 맞춰요. */
-private val FooterBleed = 8.dp
+internal val FooterBleed = 8.dp
 
-private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->
+internal fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->
     val extra = horizontal.roundToPx() * 2
     val placeable = measurable.measure(
         constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra),
@@ -44,7 +44,7 @@ private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, cons
     layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
 }
 
-/** 시트 공통 틀: 머리, 내용(머리 아래 12, 줄 사이 4, 12-05 FB-06-3 시안 1865:211), 아래 '완료' 버튼(위 24). */
+/** 시트 공통 틀: 머리(76), 내용(머리 아래 12, 줄 사이 4, 12-05 FB-06-3 시안 1865:211), 아래 '완료' 버튼(위 20). */
 @Composable
 internal fun EditSheetFrame(
     title: String,
@@ -56,11 +56,11 @@ internal fun EditSheetFrame(
     MorningSheetHeader(
         title = title,
         description = description,
-        modifier = Modifier.padding(top = MorningDimens.space8),
     )
     Spacer(Modifier.height(MorningDimens.space12))
     Column(verticalArrangement = Arrangement.spacedBy(rowGap), content = content)
-    Spacer(Modifier.height(MorningDimens.space24))
+    // 피그마 S9 `1865:211` footer: 내용 끝에서 버튼까지 20(ISS-201).
+    Spacer(Modifier.height(MorningDimens.space20))
     MorningButton(
         text = stringResource(R.string.edit_done),
         onClick = onDone,

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -222,10 +223,21 @@ private fun SettingsMainCard(vararg rows: @Composable () -> Unit) {
             .padding(vertical = MorningDimens.space4),
     ) {
         rows.forEachIndexed { index, row ->
-            if (index > 0) HorizontalDivider(thickness = 1.dp, color = colors.borderDivider)
+            // ISS-199: 피그마는 줄 칸(60) 안 위쪽에 선을 그어요. 선을 줄 사이에 따로 두면 줄마다 1씩 밀려요.
+            val divider = colors.borderDivider
             Box(
                 Modifier
                     .fillMaxWidth()
+                    .then(
+                        if (index > 0) {
+                            Modifier.drawBehind {
+                                val half = 1.dp.toPx() / 2f
+                                drawLine(divider, Offset(0f, half), Offset(size.width, half), strokeWidth = 1.dp.toPx())
+                            }
+                        } else {
+                            Modifier
+                        },
+                    )
                     .padding(horizontal = MorningDimens.layoutCardPadding, vertical = MorningDimens.space8),
             ) { row() }
         }

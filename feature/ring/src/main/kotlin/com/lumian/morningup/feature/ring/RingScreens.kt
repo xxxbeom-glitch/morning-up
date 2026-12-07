@@ -274,7 +274,8 @@ private fun BoxScope.RingColumn(
                 )
             }
         }
-        Spacer(Modifier.height(MorningDimens.space40))
+        // ISS-205: 피그마 D0 `402:11183`, `1218:21439`는 시각 칸 아래 24에 큰 버튼이에요.
+        Spacer(Modifier.height(MorningDimens.space24))
         main()
         // 미루기 버튼은 '움직이는 버튼' 중에도 제자리예요(`docs/plan-11-snooze.md` 2절).
         if (snoozeMinutes != null) SnoozeButton(snoozeMinutes, snoozeActive, onSnooze)

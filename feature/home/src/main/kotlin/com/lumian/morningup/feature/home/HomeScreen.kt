@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
@@ -429,16 +430,20 @@ private fun AlarmList(
                 Column { Header(headline, subline, banner = banner, onClick = next?.let { { onOpen(it.alarm) } }) }
             }
             item(key = "actions") {
-                ListActions(onAdd = onAdd, extra = extra, allOff = state.alarms.none { state.shownOn(it) })
+                Box(Modifier.listActionsPlace()) {
+                    ListActions(onAdd = onAdd, extra = extra, allOff = state.alarms.none { state.shownOn(it) })
+                }
             }
         } else {
             item(key = "selectHeader") { SelectHeader(count = selection.size) }
             item(key = "selectActions") {
-                SelectActions(
-                    allSelected = selection.size == state.alarms.size,
-                    onSelectAll = extra.onSelectAll,
-                    onCancel = extra.onEndSelection,
-                )
+                Box(Modifier.listActionsPlace()) {
+                    SelectActions(
+                        allSelected = selection.size == state.alarms.size,
+                        onSelectAll = extra.onSelectAll,
+                        onCancel = extra.onEndSelection,
+                    )
+                }
             }
         }
         items(state.alarms, key = { it.id }) { alarm ->
@@ -628,8 +633,9 @@ private fun ListActions(onAdd: () -> Unit, extra: HomeExtraActions, allOff: Bool
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
-                // 더보기 버튼 끝이 화면 여백 16에 있어 메뉴 오른쪽 끝도 거기에 맞춰요.
-                offset = DpOffset(MenuShadowRoom, -(MoreButtonSize + MenuShadowRoom + MorningDimens.space8)),
+                // 더보기 버튼 끝이 화면 여백 16에 있어 메뉴 오른쪽 끝도 거기에 맞춰요. 오른쪽 그림자 자리를 화면 여백(16)만큼만
+                // 두어야 팝업이 화면 안에 들어와 버튼 끝(피그마 H3 `138:209` 오른쪽 끝 344)에 붙어요(ISS-202).
+                offset = DpOffset(MenuShadowRoomEnd, -(MoreButtonSize + MenuShadowRoom + MorningDimens.space8)),
                 shape = RectangleShape,
                 containerColor = Color.Transparent,
                 tonalElevation = 0.dp,
@@ -641,7 +647,12 @@ private fun ListActions(onAdd: () -> Unit, extra: HomeExtraActions, allOff: Bool
                     Column(
                         Modifier
                             .width(IntrinsicSize.Max)
-                            .padding(MenuShadowRoom)
+                            .padding(
+                                start = MenuShadowRoom,
+                                top = MenuShadowRoom,
+                                end = MenuShadowRoomEnd,
+                                bottom = MenuShadowRoom,
+                            )
                             .morningShadow(MenuShadow, menuShape)
                             .background(MorningTheme.colors.surfaceCard, menuShape)
                             .padding(vertical = MorningDimens.space8),
@@ -678,6 +689,19 @@ private const val MENU_SHADOW_ALPHA = 0.14f
 
 /** 메뉴 판 둘레에 그림자가 잘리지 않게 비우는 자리(흐림 20 + 아래 4). */
 private val MenuShadowRoom = MorningDimens.space24
+
+/** 메뉴 오른쪽 그림자 자리. 화면 끝까지 남은 여백(16)이에요. 더 넓으면 팝업이 화면 밖이라 왼쪽으로 밀려요. */
+private val MenuShadowRoomEnd = MorningDimens.layoutScreenMargin
+
+/**
+ * ISS-202: 피그마 H6 `138:358`, H8-3 `266:9396`는 머리 아래 19에 List Actions(y 265), 그 아래 8에 첫 카드(y 321)예요.
+ * 목록 사이는 `layout/card-gap` 12라, 이 줄만 7 내리고 다음 카드와 사이를 4 줄여요(그 4는 줄 아래로 넘쳐 그려요).
+ */
+private fun Modifier.listActionsPlace(): Modifier = padding(top = MorningDimens.space7).layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val pull = MorningDimens.space4.roundToPx()
+    layout(placeable.width, (placeable.height - pull).coerceAtLeast(0)) { placeable.place(0, 0) }
+}
 
 /**
  * 피그마 H3 Menu Item: 아이콘 없이 `Body/Medium` `text/body` 글자, 높이 48, 좌우 16, 판 폭 112.
@@ -927,14 +951,16 @@ private fun EmptyHome(
                 style = MorningTheme.typography.titleMedium,
                 color = colors.textPrimary,
             )
-            Spacer(Modifier.height(MorningDimens.space20))
+            // 피그마 H1 FB-01 `1854:30752`: 글 아래 버튼까지 24(ISS-204).
+            Spacer(Modifier.height(MorningDimens.space24))
             MorningButton(
                 text = stringResource(R.string.home_empty_button),
                 onClick = onAdd,
                 size = MorningButtonSize.Medium,
                 modifier = Modifier.width(EmptyButtonWidth),
             )
-            Spacer(Modifier.height(MorningDimens.space48))
+            // 피그마는 묶음(176) 위 114, 아래 176이라 가운데보다 31 위예요. 아래에 60을 두어 같은 자리에 맞춰요(ISS-204).
+            Spacer(Modifier.height(MorningDimens.space60))
         }
     }
 }

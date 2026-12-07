@@ -78,7 +78,8 @@ fun MorningChoiceChip(
 fun MorningSheetHeader(title: String, description: String? = null, modifier: Modifier = Modifier) {
     val onClose = LocalSheetDismiss.current
     Row(
-        modifier = modifier,
+        // ISS-201: 피그마 Sheet Header(76)는 손잡이 아래 바로 제목 줄(제목 y 34)이고, 닫기 원 아래 12까지가 머리예요.
+        modifier = modifier.padding(bottom = MorningDimens.space12),
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
     ) {
         Column(
