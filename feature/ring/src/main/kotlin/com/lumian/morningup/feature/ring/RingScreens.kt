@@ -426,7 +426,7 @@ fun WakeCheckScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                // 피그마 W2 `1455:34367`, W4 `1218:21461`: 묶음 가운데가 화면 가운데보다 42 위(ISS-159).
+                // 피그마 W2 `1455:34367`, W4 `1218:21461`: 묶음 가운데가 내용 칸 가운데보다 68 위(ISS-220).
                 .offset(y = if (confirmed) 0.dp else -AskingLift)
                 .systemBarsPadding()
                 .padding(horizontal = MorningDimens.space24),
@@ -442,8 +442,11 @@ fun WakeCheckScreen(
     }
 }
 
-/** 묻는 중 묶음을 화면 가운데보다 올리는 양(피그마 W2, W4 묶음 가운데 358 / 화면 800). */
-private val AskingLift = 42.dp
+/**
+ * 묻는 중 묶음을 내용 칸 가운데보다 올리는 양. 피그마 W2, W4 묶음 가운데 358, 내용 칸(상태 표시줄 아래 52~800) 가운데 426이라
+ * 68 위예요(ISS-220. ISS-159 때는 화면 800의 가운데 400으로 재서 42였어요. D0도 같은 기준으로 40).
+ */
+private val AskingLift = MorningDimens.space40 + MorningDimens.space28
 
 /**
  * 묻는 중 화면(피그마 W2 `1455:34367`, W3 `1044:12510`, W4 `1218:21461`).

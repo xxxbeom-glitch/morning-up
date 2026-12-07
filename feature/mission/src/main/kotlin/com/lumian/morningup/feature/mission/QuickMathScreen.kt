@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -82,7 +83,8 @@ internal fun ColumnScope.QuickMathContent(play: MissionPlay.Math, onKey: (MathKe
     Problem(game = game, feedback = play.feedback, wrong = play.holding)
     Spacer(Modifier.weight(PROBLEM_GAP_BELOW))
     Keypad(keypad = game.keypad, onKey = onKey)
-    Spacer(Modifier.height(MorningDimens.space24))
+    // ISS-221: 피그마 키패드 아래 끝 722에서 내비게이션 바 752까지 30.
+    Spacer(Modifier.height(MorningDimens.space24 + MorningDimens.space6))
 }
 
 /**
@@ -139,7 +141,11 @@ private fun Keypad(keypad: List<Int>, onKey: (MathKey) -> Unit) {
 private fun KeyRows(keys: List<MathKey>, onKey: (MathKey) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(KeyGap)) {
         keys.chunked(KEY_COLUMNS).forEachIndexed { row, rowKeys ->
-            Row(horizontalArrangement = Arrangement.spacedBy(KeyGap)) {
+            // ISS-221: 피그마 M3 `1938:3820` 줄은 316(키 100, 사이 8)이고 왼쪽에 붙어요. 오른쪽 4를 비워 키 폭 100.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(KeyGap),
+                modifier = Modifier.padding(end = MorningDimens.space4),
+            ) {
                 rowKeys.forEachIndexed { column, key ->
                     KeyCell(
                         key = key,

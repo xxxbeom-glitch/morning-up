@@ -32,8 +32,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.DpOffset
@@ -131,6 +133,12 @@ internal fun FigmaText(
                 fontSize = fixedSp(size),
                 lineHeight = lineHeight?.let { fixedSp(it) } ?: TextUnit.Unspecified,
                 color = color,
+                // ISS-215, 216: 한 줄 글도 피그마처럼 줄 높이 안 가운데에 두고 위아래를 자르지 않아요(앱 글 스타일과 같음).
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.None,
+                ),
             ),
             textAlign = if (alignment == Alignment.Center) TextAlign.Center else TextAlign.Start,
             // 줄은 문구 안 줄바꿈으로만 나눠요(피그마처럼 정해 둔 줄).
@@ -445,6 +453,7 @@ private fun MotionBatteryDialog(modifier: Modifier = Modifier) {
                 T.DIALOG_TITLE_SIZE,
                 FontWeight.SemiBold,
                 colors.textPrimary,
+                lineHeight = T.DIALOG_TITLE_LINE,
             )
             FigmaText(
                 stringResource(R.string.first_run_motion_dialog_body),
@@ -465,6 +474,7 @@ private fun MotionBatteryDialog(modifier: Modifier = Modifier) {
                 T.DIALOG_BUTTON_SIZE,
                 FontWeight.SemiBold,
                 colors.textTertiary,
+                lineHeight = T.DIALOG_BUTTON_LINE,
             )
             FigmaText(
                 stringResource(R.string.first_run_motion_dialog_allow),
@@ -472,6 +482,7 @@ private fun MotionBatteryDialog(modifier: Modifier = Modifier) {
                 T.DIALOG_BUTTON_SIZE,
                 FontWeight.SemiBold,
                 colors.primaryDefault,
+                lineHeight = T.DIALOG_BUTTON_LINE,
             )
             TapCircle(T.DIALOG_TAP_CENTER_X, T.DIALOG_TAP_CENTER_Y, motion.tapGrow.value, motion.tapAlpha.value)
             Box(Modifier.figma(T.DialogDividerH).background(colors.borderDivider))

@@ -62,7 +62,8 @@ internal object FirstRunMotionTokens {
     const val ALARM_TIME_SIZE = 40f
 
     // D0 알약 버튼(208x60)을 폰 화면 비율(약 0.44)로 줄였어요(ISS-082).
-    val AlarmButton = FigmaRect(33f, 162f, 92f, 26f)
+    // ISS-222: 피그마 O2-2 `I1517:20538;632:6969` 글 가운데 (118.5+24)×4/3 = 190에 맞춰요.
+    val AlarmButton = FigmaRect(33f, 177f, 92f, 26f)
     const val ALARM_BUTTON_TEXT_SIZE = 11f
     const val PHONE_SHAKE_PX = 3f
     const val PHONE_SHAKE_COUNT = 9
@@ -105,12 +106,18 @@ internal object FirstRunMotionTokens {
     // 창 안(창 기준 좌표).
     val DialogTitle = FigmaRect(20f, 24f, 240f, 24f)
     const val DIALOG_TITLE_SIZE = 16f
+
+    /** ISS-215: 피그마 O2-3 대화상자 제목 줄 높이 24. */
+    const val DIALOG_TITLE_LINE = 24f
     val DialogBody = FigmaRect(20f, 54f, 240f, 54f)
     const val DIALOG_BODY_SIZE = 13f
     const val DIALOG_BODY_LINE = 18f
     val DialogDeny = FigmaRect(0f, 133f, 139.5f, 47f)
     val DialogAllow = FigmaRect(140.5f, 133f, 139.5f, 47f)
     const val DIALOG_BUTTON_SIZE = 14f
+
+    /** ISS-215: 피그마 O2-3 대화상자 버튼 줄 높이 20. */
+    const val DIALOG_BUTTON_LINE = 20f
     val DialogDividerH = FigmaRect(0f, 132f, 280f, 1f)
     val DialogDividerV = FigmaRect(139.5f, 133f, 1f, 47f)
     const val DIALOG_TAP_CENTER_X = 210.3f

@@ -295,10 +295,15 @@ private fun CrazySheetFrame(
             .background(colors.backgroundRaised),
         contentAlignment = Alignment.Center,
     ) { example() }
-    Spacer(Modifier.height(MorningDimens.space16))
-    Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space8), content = rows)
+    // ISS-223: 피그마 S1-9A `1511:13792` 시트 위에서 '레벨' 274, 버튼 글 352(예제 칸 아래 24, 줄 아래 28).
     Spacer(Modifier.height(MorningDimens.space24))
-    Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MorningDimens.space8), content = rows)
+    Spacer(Modifier.height(MorningDimens.space28))
+    // ISS-223: 버튼 줄은 시트 판 밖으로 8씩 넓혀 양옆 16, 폭 106 + 214(편집 시트 footer와 같음).
+    Row(
+        modifier = Modifier.fillMaxWidth().bleed(FooterBleed),
+        horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
+    ) {
         MorningButton(
             text = stringResource(R.string.edit_crazy_preview),
             onClick = onPreview,

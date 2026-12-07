@@ -171,7 +171,8 @@ fun SubscribePage(
                 Spacer(Modifier.height(MorningDimens.space16))
                 Text(
                     text = stringResource(R.string.subscribe_free_note),
-                    style = MorningTheme.typography.bodySmall,
+                    // ISS-225: 피그마 '무료 안내'(`1455:34053`)는 세 줄 60, 줄 높이 20.
+                    style = MorningTheme.typography.bodySmall.copy(lineHeight = 20.sp),
                     color = colors.textSecondary,
                     textAlign = TextAlign.Center,
                 )
@@ -198,7 +199,8 @@ private fun MonthlyPlan() {
                 .padding(
                     start = MorningDimens.space20,
                     end = MorningDimens.space20,
-                    top = MorningDimens.space26,
+                    // ISS-225: 피그마 T1-9 `1455:34033` 가격 묶음 위 27.5(카드 115).
+                    top = MorningDimens.space28,
                     bottom = MorningDimens.space20,
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -226,7 +228,8 @@ private fun MonthlyPlan() {
                         text = stringResource(R.string.subscribe_first_month),
                         style = MorningTheme.typography.titleMedium.copy(lineHeight = 22.sp, letterSpacing = 0.sp),
                         color = colors.textBody,
-                        modifier = Modifier.padding(bottom = MorningDimens.space8),
+                        // ISS-225: 피그마 '첫 달'은 가격 줄(44) 바닥에서 4 위(y 18, 높이 22).
+                        modifier = Modifier.padding(bottom = MorningDimens.space4),
                     )
                     Text(
                         text = stringResource(R.string.subscribe_first_price),
