@@ -1,0 +1,6 @@
+QA 22 시작 값 (12-07 11:05)
+accelerometer_rotation=0 user_rotation=0
+font_scale=1.08 (대조 중 1.0)
+alarm volume(stream 4)=15
+ui_night_mode=1
+display_size: 1080x2640 density 480
