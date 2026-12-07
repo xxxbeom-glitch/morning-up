@@ -2887,3 +2887,13 @@
 {"at": "2026-12-07 10:26:11", "by": "[디자인 93]", "id": "TSK-492", "action": "comment", "changes": {"comments": [null, ["TSK-494에서 함께 함: 수면 모드 카드에 '수면 모드 열기' 버튼"]]}}
 {"at": "2026-12-07 10:29:20", "by": "[디자인 93]", "id": "TSK-494", "action": "comment", "changes": {"comments": [null, ["수면 모드 장면 4장 다시 찍음(수면 편집부터 이르나 골라짐까지). 그림 docs/exports/tsk-494/sleep. 옛 장면 3개(1816:26906, 27006, 27106)는 안 씀, 지우지 않음."]]}}
 {"at": "2026-12-07 10:30:42", "by": "[개발 58]", "id": "TSK-495", "action": "claim", "changes": {"owner": ["[개발]", "[개발 58]"], "status": ["todo", "doing"]}}
+{"at": "2026-12-07 10:52:48", "by": "[개발 58]", "id": "ISS-195", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "[개발 58]"]}}
+{"at": "2026-12-07 10:52:48", "by": "[개발 58]", "id": "ISS-196", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "[개발 58]"]}}
+{"at": "2026-12-07 10:52:49", "by": "[개발 58]", "id": "ISS-197", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "[개발 58]"]}}
+{"at": "2026-12-07 10:52:49", "by": "[개발 58]", "id": "ISS-198", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "[개발 58]"]}}
+{"at": "2026-12-07 10:52:49", "by": "[개발 58]", "id": "ISS-195", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-07"], "fix": [null, "울림 중 홈 키로 나가면 onStop 뒤 울림 화면을 다시 띄움(다른 앱 위에 표시 허용 시). Z플립5에서 0.7초 뒤 다시 뜸"], "commits": [[], ["c889c382", "9c94cef8"]]}}
+{"at": "2026-12-07 10:52:50", "by": "[개발 58]", "id": "ISS-196", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-07"], "fix": [null, "홈 하늘 위 제목, 날짜, +, 더보기, 선택 머리글을 늘 밝은 색 기준으로 그림. 다크 모드 Z플립5 확인"], "commits": [[], ["3aa17265"]]}}
+{"at": "2026-12-07 10:52:50", "by": "[개발 58]", "id": "ISS-197", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-07"], "fix": [null, "설정 줄 높이 44를 최소로 바꿔 두 줄이면 늘어남. 글자 크기 2.0 Z플립5 확인"], "commits": [[], ["bef2772e"]]}}
+{"at": "2026-12-07 10:52:50", "by": "[개발 58]", "id": "ISS-198", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-07"], "fix": [null, "방해 금지 카드 완료 조건을 '알람이 막히지 않음'으로 바꿈(TSK-494)"], "commits": [[], ["8a91299a"]]}}
+{"at": "2026-12-07 10:52:57", "by": "[개발 58]", "id": "TSK-495", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["MorningMissionCheck 모서리 radiusCheckbox 6으로 바꿈(d3a02125)"]]}}
+{"at": "2026-12-07 10:52:58", "by": "[개발 58]", "id": "TSK-494", "action": "comment", "changes": {"comments": [null, ["앱 반영: 카드 5개, 방해 금지 완료 조건, 한 줄 설명, 수면 모드 열기 버튼, M-3 장면 21장(8a91299a). Z플립5에서 카드 5개와 '수면 모드 열기'(삼성 수면 모드 편집 화면 열림) 확인. 캡처 docs/exports/dev58/perm_sleep_s.png"]]}}
