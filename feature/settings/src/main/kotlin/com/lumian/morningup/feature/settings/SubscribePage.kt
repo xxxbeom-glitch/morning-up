@@ -199,9 +199,10 @@ private fun MonthlyPlan() {
                 .padding(
                     start = MorningDimens.space20,
                     end = MorningDimens.space20,
-                    // ISS-225: 피그마 T1-9 `1455:34033` 가격 묶음 위 27.5(카드 115).
+                    // ISS-225: 피그마 T1-9 `1455:34033` 가격 묶음 위 27.5, 아래 21.5(카드 115). 28 + 22로 반올림하고,
+                    // 아래 안내 칸 안쪽 위 15(앱 14)와 합쳐 '환불 및 이용 안내'가 피그마 550에 와요.
                     top = MorningDimens.space28,
-                    bottom = MorningDimens.space20,
+                    bottom = MorningDimens.space20 + MorningDimens.space2,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
