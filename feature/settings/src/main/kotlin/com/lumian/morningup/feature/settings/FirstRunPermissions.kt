@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -130,7 +132,8 @@ fun FirstRunNotificationSheet(onAllow: () -> Unit, onLater: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(MorningDimens.space12),
         ) {
             // 결정 235: 가운데 정렬 창과 움직임은 그대로 둬요.
-            MotionNotificationDialog()
+            // ISS-215: 피그마 움직임 칸은 판 좌우 16 안쪽 328이라, 좌우 24 판(312)에서 양쪽으로 8씩 넘쳐 가운데에 둬요.
+            MotionNotificationDialog(Modifier.requiredWidth(FirstRunMotionTokens.NOTIF_SLOT_WIDTH.dp))
             Text(
                 text = stringResource(R.string.first_run_notif_title),
                 style = MorningTheme.typography.titleLarge,

@@ -256,7 +256,8 @@ private fun BoxScope.RingColumn(
     val typography = MorningTheme.typography
     val resources = LocalContext.current.resources
     Column(
-        modifier = Modifier.align(Alignment.Center).systemBarsPadding(),
+        // ISS-209: 피그마 D0 `402:11183`은 날짜, 시각, 버튼 묶음이 화면 가운데보다 40 위예요. 아래에 80을 두어 40 올려요.
+        modifier = Modifier.align(Alignment.Center).systemBarsPadding().padding(bottom = RingColumnLift * 2),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -281,6 +282,9 @@ private fun BoxScope.RingColumn(
         if (snoozeMinutes != null) SnoozeButton(snoozeMinutes, snoozeActive, onSnooze)
     }
 }
+
+/** 울림 묶음을 화면 가운데에서 올리는 거리(ISS-209). */
+private val RingColumnLift = MorningDimens.space40
 
 /** 테스트에서 D0 미루기 버튼을 찾는 이름표. */
 const val SNOOZE_BUTTON_TAG = "ringSnooze"

@@ -210,11 +210,16 @@ internal fun CompactPermissionRow(
 
 /** 단계 줄 묶음(피그마 Accordion Step): 번호 원 22(`primary/subtle`, `Caption/Strong` `primary/text`) + 글 `Body/Medium` `text/body`, 사이 8. */
 @Composable
-internal fun GuideSteps(steps: List<Int>, rowGap: Dp, modifier: Modifier = Modifier) {
+internal fun GuideSteps(
+    steps: List<Int>,
+    rowGap: Dp,
+    modifier: Modifier = Modifier,
+    numberGap: Dp = MorningDimens.space8,
+) {
     val colors = MorningTheme.colors
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(rowGap)) {
         steps.forEachIndexed { i, step ->
-            Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(numberGap)) {
                 Box(
                     modifier = Modifier
                         .size(StepNumberSize)
@@ -290,7 +295,14 @@ internal fun GuideContent(
             )
         }
         // 12-06 M-5: 앱이 못 읽는 카드의 '했어요' 버튼은 지웠어요.
-        if (buttonLabel != null) GuideLineButton(stringResource(buttonLabel), onButton)
+        if (buttonLabel != null) {
+            // ISS-212: 피그마 T2 펼침 `1378:10798`은 위 글에서 선 버튼까지 16이라 사이 12에 4를 더해요.
+            GuideLineButton(
+                stringResource(buttonLabel),
+                onButton,
+                modifier = Modifier.padding(top = MorningDimens.space4),
+            )
+        }
     }
 }
 
@@ -370,7 +382,7 @@ internal fun stepSheetFor(permission: AlarmPermission): StepSheetSpec? = when (p
 
 /**
  * T2-2 시트 몸체(피그마 1414:48525 등): 머리(왼쪽 `Title/Large`, 오른쪽 닫기 원 32), 20 아래 움직임 칸 312x200,
- * 12 아래 단계(줄 사이 10), 24 아래 버튼 하나(좌우 8 넓게). 손잡이와 판은 MorningModalSheet가 그려요.
+ * 12 아래 단계(줄 사이 12), 24 아래 버튼 하나(좌우 8 넓게). 손잡이와 판은 MorningModalSheet가 그려요.
  */
 @Composable
 internal fun ColumnScope.StepSheetBody(spec: StepSheetSpec, onConfirm: () -> Unit, onClose: () -> Unit) {
@@ -398,11 +410,11 @@ internal fun ColumnScope.StepSheetBody(spec: StepSheetSpec, onConfirm: () -> Uni
             Icon(Lucide.X, null, Modifier.size(MorningDimens.iconSm), tint = colors.textPrimary)
         }
     }
-    // 12-05 FB-06-3: 모든 시트 머리와 첫 항목 사이 12.
-    Spacer(Modifier.height(MorningDimens.space12))
+    // ISS-213: 피그마 T2-2 `1414:48525`는 닫기 원 아래 20에 움직임 칸, 단계 사이 12, 번호 원과 글 사이 10이에요.
+    Spacer(Modifier.height(MorningDimens.space20))
     spec.motion()
     Spacer(Modifier.height(MorningDimens.space12))
-    GuideSteps(spec.steps, rowGap = 10.dp)
+    GuideSteps(spec.steps, rowGap = MorningDimens.space12, numberGap = MorningDimens.space10)
     Spacer(Modifier.height(MorningDimens.space24))
     MorningButton(
         text = stringResource(spec.confirm),

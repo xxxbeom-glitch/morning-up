@@ -528,6 +528,7 @@ internal fun MotionNotificationDialog(modifier: Modifier = Modifier) {
                 T.NOTIF_BUTTON_SIZE,
                 FontWeight.SemiBold,
                 colors.textTertiary,
+                lineHeight = T.NOTIF_BUTTON_LINE,
             )
             FigmaText(
                 stringResource(R.string.first_run_motion_dialog_allow),
@@ -535,6 +536,7 @@ internal fun MotionNotificationDialog(modifier: Modifier = Modifier) {
                 T.NOTIF_BUTTON_SIZE,
                 FontWeight.SemiBold,
                 colors.primaryDefault,
+                lineHeight = T.NOTIF_BUTTON_LINE,
             )
             TapCircle(
                 T.NOTIF_TAP_CENTER_X,
@@ -620,6 +622,7 @@ private fun MotionOverlayToggle(modifier: Modifier = Modifier) {
             FontWeight.SemiBold,
             colors.textPrimary,
             Alignment.CenterStart,
+            lineHeight = T.TOGGLE_LABEL_LINE,
         )
         ToggleState(on.value, alpha = 1f)
         if (leaving.value > 0f) ToggleState(1f, alpha = leaving.value)
@@ -644,6 +647,7 @@ private fun ToggleState(on: Float, alpha: Float) {
                 FontWeight.Medium,
                 colors.textTertiary,
                 Alignment.CenterStart,
+                lineHeight = T.TOGGLE_SUB_H,
             )
         }
     }
@@ -656,6 +660,7 @@ private fun ToggleState(on: Float, alpha: Float) {
                 FontWeight.Medium,
                 colors.textTertiary,
                 Alignment.CenterStart,
+                lineHeight = T.TOGGLE_SUB_H,
             )
         }
     }

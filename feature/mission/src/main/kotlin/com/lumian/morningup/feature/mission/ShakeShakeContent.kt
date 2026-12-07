@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -77,6 +78,7 @@ private val MotionLinesSize = 56.dp
 private val MotionLinesOffsetX = 108.dp
 private val MotionLineStroke = 5.dp
 private val IntroGap = MorningDimens.space40
+private val IntroLift = MorningDimens.space24
 
 /** 왼쪽 흔들림 선은 오른쪽 선을 180도 돌린 것이에요(FB-14-2 A안). */
 private const val MIRROR_DEGREES = 180f
@@ -162,7 +164,11 @@ private fun ColumnScope.ShakeIntro() {
         modifier = Modifier.weight(1f).fillMaxWidth().testTag(SHAKE_INTRO_TAG),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // ISS-208: 피그마 `1583:38343` 묶음(장면 220~글 532)은 내용 칸(52~752) 가운데보다 26 위예요. 24 올려요.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(bottom = IntroLift * 2),
+        ) {
             Box(Modifier.size(SceneSize), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = PhoneIcon,

@@ -148,7 +148,8 @@ const val MISSION_TIMELINE_TAG = "missionTimeline"
 
 @Composable
 private fun MissionHeader(status: String?, remainingMillis: Long?, onClose: (() -> Unit)?) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = MorningDimens.space12)) {
+    // ISS-210: 피그마 M1 `1591:13017`, M3 `351:10565`의 Mission Top Bar는 상태 표시줄 아래 15(y 67)예요. 토큰 16으로 둬요.
+    Column(modifier = Modifier.fillMaxWidth().padding(top = MorningDimens.space16)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onClose != null) CloseButton(onClose)
             if (remainingMillis != null) {

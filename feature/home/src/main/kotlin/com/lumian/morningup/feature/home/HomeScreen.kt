@@ -329,7 +329,8 @@ private fun Header(
                 .padding(
                     start = MorningDimens.layoutScreenMargin,
                     end = MorningDimens.layoutScreenMargin,
-                    top = MorningDimens.space16,
+                    // ISS-217: 피그마 H2-1, H2-12 `1538:12793`은 상태 표시줄(52) 아래 8(y 60)에 띠예요.
+                    top = MorningDimens.space8,
                 ),
         ) { banner() }
     }

@@ -174,7 +174,8 @@ private fun DialogCard(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.size(EmojiBox),
             )
-            Spacer(Modifier.height(MorningDimens.space8))
+            // ISS-214: 피그마 Dialog (경고) `1542:22702`는 그림(48) 아래 16에 제목이에요.
+            Spacer(Modifier.height(MorningDimens.space16))
         }
         Text(text = title, style = typography.titleMedium, color = colors.textPrimary, textAlign = TextAlign.Center)
         // 피그마 Dialog(`137:709`): 제목과 본문 사이 8, 본문 Body/Medium 14.

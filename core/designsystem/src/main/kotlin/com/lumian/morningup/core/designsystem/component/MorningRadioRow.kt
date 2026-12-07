@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -247,7 +248,8 @@ fun MorningSoundRadioRow(
         modifier = modifier
             .bleedHorizontally(bleed)
             .fillMaxWidth()
-            .height(SoundRowHeight)
+            // ISS-218: 피그마 S5 `153:1884` 줄은 위아래 16 자동 높이예요. 보통 56, 듣는 중이면 아이콘 30 때문에 62.
+            .heightIn(min = SoundRowHeight)
             .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .semantics { this.selected = selected }
             .morningClickable(
@@ -257,11 +259,14 @@ fun MorningSoundRadioRow(
                 scaleOnPress = false,
                 onClick = onClick,
             )
-            .padding(horizontal = bleed),
+            .padding(horizontal = bleed, vertical = MorningDimens.space16),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
     ) {
-        MorningRadio(selected = selected, pressed = pressed)
+        // ISS-218: 피그마 Radio 자리 24 안에 원 20을 가운데 두어 이름이 x 76에 와요.
+        Box(Modifier.size(SoundRadioSlot), contentAlignment = Alignment.Center) {
+            MorningRadio(selected = selected, pressed = pressed)
+        }
         Text(
             text = label,
             style = MorningTheme.typography.bodyLarge,
@@ -281,6 +286,9 @@ fun MorningSoundRadioRow(
 
 /** 피그마 S5 카드형 줄: 위아래 `space/16` + 라디오 24 = 56. */
 private val SoundRowHeight = 56.dp
+
+/** 피그마 S5 Radio 자리 24. */
+private val SoundRadioSlot = MorningDimens.iconLg
 
 /** 피그마 '미리듣기 재생 중' 30(Lucide audio-lines, 선 2를 30으로 키워 2.5). */
 val SoundPlayingIconSize = 30.dp

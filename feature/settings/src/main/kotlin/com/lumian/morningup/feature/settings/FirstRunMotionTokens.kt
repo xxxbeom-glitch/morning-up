@@ -144,6 +144,9 @@ internal object FirstRunMotionTokens {
     val NotifDeny = FigmaRect(0f, 79.71f, 111.43f, 41.143f)
     val NotifAllow = FigmaRect(112.29f, 79.71f, 110.57f, 41.143f)
     const val NOTIF_BUTTON_SIZE = 12f
+
+    /** ISS-215: 피그마 deny, allow label 높이 18. */
+    const val NOTIF_BUTTON_LINE = 18f
     const val NOTIF_TAP_CENTER_X = 168f
     const val NOTIF_TAP_CENTER_Y = 100.29f
     const val NOTIF_SHADOW_Y = 5.14f
@@ -158,6 +161,9 @@ internal object FirstRunMotionTokens {
     val ToggleIcon = FigmaRect(40f, 162f, 36f, 36f)
     val ToggleLabel = FigmaRect(88f, 161f, 150f, 20f)
     const val TOGGLE_LABEL_SIZE = 14f
+
+    /** ISS-216: 피그마 '이르나' 글 높이 20(서브 글은 [TOGGLE_SUB_H] 18). */
+    const val TOGGLE_LABEL_LINE = 20f
     const val TOGGLE_SUB_X = 88f
     const val TOGGLE_SUB_W = 150f
     const val TOGGLE_SUB_H = 18f
