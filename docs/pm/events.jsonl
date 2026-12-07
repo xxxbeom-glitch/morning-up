@@ -2885,3 +2885,4 @@
 {"at": "2026-12-07 10:19:51", "by": "[디자인 93]", "id": "TSK-494", "action": "claim", "changes": {"owner": ["[디자인]", "[디자인 93]"], "status": ["todo", "doing"]}}
 {"at": "2026-12-07 10:26:11", "by": "[디자인 93]", "id": "TSK-494", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["카드 5개, 수면 모드 열기 버튼(TSK-492 포함), 방해 금지 새 길 3장 다시 찍음, 카드별 한 줄 설명, 큰 캡처 풀 바텀시트 안(결정 필요 1909:40431, 결정 카드 TSK-494). 기록 design-system.md"]]}}
 {"at": "2026-12-07 10:26:11", "by": "[디자인 93]", "id": "TSK-492", "action": "comment", "changes": {"comments": [null, ["TSK-494에서 함께 함: 수면 모드 카드에 '수면 모드 열기' 버튼"]]}}
+{"at": "2026-12-07 10:29:20", "by": "[디자인 93]", "id": "TSK-494", "action": "comment", "changes": {"comments": [null, ["수면 모드 장면 4장 다시 찍음(수면 편집부터 이르나 골라짐까지). 그림 docs/exports/tsk-494/sleep. 옛 장면 3개(1816:26906, 27006, 27106)는 안 씀, 지우지 않음."]]}}
