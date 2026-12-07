@@ -97,6 +97,8 @@ import com.lumian.morningup.core.designsystem.motion.pressScale
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
+import com.lumian.morningup.core.designsystem.theme.LocalMorningColors
+import com.lumian.morningup.core.designsystem.theme.lightMorningColors
 import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.ui.AlarmText
@@ -296,6 +298,16 @@ private fun Modifier.topFade(state: LazyListState, height: Dp): Modifier = this
         )
     }
 
+/**
+ * 홈 하늘은 화면 모드와 상관없이 늘 밝은 한낮이라(TSK-489), 하늘 위 글자와 아이콘은 밝은 모드 색으로 그려요(ISS-196).
+ * 하늘 위에 뜨는 판(배너, 메뉴)은 감싸지 않아 모드를 그대로 따라요.
+ */
+@Composable
+private fun OnSky(content: @Composable () -> Unit) {
+    val light = remember { lightMorningColors() }
+    CompositionLocalProvider(LocalMorningColors provides light, content = content)
+}
+
 /** 시각을 아직 모를 때(처음 그리는 순간) 하늘. */
 private val DEFAULT_SKY_TIME: LocalTime = LocalTime.of(7, 0)
 
@@ -307,7 +319,6 @@ private fun Header(
     banner: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val colors = MorningTheme.colors
     if (banner != null) {
         // H2: 배너가 있으면 상태 표시줄 아래 배너, 그 아래 20 띄우고 다음 알람 문구(Next Alarm Header Banner 형).
         Column(
@@ -349,9 +360,12 @@ private fun Header(
             },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            RollingText(text = headline, style = MorningTheme.typography.headlineLarge, color = colors.textPrimary)
-            Spacer(Modifier.height(MorningDimens.space8))
-            Text(text = subline, style = MorningTheme.typography.bodySmall, color = colors.textSecondary)
+            OnSky {
+                val sky = MorningTheme.colors
+                RollingText(text = headline, style = MorningTheme.typography.headlineLarge, color = sky.textPrimary)
+                Spacer(Modifier.height(MorningDimens.space8))
+                Text(text = subline, style = MorningTheme.typography.bodySmall, color = sky.textSecondary)
+            }
         }
     }
 }
@@ -603,9 +617,9 @@ private fun ListActions(onAdd: () -> Unit, extra: HomeExtraActions, allOff: Bool
             .padding(horizontal = MorningDimens.layoutScreenMargin),
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space4, Alignment.End),
     ) {
-        MorningIconButton(Lucide.Plus, stringResource(R.string.home_add), onAdd)
+        OnSky { MorningIconButton(Lucide.Plus, stringResource(R.string.home_add), onAdd) }
         Box {
-            MorningIconButton(Lucide.EllipsisVertical, stringResource(R.string.home_more), { menuOpen = true })
+            OnSky { MorningIconButton(Lucide.EllipsisVertical, stringResource(R.string.home_more), { menuOpen = true }) }
             // 팝업은 따로 뜨는 창이라 시안 폭 맞춤 밀도를 안에 다시 넘겨요.
             val density = LocalDensity.current
             // 피그마 H3(`138:230`): 더보기 버튼 오른쪽 위에 맞춰 버튼을 덮고, 글자만 있는 줄 두 개.
@@ -704,11 +718,13 @@ private fun SelectHeader(count: Int) {
             .height(SelectHeaderHeight),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = stringResource(R.string.home_selected_count, count),
-            style = MorningTheme.typography.headlineLarge,
-            color = MorningTheme.colors.textPrimary,
-        )
+        OnSky {
+            Text(
+                text = stringResource(R.string.home_selected_count, count),
+                style = MorningTheme.typography.headlineLarge,
+                color = MorningTheme.colors.textPrimary,
+            )
+        }
     }
 }
 
@@ -720,7 +736,7 @@ private val SelectRowHeight = 48.dp
  * 높이 48, 좌우 16 누름 칸이고 글자 끝이 카드 오른쪽 안 16에 와요.
  */
 @Composable
-private fun SelectActions(allSelected: Boolean, onSelectAll: () -> Unit, onCancel: () -> Unit) {
+private fun SelectActions(allSelected: Boolean, onSelectAll: () -> Unit, onCancel: () -> Unit) = OnSky {
     val colors = MorningTheme.colors
     Row(
         modifier = Modifier
