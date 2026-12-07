@@ -85,6 +85,9 @@ class RingActivity : ComponentActivity() {
     /** 울림 화면이 뜰 때 이르나 홈이 보이고 있었는지(ISS-185). 아니면 끈 뒤 쓰던 앱으로 돌아가요. */
     private var fromHome = false
 
+    /** 홈 키나 최근 앱으로 나갔어요(ISS-195). onStop에서 울림 화면을 다시 띄워요. */
+    private var leftByUser = false
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         windowFocus.focused = hasFocus
@@ -92,12 +95,17 @@ class RingActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        leftByUser = false
         RingScreenPresence.started()
     }
 
     override fun onStop() {
         RingScreenPresence.stopped()
         super.onStop()
+        if (leftByUser) {
+            leftByUser = false
+            reopenAfterLeave()
+        }
     }
 
     /**
@@ -110,12 +118,18 @@ class RingActivity : ComponentActivity() {
         val session = controller.session.value
         if (isFinishing || !RingScreenPresence.needsScreen(session) || !Settings.canDrawOverlays(this)) return
         diagnostics.record("ring_left", session?.plan?.alarmId, session?.phase?.name.orEmpty())
+        // 이 시점엔 화면이 아직 보이는 중이라, 실제로 내려간 뒤(onStop) 다시 띄워요.
+        leftByUser = true
+    }
+
+    private fun reopenAfterLeave() {
         lifecycleScope.launch {
             // 홈 화면이 올라온 뒤 다시 띄워요. 그 사이 끝났거나 이미 다시 떴으면 그대로 둬요.
             delay(REOPEN_AFTER_LEAVE_MILLIS)
-            if (!isFinishing && RingScreenPresence.needsScreen(controller.session.value) && !RingScreenPresence.visible) {
+            val session = controller.session.value
+            if (!isFinishing && RingScreenPresence.needsScreen(session) && !RingScreenPresence.visible) {
                 diagnostics.record("ring_reopen_after_leave", session?.plan?.alarmId)
-                if (!notifications.openScreenNow()) notifications.alertRinging(controller.session.value?.phase)
+                if (!notifications.openScreenNow()) notifications.alertRinging(session?.phase)
             }
         }
     }
