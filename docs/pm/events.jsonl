@@ -2882,3 +2882,6 @@
 {"at": "2026-12-07 10:05:32", "by": "[리서치 12]", "id": "TSK-493", "action": "claim", "changes": {"owner": ["[리서치]", "[리서치 12]"], "status": ["todo", "doing"]}}
 {"at": "2026-12-07 10:19:04", "by": "[리서치 12]", "id": "TSK-493", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["docs/research/permission-guide-1207.md. 제한 없음이면 자동 절전 예외 목록에 안 보이는 게 정상(Z플립5 확인), 방해 금지 접근 권한은 15 이상 불필요, 수면 모드 바로가기 인텐트 확인, 카드 6개→5개 제안"]]}}
 {"at": "2026-12-07 10:19:35", "by": "Leader", "id": "TSK-493", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-12-07 10:19:51", "by": "[디자인 93]", "id": "TSK-494", "action": "claim", "changes": {"owner": ["[디자인]", "[디자인 93]"], "status": ["todo", "doing"]}}
+{"at": "2026-12-07 10:26:11", "by": "[디자인 93]", "id": "TSK-494", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["카드 5개, 수면 모드 열기 버튼(TSK-492 포함), 방해 금지 새 길 3장 다시 찍음, 카드별 한 줄 설명, 큰 캡처 풀 바텀시트 안(결정 필요 1909:40431, 결정 카드 TSK-494). 기록 design-system.md"]]}}
+{"at": "2026-12-07 10:26:11", "by": "[디자인 93]", "id": "TSK-492", "action": "comment", "changes": {"comments": [null, ["TSK-494에서 함께 함: 수면 모드 카드에 '수면 모드 열기' 버튼"]]}}
