@@ -203,14 +203,49 @@ class SettingsScreensTest {
             "방해 금지 모드에서 허용하기",
             "수면 모드 앱 사용 제한에 추가하기",
             "배터리 사용 제한 해제하기",
-            "절전 예외 앱에 추가하기",
             "알람 음량 확인하기",
         ).forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
+        // TSK-494: 절전 예외 앱 카드는 뺐어요(카드 5개).
+        compose.onNodeWithText("절전 예외 앱에 추가하기").assertDoesNotExist()
         compose.onNodeWithText("다른 앱 위에 표시").assertExists()
         compose.onNodeWithText("위치").assertDoesNotExist()
         compose.onNodeWithText("정확한 알람").assertDoesNotExist()
         // 다른 카드 안내는 접혀 있어요.
         compose.onNodeWithText("배터리 설정 열기").assertDoesNotExist()
+    }
+
+    /** TSK-494: 방해 금지 카드는 접근 권한이 아니라 '알람이 막히는지'로 완료를 정해요(ISS-198). */
+    @Test
+    fun page_dndCard_doneWhenAlarmsNotSilenced() {
+        setPage(report(AlarmPermission.DoNotDisturb), samsung = false)
+        compose.onNodeWithTag("${PERMISSION_STATUS_TAG}Needed", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun page_dndCard_neededWhenAlarmsSilenced() {
+        setPage(report().copy(alarmsSilenced = true), samsung = false)
+        compose.onNodeWithTag("${PERMISSION_STATUS_TAG}Needed", useUnmergedTree = true).assertExists()
+    }
+
+    /** TSK-494: 수면 모드 카드에 '수면 모드 열기' 버튼과 한 줄 설명이 있어요. */
+    @Test
+    fun page_sleepCard_hasOpenButtonAndNote() {
+        var opened = 0
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                PermissionPage(
+                    report = report(),
+                    showSamsungSleep = true,
+                    onBack = {},
+                    onOpen = {},
+                    onOpenSamsungSleep = { opened++ },
+                )
+            }
+        }
+        compose.onNodeWithText("수면 모드 앱 사용 제한에 추가하기").performScrollTo().performClick()
+        compose.onNodeWithText("'앱 사용 제한'이 없으면 쓰지 않는 거라 괜찮아요.").performScrollTo().assertExists()
+        compose.onNodeWithText("수면 모드 열기").performScrollTo().performClick()
+        assertThat(opened).isEqualTo(1)
     }
 
     /** 삼성 폰이 아니면 수면 모드와 절전 예외 카드가 없어요. */

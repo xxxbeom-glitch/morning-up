@@ -176,7 +176,12 @@ fun PermissionRoute(
         onBack = onBack,
         // 방해 금지 안내가 T2 접는 카드 안으로 들어와서(TSK-440) 카드 버튼이 바로 폰 설정을 열어요.
         onOpen = { open(it) },
-        onOpenSamsungSleep = { PermissionSettings.openFirst(context, PermissionSettings.samsungSleepIntents()) },
+        // 수면 편집 화면을 못 열면 단계 글만 남고, 열지 못했다고 알려요(TSK-494).
+        onOpenSamsungSleep = {
+            if (!PermissionSettings.openAny(context, PermissionSettings.sleepModeIntents())) {
+                Toast.makeText(context, R.string.pl_toast_cannot_open, Toast.LENGTH_LONG).show()
+            }
+        },
         onOpenDndCard = { PermissionSettings.open(context, PermissionSettings.zenModeIntent()) },
         onOpenBatteryCard = { PermissionSettings.open(context, PermissionSettings.appDetails(context)) },
         modifier = modifier,
@@ -273,7 +278,6 @@ internal object Section {
     const val DND = "dnd"
     const val SLEEP_MODE = "sleepMode"
     const val BATTERY = "battery"
-    const val POWER_SAVING = "powerSaving"
     const val VOLUME = "volume"
 }
 
@@ -286,7 +290,7 @@ internal const val STEP_SHEET_TAG = "t2StepSheet"
  * 필수 권한 줄(알림, 전체 화면 알림, 다른 앱 위에 표시)이 꺼진 채 누르면 T2-2 안내 시트를 먼저 띄우고,
  * 시트 버튼을 누르면 그 권한의 폰 설정이나 시스템 창으로 가요. 켜진 줄과 '정확한 알람'은 바로 가요.
  * [showExactAlarm]이면 필수 카드 끝에 '정확한 알람' 줄을 더해요(안드로이드 12만, TSK-177 답 8).
- * '수면 모드'와 '절전 예외 앱' 카드는 삼성 폰([showSamsungSleep])에서만 보여요. 위치 줄은 피그마 T2에 없어 뺐어요.
+ * '수면 모드' 카드는 삼성 폰([showSamsungSleep])에서만 보여요. '절전 예외 앱' 카드는 뺐어요(TSK-494: 제한 없음이면 목록에 안 나와요). 위치 줄은 피그마 T2에 없어 뺐어요.
  */
 @Composable
 fun PermissionPage(
@@ -302,7 +306,7 @@ fun PermissionPage(
     onOpenDndCard: () -> Unit = { onOpen(AlarmPermission.DoNotDisturb) },
     /** 배터리 카드 버튼. 단계 글('배터리 > 제한 없음')과 같은 앱 정보 화면을 열어요(ISS-164). */
     onOpenBatteryCard: () -> Unit = { onOpen(AlarmPermission.Battery) },
-    /** '했어요'를 누른 카드 키(수면 모드, 절전 예외 앱). 폰에만 저장해요(12-04 메모 4). */
+    /** '했어요'를 누른 카드 키(수면 모드). 폰에만 저장해요(12-04 메모 4). */
     manualChecked: Set<String> = emptySet(),
     @Suppress("UNUSED_PARAMETER") // 12-06 M-5로 '했어요' 버튼을 지웠어요. 부르는 쪽 모양을 지키려고 남겨 둬요.
     onToggleManual: (String) -> Unit = {},
@@ -370,13 +374,15 @@ fun PermissionPage(
                 }
                 AccordionCard(
                     title = stringResource(R.string.t2_dnd),
-                    status = auto(report.isGranted(AlarmPermission.DoNotDisturb)),
+                    // TSK-494: 접근 권한이 아니라 '방해 금지가 알람을 막지 않음'이 완료예요(PermissionPrompt isFixed와 같은 값, ISS-198).
+                    status = auto(!report.alarmsSilenced),
                     expanded = expanded == Section.DND,
                     onToggle = { toggle(Section.DND) },
                 ) {
                     GuideContent(
                         steps = listOf(R.string.t2_dnd_step1, R.string.t2_dnd_step2),
                         motion = { GuideCaptureSlides(DndShots) },
+                        note = R.string.t2_dnd_note,
                         buttonLabel = R.string.t2_dnd_open,
                         onButton = onOpenDndCard,
                     )
@@ -388,10 +394,13 @@ fun PermissionPage(
                         expanded = expanded == Section.SLEEP_MODE,
                         onToggle = { toggle(Section.SLEEP_MODE) },
                     ) {
-                        // 피그마 T2 수면 모드 카드에는 버튼이 없어요.
+                        // TSK-494: 수면 편집 화면을 바로 여는 '수면 모드 열기'(피그마 1583:20322).
                         GuideContent(
                             steps = listOf(R.string.t2_sleep_step1, R.string.t2_sleep_step2),
                             motion = { GuideCaptureSlides(SleepShots) },
+                            note = R.string.t2_sleep_note,
+                            buttonLabel = R.string.t2_sleep_open,
+                            onButton = onOpenSamsungSleep,
                         )
                     }
                 }
@@ -404,24 +413,10 @@ fun PermissionPage(
                     GuideContent(
                         steps = listOf(R.string.t2_battery_step1, R.string.t2_battery_step2),
                         motion = { GuideCaptureSlides(BatteryShots) },
+                        note = R.string.t2_battery_note,
                         buttonLabel = R.string.t2_battery_open,
                         onButton = onOpenBatteryCard,
                     )
-                }
-                if (showSamsungSleep) {
-                    AccordionCard(
-                        title = stringResource(R.string.t2_power_saving),
-                        status = manual(Section.POWER_SAVING),
-                        expanded = expanded == Section.POWER_SAVING,
-                        onToggle = { toggle(Section.POWER_SAVING) },
-                    ) {
-                        GuideContent(
-                            steps = listOf(R.string.t2_power_saving_step1, R.string.t2_power_saving_step2),
-                            motion = { GuideCaptureSlides(PowerSavingShots) },
-                            buttonLabel = R.string.t2_battery_open,
-                            onButton = onOpenSamsungSleep,
-                        )
-                    }
                 }
                 AccordionCard(
                     title = stringResource(R.string.t2_volume),

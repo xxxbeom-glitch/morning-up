@@ -261,11 +261,15 @@ internal fun GuideLineButton(text: String, onClick: () -> Unit, modifier: Modifi
     }
 }
 
-/** 접는 카드 펼친 안내(피그마 Guide): 움직임 칸 280x184 → 단계 → (있으면) 선 버튼, 사이 12, 맨 아래 4. */
+/**
+ * 접는 카드 펼친 안내(피그마 Guide): 움직임 칸 280x184 → 단계 → (있으면) 한 줄 설명 → (있으면) 선 버튼, 사이 12, 맨 아래 4.
+ * 한 줄 설명은 `Body/Small` `text/secondary`(Accordion Card `1418:75467` note, TSK-494).
+ */
 @Composable
 internal fun GuideContent(
     steps: List<Int>,
     motion: @Composable () -> Unit,
+    @StringRes note: Int? = null,
     @StringRes buttonLabel: Int? = null,
     onButton: () -> Unit = {},
 ) {
@@ -277,6 +281,14 @@ internal fun GuideContent(
     ) {
         motion()
         GuideSteps(steps, rowGap = MorningDimens.space12)
+        if (note != null) {
+            Text(
+                text = stringResource(note),
+                style = MorningTheme.typography.bodySmall,
+                color = MorningTheme.colors.textSecondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         // 12-06 M-5: 앱이 못 읽는 카드의 '했어요' 버튼은 지웠어요.
         if (buttonLabel != null) GuideLineButton(stringResource(buttonLabel), onButton)
     }
@@ -284,7 +296,7 @@ internal fun GuideContent(
 
 /**
  * T2 카드 제목 오른쪽 상태(12-04 메모 4). 앱이 읽을 수 있는 카드는 [Done], [Needed],
- * 앱이 못 읽는 카드(수면 모드, 절전 예외 앱)는 [Manual], '했어요'를 누르면 [Checked].
+ * 앱이 못 읽는 카드(수면 모드)는 [Manual], '했어요'를 누르면 [Checked].
  */
 internal enum class PermissionCardStatus(@StringRes val label: Int) {
     Done(R.string.t2_status_done),

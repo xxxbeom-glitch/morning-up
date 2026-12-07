@@ -229,58 +229,67 @@ private fun GuideCursor(x: Float, y: Float) {
 
 // ---------------------------------------------------------------- 권한마다 장면(피그마 1816:26366)
 
-/** 방해 금지(1378:10798). */
-internal val DndShots = listOf(
-    CaptureShot(R.drawable.perm_cap_dnd_1, 105f, 142f, 113f, 66f),
-    CaptureShot(R.drawable.perm_cap_dnd_2, 243f, 102f, 80f, 44f),
-    CaptureShot(R.drawable.perm_cap_dnd_3),
+/*
+ * 12-07 TSK-494: 모든 장면을 M-3 방식(원형 커서, 폭 맞춤, 장마다 1초)으로. 다음 장은 앞 장 끝 자리에서 출발해요.
+ * T2 칸 280x184 첫 출발 (140, 92), T2-2 칸 312x200 첫 출발 (156, 100). 끝 장은 커서가 없어요.
+ */
+private val T2Start = Offset(140f, 92f)
+private val SheetStart = Offset(156f, 100f)
+
+/** 커서가 [points]를 차례로 지나는 장면들. [images] 끝 장은 커서 없이 보여요. */
+private fun m3Shots(images: List<Int>, start: Offset, points: List<Offset>): List<CaptureShot> =
+    images.mapIndexed { i, image ->
+        val to = points.getOrNull(i)
+        CaptureShot(
+            image,
+            tapFrom = if (to == null) null else if (i == 0) start else points[i - 1],
+            tapTo = to,
+            holdMs = FIT_SHOT_HOLD_MS,
+            fitWidth = true,
+        )
+    }
+
+/** 방해 금지(1816:26377, 26396, 26494): 알람 및 소리 (59, 163) → 알람 스위치 (243, 100) → 켜짐. */
+internal val DndShots = m3Shots(
+    listOf(R.drawable.perm_cap_dnd_1, R.drawable.perm_cap_dnd_2, R.drawable.perm_cap_dnd_3),
+    T2Start,
+    listOf(Offset(59f, 163f), Offset(243f, 100f)),
 )
 
-/** 수면 모드 앱 사용 제한(1583:20316). */
-internal val SleepShots = listOf(
-    CaptureShot(R.drawable.perm_cap_sleep_1, 105f, 27f, -8f, 66f),
-    CaptureShot(R.drawable.perm_cap_sleep_2, 123f, 70f, 25f, 66f),
-    CaptureShot(R.drawable.perm_cap_sleep_3, 117f, 123f, 101f, 44f),
-    CaptureShot(R.drawable.perm_cap_sleep_4, 241f, 99f, 78f, 42f),
-    CaptureShot(R.drawable.perm_cap_sleep_5, 49f, 125f, 92f, 66f),
-    CaptureShot(R.drawable.perm_cap_sleep_6),
-    CaptureShot(R.drawable.perm_cap_sleep_7),
+/**
+ * 수면 모드 앱 사용 제한(1583:20316, 1816:26606, 26706, 26806): '수면 모드 열기'가 여는 수면 편집 화면부터.
+ * 집중하기 (52, 80) → 앱 사용 제한 (257, 148) → 이르나 (33, 84) → 골라짐.
+ */
+internal val SleepShots = m3Shots(
+    listOf(R.drawable.perm_cap_sleep_1, R.drawable.perm_cap_sleep_2, R.drawable.perm_cap_sleep_3, R.drawable.perm_cap_sleep_4),
+    T2Start,
+    listOf(Offset(52f, 80f), Offset(257f, 148f), Offset(33f, 84f)),
 )
 
-/** 배터리(1366:10870). */
-internal val BatteryShots = listOf(
-    // 12-06 M-3(피그마 1366:10870, 1817:27034, 1817:27135): 출발 (140, 92) → 배터리 (40, 150) → 제한 없음 (37, 104).
-    CaptureShot(R.drawable.perm_cap_bat_1, tapFrom = Offset(140f, 92f), tapTo = Offset(40f, 150f), holdMs = FIT_SHOT_HOLD_MS, fitWidth = true),
-    CaptureShot(R.drawable.perm_cap_bat_2, tapFrom = Offset(40f, 150f), tapTo = Offset(37f, 104f), holdMs = FIT_SHOT_HOLD_MS, fitWidth = true),
-    CaptureShot(R.drawable.perm_cap_bat_3, holdMs = FIT_SHOT_HOLD_MS, fitWidth = true),
+/** 배터리(1366:10870, 1817:27034, 1817:27135): 배터리 (40, 150) → 제한 없음 (37, 104) → 끝. */
+internal val BatteryShots = m3Shots(
+    listOf(R.drawable.perm_cap_bat_1, R.drawable.perm_cap_bat_2, R.drawable.perm_cap_bat_3),
+    T2Start,
+    listOf(Offset(40f, 150f), Offset(37f, 104f)),
 )
 
-/** 절전 예외 앱(1378:10880). */
-internal val PowerSavingShots = listOf(
-    CaptureShot(R.drawable.perm_cap_pw_1, 126f, 121f, 89f, 66f),
-    CaptureShot(R.drawable.perm_cap_pw_2, 66f, 162f, 141f, 42f),
-    CaptureShot(R.drawable.perm_cap_pw_3, 251f, 27f, 6f, 42f),
-    CaptureShot(R.drawable.perm_cap_pw_4, 49f, 59f, 28f, 62f),
-    CaptureShot(R.drawable.perm_cap_pw_5),
-    CaptureShot(R.drawable.perm_cap_pw_6, 219f, 28f, 10f, 36f),
-    CaptureShot(R.drawable.perm_cap_pw_7),
+/** 알람 음량(1378:10962 등): 음량 (33, 108) → 알람 볼륨 손잡이 (93, 126) → 끝. */
+internal val VolumeShots = m3Shots(
+    listOf(R.drawable.perm_cap_vol_1, R.drawable.perm_cap_vol_2, R.drawable.perm_cap_vol_3),
+    T2Start,
+    listOf(Offset(33f, 108f), Offset(93f, 126f)),
 )
 
-/** 알람 음량(1378:10962). 2, 3장은 안내 문단이 걸려 '알람' 카드 아래에서 끝나게 다시 잘랐어요(ISS-181). */
-internal val VolumeShots = listOf(
-    CaptureShot(R.drawable.perm_cap_vol_1, 49f, 162f, 132f, 62f),
-    CaptureShot(R.drawable.perm_cap_vol_2, 93f, 156f, 136f, 42f),
-    CaptureShot(R.drawable.perm_cap_vol_3),
+/** 전체 화면 알림 시트(1414:48657): 권한 허용 스위치 (270, 131) → 켜짐. */
+internal val FullScreenShots = m3Shots(
+    listOf(R.drawable.perm_cap_fs_1, R.drawable.perm_cap_fs_2),
+    SheetStart,
+    listOf(Offset(270f, 131f)),
 )
 
-/** 전체 화면 알림 시트(1414:48657). */
-internal val FullScreenShots = listOf(
-    CaptureShot(R.drawable.perm_cap_fs_1, 270f, 143f, 118f, 50f),
-    CaptureShot(R.drawable.perm_cap_fs_2),
-)
-
-/** 다른 앱 위에 표시 시트(1414:48793). */
-internal val OverlayShots = listOf(
-    CaptureShot(R.drawable.perm_cap_ov_1, 270f, 90f, 62f, 56f),
-    CaptureShot(R.drawable.perm_cap_ov_2),
+/** 다른 앱 위에 표시 시트(1414:48793): 이르나 스위치 (270, 95) → 켜짐. */
+internal val OverlayShots = m3Shots(
+    listOf(R.drawable.perm_cap_ov_1, R.drawable.perm_cap_ov_2),
+    SheetStart,
+    listOf(Offset(270f, 95f)),
 )

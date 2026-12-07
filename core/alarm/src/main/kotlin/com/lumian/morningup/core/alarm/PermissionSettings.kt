@@ -56,16 +56,17 @@ object PermissionSettings {
     }
 
     /**
-     * 삼성 '절전 예외 앱'을 바로 누를 수 있는 '백그라운드 앱 사용 제한' 화면(ISS-173).
-     * 그 화면이 없거나 막힌 기기는 배터리 첫 화면, 그마저 없으면 앱 정보 화면이에요.
-     * 이미 열려 있던 배터리 화면이 아래로 내려간 채 되살아나지 않게 새로 열어요(ISS-164).
+     * 삼성 '모드 및 루틴 > 수면' 편집 화면(TSK-494, 재조사 TSK-493). 안드로이드 수면 설정, 삼성 루틴 수면 모드,
+     * 삼성 루틴 '모드' 탭 순서로 열어 봐요. 셋 다 안 되면 [openAny]가 false를 돌려줘요(글 안내만 남아요).
      */
-    fun samsungSleepIntents(): List<Intent> = listOf(
-        SAMSUNG_APP_POWER_MANAGEMENT,
-        SAMSUNG_BATTERY,
-    ).map { cls ->
-        Intent().setClassName(SAMSUNG_DEVICE_CARE, cls).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-    }
+    fun sleepModeIntents(): List<Intent> = listOf(
+        Intent(BEDTIME_SETTINGS),
+        Intent(SAMSUNG_LAUNCH_BEDTIME_MODE),
+        Intent(SAMSUNG_LAUNCH_MODE_TAB),
+    ).map { it.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK) }
+
+    /** 앞에서부터 열리는 첫 화면을 열어요. 하나도 못 열면 false예요(앱 정보로 대신 보내지 않아요). */
+    fun openAny(context: Context, intents: List<Intent>): Boolean = intents.any { start(context, it) }
 
     /** 앞에서부터 열리는 첫 화면을 열어요. 다 안 되면 앱 정보 화면이에요. */
     fun openFirst(context: Context, intents: List<Intent>): Boolean =
@@ -97,10 +98,9 @@ object PermissionSettings {
     }
 
     private const val ZEN_MODE_SETTINGS = "android.settings.ZEN_MODE_SETTINGS"
-    private const val SAMSUNG_DEVICE_CARE = "com.samsung.android.lool"
-    private const val SAMSUNG_APP_POWER_MANAGEMENT =
-        "com.samsung.android.sm.battery.ui.setting.AppPowerManagementActivity"
-    private const val SAMSUNG_BATTERY = "com.samsung.android.sm.battery.ui.BatteryActivity"
+    private const val BEDTIME_SETTINGS = "android.settings.BEDTIME_SETTINGS"
+    private const val SAMSUNG_LAUNCH_BEDTIME_MODE = "com.samsung.android.app.routines.LAUNCH_BEDTIME_MODE"
+    private const val SAMSUNG_LAUNCH_MODE_TAB = "com.samsung.android.app.routines.action.LAUNCH_MODE_TAB"
 
     fun appDetails(context: Context): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
