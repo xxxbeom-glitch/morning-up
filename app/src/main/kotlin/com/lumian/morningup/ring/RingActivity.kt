@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -60,6 +61,9 @@ class RingActivity : ComponentActivity() {
 
     @Inject lateinit var diagnostics: AlarmDiagnostics
 
+    /** 홈 키로 나갔을 때 울림 화면을 다시 띄울 때 써요(결정 114, ISS-195). */
+    @Inject lateinit var notifications: RingNotifications
+
     /** 전원 종료 방지가 메뉴가 닫혔는지 볼 때 써요(ISS-060). */
     @Inject lateinit var windowFocus: RingWindowFocus
 
@@ -94,6 +98,26 @@ class RingActivity : ComponentActivity() {
     override fun onStop() {
         RingScreenPresence.stopped()
         super.onStop()
+    }
+
+    /**
+     * 울리는 중, 미션 중, W2/W3를 묻는 중에 홈 키나 최근 앱으로 나가면, '다른 앱 위에 표시'가 허용돼 있을 때
+     * 울림 화면을 다시 맨 앞에 띄워요(결정 114, ISS-195). 안드로이드는 홈 키 자체를 막지 못하게 해요.
+     * 권한이 없으면 다시 띄울 수 없어 알림이 대신해요.
+     */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        val session = controller.session.value
+        if (isFinishing || !RingScreenPresence.needsScreen(session) || !Settings.canDrawOverlays(this)) return
+        diagnostics.record("ring_left", session?.plan?.alarmId, session?.phase?.name.orEmpty())
+        lifecycleScope.launch {
+            // 홈 화면이 올라온 뒤 다시 띄워요. 그 사이 끝났거나 이미 다시 떴으면 그대로 둬요.
+            delay(REOPEN_AFTER_LEAVE_MILLIS)
+            if (!isFinishing && RingScreenPresence.needsScreen(controller.session.value) && !RingScreenPresence.visible) {
+                diagnostics.record("ring_reopen_after_leave", session?.plan?.alarmId)
+                if (!notifications.openScreenNow()) notifications.alertRinging(controller.session.value?.phase)
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -295,6 +319,9 @@ class RingActivity : ComponentActivity() {
 }
 
 private const val RESUME_WAIT_MILLIS = 5_000L
+
+/** 홈 키로 나간 뒤 울림 화면을 다시 띄우기까지(결정 114). */
+private const val REOPEN_AFTER_LEAVE_MILLIS = 300L
 
 private const val STATE_FROM_HOME = "from_home"
 
