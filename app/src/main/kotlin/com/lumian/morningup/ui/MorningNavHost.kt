@@ -53,6 +53,7 @@ import com.lumian.morningup.feature.settings.PermissionStepSheet
 import com.lumian.morningup.feature.settings.SettingsRoute
 import com.lumian.morningup.feature.settings.SettingsViewModel
 import com.lumian.morningup.feature.settings.SubscribePage
+import com.lumian.morningup.feature.settings.SubscriptionUi
 import com.lumian.morningup.feature.settings.openBannerTarget
 import com.lumian.morningup.feature.settings.rememberOpenSupportMail
 import com.lumian.morningup.feature.sleep.SleepPlayerPage
@@ -263,7 +264,7 @@ fun MorningNavHost(
                         modifier = tabModifier,
                         onOpenFaq = { openFaqExternally(settingsContext) },
                         onOpenAppInfo = { navController.navigate(AppInfoRoute) { launchSingleTop = true } },
-                        onOpenSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
+                        onOpenSubscribe = { openSubscribe(navController) },
                     )
                 },
                 sleepTab = { tabModifier ->
@@ -385,7 +386,7 @@ fun MorningNavHost(
                 onZombiePreview = { seconds ->
                     navController.navigate(ZombiePreviewDestination(seconds)) { launchSingleTop = true }
                 },
-                onSubscribe = { navController.navigate(SubscribeRoute) { launchSingleTop = true } },
+                onSubscribe = { openSubscribe(navController) },
             )
         }
         // 미리보기: 편집 화면 위에 미션 화면을 띄우고, 닫히면 편집 화면(시트)으로 돌아가요.
@@ -409,4 +410,12 @@ private fun SilencedRingDialog(onClose: () -> Unit, onOpenSettings: () -> Unit) 
         onDismiss = onClose,
         onConfirm = onOpenSettings,
     )
+}
+
+/**
+ * 구독하기(T1-9)로 가는 길(결정 271, 273). 1차 출시는 무료라 [SubscriptionUi.enabled]가 꺼져 있으면 열지 않아요.
+ * 화면 코드와 길(SubscribeRoute)은 2차 유료 때 다시 쓰려고 남겨요.
+ */
+private fun openSubscribe(navController: NavHostController) {
+    if (SubscriptionUi.enabled) navController.navigate(SubscribeRoute) { launchSingleTop = true }
 }

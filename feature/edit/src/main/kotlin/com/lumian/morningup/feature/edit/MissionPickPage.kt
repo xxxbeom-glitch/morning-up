@@ -74,7 +74,7 @@ const val SHEET_COUNT_TAG = "sheetCount"
 /** 이름과 설명 사이(데모와 같음). */
 private val NameGap = MorningDimens.space2
 private val ThumbSize = 56.dp
-private val PreviewButtonWidth = 106.dp
+internal val PreviewButtonWidth = 106.dp
 private const val DISABLED_ALPHA = 0.45f
 
 /**

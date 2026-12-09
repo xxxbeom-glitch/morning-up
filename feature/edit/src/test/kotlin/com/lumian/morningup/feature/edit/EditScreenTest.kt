@@ -239,7 +239,11 @@ class EditScreenTest {
         // S1-9A: '레벨' 한 줄. 꺼져 있으면 '안 함', - 는 흐리고 + 로 켜요.
         compose.onNodeWithText("캐치미").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("레벨").assertExists()
-        compose.onNodeWithText("14일간 무료 체험하기").assertExists()
+        // 결정 274: 체험 버튼과 PLUS+ 대신 '미리보기' + '선택 완료'. '선택 완료'는 시트를 닫아요.
+        compose.onNodeWithText("14일간 무료 체험하기").assertDoesNotExist()
+        compose.onNodeWithText("PLUS+").assertDoesNotExist()
+        compose.onNodeWithText("미리보기").assertExists()
+        compose.onNodeWithText("선택 완료").assertExists()
         compose.onNodeWithTag(CATCH_ME_LEVEL_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsNotEnabled()
         compose.onNodeWithTag(CATCH_ME_LEVEL_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true)
             .assertIsEnabled()

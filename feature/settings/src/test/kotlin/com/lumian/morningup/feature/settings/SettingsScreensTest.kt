@@ -69,13 +69,11 @@ class SettingsScreensTest {
         compose.onNodeWithText("확인이 필요해요").assertExists()
     }
 
-    /** ISS-077: 확정안 1455:34400. 배너, 카드 셋, 줄 이름만. 옛 묶음 이름과 뺀 줄은 없어요. */
+    /** 확정안 T1 `1974:40643`(결정 273): 구독 배너 없이 카드 셋, 줄 이름만. 옛 묶음 이름과 뺀 줄은 없어요. */
     @Test
     fun t1_confirmedLayout() {
         setT1(report())
         listOf(
-            "더 짜증나는 기상미션",
-            "시작하기",
             "알람 권한 체크하기",
             "전원 종료 방지",
             "다음 알람 항상 표시",
@@ -84,6 +82,8 @@ class SettingsScreensTest {
             "앱 정보",
         ).forEach { compose.onNodeWithText(it).assertExists() }
         listOf(
+            "더 짜증나는 기상미션",
+            "시작하기",
             "알람이 잘 울리게",
             "미션 중",
             "도움",
@@ -99,13 +99,12 @@ class SettingsScreensTest {
     }
 
     @Test
-    fun t1_bannerOpensSubscribe_andAppInfoRow() {
-        var subscribe = false
+    fun t1_noSubscriptionBanner_andAppInfoRow() {
+        // 결정 271, 273(피그마 T1 `1974:40643`): 1차 출시는 무료라 구독 카드가 없어요.
         var info = false
-        setT1(report(), onSubscribe = { subscribe = true }, onAppInfo = { info = true })
-        compose.onNodeWithText("시작하기").performClick()
+        setT1(report(), onAppInfo = { info = true })
+        compose.onNodeWithText("시작하기").assertDoesNotExist()
         compose.onNodeWithText("앱 정보").performScrollTo().performClick()
-        assertThat(subscribe).isTrue()
         assertThat(info).isTrue()
     }
 

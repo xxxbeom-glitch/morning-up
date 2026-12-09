@@ -158,3 +158,12 @@ private fun DrawScope.drawBannerArt() {
 }
 
 internal const val SUBSCRIPTION_BANNER_TAG = "subscriptionBanner"
+
+/**
+ * 구독 화면 켜기 스위치(결정 271, 273). 1차 출시는 모두 무료라 꺼 둬요. 꺼져 있으면 설정 구독 카드가 숨고,
+ * 구독하기(T1-9)로 가는 길도 막혀요. 코드는 2차 유료 때 다시 쓰려고 남겨요.
+ */
+object SubscriptionUi {
+    @Volatile
+    var enabled: Boolean = false
+}

@@ -164,7 +164,8 @@ fun SettingsScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(MorningDimens.space12),
             ) {
-                SubscriptionBanner(onStart = onSubscribe)
+                // 결정 271, 273(피그마 T1 `1974:40643`): 1차 출시는 무료라 구독 카드를 숨겨요. 2차 유료 때 다시 켜요.
+                if (SubscriptionUi.enabled) SubscriptionBanner(onStart = onSubscribe)
                 SettingsMainCard(
                     { PermissionNavRow(report, onOpenPermissions) },
                     {
