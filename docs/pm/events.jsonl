@@ -3020,3 +3020,12 @@
 {"at": "2026-12-09 10:13:22", "by": "[개발 60]", "id": "TSK-498", "action": "claim", "changes": {"status": ["todo", "doing"]}}
 {"at": "2026-12-09 10:21:32", "by": "[개발 60]", "id": "TSK-498", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["커밋 21ab6fb1. Crazy Mode 카드 삭제, 기상 미션 카드에 캐치미/지연 해제/미션 포기, 새 다시 울림 카드에 미루기/다시 잠들기 방지. 구독 확인 코드는 원래 없어 풀 것 없음. 다시 울림 토글 줄은 TSK-420 몫이라 새 카드 맨 위에 남김(피그마와 다른 점). 편집 시험, 앱 빌드 통과, 폰 설치 안 함"]]}}
 {"at": "2026-12-09 10:29:19", "by": "Leader", "id": "TSK-498", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-12-09 10:30:34", "by": "Leader", "id": "TSK-235", "action": "set", "changes": {"status": ["todo", "hold"]}}
+{"at": "2026-12-09 10:30:35", "by": "Leader", "id": "TSK-325", "action": "set", "changes": {"status": ["review", "hold"]}}
+{"at": "2026-12-09 10:30:35", "by": "Leader", "id": "TSK-338", "action": "set", "changes": {"status": ["review", "hold"]}}
+{"at": "2026-12-09 10:30:35", "by": "Leader", "id": "TSK-368", "action": "set", "changes": {"status": ["review", "hold"]}}
+{"at": "2026-12-09 10:30:36", "by": "Leader", "id": "TSK-378", "action": "set", "changes": {"status": ["review", "hold"]}}
+{"at": "2026-12-09 10:30:36", "by": "Leader", "id": "TSK-370", "action": "set", "changes": {"status": ["review", "hold"]}}
+{"at": "2026-12-09 10:30:36", "by": "Leader", "id": "TSK-433", "action": "set", "changes": {"status": ["review", "cancelled"]}}
+{"at": "2026-12-09 10:30:37", "by": "Leader", "id": "TSK-499", "action": "create", "changes": {"id": [null, "TSK-499"], "wbs": [null, "3.169"], "parent": [null, "TSK-003"], "title": [null, "무료 전환 피그마 정리: 구독 화면 보관, 설정 구독 카드 뺀 화면"], "area": [null, "design"], "owner": [null, "[디자인 95]"], "reviewer": [null, "Leader"], "status": [null, "todo"], "start": [null, "2026-12-09"], "due": [null, "2026-12-09"], "acceptance": [[], ["결정 273대로 구독 화면과 구독 뒤 S0 보관 구역 이동, 설정 메인에서 구독 카드 뺀 화면과 무료 체험 버튼 뺀 시트를 결정 필요 구역에, 사용자 확인"]]}}
+{"at": "2026-12-09 10:30:38", "by": "Leader", "id": "TSK-500", "action": "create", "changes": {"id": [null, "TSK-500"], "wbs": [null, "4.151"], "parent": [null, "TSK-004"], "title": [null, "무료 전환 앱 반영: 구독 카드 숨김, 구독 화면 길 막기, 무료 체험 버튼 빼기"], "area": [null, "dev"], "owner": [null, "미정"], "reviewer": [null, "Leader"], "status": [null, "todo"], "acceptance": [[], ["결정 273대로 피그마 확인본과 같게, 구독 코드는 남김, 시험과 빌드 통과, 사용자 확인 뒤 시작"]]}}
