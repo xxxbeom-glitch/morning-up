@@ -71,6 +71,11 @@
             android:name=".BatteryReminderReceiver"
             android:exported="false" />
 
+        <!-- '다음 알람' 알림을 지우면 다시 띄워요(ISS-231). 우리 알림의 deleteIntent만 보내요. -->
+        <receiver
+            android:name=".NextAlarmNoticeReceiver"
+            android:exported="false" />
+
         <!-- 울리기 10분 전 방해 금지 점검(TSK-177 답 2). -->
         <receiver
             android:name=".PreRingCheckReceiver"

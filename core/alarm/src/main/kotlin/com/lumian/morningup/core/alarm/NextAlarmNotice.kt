@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
@@ -13,6 +14,7 @@ import com.lumian.morningup.core.data.AlarmRepository
 import com.lumian.morningup.core.model.engine.HolidayCalendar
 import com.lumian.morningup.core.model.engine.NextAlarmNoticeContent
 import com.lumian.morningup.core.model.engine.NextAlarmNoticePolicy
+import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration
 import java.time.LocalDate
@@ -38,6 +40,9 @@ import kotlinx.coroutines.launch
  * 지울 수 없는 조용한 알림으로 늘 띄워요. 알람 목록이 바뀌면(저장, 켜고 끄기, 이번만 쉬기, 울린 뒤 다음 예약) 바로 고치고,
  * 그 알람 시각이 지나면 다음 알람으로 다시 써요. 켜진 알람이 없거나 끄면 알림을 지워요. 누르면 앱 홈이 열려요.
  *
+ * 안드로이드 14부터는 setOngoing 알림도 사용자가 밀거나 '모두 지우기'로 지울 수 있어요(포그라운드 서비스 알림만 예외).
+ * 새 권한이나 포그라운드 서비스 없이, 지워지면 [NextAlarmNoticeReceiver]가 받아 [repost]로 곧바로 다시 띄워요(ISS-231).
+ *
  * 알람 저장소는 잠금을 푼 뒤에만 열릴 수 있어서 앱 시작점이 아니라 [start]를 앱을 열 때, 부팅과 시간 변경, 울림 서비스에서 불러요.
  */
 @Singleton
@@ -53,6 +58,9 @@ class NextAlarmNotice @Inject constructor(
     private val enabledState by lazy { MutableStateFlow(prefs.getBoolean(KEY_ENABLED, false)) }
     private val started = AtomicBoolean(false)
 
+    /** 지워진 알림을 다시 띄우려고 올리는 신호. 값이 바뀌면 지켜보던 흐름이 지금 내용으로 다시 써요. */
+    private val repostTick = MutableStateFlow(0)
+
     /** 설정 탭 '다음 알람 늘 보이기' 토글. */
     val enabled: StateFlow<Boolean> get() = enabledState.asStateFlow()
 
@@ -62,11 +70,17 @@ class NextAlarmNotice @Inject constructor(
         start()
     }
 
+    /** 사용자가 알림을 지웠어요. 켜 둔 동안이면 곧바로 다시 띄우고, 꺼져 있으면 아무것도 하지 않아요. */
+    fun repost() {
+        repostTick.value++
+        start()
+    }
+
     /** 알람 목록과 토글을 지켜보기 시작해요. 여러 번 불러도 한 번만 돌아요. */
     fun start() {
         if (!started.compareAndSet(false, true)) return
         scope.launch {
-            combine(enabledState, repository.alarms) { on, alarms -> on to alarms }
+            combine(enabledState, repository.alarms, repostTick) { on, alarms, _ -> on to alarms }
                 .collectLatest { (on, alarms) ->
                     if (!on) {
                         manager.cancel(NOTIFICATION_ID)
@@ -107,6 +121,7 @@ class NextAlarmNotice @Inject constructor(
             .setSmallIcon(R.drawable.ic_alarm_clock)
             .setContentTitle(context.getString(R.string.next_alarm_title, whenText(content.at, today)))
             .setContentIntent(openIntent())
+            .setDeleteIntent(dismissedIntent())
             .setOngoing(true)
             .setSilent(true)
             .setShowWhen(false)
@@ -149,7 +164,15 @@ class NextAlarmNotice @Inject constructor(
             )
         }
 
+    private fun dismissedIntent(): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        DISMISS_REQUEST_CODE,
+        Intent(context, NextAlarmNoticeReceiver::class.java).setAction(ACTION_DISMISSED),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     internal companion object {
+        const val ACTION_DISMISSED = "com.lumian.morningup.action.NEXT_ALARM_DISMISSED"
         private const val PREFS = "next_alarm_notice"
         private const val KEY_ENABLED = "enabled"
         private const val CHANNEL = "next_alarm"
@@ -160,9 +183,23 @@ class NextAlarmNotice @Inject constructor(
         /** 알람 ID(1부터), 울림 타이머(-1), 배터리 점검(-2), 10분 전 점검(-3)과 겹치지 않는 요청 코드. */
         private const val REQUEST_CODE = -4
 
+        /** 알림을 지웠을 때 신호의 요청 코드. 위 코드들과 겹치지 않아요. */
+        private const val DISMISS_REQUEST_CODE = -5
+
         /** 알람 시각에서 이만큼 지나면 다음 알람으로 다시 써요(울림이 예약을 고칠 틈). */
         private const val PASS_MILLIS = 60_000L
         private const val HOURS_IN_DAY = 24L
         private const val DAYS_IN_WEEK = 7L
+    }
+}
+
+/** '다음 알람' 알림을 사용자가 지웠어요(밀기, '모두 지우기'). 켜 둔 동안이면 다시 띄워요(ISS-231). */
+@AndroidEntryPoint
+class NextAlarmNoticeReceiver : BroadcastReceiver() {
+    @Inject lateinit var notice: NextAlarmNotice
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != NextAlarmNotice.ACTION_DISMISSED) return
+        notice.repost()
     }
 }
