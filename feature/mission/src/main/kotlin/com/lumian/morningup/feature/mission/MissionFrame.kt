@@ -93,7 +93,7 @@ private val GlowSpots = listOf(
 
 /**
  * 미션 화면 공통 틀. 어두운 바탕(미션마다 색만 다름), 공통 헤더(TL-1-2 A `1882:39732`, TSK-502: 위 타임라인 바, 12 아래
- * '남은시간 59초'와 '남은문제 1 / 10' 한 줄), 내용. 옛 상태 글 '정답 4 / 10'(결정 89, 92)은 이 줄로 바뀌었어요.
+ * '남은시간 59초'와 '남은문제 0 / 10' 한 줄), 내용. 옛 상태 글 '정답 4 / 10'(결정 89, 92)은 이 줄로 바뀌었어요.
  * - [remainingMillis]가 null이면 헤더를 그리지 않아요(Shake Shake 안내 장면). [problem]이 null이면 '남은문제'를 빼요.
  * - [onClose]가 있으면(미리보기) 왼쪽 위에 닫기를 두고 뒤로 가기도 닫기예요.
  *   없으면(진짜 울림) 뒤로 가기는 아무것도 하지 않아요(미션 중 빠져나가지 못해요).
@@ -132,19 +132,19 @@ fun MissionFrame(
 }
 
 /**
- * 타임라인 '남은문제' 값: 지금 푸는 문제 [number] / 모두 [total]. 피그마 TL-1-2 A는 59초(막 시작)에 '1 / 10'이라
- * 지금 문제 번호로 읽었어요(TSK-502, 보고에 적음).
+ * 타임라인 '남은문제' 값: 푼 문제 수 [number] / 모두 [total]. 처음 '0 / 10'에서 한 문제 풀 때마다 +1, 다 풀면 '10 / 10'이에요
+ * (ISS-230, 피그마 확정 TL-1-2 A `1882:39741` '0 / 10'). 이름 '남은문제'는 그대로예요(사용자 결정).
  */
 data class MissionProblem(val number: Int, val total: Int) {
     companion object {
-        /** 맞힌 수 [correct]에서 지금 문제 번호. 다 맞혀도 [total]을 넘지 않아요. */
-        fun of(correct: Int, total: Int) = MissionProblem((correct + 1).coerceAtMost(total), total)
+        /** 맞힌 수 [correct]가 곧 푼 문제 수. 0 아래나 [total] 위로 가지 않아요. */
+        fun of(correct: Int, total: Int) = MissionProblem(correct.coerceIn(0, total), total)
     }
 }
 
 /**
  * 피그마 TL-1-2 A `Mission Timeline` `1882:39732`(TSK-502): 타임라인 바(높이 4, `mission/timer-track` 위 흰 막대, 모서리 끝까지 둥금),
- * 아래 `space/12` 띄워 info row(높이 24): 왼쪽 '남은시간 59초', 오른쪽 '남은문제 1 / 10'. 라벨과 값 모두 `Title/Medium`
+ * 아래 `space/12` 띄워 info row(높이 24): 왼쪽 '남은시간 59초', 오른쪽 '남은문제 0 / 10'. 라벨과 값 모두 `Title/Medium`
  * (SemiBold 16/24), 라벨은 `mission/text-faint`(흰 30%), 값은 흰색, 사이 `space/6`, 밑줄 맞춤.
  * 10초 남으면 값도 `status/error` 빨강이에요(TL-1 B `1874:39761`).
  */

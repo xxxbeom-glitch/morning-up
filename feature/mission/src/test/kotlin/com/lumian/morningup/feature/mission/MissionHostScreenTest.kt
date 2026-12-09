@@ -10,6 +10,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.google.common.truth.Truth.assertThat
@@ -56,12 +58,12 @@ class MissionHostScreenTest {
         val pressed = mutableListOf<MathKey>()
         show(stateOf(r), MissionActions(onMathKey = { pressed += it }))
         compose.onNodeWithText(game.problem.text).assertExists()
-        // TSK-502 TL-1-2 A: 위 타임라인 바와 아래 '남은시간 n초', '남은문제 1 / 3'. 옛 '정답 n / n'은 없어요.
+        // TSK-502 TL-1-2 A: 위 타임라인 바와 아래 '남은시간 n초', '남은문제 0 / 3'(ISS-230 푼 수, 처음 0). 옛 '정답 n / n'은 없어요.
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
         compose.onNodeWithText("남은시간").assertExists()
         compose.onNodeWithText("초", substring = true).assertExists()
         compose.onNodeWithText("남은문제").assertExists()
-        compose.onNodeWithText("1 / 3").assertExists()
+        compose.onNodeWithText("0 / 3").assertExists()
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
         compose.onNodeWithText("틀리면", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${MATH_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0].toString())
@@ -106,10 +108,13 @@ class MissionHostScreenTest {
             }
         }
         val first = (r.play as MissionPlay.Quiz).game.round
+        // ISS-230: 처음 '0 / 3', 한 문제 맞히면 '1 / 3'.
+        compose.onNodeWithText("0 / 3").assertExists()
         compose.onNodeWithTag("${QUIZ_ANSWER_TAG}${first.answerIndex}").performClick()
         compose.waitForIdle()
         val next = (r.play as MissionPlay.Quiz).game.round
-        compose.onNodeWithText("2 / 3").assertExists()
+        compose.onNodeWithText("1 / 3").assertExists()
+        compose.onNodeWithText("0 / 3").assertDoesNotExist()
         compose.onNodeWithText(next.question.question).assertExists()
     }
 
@@ -123,7 +128,7 @@ class MissionHostScreenTest {
         compose.onNodeWithTag(QUIZ_WRONG_TAG).assertExists()
         compose.onNodeWithText("틀렸어요").assertExists()
         compose.onNodeWithText("괜찮아요, 새 문제가 나와요").assertExists()
-        compose.onNodeWithText("1 / 3").assertExists()
+        compose.onNodeWithText("0 / 3").assertExists()
         first.choices.forEach { compose.onNodeWithText(it).assertExists() }
     }
 
@@ -147,9 +152,9 @@ class MissionHostScreenTest {
         show(stateOf(r), MissionActions(onDropKey = { typed += it }, onDropDelete = { deleted++ }))
         game.words.forEach { compose.onNodeWithText(it.text).assertExists() }
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
-        // ISS-229: 입력칸 위 옛 맞힌 수 '0 / 5'는 없고, 위 타임라인 '남은문제 1 / 5'만 있어요.
-        compose.onNodeWithText("0 / 5").assertDoesNotExist()
-        compose.onNodeWithText("1 / 5").assertExists()
+        // ISS-229: 입력칸 위 옛 맞힌 수는 없고, 위 타임라인 '남은문제 0 / 5'(ISS-230 푼 수) 하나만 있어요.
+        compose.onAllNodesWithText("0 / 5").assertCountEquals(1)
+        compose.onNodeWithText("1 / 5").assertDoesNotExist()
         compose.onNodeWithTag("${DROP_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0])
         compose.onNodeWithTag("${DROP_KEY_TAG}14").performClick()
         compose.onNodeWithTag(DROP_DELETE_TAG).performClick()
@@ -193,10 +198,21 @@ class MissionHostScreenTest {
     }
 
     @Test
-    fun problemNumber_isCorrectPlusOne_cappedAtTotal() {
-        assertThat(MissionProblem.of(0, 10)).isEqualTo(MissionProblem(1, 10))
-        assertThat(MissionProblem.of(9, 10)).isEqualTo(MissionProblem(10, 10))
+    fun problemCount_isSolvedCount_from0ToTotal() {
+        // ISS-230: '남은문제'는 푼 문제 수. 처음 0 / N, 풀 때마다 +1, 다 풀면 N / N.
+        assertThat(MissionProblem.of(0, 10)).isEqualTo(MissionProblem(0, 10))
+        assertThat(MissionProblem.of(1, 10)).isEqualTo(MissionProblem(1, 10))
         assertThat(MissionProblem.of(10, 10)).isEqualTo(MissionProblem(10, 10))
+        assertThat(MissionProblem.of(11, 10)).isEqualTo(MissionProblem(10, 10))
+    }
+
+    @Test
+    fun preview_timelineStartsAtZero() {
+        // ISS-230: 미리보기도 실제 미션과 같은 '남은문제 0 / N'에서 시작해요.
+        val r = runner(MissionSetting(MissionType.QuickMath, level = 1, count = 3))
+        show(stateOf(r).copy(preview = true), onClose = {})
+        compose.onNodeWithText("남은문제").assertExists()
+        compose.onNodeWithText("0 / 3").assertExists()
     }
 
     @Test
