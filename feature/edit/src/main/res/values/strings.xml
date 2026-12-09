@@ -43,7 +43,6 @@
     <string name="edit_card_ring_again">다시 울림</string>
     <!-- 기상 미션 카드 캐치미, 지연 해제 줄(피그마 1970:47685, 결정 272. 옛 Crazy Mode 카드) -->
     <string name="edit_catch_me">캐치미</string>
-    <string name="edit_catch_me_desc">해제 버튼이 화면을 날아다녀요</string>
     <string name="edit_catch_me_level">레벨 %1$d</string>
     <string name="edit_zombie">지연 해제</string>
     <string name="edit_release_delay_label">지연 시간</string>
@@ -53,7 +52,6 @@
     <string name="edit_crazy_trial">14일간 무료 체험하기</string>
     <string name="edit_crazy_example_off">알람 해제</string>
     <string name="edit_crazy_example_wait">%1$d초 후 알람 해제 가능</string>
-    <string name="edit_zombie_desc">해제 버튼이 몇 초 늦게 켜져요</string>
     <string name="edit_escape">미션 포기 사용하기</string>
     <string name="edit_sound">알람음</string>
     <string name="edit_sound_current">지금 고른 알람음</string>

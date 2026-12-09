@@ -219,14 +219,13 @@ class EditScreenTest {
 
     @Test
     fun crazyModeCard_on_showsLevelAndCount() {
-        // FB-07: 지연 해제 줄 값은 알람의 지연 시간, 두 줄 모두 이름 아래 설명이 늘 보여요.
+        // TSK-503: 미루기 줄과 같은 모양. 이름 아래 고른 값만, 설명 글은 없어요.
         val draft = EditViewModel.newAlarm().copy(crazy = CrazyMode(releaseDelaySeconds = 15))
         val lab = LabSettings(trickEnabled = true, trickSpeed = TrickSpeed(100))
         show(EditUiState(loading = false, draft = draft, lab = lab), EditActions())
         compose.onNodeWithText("레벨 5").performScrollTo().assertExists()
         compose.onNodeWithText("15초").assertExists()
-        compose.onNodeWithText("해제 버튼이 화면을 날아다녀요").assertExists()
-        compose.onNodeWithText("해제 버튼이 몇 초 늦게 켜져요").assertExists()
+        compose.onNodeWithText("해제 버튼이", substring = true).assertDoesNotExist()
     }
 
     @Test

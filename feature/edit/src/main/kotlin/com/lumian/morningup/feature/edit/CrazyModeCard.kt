@@ -37,14 +37,14 @@ const val ZOMBIE_COUNT_TAG = "zombieCount"
 
 /**
  * 기상 미션 카드의 캐치미, 지연 해제 줄(결정 272, 피그마 `1970:47685`). 옛 Crazy Mode 카드(결정 207, 212, 213, 216)는 없앴고
- * 줄만 미션 칸 바로 아래로 옮겼어요. 두 줄 모두 이름 아래 설명 한 줄, 오른쪽 값 + >(FB-07). 켜도 꺼도 설명이 보여요.
+ * 줄만 미션 칸 바로 아래로 옮겼어요. TSK-503(피그마 `1982:40380`, `1982:40389`): '미루기' 줄(`1972:40783`)과 같은
+ * Setting Row예요. 설명 글 없이 이름 아래 고른 값('안 함' 또는 '레벨 n', 'n초'), 오른쪽은 > 만.
  * 누르면 S1-9A 캐치미, S1-8A 지연 해제 시트. 끄기는 시트 안 '안 함'이에요. 결정 271: 구독 없이 켜고 써요.
  */
 @Composable
 internal fun CrazyRows(alarm: Alarm, lab: LabSettings, actions: EditActions, onOpenSheet: (EditSheet) -> Unit) {
     MorningSettingRow(
         label = stringResource(R.string.edit_catch_me),
-        description = stringResource(R.string.edit_catch_me_desc),
         value = if (lab.trickEnabled) {
             stringResource(R.string.edit_catch_me_level, catchMeLevel(lab.trickSpeed))
         } else {
@@ -59,7 +59,6 @@ internal fun CrazyRows(alarm: Alarm, lab: LabSettings, actions: EditActions, onO
     )
     MorningSettingRow(
         label = stringResource(R.string.edit_zombie),
-        description = stringResource(R.string.edit_zombie_desc),
         value = if (alarm.crazy.normalized().releaseDelayOn) {
             stringResource(R.string.edit_seconds, alarm.crazy.normalized().releaseDelaySeconds)
         } else {
