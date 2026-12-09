@@ -147,6 +147,9 @@ class MissionHostScreenTest {
         show(stateOf(r), MissionActions(onDropKey = { typed += it }, onDropDelete = { deleted++ }))
         game.words.forEach { compose.onNodeWithText(it.text).assertExists() }
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
+        // ISS-229: 입력칸 위 옛 맞힌 수 '0 / 5'는 없고, 위 타임라인 '남은문제 1 / 5'만 있어요.
+        compose.onNodeWithText("0 / 5").assertDoesNotExist()
+        compose.onNodeWithText("1 / 5").assertExists()
         compose.onNodeWithTag("${DROP_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0])
         compose.onNodeWithTag("${DROP_KEY_TAG}14").performClick()
         compose.onNodeWithTag(DROP_DELETE_TAG).performClick()

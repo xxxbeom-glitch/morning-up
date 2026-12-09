@@ -50,7 +50,6 @@ const val DROP_KEY_TAG = "dropKey"
 const val DROP_DELETE_TAG = "dropDelete"
 const val DROP_INPUT_TAG = "dropInput"
 const val DROP_FIELD_TAG = "dropField"
-const val DROP_PROGRESS_TAG = "dropProgress"
 
 /** 피그마 M1 play area `372:7154`: 막대 아래 28 띄워 둬요. */
 private val FieldTopGap = MorningDimens.space28
@@ -128,16 +127,7 @@ internal fun ColumnScope.DropWordsContent(
             }
         }
     }
-    // 맞힌 수 '3 / 5'(TSK-463 11번, 12-04 메모). 흐르는 칸과 입력 칸 사이 16 안에 넣어요: 위 8, 라벨 16, 아래 16(12-05 사용자 4→12, 시연 피드백 FB-11에서 16).
-    // 피그마 시안이 없어 기존 토큰만 써요: Caption/Strong(12/16), 미션 화면 상태 글자색(흰 70%), 숫자 고정폭.
-    Spacer(Modifier.height(MorningDimens.space8))
-    Text(
-        text = stringResource(R.string.mission_drop_progress, game.correct, game.target),
-        style = MorningTheme.typography.captionStrong.copy(fontFeatureSettings = "tnum"),
-        color = MissionColors.TextStatus,
-        maxLines = 1,
-        modifier = Modifier.align(Alignment.CenterHorizontally).testTag(DROP_PROGRESS_TAG),
-    )
+    // ISS-229(TSK-502): 옛 맞힌 수 '3 / 5'는 뺐어요. 위 타임라인 '남은문제'가 대신해요. 흐르는 칸과 입력 칸 사이 16(FB-11).
     Spacer(Modifier.height(MorningDimens.space16))
     MissionInputField(
         value = play.wrongInput ?: game.input,
