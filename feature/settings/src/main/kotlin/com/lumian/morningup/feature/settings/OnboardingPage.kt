@@ -16,10 +16,7 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 /** 움직임 줄이기를 켠 폰의 스플래시 시간(다 끝난 모습만 보여 줘요). */
 private const val SPLASH_REDUCED_MILLIS = 1_200L
 
-/** 앱을 새로 켤 때(콜드 스타트) 스플래시 시간. 움직임 줄이기 판과 같은 길이예요(TSK-434, 사용자 결정 12-02). */
-const val COLD_START_SPLASH_MILLIS = SPLASH_REDUCED_MILLIS
-
-/** 스플래시를 보여 주는 시간. 움직임이 1560ms에 끝나고 240ms 머문 뒤 넘어가요(결정함 D77). 움직임 줄이기면 짧게요. */
+/** 스플래시를 보여 주는 시간. 첫 실행 O1과 앱을 새로 켤 때(TSK-504) 같이 써요. 움직임이 1560ms에 끝나고 240ms 머문 뒤 넘어가요(결정함 D77). 움직임 줄이기면 짧게요. */
 @Composable
 fun splashMillis(): Long = if (MorningTheme.reduceMotion) {
     SPLASH_REDUCED_MILLIS
@@ -31,10 +28,10 @@ fun splashMillis(): Long = if (MorningTheme.reduceMotion) {
  * O1 스플래시(결정 131, 결정함 D77, TSK-359). 어두운 남색 바탕에 바늘 넷과 번개가 움직여요([SplashMotionLogo]).
  * 라이트, 다크 모두 같은 색이에요. 끝나면 첫 알람 만들기(O4-1)로 가요(결정 191).
  * 손글씨 글자(결정 170)는 결정함 D67 보류라 넣지 않아요. [SplashHandwriting]은 그대로 남겨 둬요.
- * [still]이면 움직임 없이 다 끝난 로고만 보여요(앱을 새로 켤 때의 짧은 스플래시, TSK-434).
+ * 앱을 새로 켤 때(콜드 스타트)도 같은 움직임과 진동을 보여요(TSK-504).
  */
 @Composable
-fun OnboardingSplash(modifier: Modifier = Modifier, still: Boolean = false) {
+fun OnboardingSplash(modifier: Modifier = Modifier) {
     val name = stringResource(R.string.onboarding_splash_desc)
     Box(
         modifier = modifier
@@ -46,7 +43,6 @@ fun OnboardingSplash(modifier: Modifier = Modifier, still: Boolean = false) {
             Modifier
                 .size(SplashSceneSize)
                 .semantics { contentDescription = name },
-            still = still,
         )
     }
 }

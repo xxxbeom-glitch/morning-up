@@ -12,8 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
-import com.lumian.morningup.feature.settings.COLD_START_SPLASH_MILLIS
 import com.lumian.morningup.feature.settings.OnboardingSplash
+import com.lumian.morningup.feature.settings.splashMillis
 import kotlinx.coroutines.delay
 
 /**
@@ -34,15 +34,17 @@ internal fun shouldShowColdStartSplash(
     categories?.contains(Intent.CATEGORY_LAUNCHER) == true
 
 /**
- * 콜드 스타트 스플래시. O1과 같은 남색 바탕과 다 끝난 로고를 [COLD_START_SPLASH_MILLIS] 동안 보이고 짧게 사라져요.
- * 움직임과 진동은 없어요(움직임 줄이기 판과 같은 모습). 보이는 동안 뒤의 홈은 그대로 준비돼요.
+ * 콜드 스타트 스플래시. 첫 실행 O1과 똑같이 바늘 십자, 45도 회전, 바깥으로 이동, 번개, 흔들림과 진동을 보여 주고
+ * O1과 같은 시간([splashMillis], 1.8초) 뒤 짧게 사라져 홈이 보여요(TSK-504, 사용자 결정 12-09 "둘 다 넣어").
+ * 움직임 줄이기를 켠 폰은 O1처럼 다 끝난 로고만 1.2초 보이고 울리지 않아요. 보이는 동안 뒤의 홈은 그대로 준비돼요.
  */
 @Composable
 internal fun ColdStartSplash(show: Boolean) {
     var visible by rememberSaveable { mutableStateOf(show) }
+    val millis = splashMillis()
     LaunchedEffect(Unit) {
         if (visible) {
-            delay(COLD_START_SPLASH_MILLIS)
+            delay(millis)
             visible = false
         }
     }
@@ -51,6 +53,6 @@ internal fun ColdStartSplash(show: Boolean) {
         enter = EnterTransition.None,
         exit = fadeOut(tween(MorningMotion.REDUCED_MOTION_MILLIS)),
     ) {
-        OnboardingSplash(still = true)
+        OnboardingSplash()
     }
 }
