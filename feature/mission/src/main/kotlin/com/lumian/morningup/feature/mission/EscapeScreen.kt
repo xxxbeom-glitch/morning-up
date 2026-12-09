@@ -117,7 +117,7 @@ fun EscapeScreen(
 ) {
     val correct = state.result == EscapeResult.Correct
     BackHandler(enabled = !correct) { onBack() }
-    MissionFrame(backdrop = MissionColors.DropWords, status = null, remainingMillis = null, modifier = modifier) {
+    MissionFrame(backdrop = MissionColors.DropWords, problem = null, remainingMillis = null, modifier = modifier) {
         Column(Modifier.fillMaxSize().imePadding()) {
             // 다른 미션 화면 위쪽 줄과 같은 남은 시간 바(MissionHeader와 같은 자리, 같은 부품).
             MissionTimeline(

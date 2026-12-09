@@ -130,7 +130,7 @@ fun MissionHostScreen(state: MissionUiState, nowMillis: Long, actions: MissionAc
     val playing = stage is Stage.Play
     MissionFrame(
         backdrop = backdropOf(play.type),
-        status = if (playing) statusOf(play) else null,
+        problem = if (playing) problemOf(play) else null,
         // M4는 처음 안내 장면에서만 막대를 빼요(피그마 안내 1~3). 흔들기 시작하면 다른 미션처럼 위 막대예요.
         remainingMillis = if (playing && !(play is MissionPlay.Shake && !play.started)) remaining else null,
         onClose = onClose,
@@ -218,13 +218,14 @@ private fun ColumnScope.CenterMessage(text: String, check: Boolean = false) {
     }
 }
 
-@Composable
-private fun statusOf(play: MissionPlay): String? = when (play) {
-    // 결정 92: '정답 2 / 3'. M3 Quick Math도 팝퀴즈와 같은 정답 현황을 보여요(FB-13, 피그마 `1855:33393`).
-    // M1 Drop Words는 숨기고 막대만 둬요(TSK-393, mission-levels 5절).
-    is MissionPlay.Quiz -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
-    is MissionPlay.Math -> stringResource(R.string.mission_correct, play.game.correct, play.game.target)
-    is MissionPlay.Drop -> null
+/**
+ * 타임라인 '남은문제'(TL-1-2 A, TSK-502). 옛 상태 글 '정답 2 / 3'(결정 92)을 대신해요.
+ * M4 Shake Shake는 문제가 없고 남은 횟수가 큰 숫자로 보여서 '남은문제'를 빼요(피그마에 M4 시안 없음, 보고에 적음).
+ */
+private fun problemOf(play: MissionPlay): MissionProblem? = when (play) {
+    is MissionPlay.Quiz -> MissionProblem.of(play.game.correct, play.game.target)
+    is MissionPlay.Math -> MissionProblem.of(play.game.correct, play.game.target)
+    is MissionPlay.Drop -> MissionProblem.of(play.game.correct, play.game.target)
     is MissionPlay.Shake -> null
 }
 

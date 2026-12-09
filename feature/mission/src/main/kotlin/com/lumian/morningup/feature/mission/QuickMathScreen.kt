@@ -68,8 +68,8 @@ private const val KEY_PRESS_SCALE = 0.94f
 private const val SUCCESS_HOLD_MILLIS = 800L
 
 /** 화면 이름표(테스트에서 키 자리를 찾을 때). */
-private const val PROBLEM_GAP_ABOVE = 2f
-private const val PROBLEM_GAP_BELOW = 3f
+private const val PROBLEM_GAP_ABOVE = 105f
+private const val PROBLEM_GAP_BELOW = 134f
 
 const val MATH_KEY_TAG = "mathKey"
 const val MATH_INPUT_TAG = "mathInput"
@@ -78,7 +78,7 @@ const val MATH_INPUT_TAG = "mathInput"
 @Composable
 internal fun ColumnScope.QuickMathContent(play: MissionPlay.Math, onKey: (MathKey) -> Unit) {
     val game = play.shown
-    // ISS-210: 피그마 M3 `351:10565`는 머리(y 123)와 키패드(y 474) 사이 빈칸을 위 89, 아래 134로 나눠요(2 : 3).
+    // TSK-502: 피그마 TL-1-2 A `1882:39704`는 타임라인(아래 끝 y 107)과 키패드(y 474) 사이 빈칸을 위 105, 아래 134로 나눠요.
     Spacer(Modifier.weight(PROBLEM_GAP_ABOVE))
     Problem(game = game, feedback = play.feedback, wrong = play.holding)
     Spacer(Modifier.weight(PROBLEM_GAP_BELOW))

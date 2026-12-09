@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -48,7 +49,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,16 +92,16 @@ private val GlowSpots = listOf(
 )
 
 /**
- * 미션 화면 공통 틀. 어두운 바탕(미션마다 색만 다름), 공통 헤더(결정 89: 위 타임라인 바, 그 아래 20 띄워 가운데 22 크기
- * 상태 글 '정답 4 / 10'), 내용. 원형 타이머는 헤더에 쓰지 않아요.
- * - [status]와 [remainingMillis]가 null이면 헤더에 그것을 그리지 않아요(Shake Shake는 헤더 없이 큰 고리만 써요).
+ * 미션 화면 공통 틀. 어두운 바탕(미션마다 색만 다름), 공통 헤더(TL-1-2 A `1882:39732`, TSK-502: 위 타임라인 바, 12 아래
+ * '남은시간 59초'와 '남은문제 1 / 10' 한 줄), 내용. 옛 상태 글 '정답 4 / 10'(결정 89, 92)은 이 줄로 바뀌었어요.
+ * - [remainingMillis]가 null이면 헤더를 그리지 않아요(Shake Shake 안내 장면). [problem]이 null이면 '남은문제'를 빼요.
  * - [onClose]가 있으면(미리보기) 왼쪽 위에 닫기를 두고 뒤로 가기도 닫기예요.
  *   없으면(진짜 울림) 뒤로 가기는 아무것도 하지 않아요(미션 중 빠져나가지 못해요).
  */
 @Composable
 fun MissionFrame(
     backdrop: MissionColors.Backdrop,
-    status: String?,
+    problem: MissionProblem?,
     remainingMillis: Long?,
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
@@ -115,13 +115,13 @@ fun MissionFrame(
                 .systemBarsPadding()
                 .padding(horizontal = MorningDimens.space20),
         ) {
-            // 헤더는 글이나 타이머가 있을 때만 만들어요. 닫기만 있으면(M4 미리보기) 겹쳐 둬서 고리가 화면 가운데에 남아요.
-            if (status != null || remainingMillis != null) {
-                MissionHeader(status = status, remainingMillis = remainingMillis, onClose = onClose)
+            // 헤더는 타이머가 있을 때만 만들어요. 닫기만 있으면(M4 미리보기) 겹쳐 둬서 고리가 화면 가운데에 남아요.
+            if (remainingMillis != null) {
+                MissionHeader(problem = problem, remainingMillis = remainingMillis, onClose = onClose)
             }
             content()
         }
-        if (status == null && remainingMillis == null && onClose != null) {
+        if (remainingMillis == null && onClose != null) {
             Box(
                 Modifier
                     .systemBarsPadding()
@@ -132,11 +132,27 @@ fun MissionFrame(
 }
 
 /**
- * 피그마 Mission Top Bar `1614:8222`(결정 89, TSK-393): 타임라인 바(높이 4, 모서리 끝까지 둥금), 아래 20 띄워
- * 상태 글 `Mission/Label`(Bold 24, 줄 간격 32) 흰색 가운데.
+ * 타임라인 '남은문제' 값: 지금 푸는 문제 [number] / 모두 [total]. 피그마 TL-1-2 A는 59초(막 시작)에 '1 / 10'이라
+ * 지금 문제 번호로 읽었어요(TSK-502, 보고에 적음).
+ */
+data class MissionProblem(val number: Int, val total: Int) {
+    companion object {
+        /** 맞힌 수 [correct]에서 지금 문제 번호. 다 맞혀도 [total]을 넘지 않아요. */
+        fun of(correct: Int, total: Int) = MissionProblem((correct + 1).coerceAtMost(total), total)
+    }
+}
+
+/**
+ * 피그마 TL-1-2 A `Mission Timeline` `1882:39732`(TSK-502): 타임라인 바(높이 4, `mission/timer-track` 위 흰 막대, 모서리 끝까지 둥금),
+ * 아래 `space/12` 띄워 info row(높이 24): 왼쪽 '남은시간 59초', 오른쪽 '남은문제 1 / 10'. 라벨과 값 모두 `Title/Medium`
+ * (SemiBold 16/24), 라벨은 `mission/text-faint`(흰 30%), 값은 흰색, 사이 `space/6`, 밑줄 맞춤.
+ * 10초 남으면 값도 `status/error` 빨강이에요(TL-1 B `1874:39761`).
  */
 private val TimelineHeight = 4.dp
-private val HeaderGap = MorningDimens.space20
+private val HeaderGap = MorningDimens.space12
+
+/** 타임라인 아래 줄 이름표(테스트용). */
+const val MISSION_TIMELINE_INFO_TAG = "missionTimelineInfo"
 
 /** 10초 남으면 남은 부분이 빨강, 0.5초마다 불투명도 100%와 40%를 오가요(결정 254). */
 private const val WARN_FROM_SECONDS = 10
@@ -147,28 +163,53 @@ private const val WARN_DIM_ALPHA = 0.4f
 const val MISSION_TIMELINE_TAG = "missionTimeline"
 
 @Composable
-private fun MissionHeader(status: String?, remainingMillis: Long?, onClose: (() -> Unit)?) {
-    // ISS-210: 피그마 M1 `1591:13017`, M3 `351:10565`의 Mission Top Bar는 상태 표시줄 아래 15(y 67)예요. 토큰 16으로 둬요.
-    Column(modifier = Modifier.fillMaxWidth().padding(top = MorningDimens.space16)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (onClose != null) CloseButton(onClose)
-            if (remainingMillis != null) {
-                MissionTimeline(remainingMillis = remainingMillis, modifier = Modifier.weight(1f))
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-        }
-        if (status != null) {
+private fun MissionHeader(problem: MissionProblem?, remainingMillis: Long, onClose: (() -> Unit)?) {
+    // ISS-210: 피그마 Mission Timeline은 상태 표시줄 아래 15(y 67)예요. 토큰 16으로 둬요.
+    // 미리보기 닫기가 있으면 바와 아래 줄은 닫기 오른쪽 폭을 써요(피그마에 미리보기 시안은 없어요).
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = MorningDimens.space16),
+        verticalAlignment = Alignment.Top,
+    ) {
+        if (onClose != null) CloseButton(onClose)
+        Column(modifier = Modifier.weight(1f)) {
+            MissionTimeline(remainingMillis = remainingMillis, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(HeaderGap))
-            Text(
-                text = status,
-                // 피그마 `Mission/Label` Bold 24/32, 자간 0(`373:7575`, ISS-105).
-                style = MorningTheme.typography.missionLabel,
-                color = MissionColors.Text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+            TimelineInfo(problem = problem, remainingMillis = remainingMillis)
+        }
+    }
+}
+
+@Composable
+private fun TimelineInfo(problem: MissionProblem?, remainingMillis: Long) {
+    val secondsLeft = ((remainingMillis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
+    val warning = secondsLeft in 1..WARN_FROM_SECONDS
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag(MISSION_TIMELINE_INFO_TAG),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TimelinePair(
+            label = stringResource(R.string.mission_timeline_time_label),
+            value = stringResource(R.string.mission_timeline_time_value, secondsLeft),
+            valueColor = if (warning) MorningTheme.colors.statusError else MissionColors.Text,
+        )
+        if (problem != null) {
+            TimelinePair(
+                label = stringResource(R.string.mission_timeline_problem_label),
+                value = stringResource(R.string.mission_timeline_problem_value, problem.number, problem.total),
+                valueColor = MissionColors.Text,
             )
         }
+    }
+}
+
+/** 라벨(흰 30%)과 값, 사이 6, 밑줄 맞춤(피그마 `1882:39736`). */
+@Composable
+private fun TimelinePair(label: String, value: String, valueColor: Color) {
+    val style = MorningTheme.typography.titleMedium
+    Row(horizontalArrangement = Arrangement.spacedBy(MorningDimens.space6)) {
+        Text(text = label, style = style, color = MissionColors.TextFaint, maxLines = 1, modifier = Modifier.alignByBaseline())
+        Text(text = value, style = style, color = valueColor, maxLines = 1, modifier = Modifier.alignByBaseline())
     }
 }
 

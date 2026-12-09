@@ -56,9 +56,13 @@ class MissionHostScreenTest {
         val pressed = mutableListOf<MathKey>()
         show(stateOf(r), MissionActions(onMathKey = { pressed += it }))
         compose.onNodeWithText(game.problem.text).assertExists()
-        // FB-13: 팝퀴즈와 같은 '정답 n / n'과 위 타임라인 바. '틀리면 새 문제로' 문구는 없어요.
-        compose.onNodeWithText("정답 0 / 3").assertExists()
+        // TSK-502 TL-1-2 A: 위 타임라인 바와 아래 '남은시간 n초', '남은문제 1 / 3'. 옛 '정답 n / n'은 없어요.
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
+        compose.onNodeWithText("남은시간").assertExists()
+        compose.onNodeWithText("초", substring = true).assertExists()
+        compose.onNodeWithText("남은문제").assertExists()
+        compose.onNodeWithText("1 / 3").assertExists()
+        compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
         compose.onNodeWithText("틀리면", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("${MATH_KEY_TAG}0").assertContentDescriptionEquals(game.keypad[0].toString())
         compose.onNodeWithTag("${MATH_KEY_TAG}0").performClick()
@@ -105,7 +109,7 @@ class MissionHostScreenTest {
         compose.onNodeWithTag("${QUIZ_ANSWER_TAG}${first.answerIndex}").performClick()
         compose.waitForIdle()
         val next = (r.play as MissionPlay.Quiz).game.round
-        compose.onNodeWithText("정답 1 / 3").assertExists()
+        compose.onNodeWithText("2 / 3").assertExists()
         compose.onNodeWithText(next.question.question).assertExists()
     }
 
@@ -119,7 +123,7 @@ class MissionHostScreenTest {
         compose.onNodeWithTag(QUIZ_WRONG_TAG).assertExists()
         compose.onNodeWithText("틀렸어요").assertExists()
         compose.onNodeWithText("괜찮아요, 새 문제가 나와요").assertExists()
-        compose.onNodeWithText("정답 0 / 3").assertExists()
+        compose.onNodeWithText("1 / 3").assertExists()
         first.choices.forEach { compose.onNodeWithText(it).assertExists() }
     }
 
@@ -171,6 +175,25 @@ class MissionHostScreenTest {
         compose.onNodeWithText("폰을 세게 흔들어요").assertExists()
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
         compose.onNodeWithText("정답", substring = true).assertDoesNotExist()
+        // TSK-502: M4는 '남은시간'만, 문제가 없어 '남은문제'는 빼요.
+        compose.onNodeWithText("남은시간").assertExists()
+        compose.onNodeWithText("남은문제").assertDoesNotExist()
+    }
+
+    @Test
+    fun timeline_last10Seconds_valueStaysVisible() {
+        // TSK-502: 10초 남으면 값이 빨강(TL-1 B). 글은 그대로 '9초'예요.
+        val r = runner(MissionSetting(MissionType.QuickMath, level = 1, count = 3))
+        val state = stateOf(r)
+        show(state.copy(timerEndsAt = t0 + 9_000L))
+        compose.onNodeWithText("9초").assertExists()
+    }
+
+    @Test
+    fun problemNumber_isCorrectPlusOne_cappedAtTotal() {
+        assertThat(MissionProblem.of(0, 10)).isEqualTo(MissionProblem(1, 10))
+        assertThat(MissionProblem.of(9, 10)).isEqualTo(MissionProblem(10, 10))
+        assertThat(MissionProblem.of(10, 10)).isEqualTo(MissionProblem(10, 10))
     }
 
     @Test

@@ -2,6 +2,11 @@
 <resources>
     <!-- 미션 화면 공통 -->
     <string name="mission_timer_description">남은 시간 %1$d초</string>
+    <!-- TL-1-2 A 타임라인 아래 줄(피그마 1882:39735, TSK-502) -->
+    <string name="mission_timeline_time_label">남은시간</string>
+    <string name="mission_timeline_time_value">%1$d초</string>
+    <string name="mission_timeline_problem_label">남은문제</string>
+    <string name="mission_timeline_problem_value">%1$d / %2$d</string>
 
     <!-- M3 Quick Math -->
     <string name="mission_correct">정답 %1$d / %2$d</string>
