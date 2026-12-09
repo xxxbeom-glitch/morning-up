@@ -3019,3 +3019,4 @@
 {"at": "2026-12-09 10:12:46", "by": "Leader", "id": "TSK-498", "action": "set", "changes": {"owner": ["미정", "[개발 60]"], "start": [null, "2026-12-09"], "due": [null, "2026-12-09"]}}
 {"at": "2026-12-09 10:13:22", "by": "[개발 60]", "id": "TSK-498", "action": "claim", "changes": {"status": ["todo", "doing"]}}
 {"at": "2026-12-09 10:21:32", "by": "[개발 60]", "id": "TSK-498", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["커밋 21ab6fb1. Crazy Mode 카드 삭제, 기상 미션 카드에 캐치미/지연 해제/미션 포기, 새 다시 울림 카드에 미루기/다시 잠들기 방지. 구독 확인 코드는 원래 없어 풀 것 없음. 다시 울림 토글 줄은 TSK-420 몫이라 새 카드 맨 위에 남김(피그마와 다른 점). 편집 시험, 앱 빌드 통과, 폰 설치 안 함"]]}}
+{"at": "2026-12-09 10:29:19", "by": "Leader", "id": "TSK-498", "action": "approve", "changes": {"status": ["review", "done"]}}
