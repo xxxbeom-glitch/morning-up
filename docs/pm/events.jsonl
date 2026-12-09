@@ -3046,3 +3046,6 @@
 {"at": "2026-12-09 11:10:24", "by": "[개발 61]", "id": "TSK-501", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["캐치미, 지연 해제 시트를 미션 시트처럼 바꿈: +, - 는 시트 안 임시 값만, '선택 완료' 때만 알람에 넣음, X/밖/뒤로 닫으면 버림, 미리보기도 임시 값. 화면 모양 그대로. edit 시험 100개 통과(새 시험 2개), 앱 빌드 통과. 커밋 535b9b4c 푸시. 폰 설치는 안 함"]]}}
 {"at": "2026-12-09 11:10:36", "by": "Leader", "id": "TSK-501", "action": "approve", "changes": {"status": ["review", "done"]}}
 {"at": "2026-12-09 11:10:36", "by": "Leader", "id": "TSK-500", "action": "approve", "changes": {"status": ["review", "done"]}}
+{"at": "2026-12-09 11:10:48", "by": "[개발 61]", "id": "TSK-502", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-12-09 11:16:10", "by": "[개발 61]", "id": "TSK-502", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["TL-1-2 A 타임라인을 M1~M4 위에 넣음(바 + 남은시간 + 남은문제, Title/Medium 16). 옛 '정답 n / n'을 대신함, M4는 남은시간만, 10초 남으면 값 빨강(TL-1 B). M3 빈칸 105:134. 미션 포기, 오답 화면은 피그마에 없어 안 넣음. 미션 시험 48개, 앱 빌드 통과. 커밋 cf. git log, 폰 설치 안 함"]]}}
+{"at": "2026-12-09 11:16:26", "by": "[개발 61]", "id": "TSK-502", "action": "comment", "changes": {"comments": [null, ["커밋 c3f619d2(dev/overnight-11-17 푸시)"]]}}
