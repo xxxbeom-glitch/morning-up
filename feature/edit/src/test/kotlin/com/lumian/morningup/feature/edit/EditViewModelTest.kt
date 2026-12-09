@@ -334,14 +334,24 @@ class EditViewModelTest {
         val vm = viewModel(FakeAlarmBook())
         vm.uiState.test {
             assertThat(loaded().draft.crazy.releaseDelaySeconds).isEqualTo(0)
+            vm.openCrazySheet(CrazySheetKind.Zombie)
             vm.stepReleaseDelay(-1)
             vm.stepReleaseDelay(1)
             var state = expectMostRecentItem()
-            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(5)
-            assertThat(state.changed).isTrue()
+            assertThat(state.crazySheet?.releaseDelaySeconds).isEqualTo(5)
+            // TSK-501: '선택 완료' 전에는 알람에 들어가지 않아요.
+            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(0)
+            assertThat(state.changed).isFalse()
             repeat(10) { vm.stepReleaseDelay(1) }
-            assertThat(expectMostRecentItem().draft.crazy.releaseDelaySeconds).isEqualTo(30)
+            assertThat(expectMostRecentItem().crazySheet?.releaseDelaySeconds).isEqualTo(30)
+            vm.confirmCrazySheet()
+            state = expectMostRecentItem()
+            assertThat(state.crazySheet).isNull()
+            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(30)
+            assertThat(state.changed).isTrue()
+            vm.openCrazySheet(CrazySheetKind.Zombie)
             repeat(6) { vm.stepReleaseDelay(-1) }
+            vm.confirmCrazySheet()
             state = expectMostRecentItem()
             assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(0)
         }
@@ -393,14 +403,52 @@ class EditViewModelTest {
         val vm = viewModel(FakeAlarmBook())
         vm.uiState.test {
             assertThat(loaded().lab.trickEnabled).isFalse()
+            vm.openCrazySheet(CrazySheetKind.CatchMe)
             vm.stepCatchMe(1)
             var state = expectMostRecentItem()
-            assertThat(state.lab.trickEnabled).isTrue()
-            assertThat(state.lab.trickSpeed.millis).isEqualTo(140)
+            assertThat(state.crazySheet?.trickEnabled).isTrue()
+            assertThat(state.crazySheet?.trickSpeed?.millis).isEqualTo(140)
+            // TSK-501: '선택 완료' 전에는 알람에 들어가지 않아요.
+            assertThat(state.lab.trickEnabled).isFalse()
             repeat(20) { vm.stepCatchMe(1) }
-            assertThat(expectMostRecentItem().lab.trickSpeed.millis).isEqualTo(50)
-            repeat(10) { vm.stepCatchMe(-1) }
+            vm.confirmCrazySheet()
             state = expectMostRecentItem()
+            assertThat(state.lab.trickEnabled).isTrue()
+            assertThat(state.lab.trickSpeed.millis).isEqualTo(50)
+            vm.openCrazySheet(CrazySheetKind.CatchMe)
+            repeat(10) { vm.stepCatchMe(-1) }
+            vm.confirmCrazySheet()
+            state = expectMostRecentItem()
+            assertThat(state.lab.trickEnabled).isFalse()
+        }
+    }
+
+    @Test
+    fun crazySheets_closedWithoutConfirm_discardChanges() = runTest {
+        // TSK-501(12-09 사용자 "미션처럼 맞춰"): X, 밖 누르기, 뒤로 가기로 닫으면 시트 안에서 바꾼 값을 버려요.
+        val vm = viewModel(FakeAlarmBook())
+        vm.uiState.test {
+            loaded()
+            vm.openCrazySheet(CrazySheetKind.CatchMe)
+            repeat(3) { vm.stepCatchMe(1) }
+            vm.closeCrazySheet()
+            vm.openCrazySheet(CrazySheetKind.Zombie)
+            repeat(2) { vm.stepReleaseDelay(1) }
+            vm.closeCrazySheet()
+            var state = expectMostRecentItem()
+            assertThat(state.crazySheet).isNull()
+            assertThat(state.lab.trickEnabled).isFalse()
+            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(0)
+            assertThat(state.changed).isFalse()
+            // 다시 열면 알람 값(안 함)에서 시작해요.
+            vm.openCrazySheet(CrazySheetKind.Zombie)
+            state = expectMostRecentItem()
+            assertThat(state.crazySheet?.releaseDelaySeconds).isEqualTo(0)
+            // 지연 해제 '선택 완료'는 캐치미 값을 건드리지 않아요.
+            vm.stepReleaseDelay(1)
+            vm.confirmCrazySheet()
+            state = expectMostRecentItem()
+            assertThat(state.draft.crazy.releaseDelaySeconds).isEqualTo(5)
             assertThat(state.lab.trickEnabled).isFalse()
         }
     }
@@ -417,9 +465,13 @@ class EditViewModelTest {
         vm.uiState.test {
             loaded()
             vm.setCatchMe(true)
+            vm.openCrazySheet(CrazySheetKind.CatchMe)
             vm.stepCatchMe(1) // 레벨 1(1250ms 옛 값) → 레벨 2(130ms). 빠르기도 저장돼야 해요(TSK-463 9번).
+            vm.confirmCrazySheet()
             vm.setEscapeUsed(false)
+            vm.openCrazySheet(CrazySheetKind.Zombie)
             vm.stepReleaseDelay(1)
+            vm.confirmCrazySheet()
             expectMostRecentItem()
             assertThat(store.settings.value.lab.trickEnabled).isFalse()
             vm.save()

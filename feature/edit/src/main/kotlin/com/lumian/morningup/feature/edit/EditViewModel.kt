@@ -10,6 +10,7 @@ import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.AlarmBook
 import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
+import com.lumian.morningup.core.model.TrickSpeed
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.PermissionChecker
@@ -99,6 +100,8 @@ data class EditUiState(
      * '저장'을 누를 때 함께 저장해요.
      */
     val lab: LabSettings = LabSettings(),
+    /** 열려 있는 캐치미, 지연 해제 시트의 임시 값(TSK-501). 닫혀 있으면 null이에요. */
+    val crazySheet: CrazySheetDraft? = null,
 ) {
     /** 좀비모드(옛 '한 번 더 확인', 결정 184, 188)가 켜져 있는지. */
     val labRecheck: Boolean get() = lab.recheckEnabled
@@ -124,6 +127,33 @@ data class EditUiState(
         /** S1-2 카드 원래 순서. */
         val MISSION_LIST_ORDER =
             listOf(MissionType.DropWords, MissionType.PopQuiz, MissionType.QuickMath, MissionType.ShakeShake)
+    }
+}
+
+/** 캐치미(S1-9A), 지연 해제(S1-8A) 시트 중 어느 것인지. */
+enum class CrazySheetKind { CatchMe, Zombie }
+
+/**
+ * 캐치미, 지연 해제 시트 안 임시 값(TSK-501, 12-09 사용자 결정 "미션처럼 맞춰"). +, - 는 이 값만 바꾸고,
+ * '선택 완료'를 눌러야 편집 중인 알람에 들어가요. X, 밖 누르기, 뒤로 가기로 닫으면 버려요.
+ */
+data class CrazySheetDraft(
+    val kind: CrazySheetKind,
+    val releaseDelaySeconds: Int,
+    val trickEnabled: Boolean,
+    val trickSpeed: TrickSpeed,
+) {
+    /** '안 함'이면 0, 켜져 있으면 레벨 1~10. */
+    val catchMeLevel: Int get() = if (trickEnabled) catchMeLevel(trickSpeed) else 0
+
+    companion object {
+        /** 지금 편집 중인 알람 값으로 시트를 열어요. */
+        fun of(kind: CrazySheetKind, draft: Alarm, lab: LabSettings) = CrazySheetDraft(
+            kind = kind,
+            releaseDelaySeconds = draft.crazy.normalized().releaseDelaySeconds,
+            trickEnabled = lab.trickEnabled,
+            trickSpeed = lab.trickSpeed,
+        )
     }
 }
 
@@ -170,6 +200,8 @@ class EditViewModel @Inject constructor(
         /** Crazy Mode 값. 캐치미, 좀비모드는 알람에, 미션 포기는 전체 설정에 저장해요(결정 265, D88). */
         val lab: LabSettings = LabSettings(),
         val labOriginal: LabSettings = LabSettings(),
+        /** 열려 있는 캐치미, 지연 해제 시트의 임시 값(TSK-501). */
+        val crazySheet: CrazySheetDraft? = null,
     ) {
         /** 불러오는 중, 저장 중, 닫는 중이거나 경고 창이 떠 있으면 저장을 다시 받지 않아요. */
         val busy: Boolean get() = loading || saving || exit != null || saveWarning != null
@@ -201,6 +233,7 @@ class EditViewModel @Inject constructor(
             ringingBlocked = e.ringingBlocked,
             saveWarning = e.saveWarning,
             lab = e.lab,
+            crazySheet = e.crazySheet,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), EditUiState())
 
@@ -336,14 +369,42 @@ class EditViewModel @Inject constructor(
         it.copy(wakeCheck = check.withAskCount(check.askCount + delta))
     }
 
+    /** 캐치미, 지연 해제 시트를 열어요. 시트 안 임시 값은 지금 편집 중인 값에서 시작해요(TSK-501). */
+    fun openCrazySheet(kind: CrazySheetKind) = editor.update { e ->
+        e.copy(crazySheet = CrazySheetDraft.of(kind, e.draft, e.lab))
+    }
+
+    /**
+     * 시트 '선택 완료'(TSK-501): 그 시트의 임시 값만 편집 중인 알람에 넣고 닫아요. 알람 '저장' 때 함께 저장돼요.
+     */
+    fun confirmCrazySheet() = editor.update { e ->
+        val sheet = e.crazySheet ?: return@update e
+        when (sheet.kind) {
+            CrazySheetKind.Zombie -> e.copy(
+                crazySheet = null,
+                draft = e.draft.copy(crazy = e.draft.crazy.copy(releaseDelaySeconds = sheet.releaseDelaySeconds)),
+            )
+            CrazySheetKind.CatchMe -> e.copy(
+                crazySheet = null,
+                lab = e.lab.copy(trickEnabled = sheet.trickEnabled, trickSpeed = sheet.trickSpeed),
+            )
+        }
+    }
+
+    /** X, 밖 누르기, 뒤로 가기로 닫으면 시트 안에서 바꾼 값을 버려요(미션 시트와 같음, TSK-501). */
+    fun closeCrazySheet() = editor.update { it.copy(crazySheet = null) }
+
+    /** 열린 시트의 임시 값을 바꿔요. 시트가 없으면(열기 전) 지금 값에서 시작해요. */
+    private fun changeCrazySheet(kind: CrazySheetKind, change: (CrazySheetDraft) -> CrazySheetDraft) =
+        editor.update { e -> e.copy(crazySheet = change(e.crazySheet ?: CrazySheetDraft.of(kind, e.draft, e.lab))) }
+
     /**
      * 지연 해제 시트 '지연 시간' 카운터(FB-07, 결정 262~264): '안 함' ↔ 5~30초, 5초씩. '안 함'에서 + 면 5초로 켜지고,
-     * 5초에서 - 면 '안 함'이에요. 값은 알람마다(`crazy.releaseDelaySeconds`) 저장해요.
+     * 5초에서 - 면 '안 함'이에요. 시트 안 임시 값만 바꾸고, '선택 완료' 때 알람(`crazy.releaseDelaySeconds`)에 들어가요.
      */
-    fun stepReleaseDelay(delta: Int) = editor.update { e ->
-        val now = e.draft.crazy.normalized().releaseDelaySeconds
-        val next = (now + delta * CrazyMode.RELEASE_DELAY_STEP).coerceIn(0, CrazyMode.RELEASE_DELAY_MAX)
-        e.copy(draft = e.draft.copy(crazy = e.draft.crazy.copy(releaseDelaySeconds = CrazyMode.normalizeReleaseDelay(next))))
+    fun stepReleaseDelay(delta: Int) = changeCrazySheet(CrazySheetKind.Zombie) { d ->
+        val next = (d.releaseDelaySeconds + delta * CrazyMode.RELEASE_DELAY_STEP).coerceIn(0, CrazyMode.RELEASE_DELAY_MAX)
+        d.copy(releaseDelaySeconds = CrazyMode.normalizeReleaseDelay(next))
     }
 
     /** Crazy Mode '캐치미' 토글(결정 213, D88). 켜면 저장된 빠르기 그대로예요. */
@@ -351,17 +412,11 @@ class EditViewModel @Inject constructor(
 
     /**
      * S1-9A 캐치미 시트 '레벨' 카운터(TSK-450 V7): '안 함' ↔ 레벨 1~10. 레벨 1 = 140ms, 한 단계마다 10ms 빨라져요.
-     * 레벨 1에서 - 면 '안 함'(캐치미 꺼짐), '안 함'에서 + 면 레벨 1로 켜져요.
+     * 레벨 1에서 - 면 '안 함'(캐치미 꺼짐), '안 함'에서 + 면 레벨 1로 켜져요. 시트 안 임시 값만 바꿔요(TSK-501).
      */
-    fun stepCatchMe(delta: Int) = editor.update { e ->
-        val lab = e.lab
-        val level = if (lab.trickEnabled) catchMeLevel(lab.trickSpeed) else 0
-        val next = (level + delta).coerceIn(0, MAX_CATCH_ME_LEVEL)
-        if (next == 0) {
-            e.copy(lab = lab.copy(trickEnabled = false))
-        } else {
-            e.copy(lab = lab.copy(trickEnabled = true, trickSpeed = catchMeSpeed(next)))
-        }
+    fun stepCatchMe(delta: Int) = changeCrazySheet(CrazySheetKind.CatchMe) { d ->
+        val next = (d.catchMeLevel + delta).coerceIn(0, MAX_CATCH_ME_LEVEL)
+        if (next == 0) d.copy(trickEnabled = false) else d.copy(trickEnabled = true, trickSpeed = catchMeSpeed(next))
     }
 
     /** 기상 미션 카드 '미션 포기 사용하기' 토글(결정 213). 화면 켜짐이 [LabSettings.escapeHidden] 꺼짐이에요(결정 188). */

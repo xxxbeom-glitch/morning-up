@@ -46,6 +46,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 // 상단바가 64+8로 커져서 기본 화면(470dp)에서는 미션 목록 끝이 잘려요. 실제 폰 높이로 돌려요.
@@ -249,6 +250,45 @@ class EditScreenTest {
             .assertIsEnabled()
             .performSemanticsAction(SemanticsActions.OnClick)
         assertThat(catchSteps).containsExactly(1)
+    }
+
+    @Test
+    fun crazySheets_useSheetDraft_confirmOnSelect_discardOnClose() {
+        // TSK-501: 시트는 임시 값(crazySheet)을 그리고, 미리보기도 그 값으로 해요. '선택 완료'만 알람에 넣고,
+        // X로 닫으면 버려요(미션 시트와 같음).
+        val opened = mutableListOf<CrazySheetKind>()
+        var confirmed = 0
+        var closed = 0
+        var previewSpeed: TrickSpeed? = null
+        val draft = EditViewModel.newAlarm()
+        show(
+            EditUiState(
+                loading = false,
+                draft = draft,
+                crazySheet = CrazySheetDraft(CrazySheetKind.CatchMe, 0, trickEnabled = true, trickSpeed = TrickSpeed(100)),
+            ),
+            EditActions(
+                onOpenCrazySheet = { opened += it },
+                onConfirmCrazySheet = { confirmed++ },
+                onCloseCrazySheet = { closed++ },
+                onTrickPreview = { previewSpeed = it },
+            ),
+        )
+        compose.onNodeWithText("캐치미").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(opened).containsExactly(CrazySheetKind.CatchMe)
+        // 알람 값은 '안 함'(- 흐림)이어도 시트는 임시 값(켜짐, 레벨 5)을 그려서 - 가 켜져 있어요.
+        compose.onNodeWithTag(CATCH_ME_LEVEL_TAG + VALUE_DEC_SUFFIX, useUnmergedTree = true).assertIsEnabled()
+        compose.onNodeWithText("미리보기").performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(previewSpeed).isEqualTo(TrickSpeed(100))
+        compose.onNodeWithContentDescription(RuntimeEnvironment.getApplication().getString(android.R.string.cancel))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(closed).isEqualTo(1)
+        assertThat(confirmed).isEqualTo(0)
+        compose.onNodeWithText("지연 해제").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(opened).containsExactly(CrazySheetKind.CatchMe, CrazySheetKind.Zombie).inOrder()
+        compose.onNodeWithText("선택 완료").performSemanticsAction(SemanticsActions.OnClick)
+        assertThat(confirmed).isEqualTo(1)
+        assertThat(closed).isEqualTo(1)
     }
 
     @Test

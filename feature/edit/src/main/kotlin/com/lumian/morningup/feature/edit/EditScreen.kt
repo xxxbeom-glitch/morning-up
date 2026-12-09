@@ -136,10 +136,10 @@ fun AlarmEditRoute(
                 onReleaseDelayStep = viewModel::stepReleaseDelay,
                 onCatchMe = viewModel::setCatchMe,
                 onCatchMeStep = viewModel::stepCatchMe,
-                onTrickPreview = {
-                    val lab = viewModel.uiState.value.lab
-                    trickPreview(lab.trickSpeed.takeIf { lab.trickEnabled })
-                },
+                onOpenCrazySheet = viewModel::openCrazySheet,
+                onConfirmCrazySheet = viewModel::confirmCrazySheet,
+                onCloseCrazySheet = viewModel::closeCrazySheet,
+                onTrickPreview = { trickPreview(it) },
                 onZombiePreview = { zombiePreview(it) },
                 onSubscribe = { subscribe() },
                 onEscapeUsed = viewModel::setEscapeUsed,
@@ -209,8 +209,14 @@ data class EditActions(
     val onCatchMe: (Boolean) -> Unit = {},
     /** S1-9A 캐치미 시트 '레벨' 카운터 한 단계(TSK-450 V7). */
     val onCatchMeStep: (Int) -> Unit = {},
-    /** Crazy Mode 시트 '미리보기': 캐치미 미리 해보기 화면. */
-    val onTrickPreview: () -> Unit = {},
+    /** 캐치미 시트 '미리보기': 시트 안 임시 빠르기로 미리 해보기 화면. 꺼져 있으면 null(TSK-463 9번, TSK-501). */
+    val onTrickPreview: (TrickSpeed?) -> Unit = {},
+    /** 캐치미, 지연 해제 시트를 열 때 시트 안 임시 값을 지금 값으로 만들어요(TSK-501). */
+    val onOpenCrazySheet: (CrazySheetKind) -> Unit = {},
+    /** 캐치미, 지연 해제 시트 '선택 완료': 임시 값을 알람에 넣어요(TSK-501). */
+    val onConfirmCrazySheet: () -> Unit = {},
+    /** 캐치미, 지연 해제 시트를 X, 밖 누르기, 뒤로 가기로 닫음: 임시 값을 버려요(TSK-501). */
+    val onCloseCrazySheet: () -> Unit = {},
     /** 지연 해제 시트 '미리보기': 지금 지연 시간(초)으로 잠긴 버튼을 보여 줘요(FB-07, 기획 1-4). */
     val onZombiePreview: (Int) -> Unit = {},
     /** Crazy Mode 시트 '14일간 무료 체험하기': T1-9 구독하기. */
@@ -381,7 +387,20 @@ fun EditScreen(
             )
             else -> Unit
         }
-        MorningModalSheet(visible = sheet != null, onDismiss = { sheet = null }, tag = EDIT_SHEET_TAG) {
+        // TSK-501: 캐치미, 지연 해제 시트의 임시 값. 닫히는 동안에도 마지막 값을 그려요.
+        var lastCrazy by remember { mutableStateOf<CrazySheetDraft?>(null) }
+        if (state.crazySheet != null) lastCrazy = state.crazySheet
+        fun crazyDraft(kind: CrazySheetKind) =
+            (state.crazySheet ?: lastCrazy)?.takeIf { it.kind == kind } ?: CrazySheetDraft.of(kind, state.draft, state.lab)
+        MorningModalSheet(
+            visible = sheet != null,
+            onDismiss = {
+                // X, 밖 누르기, 뒤로 가기: 캐치미, 지연 해제 시트에서 바꾼 값은 버려요(미션 시트와 같음).
+                if (sheet == EditSheet.CatchMe || sheet == EditSheet.Zombie) actions.onCloseCrazySheet()
+                sheet = null
+            },
+            tag = EDIT_SHEET_TAG,
+        ) {
             // 닫히는 동안에도 마지막 내용을 그대로 그려요.
             when (lastSheet) {
                 EditSheet.Volume -> VolumeSheetContent(state.draft, actions, onDone = { sheet = null })
@@ -389,8 +408,14 @@ fun EditScreen(
                 EditSheet.Snooze -> SnoozeSheetContent(state.draft, actions, onDone = { sheet = null })
                 EditSheet.WakeCheck ->
                     WakeCheckSheetContent(state.draft, actions, onDone = { sheet = null })
-                EditSheet.Zombie -> ZombieSheetContent(state.draft, actions, onDone = { sheet = null })
-                EditSheet.CatchMe -> CatchMeSheetContent(state.lab, actions, onDone = { sheet = null })
+                EditSheet.Zombie -> ZombieSheetContent(crazyDraft(CrazySheetKind.Zombie), actions, onDone = {
+                    actions.onConfirmCrazySheet()
+                    sheet = null
+                })
+                EditSheet.CatchMe -> CatchMeSheetContent(crazyDraft(CrazySheetKind.CatchMe), actions, onDone = {
+                    actions.onConfirmCrazySheet()
+                    sheet = null
+                })
                 EditSheet.HideEscape -> hideEscapeSheet(
                     { sheet = null },
                     {
@@ -646,7 +671,7 @@ private fun MissionCard(
         )
         // 결정 272(피그마 `1970:47685`): 미션 칸 아래 캐치미, 지연 해제(옛 Crazy Mode 카드 줄), 그 아래 미션 포기 사용하기.
         // 결정 271: 1차 출시는 모두 무료라 구독 없이 켜고 써요.
-        CrazyRows(alarm, state.lab, onOpenSheet)
+        CrazyRows(alarm, state.lab, actions, onOpenSheet)
         // 결정 213, 272: '미션 포기 사용하기'는 기상 미션 카드 맨 아래 토글이에요.
         // 미션이 없는 알람은 포기할 미션이 없어 숨겨요. 값은 전체 설정이에요(D88).
         // 끌 때는 바로 끄지 않고 T3-4 확인 시트를 먼저 열어요. 켜는 것은 바로 돼요(12-02 사용자 결정, ISS-117).

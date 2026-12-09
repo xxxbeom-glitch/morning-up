@@ -41,7 +41,7 @@ const val ZOMBIE_COUNT_TAG = "zombieCount"
  * 누르면 S1-9A 캐치미, S1-8A 지연 해제 시트. 끄기는 시트 안 '안 함'이에요. 결정 271: 구독 없이 켜고 써요.
  */
 @Composable
-internal fun CrazyRows(alarm: Alarm, lab: LabSettings, onOpenSheet: (EditSheet) -> Unit) {
+internal fun CrazyRows(alarm: Alarm, lab: LabSettings, actions: EditActions, onOpenSheet: (EditSheet) -> Unit) {
     MorningSettingRow(
         label = stringResource(R.string.edit_catch_me),
         description = stringResource(R.string.edit_catch_me_desc),
@@ -52,7 +52,10 @@ internal fun CrazyRows(alarm: Alarm, lab: LabSettings, onOpenSheet: (EditSheet) 
         },
         state = SettingRowState.Navigate,
         onCheckedChange = {},
-        onClick = { onOpenSheet(EditSheet.CatchMe) },
+        onClick = {
+            actions.onOpenCrazySheet(CrazySheetKind.CatchMe)
+            onOpenSheet(EditSheet.CatchMe)
+        },
     )
     MorningSettingRow(
         label = stringResource(R.string.edit_zombie),
@@ -64,7 +67,10 @@ internal fun CrazyRows(alarm: Alarm, lab: LabSettings, onOpenSheet: (EditSheet) 
         },
         state = SettingRowState.Navigate,
         onCheckedChange = {},
-        onClick = { onOpenSheet(EditSheet.Zombie) },
+        onClick = {
+            actions.onOpenCrazySheet(CrazySheetKind.Zombie)
+            onOpenSheet(EditSheet.Zombie)
+        },
     )
 }
 
@@ -91,8 +97,9 @@ private const val CATCH_ME_MAX_LEVEL = 10
  * 옛 좀비모드(W3 다시 묻기)는 쓰지 않아요(DB v11에서 모두 꺼짐).
  */
 @Composable
-internal fun ZombieSheetContent(alarm: Alarm, actions: EditActions, onDone: () -> Unit) {
-    val seconds = alarm.crazy.normalized().releaseDelaySeconds
+internal fun ZombieSheetContent(draft: CrazySheetDraft, actions: EditActions, onDone: () -> Unit) {
+    // TSK-501: 시트 안 임시 값을 그려요. '선택 완료'를 눌러야 알람에 들어가요.
+    val seconds = draft.releaseDelaySeconds
     val on = seconds > 0
     CrazySheetFrame(
         title = stringResource(R.string.edit_zombie),
@@ -118,13 +125,14 @@ internal fun ZombieSheetContent(alarm: Alarm, actions: EditActions, onDone: () -
 
 /** S1-9A 캐치미 시트(피그마 `1974:41092`, TSK-450 V7, 결정 274): '레벨' 카운터('안 함', 레벨 1~10), '미리보기'와 '선택 완료'. */
 @Composable
-internal fun CatchMeSheetContent(lab: LabSettings, actions: EditActions, onDone: () -> Unit) {
-    val on = lab.trickEnabled
-    val level = catchMeLevel(lab.trickSpeed)
+internal fun CatchMeSheetContent(draft: CrazySheetDraft, actions: EditActions, onDone: () -> Unit) {
+    // TSK-501: 시트 안 임시 값을 그려요. 미리보기도 이 값으로 해요.
+    val on = draft.trickEnabled
+    val level = catchMeLevel(draft.trickSpeed)
     CrazySheetFrame(
         title = stringResource(R.string.edit_catch_me),
         example = { CatchMeExample() },
-        onPreview = actions.onTrickPreview,
+        onPreview = { actions.onTrickPreview(draft.trickSpeed.takeIf { on }) },
         onSelect = onDone,
     ) {
         val label = stringResource(R.string.edit_catch_me_level_label)
@@ -152,7 +160,8 @@ private val ExampleHeight = 160.dp
  * 캐치미, 지연 해제 시트 틀(S1-8A `1974:40749`, S1-9A `1974:41092`, 결정 273, 274): 미션 시트처럼 머리는 제목과 X(PLUS+ 없음),
  * 아래 12에 예제 칸(`background/raised`, `radius/tile`, 높이 160), 20 아래 줄들, 28 아래 '미리보기'(Soft, 106)와
  * '선택 완료'(기본 버튼). 1차 출시는 무료라 '14일간 무료 체험하기'는 없어요(결정 271).
- * 값은 +, - 를 누를 때 바로 편집 중인 알람에 들어가고, '선택 완료'는 시트를 닫아요(알람 '저장' 때 함께 저장돼요).
+ * +, - 는 시트 안 임시 값만 바꿔요. '선택 완료'를 눌러야 편집 중인 알람에 들어가고(알람 '저장' 때 함께 저장돼요),
+ * X, 밖 누르기, 뒤로 가기로 닫으면 버려요. 미션 시트와 같아요(TSK-501).
  */
 @Composable
 private fun CrazySheetFrame(
