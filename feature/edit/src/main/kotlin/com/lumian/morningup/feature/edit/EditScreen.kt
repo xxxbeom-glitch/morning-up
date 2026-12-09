@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -316,7 +317,7 @@ fun EditScreen(
                     )
                     RepeatCard(state.draft, actions)
                     MissionCard(state, actions, onOpenSheet = { sheet = it })
-                    CrazyModeCard(state.draft, state.lab, actions, onOpenSheet = { sheet = it })
+                    RingAgainCard(state.draft, actions, onOpenSheet = { sheet = it })
                     SoundCard(state.draft, onOpenDetail, onOpenSheet = { sheet = it }, onVibrate = actions.onVibrate)
                     // 저장 버튼은 고정하지 않고 내용 맨 끝에 둬요. 끝까지 내려 봐야 보여서 아래 설정을 놓치지 않아요.
                     MorningButton(
@@ -643,6 +644,38 @@ private fun MissionCard(
             onAdd = { onOpenSheet(EditSheet.MissionPick) },
             modifier = Modifier.padding(top = MorningDimens.space8, bottom = MorningDimens.space12),
         )
+        // 결정 272(피그마 `1970:47685`): 미션 칸 아래 캐치미, 지연 해제(옛 Crazy Mode 카드 줄), 그 아래 미션 포기 사용하기.
+        // 결정 271: 1차 출시는 모두 무료라 구독 없이 켜고 써요.
+        CrazyRows(alarm, state.lab, onOpenSheet)
+        // 결정 213, 272: '미션 포기 사용하기'는 기상 미션 카드 맨 아래 토글이에요.
+        // 미션이 없는 알람은 포기할 미션이 없어 숨겨요. 값은 전체 설정이에요(D88).
+        // 끌 때는 바로 끄지 않고 T3-4 확인 시트를 먼저 열어요. 켜는 것은 바로 돼요(12-02 사용자 결정, ISS-117).
+        if (state.hasMissions) {
+            MorningSettingRow(
+                label = stringResource(R.string.edit_escape),
+                value = null,
+                state = onOff(!state.lab.escapeHidden),
+                onCheckedChange = { use -> if (use) actions.onEscapeUsed(true) else onOpenSheet(EditSheet.HideEscape) },
+                modifier = EditToggleRowHeight,
+            )
+        }
+    }
+}
+
+/** 테스트에서 '다시 울림' 토글 줄을 찾는 이름표(카드 제목과 글이 같아요). */
+const val RING_AGAIN_ROW_TAG = "ringAgainRow"
+
+/**
+ * 다시 울림 카드(결정 272, 피그마 `1972:40759`): 기상 미션 아래, 알람 사운드 위. 미루기, 다시 잠들기 방지 '값 + >' 줄이에요.
+ * 맨 위 '다시 울림' 토글 줄은 피그마에 없지만(결정 204) 엔진과 함께 지우는 일(TSK-420)이 남아서 아직 둬요.
+ */
+@Composable
+private fun RingAgainCard(
+    alarm: Alarm,
+    actions: EditActions,
+    onOpenSheet: (EditSheet) -> Unit,
+) {
+    MorningSettingsCard(title = stringResource(R.string.edit_card_ring_again)) {
         val ringAgain = alarm.ringAgain
         val ringAgainCount = ringAgain.count
         MorningSettingRow(
@@ -659,6 +692,7 @@ private fun MissionCard(
                 if (on) onOpenSheet(EditSheet.RingAgain)
             },
             onClick = { onOpenSheet(EditSheet.RingAgain) },
+            modifier = Modifier.testTag(RING_AGAIN_ROW_TAG),
         )
         // 미루기(결정 195, 217, 226): 고를 값이 있어 '값 + >' 줄이에요. 끄기는 시트 '간격'의 '안 함'(피그마 `1380:10828`).
         val snooze = alarm.snooze
@@ -685,18 +719,6 @@ private fun MissionCard(
             onCheckedChange = {},
             onClick = { onOpenSheet(EditSheet.WakeCheck) },
         )
-        // 결정 213(피그마 `1542:12813`): '미션 포기 사용하기'는 무료라 Crazy Mode 밖, 기상 미션 카드 맨 아래 토글이에요.
-        // 미션이 없는 알람은 포기할 미션이 없어 숨겨요. 값은 전체 설정이에요(D88).
-        // 끌 때는 바로 끄지 않고 T3-4 확인 시트를 먼저 열어요. 켜는 것은 바로 돼요(12-02 사용자 결정, ISS-117).
-        if (state.hasMissions) {
-            MorningSettingRow(
-                label = stringResource(R.string.edit_escape),
-                value = null,
-                state = onOff(!state.lab.escapeHidden),
-                onCheckedChange = { use -> if (use) actions.onEscapeUsed(true) else onOpenSheet(EditSheet.HideEscape) },
-                modifier = EditToggleRowHeight,
-            )
-        }
     }
 }
 

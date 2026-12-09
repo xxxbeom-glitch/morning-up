@@ -39,8 +39,9 @@
     <string name="edit_power_off_value">해제할 때까지</string>
 
     <string name="edit_card_sound">알람 사운드</string>
-    <!-- Crazy Mode 카드(피그마 1542:12814, 결정 213, TSK-376) -->
-    <string name="edit_crazy_mode">Crazy Mode</string>
+    <!-- 다시 울림 카드(피그마 1972:40759, 결정 272) -->
+    <string name="edit_card_ring_again">다시 울림</string>
+    <!-- 기상 미션 카드 캐치미, 지연 해제 줄(피그마 1970:47685, 결정 272. 옛 Crazy Mode 카드) -->
     <string name="edit_catch_me">캐치미</string>
     <string name="edit_catch_me_desc">해제 버튼이 화면을 날아다녀요</string>
     <string name="edit_catch_me_level">레벨 %1$d</string>

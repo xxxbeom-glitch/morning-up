@@ -89,7 +89,7 @@ class EditScreenTest {
         (1 until 4).forEach { compose.onNodeWithTag("${MISSION_SLOT_TAG}Empty$it").assertExists() }
         compose.onNodeWithText("미리 해보기").assertDoesNotExist()
         // 다시 울림은 페이지 대신 S3 시트가 열려요(결정 78).
-        compose.onNodeWithText("다시 울림").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(RING_AGAIN_ROW_TAG).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertThat(opened).isNull()
         // 결정 232: S3는 칩 대신 '간격' 카운터예요. 헤더는 제목만이라 설명 글이 없어요.
         compose.onNodeWithTag(RING_AGAIN_INTERVAL_TAG + VALUE_INC_SUFFIX, useUnmergedTree = true).assertExists()
@@ -110,7 +110,7 @@ class EditScreenTest {
                 onWakeCheckAskStep = { asks += it },
             ),
         )
-        compose.onNodeWithText("다시 울림").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(RING_AGAIN_ROW_TAG).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         // 결정 232: 간격, 횟수 모두 카운터. 무제한은 횟수 맨 끝 값이라 + 가 막혀요.
         compose.onNodeWithContentDescription("5분").assertExists()
         compose.onNodeWithContentDescription("무제한").assertExists()
@@ -138,7 +138,7 @@ class EditScreenTest {
         // 결정 217, 226(ISS-074): 미루기와 다시 잠들기 방지는 토글 없는 '값 + >' 줄. 꺼져 있으면 값이 '안 함'이에요.
         show(EditUiState(loading = false, draft = EditViewModel.newAlarm()), EditActions())
         compose.onNodeWithText("다시 잠들기 방지").performScrollTo()
-        // Crazy Mode 캐치미, 좀비모드 줄도 꺼지면 '안 함'이라 2개보다 많아요(TSK-450 V7).
+        // 캐치미, 지연 해제 줄도 꺼지면 '안 함'이라 2개보다 많아요(TSK-450 V7).
         assertThat(compose.onAllNodesWithText("안 함").fetchSemanticsNodes().size).isAtLeast(2)
         compose.onAllNodes(isToggleable()).fetchSemanticsNodes().forEach { node ->
             val text = node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString()
@@ -200,12 +200,19 @@ class EditScreenTest {
     }
 
     @Test
-    fun crazyModeCard_offShowsNone_onShowsValues() {
-        // TSK-450 V7: 캐치미, 좀비모드 모두 '값 + >'. 안 쓰면 '안 함'.
+    fun missionCard_crazyRows_noCrazyCard_ringAgainCardHoldsSnooze() {
+        // 결정 272: Crazy Mode 카드(제목, PLUS+)는 없고, 캐치미, 지연 해제는 기상 미션 카드에, 미루기, 다시 잠들기 방지는
+        // 새 '다시 울림' 카드에 있어요. 순서는 기상 미션 → 캐치미 → 지연 해제 → 다시 울림 카드 → 미루기 → 다시 잠들기 방지.
         val draft = EditViewModel.newAlarm()
         show(EditUiState(loading = false, draft = draft), EditActions())
-        compose.onNodeWithText("Crazy Mode").performScrollTo().assertExists()
-        compose.onNodeWithText("PLUS+").assertExists()
+        compose.onNodeWithText("Crazy Mode").assertDoesNotExist()
+        compose.onNodeWithText("PLUS+").assertDoesNotExist()
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+        val order = listOf("기상 미션", "캐치미", "지연 해제", "미루기", "다시 잠들기 방지").map(::top)
+        assertThat(order).isInStrictOrder()
+        val ringAgainTitle = compose.onAllNodesWithText("다시 울림").fetchSemanticsNodes().minOf { it.positionInRoot.y }
+        assertThat(ringAgainTitle).isGreaterThan(top("지연 해제"))
+        assertThat(ringAgainTitle).isLessThan(top("미루기"))
         assertThat(compose.onAllNodesWithText("안 함").fetchSemanticsNodes().size).isAtLeast(2)
     }
 

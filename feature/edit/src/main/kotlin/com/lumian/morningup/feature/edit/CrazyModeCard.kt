@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import com.composables.icons.lucide.Lucide
@@ -16,14 +15,12 @@ import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.component.MorningButtonStyle
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -31,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,122 +37,48 @@ import com.lumian.morningup.core.designsystem.component.MorningSettingRow
 import com.lumian.morningup.core.designsystem.component.MorningValueSwitchRow
 import com.lumian.morningup.core.designsystem.component.SettingRowState
 import com.lumian.morningup.core.designsystem.component.ValueSwitchType
-import com.lumian.morningup.core.designsystem.component.plusHorizontalBrush
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningShadows
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.CrazyMode
 import com.lumian.morningup.core.model.LabSettings
 import com.lumian.morningup.core.model.TrickSpeed
 
-/** 테스트에서 Crazy Mode 카드를 찾는 이름표. */
-const val CRAZY_MODE_CARD_TAG = "crazyModeCard"
-
 /** 테스트에서 지연 해제 '지연 시간' 줄 +, - 버튼을 찾는 이름표 앞부분. */
 const val ZOMBIE_COUNT_TAG = "zombieCount"
 
-private val CardBorder = 1.5.dp
-private val HeaderFillHeight = 64.dp
-
-/** 피그마 Crazy Mode 카드 제목 줄 높이. */
-private val TitleLineHeight = 24.dp
-private const val HEADER_FILL_ALPHA = 0.12f
-
 /**
- * 알람 편집 Crazy Mode 카드(피그마 `1542:12814`, 결정 207, 212, 213, 216, 결정함 D88). 테두리 1.5 Plus 그라데이션,
- * 머리 64 옅은 그라데이션 칠, 제목 옆 PLUS+ 라벨(줄에는 라벨 없음). 줄은 캐치미 토글, 좀비모드 > 둘이에요.
- * 쓰지 않을 때는 줄 아래에 설명, 쓰면 설정 값을 보여요(TSK-376).
+ * 기상 미션 카드의 캐치미, 지연 해제 줄(결정 272, 피그마 `1970:47685`). 옛 Crazy Mode 카드(결정 207, 212, 213, 216)는 없앴고
+ * 줄만 미션 칸 바로 아래로 옮겼어요. 두 줄 모두 이름 아래 설명 한 줄, 오른쪽 값 + >(FB-07). 켜도 꺼도 설명이 보여요.
+ * 누르면 S1-9A 캐치미, S1-8A 지연 해제 시트. 끄기는 시트 안 '안 함'이에요. 결정 271: 구독 없이 켜고 써요.
  */
 @Composable
-internal fun CrazyModeCard(alarm: Alarm, lab: LabSettings, actions: EditActions, onOpenSheet: (EditSheet) -> Unit) {
-    val shape = RoundedCornerShape(MorningDimens.radiusCard)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .morningShadow(MorningShadows.card, shape)
-            .clip(shape)
-            .background(MorningTheme.colors.surfaceCard)
-            .border(CardBorder, plusDiagonalBrush(), shape)
-            .testTag(CRAZY_MODE_CARD_TAG),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(HeaderFillHeight)
-                .background(plusHorizontalBrush(HEADER_FILL_ALPHA)),
-        )
-        // 피그마 `1542:12814`(TSK-433, 12-05 테두리는 여백 계산에서 뺌, 다른 카드와 글자 줄 맞춤): 카드 바깥에서 옆 24, 위 20, 아래 16. 제목 줄 48(제목 24 + 아래 24),
-        // 줄은 54 높이로 줄 사이 간격 없이 붙어요.
-        Column(
-            modifier = Modifier.padding(
-                start = MorningDimens.layoutCardPadding,
-                end = MorningDimens.layoutCardPadding,
-                top = MorningDimens.space20,
-                bottom = MorningDimens.space16,
-            ),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MorningDimens.space8),
-                // 제목 줄은 피그마처럼 24 높이(글자 칸만 재면 21.7이라 S24+에서 카드가 192로 낮았어요).
-                modifier = Modifier
-                    // 피그마 `1859:36349`(FB-07): 제목 줄 아래 28.
-                    .padding(bottom = MorningDimens.space28)
-                    .heightIn(min = TitleLineHeight),
-            ) {
-                Text(
-                    text = stringResource(R.string.edit_crazy_mode),
-                    style = MorningTheme.typography.titleMedium,
-                    color = MorningTheme.colors.textPrimary,
-                    modifier = Modifier.semantics { heading() },
-                )
-                MorningPlusLabel()
-            }
-            // FB-07(피그마 `1859:36349`): 두 줄 모두 이름 아래 설명 한 줄, 오른쪽 값 + >. 켜도 꺼도 설명이 보여요.
-            // 누르면 S1-9A 캐치미, S1-8A 지연 해제 시트. 끄기는 시트 안 '안 함'이에요.
-            MorningSettingRow(
-                label = stringResource(R.string.edit_catch_me),
-                description = stringResource(R.string.edit_catch_me_desc),
-                value = if (lab.trickEnabled) {
-                    stringResource(R.string.edit_catch_me_level, catchMeLevel(lab.trickSpeed))
-                } else {
-                    stringResource(R.string.edit_none)
-                },
-                state = SettingRowState.Navigate,
-                onCheckedChange = {},
-                onClick = { onOpenSheet(EditSheet.CatchMe) },
-            )
-            MorningSettingRow(
-                label = stringResource(R.string.edit_zombie),
-                description = stringResource(R.string.edit_zombie_desc),
-                value = if (alarm.crazy.normalized().releaseDelayOn) {
-                    stringResource(R.string.edit_seconds, alarm.crazy.normalized().releaseDelaySeconds)
-                } else {
-                    stringResource(R.string.edit_none)
-                },
-                state = SettingRowState.Navigate,
-                onCheckedChange = {},
-                onClick = { onOpenSheet(EditSheet.Zombie) },
-            )
-        }
-    }
+internal fun CrazyRows(alarm: Alarm, lab: LabSettings, onOpenSheet: (EditSheet) -> Unit) {
+    MorningSettingRow(
+        label = stringResource(R.string.edit_catch_me),
+        description = stringResource(R.string.edit_catch_me_desc),
+        value = if (lab.trickEnabled) {
+            stringResource(R.string.edit_catch_me_level, catchMeLevel(lab.trickSpeed))
+        } else {
+            stringResource(R.string.edit_none)
+        },
+        state = SettingRowState.Navigate,
+        onCheckedChange = {},
+        onClick = { onOpenSheet(EditSheet.CatchMe) },
+    )
+    MorningSettingRow(
+        label = stringResource(R.string.edit_zombie),
+        description = stringResource(R.string.edit_zombie_desc),
+        value = if (alarm.crazy.normalized().releaseDelayOn) {
+            stringResource(R.string.edit_seconds, alarm.crazy.normalized().releaseDelaySeconds)
+        } else {
+            stringResource(R.string.edit_none)
+        },
+        state = SettingRowState.Navigate,
+        onCheckedChange = {},
+        onClick = { onOpenSheet(EditSheet.Zombie) },
+    )
 }
-
-/**
- * 카드 테두리 그라데이션(ISS-151): 피그마는 왼쪽 위 보라 → 46% 남보라 → 오른쪽 아래 빨강으로 비스듬히 흘러서,
- * 왼쪽 아래가 남보라, 오른쪽이 빨강으로 보여요. 가로 그라데이션이면 위 가운데가 남보라라 달라 보였어요.
- */
-private fun plusDiagonalBrush(): Brush = Brush.linearGradient(
-    0f to MorningFixedColors.PlusViolet,
-    PLUS_DIAGONAL_MID to MorningFixedColors.PlusIndigo,
-    1f to MorningFixedColors.PlusRed,
-    start = Offset.Zero,
-    end = Offset.Infinite,
-)
-
-private const val PLUS_DIAGONAL_MID = 0.46f
 
 /**
  * 캐치미 '레벨 n'(결정 217, 218): 레벨 1 = 140ms에서 레벨 10 = 50ms까지 10ms씩. 저장된 빠르기가 140ms보다 느리면
