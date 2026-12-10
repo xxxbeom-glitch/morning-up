@@ -67,13 +67,12 @@ class AlarmSoundPlayer @Inject constructor(
     private var currentRoute: RingRoute? = null
     private var forceSpeaker = false
 
-    /** 이어폰 미디어 볼륨을 이 울림이 잡고 있는지. W2, W3 알림음도 따로 잡아서 잡은 만큼만 놓아요. */
-    private var mediaHeld = false
+    /** 울리는 동안의 소리 초점과 이어폰 볼륨([AlarmOutputRoute.Session]). 울림을 멈추면 놓아요. */
+    private var session: AlarmOutputRoute.Session? = null
 
-    private fun releaseMedia() {
-        if (!mediaHeld) return
-        mediaHeld = false
-        route.releaseMediaVolume()
+    private fun endSession() {
+        session?.end()
+        session = null
     }
 
     /** 마지막 울림에서 이어폰으로 울리다 폰 스피커로 바꿔요(ISS-063). */
@@ -90,7 +89,6 @@ class AlarmSoundPlayer @Inject constructor(
         diagnostics.record("sound_route_speaker", detail = reason)
         handler.removeCallbacks(speakerSwitch)
         route.unwatch()
-        releaseMedia()
         forceSpeaker = true
         player?.run {
             runCatching { stop() }
@@ -173,7 +171,7 @@ class AlarmSoundPlayer @Inject constructor(
         handler.removeCallbacks(rampStep)
         handler.removeCallbacks(speakerSwitch)
         route.unwatch()
-        releaseMedia()
+        endSession()
         currentRoute = null
         forceSpeaker = false
         rampMillis = 0
@@ -207,6 +205,11 @@ class AlarmSoundPlayer @Inject constructor(
     private fun start(): MediaPlayer? {
         val decision = route.decide(restsDone, lastRing, forceSpeaker)
         val soundAttributes = route.attributesFor(decision.route)
+        // 소리를 열기 전에 초점부터 받아 다른 앱 음악을 멈춰요. 이어폰으로 바꿔 열 때는 새 초점을 받은 뒤 옛것을 놓아서
+        // 그 틈에 음악이 다시 나오지 않게 해요(ISS-232).
+        val previous = session
+        session = route.begin(decision, "alarm")
+        previous?.end()
         val defaultUri = RingtoneFiles.uriFor(context, Alarm.DEFAULT_SOUND_ID)
         val chosenUri = RingtoneFiles.uriFor(context, soundId)
         val chosen = if (chosenUri != defaultUri) {
@@ -223,6 +226,12 @@ class AlarmSoundPlayer @Inject constructor(
         }
         if (created == null) {
             diagnostics.record("sound_failed")
+            if (decision.earphone != null) {
+                // 신호음은 알람 통로라 이어폰 볼륨을 맞출 일이 없어요. 초점만 다시 받아요.
+                val earphoneSession = session
+                session = route.begin(AlarmOutputRoute.Decision(RingRoute.Speaker, null), "alarm_tone")
+                earphoneSession?.end()
+            }
             startTone()
         }
         currentRoute = created?.let { decision.route }
@@ -230,8 +239,6 @@ class AlarmSoundPlayer @Inject constructor(
             route.applyTo(created, decision, restsDone, lastRing)
             val earphone = decision.earphone
             if (decision.route is RingRoute.Earphone && earphone != null) {
-                route.holdMediaVolume(earphone)
-                mediaHeld = true
                 route.watchDisconnect(earphone, handler) { switchToSpeaker("disconnected") }
                 decision.route.speakerAfterMillis?.let { delay ->
                     handler.removeCallbacks(speakerSwitch)

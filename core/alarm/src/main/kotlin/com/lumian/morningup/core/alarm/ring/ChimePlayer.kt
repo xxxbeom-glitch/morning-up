@@ -47,8 +47,8 @@ class ChimePlayer @Inject constructor(
     private var player: MediaPlayer? = null
     private var volumeHeld = false
 
-    /** 이어폰 미디어 볼륨을 이 알림음이 잡고 있는지(ISS-232). */
-    private var mediaHeld = false
+    /** 알림음 동안의 소리 초점과 이어폰 볼륨(ISS-232, [AlarmOutputRoute.Session]). */
+    private var session: AlarmOutputRoute.Session? = null
 
     @Synchronized
     private fun play(alarmId: Long?, label: String, volume: Float) {
@@ -65,11 +65,8 @@ class ChimePlayer @Inject constructor(
             mp.setAudioAttributes(route.attributesFor(decision.route))
             mp.setDataSource(context, uri)
             mp.prepare()
+            session = route.begin(decision, label)
             route.applyTo(mp, decision, restsDone = 0, lastRing = false)
-            decision.earphone?.let {
-                route.holdMediaVolume(it)
-                mediaHeld = true
-            }
             val played = RingMute.volume(volume)
             mp.setVolume(played, played)
             mp.setOnCompletionListener { done -> synchronized(this) { if (player === done) release() } }
@@ -92,10 +89,8 @@ class ChimePlayer @Inject constructor(
             volumeHeld = false
             volumeGuard.release()
         }
-        if (mediaHeld) {
-            mediaHeld = false
-            route.releaseMediaVolume()
-        }
+        session?.end()
+        session = null
     }
 
     private fun vibrateTwice() {

@@ -143,4 +143,13 @@ class RingRouteTest {
         assertThat(book.hold("bt", current = 9, target = 4)).isEqualTo(4)
         assertThat(book.release(stillConnected = true, current = 4)).isNull()
     }
+
+    @Test
+    fun `블루투스 A2DP를 LE보다 먼저, 미디어가 실제로 나가는 장치를 알면 그 안에서만`() {
+        val ble = EarphonePick.TYPE_BLE_HEADSET
+        val a2dp = EarphonePick.TYPE_BLUETOOTH_A2DP
+        assertThat(EarphonePick.indexOf(listOf(2, ble, a2dp))).isEqualTo(2)
+        assertThat(EarphonePick.useActive(listOf(ble))).isTrue()
+        assertThat(EarphonePick.useActive(emptyList())).isFalse()
+    }
 }

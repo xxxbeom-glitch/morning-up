@@ -59,9 +59,15 @@ object EarphonePick {
         TYPE_WIRED_HEADSET,
         TYPE_WIRED_HEADPHONES,
         TYPE_USB_HEADSET,
-        TYPE_BLE_HEADSET,
         TYPE_BLUETOOTH_A2DP,
+        TYPE_BLE_HEADSET,
     )
+
+    /**
+     * [active]는 지금 미디어 소리가 실제로 나가는 장치들(안드로이드 13부터). 알 수 있으면 그 안에서만 이어폰을 찾고
+     * (거기 이어폰이 없으면 이어폰이 미디어에 안 쓰이는 중이라 이어폰 없음), 모르면(빈 목록) 연결 목록에서 찾아요.
+     */
+    fun useActive(active: List<Int>): Boolean = active.isNotEmpty()
 
     /** 연결된 출력 장치 종류 [types] 가운데 고를 이어폰의 자리. 없으면 null이에요. */
     fun indexOf(types: List<Int>): Int? {

@@ -100,19 +100,21 @@ class RingtonePreviewer(private val context: Context) {
         stop()
         val mp = MediaPlayer()
         val decision = output.decide()
-        val started = runCatching {
+        val result = runCatching {
             mp.setAudioAttributes(output.attributes(decision))
             mp.setDataSource(context, RingtoneFiles.uriFor(context, id))
             mp.prepare()
             val fraction = volumePercent.coerceIn(0, FULL_PERCENT) / FULL_PERCENT.toFloat()
             RingMute.volume(fraction).let { mp.setVolume(it, it) }
             mp.isLooping = true
+            // 초점을 받아 다른 앱 음악을 멈춘 뒤 들려줘요(ISS-232).
+            output.begin(mp, decision, "ringtone_preview")
             mp.start()
-        }.isSuccess
-        if (started) {
+        }
+        if (result.isSuccess) {
             player = mp
-            output.started(mp, decision)
         } else {
+            output.failed("ringtone_preview", result.exceptionOrNull())
             mp.release()
         }
     }

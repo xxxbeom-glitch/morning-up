@@ -67,18 +67,21 @@ class VolumePreviewer(private val context: Context) {
     private fun start(soundId: String?): Boolean {
         val mp = MediaPlayer()
         val decision = output.decide()
-        val started = runCatching {
+        val result = runCatching {
             mp.setAudioAttributes(output.attributes(decision))
             mp.setDataSource(context, RingtoneFiles.uriFor(context, soundId))
             mp.isLooping = true
             mp.prepare()
             mp.setVolume(0f, 0f)
+            // 초점을 받아 다른 앱 음악을 멈춘 뒤 들려줘요(ISS-232).
+            output.begin(mp, decision, "volume_preview")
             mp.start()
-        }.isSuccess
+        }
+        val started = result.isSuccess
         if (started) {
             player = mp
-            output.started(mp, decision)
         } else {
+            output.failed("volume_preview", result.exceptionOrNull())
             mp.release()
         }
         return started

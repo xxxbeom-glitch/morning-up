@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
@@ -38,6 +39,7 @@ class AlarmOutputRoute @Inject constructor(
     @ApplicationContext private val context: Context,
     private val diagnostics: AlarmDiagnostics,
 ) {
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     private val enabledState by lazy { MutableStateFlow(prefs.getBoolean(KEY_ENABLED, false)) }
     private val audio: AudioManager? get() = context.getSystemService(AudioManager::class.java)
@@ -79,9 +81,19 @@ class AlarmOutputRoute @Inject constructor(
     private fun outputs(): List<AudioDeviceInfo> =
         audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.toList().orEmpty()
 
+    /**
+     * 이어폰 장치. 안드로이드 13부터는 지금 미디어 소리가 실제로 나가는 장치에서만 골라요(ISS-232 S24+: 연결 목록에만
+     * 있고 쓰이지 않는 블루투스 항목을 고르면 소리가 엉뚱한 데로 갈 수 있어요). 그 전에는 연결된 장치 목록에서 골라요.
+     */
     private fun earphone(): AudioDeviceInfo? {
-        val outputs = outputs()
-        return EarphonePick.indexOf(outputs.map { it.type })?.let(outputs::get)
+        val active = activeMediaDevices()
+        val pool = if (EarphonePick.useActive(active.map { it.type })) active else outputs()
+        return EarphonePick.indexOf(pool.map { it.type })?.let(pool::get)
+    }
+
+    private fun activeMediaDevices(): List<AudioDeviceInfo> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return emptyList()
+        return runCatching { audio?.getAudioDevicesForAttributes(MEDIA) }.getOrNull().orEmpty()
     }
 
     /** [route]로 울릴 때 쓸 소리 속성. 이어폰으로만 울릴 때 말고는 지금까지처럼 알람 소리 통로예요. */
@@ -103,8 +115,64 @@ class AlarmOutputRoute @Inject constructor(
     private fun speaker(): AudioDeviceInfo? = audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         ?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
 
+    /** 진단 기록 한 줄(미리듣기처럼 Hilt 밖에서 쓰는 쪽). */
+    fun note(event: String, detail: String = "") = diagnostics.record(event, detail = detail)
+
+    /**
+     * 소리를 내는 동안의 소리 초점과 이어폰 볼륨(ISS-232 S24+). 소리를 열기 전에 [begin]으로 시작해 끝나면 [Session.end].
+     * - 소리 초점(AUDIOFOCUS_GAIN_TRANSIENT)을 받아 다른 앱 음악을 잠시 멈추게 하고, 끝나면 놓아서 음악이 이어지게 해요.
+     *   알람 앱이 보통 쓰는 잠깐 초점이에요. EXCLUSIVE는 음성 인식, 녹음용이라 쓰지 않아요. 초점을 못 받아도(통화 중 등)
+     *   알람은 그대로 울려요.
+     * - 이어폰으로 울릴 때는 음악이 멈출 틈([FOCUS_SETTLE_MILLIS])을 둔 뒤 미디어 볼륨을 맞춰요. 전에는 초점 없이 바로
+     *   올려서 듣던 노래만 커지고 벨소리가 묻혔어요.
+     * - 알람 통로(스피커)로 울릴 때도 같은 초점 규칙이에요.
+     */
+    fun begin(decision: Decision, label: String): Session = Session(decision, label)
+
+    inner class Session internal constructor(private val decision: Decision, private val label: String) {
+        private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(attributesFor(decision.route))
+            .setOnAudioFocusChangeListener(
+                { change -> diagnostics.record("audio_focus_change", detail = "$label $change") },
+                mainHandler,
+            )
+            .build()
+        private var held = false
+        private var ended = false
+        private val holdLater = Runnable { holdNow() }
+
+        init {
+            val result = runCatching { audio?.requestAudioFocus(focus) }.getOrNull()
+            val routeName = decision.route.javaClass.simpleName
+            diagnostics.record("audio_focus", detail = "$label route=$routeName result=$result")
+            if (decision.earphone != null) mainHandler.postDelayed(holdLater, FOCUS_SETTLE_MILLIS)
+        }
+
+        private fun holdNow() {
+            synchronized(this@AlarmOutputRoute) {
+                val earphone = decision.earphone
+                if (ended || held || earphone == null) return
+                holdMediaVolume(earphone)
+                held = true
+            }
+        }
+
+        /** 볼륨을 돌려놓은 뒤 초점을 놓아요(음악이 원래 크기로 이어지게). 여러 번 불러도 한 번만 해요. */
+        fun end() {
+            synchronized(this@AlarmOutputRoute) {
+                if (ended) return
+                ended = true
+                mainHandler.removeCallbacks(holdLater)
+                if (held) {
+                    held = false
+                    releaseMediaVolume()
+                }
+                runCatching { audio?.abandonAudioFocusRequest(focus) }
+            }
+        }
+    }
+
     private val book by lazy { MediaVolumeBook(loadPending()) }
-    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private var reconnectWatch: AudioDeviceCallback? = null
 
     /**
@@ -248,6 +316,9 @@ class AlarmOutputRoute @Inject constructor(
         private const val KEY_PENDING_TO = "earphone_volume_to"
         private const val RECONNECT_SETTLE_MILLIS = 1_500L
 
+        /** 초점을 받은 뒤 다른 앱 음악이 멈출 때까지 기다렸다가 이어폰 볼륨을 맞춰요. */
+        const val FOCUS_SETTLE_MILLIS = 400L
+
         /** 알람 소리 통로: 무음 모드와 미디어 볼륨에 상관없이 들려요. 이어폰이 꽂혀 있으면 스피커로도 나와요. */
         val ALARM: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -271,10 +342,11 @@ interface OutputRouteEntryPoint {
 /**
  * 벨소리, 볼륨 미리듣기의 소리 길(ISS-232). '이어폰, 블루투스로 울리기'가 켜져 있고 이어폰이 연결돼 있으면 이어폰으로만
  * 들려주고, 그동안 미디어 볼륨을 알람 볼륨 비율로 맞췄다가 [stopped]에서 돌려놔요. 그 밖에는 지금처럼 알람 소리 통로예요.
+ * 어느 길이든 들려주는 동안 소리 초점을 받아 다른 앱 음악을 멈추게 해요([AlarmOutputRoute.begin]).
  * 이 설정은 알람마다가 아니라 앱 전체에 하나예요(설정 > 소리).
  */
 class PreviewOutput(context: Context, private val route: AlarmOutputRoute? = AlarmOutputRoute.from(context)) {
-    private var held = false
+    private var session: AlarmOutputRoute.Session? = null
 
     /** 미리듣기를 열 때 길을 정해요. [MediaPlayer.prepare] 전에 [attributes]를 써요. */
     fun decide(): AlarmOutputRoute.Decision =
@@ -283,20 +355,23 @@ class PreviewOutput(context: Context, private val route: AlarmOutputRoute? = Ala
     fun attributes(decision: AlarmOutputRoute.Decision): AudioAttributes =
         route?.attributesFor(decision.route) ?: AlarmOutputRoute.ALARM
 
-    /** 소리를 열었으면 이어폰을 고르고 이어폰 볼륨을 맞춰요. */
-    fun started(player: MediaPlayer, decision: AlarmOutputRoute.Decision) {
+    /** 준비한 소리를 [MediaPlayer.start] 하기 바로 전에 불러요. 초점을 받고 이어폰을 골라요. */
+    fun begin(player: MediaPlayer, decision: AlarmOutputRoute.Decision, label: String) {
         val r = route ?: return
+        session?.end()
+        session = r.begin(decision, label)
         r.applyTo(player, decision, restsDone = 0, lastRing = false)
-        val earphone = decision.earphone ?: return
-        if (held) r.releaseMediaVolume()
-        r.holdMediaVolume(earphone)
-        held = true
     }
 
-    /** 미리듣기가 멈추거나 끝나면 맞춘 볼륨을 돌려놔요. */
+    /** 미리듣기를 열지 못했을 때 기록을 남겨요(ISS-232: 소리가 안 났는지 알 수 있게). */
+    fun failed(label: String, error: Throwable?) {
+        route?.note("preview_failed", "$label ${error?.javaClass?.simpleName}")
+        stopped()
+    }
+
+    /** 미리듣기가 멈추거나 끝나면 맞춘 볼륨을 돌려놓고 초점을 놓아요. */
     fun stopped() {
-        if (!held) return
-        held = false
-        route?.releaseMediaVolume()
+        session?.end()
+        session = null
     }
 }
