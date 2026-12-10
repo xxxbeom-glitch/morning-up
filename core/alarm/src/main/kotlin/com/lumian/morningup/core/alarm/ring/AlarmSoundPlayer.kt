@@ -30,7 +30,8 @@ import javax.inject.Singleton
 /**
  * 알람 소리와 진동. 알람에 고른 알람음([RingtoneFiles])으로 울리고, 모르는 소리면 기본 알람음(기본벨 '봄')이에요.
  * 고른 소리를 못 열면 앱 기본음, 그것도 못 열면 폰 기본 알람음으로 대신 울리고 기록을 남겨요.
- * 소리는 알람 소리 통로(USAGE_ALARM)로 내서 무음 모드와 미디어 볼륨에 상관없이 들려요.
+ * 소리는 알람 소리 통로(USAGE_ALARM)로 내서 무음 모드와 미디어 볼륨에 상관없이 들려요. 단, '이어폰, 블루투스로
+ * 울리기'를 켜고 이어폰이 연결돼 있으면 이어폰으로만 나오게 미디어 통로로 열어요(ISS-232, [AlarmOutputRoute]).
  * 통화 중이면 [CallPolicy]대로 작은 소리와 진동으로 울리고, 통화가 끝나면 원래 크기로 돌아가요.
  * 폰 알람 볼륨이 0이면 울리는 동안 [AlarmVolumeGuard]가 최소 크기로 올려요(결정 143).
  * 사용자가 켰으면 울리는 동안 [AlarmDndOverride]가 방해 금지를 '알람만 허용'으로 잠깐 바꿔요(TSK-177 답 3).
@@ -51,10 +52,8 @@ class AlarmSoundPlayer @Inject constructor(
     private var vibrating = false
     private var tone: ToneGenerator? = null
 
-    private val attributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        .build()
+    /** 진동과 기본 소리는 알람 통로예요. 이어폰으로만 울릴 때 소리만 미디어 통로로 열어요([AlarmOutputRoute]). */
+    private val attributes = AlarmOutputRoute.ALARM
 
     val isPlaying: Boolean get() = player != null || tone != null
 
@@ -64,9 +63,32 @@ class AlarmSoundPlayer @Inject constructor(
     private var restsDone = 0
     private var lastRing = false
 
+    /** 지금 울리는 길. 이어폰으로 울리다 스피커로 바꾸면 [forceSpeaker]가 켜져요. */
+    private var currentRoute: RingRoute? = null
+    private var forceSpeaker = false
+
     /** 마지막 울림에서 이어폰으로 울리다 폰 스피커로 바꿔요(ISS-063). */
-    private val speakerSwitch = Runnable {
-        synchronized(this) { player?.let(route::toSpeaker) }
+    private val speakerSwitch = Runnable { switchToSpeaker("speaker_after") }
+
+    /**
+     * 이어폰으로만 울리던 소리를 폰 스피커(알람 통로)로 다시 열어요. 마지막 울림 안전장치(ISS-063)나
+     * 울리는 도중 이어폰이 끊겼을 때(ISS-232) 불러요. 미디어 통로 그대로 스피커로 보내면 미디어 볼륨, 무음 모드를
+     * 따라가서 알람 통로로 다시 열어요.
+     */
+    @Synchronized
+    private fun switchToSpeaker(reason: String) {
+        if (currentRoute !is RingRoute.Earphone || requested == null) return
+        diagnostics.record("sound_route_speaker", detail = reason)
+        handler.removeCallbacks(speakerSwitch)
+        route.unwatch()
+        route.releaseMediaVolume()
+        forceSpeaker = true
+        player?.run {
+            runCatching { stop() }
+            release()
+        }
+        player = null
+        reapply()
     }
     private var pattern: VibrationPattern = VibrationPattern.Basic
 
@@ -96,6 +118,7 @@ class AlarmSoundPlayer @Inject constructor(
         lastRing: Boolean = false,
     ) {
         if (player == null && tone == null) {
+            forceSpeaker = false
             this.restsDone = restsDone
             this.lastRing = lastRing
             if (!volumeHeld) {
@@ -140,6 +163,10 @@ class AlarmSoundPlayer @Inject constructor(
     fun stop() {
         handler.removeCallbacks(rampStep)
         handler.removeCallbacks(speakerSwitch)
+        route.unwatch()
+        route.releaseMediaVolume()
+        currentRoute = null
+        forceSpeaker = false
         rampMillis = 0
         requested = null
         calls.stop()
@@ -169,36 +196,47 @@ class AlarmSoundPlayer @Inject constructor(
     }
 
     private fun start(): MediaPlayer? {
+        val decision = route.decide(restsDone, lastRing, forceSpeaker)
+        val soundAttributes = route.attributesFor(decision.route)
         val defaultUri = RingtoneFiles.uriFor(context, Alarm.DEFAULT_SOUND_ID)
         val chosenUri = RingtoneFiles.uriFor(context, soundId)
         val chosen = if (chosenUri != defaultUri) {
-            open(chosenUri) ?: run {
+            open(chosenUri, soundAttributes) ?: run {
                 diagnostics.record("sound_fallback", detail = "chosen sound failed")
                 null
             }
         } else {
             null
         }
-        val created = chosen ?: open(defaultUri) ?: run {
+        val created = chosen ?: open(defaultUri, soundAttributes) ?: run {
             diagnostics.record("sound_fallback", detail = "default tone failed")
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)?.let(::open)
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)?.let { open(it, soundAttributes) }
         }
         if (created == null) {
             diagnostics.record("sound_failed")
             startTone()
         }
-        created?.let { route.apply(it, restsDone, lastRing) }?.let { delay ->
-            handler.removeCallbacks(speakerSwitch)
-            handler.postDelayed(speakerSwitch, delay)
+        currentRoute = created?.let { decision.route }
+        if (created != null) {
+            route.applyTo(created, decision, restsDone, lastRing)
+            val earphone = decision.earphone
+            if (decision.route is RingRoute.Earphone && earphone != null) {
+                route.holdMediaVolume()
+                route.watchDisconnect(earphone, handler) { switchToSpeaker("disconnected") }
+                decision.route.speakerAfterMillis?.let { delay ->
+                    handler.removeCallbacks(speakerSwitch)
+                    handler.postDelayed(speakerSwitch, delay)
+                }
+            }
         }
         player = created
         return created
     }
 
-    private fun open(uri: Uri): MediaPlayer? {
+    private fun open(uri: Uri, soundAttributes: AudioAttributes): MediaPlayer? {
         val mp = MediaPlayer()
         return try {
-            mp.setAudioAttributes(attributes)
+            mp.setAudioAttributes(soundAttributes)
             mp.setDataSource(context, uri)
             mp.isLooping = true
             mp.prepare()
