@@ -2,7 +2,6 @@ package com.lumian.morningup.core.alarm.ring
 
 import android.content.ContentResolver
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import androidx.annotation.RawRes
@@ -76,11 +75,14 @@ object RingtoneFiles {
 }
 
 /**
- * S5와 첫 실행 주크박스에서 고른 소리를 알람 소리 통로로 들려줘요. 크기는 그 알람의 볼륨(0~100)이에요(11-19 사용자 결정).
+ * S5와 첫 실행 주크박스에서 고른 소리를 알람 소리 통로로 들려줘요(이어폰으로 울리기 때는 이어폰으로만, [PreviewOutput]). 크기는 그 알람의 볼륨(0~100)이에요(11-19 사용자 결정).
  * 시간 제한 없이 곡(30초 루프)을 되풀이해요. [stop]을 부르거나 다른 곡을 고를 때까지 울려요(TSK-463 8번, 전엔 10초).
  */
 class RingtonePreviewer(private val context: Context) {
     private var player: MediaPlayer? = null
+
+    /** 이어폰으로 울리기가 켜져 있고 이어폰이 있으면 이어폰으로만 들려줘요(ISS-232). */
+    private val output by lazy { PreviewOutput(context) }
 
     /** 소리가 나는 중인지. 곡을 열지 못했으면 false예요. */
     val isPlaying: Boolean get() = player != null
@@ -97,13 +99,9 @@ class RingtonePreviewer(private val context: Context) {
     fun preview(id: String, volumePercent: Int = FULL_PERCENT) {
         stop()
         val mp = MediaPlayer()
+        val decision = output.decide()
         val started = runCatching {
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
+            mp.setAudioAttributes(output.attributes(decision))
             mp.setDataSource(context, RingtoneFiles.uriFor(context, id))
             mp.prepare()
             val fraction = volumePercent.coerceIn(0, FULL_PERCENT) / FULL_PERCENT.toFloat()
@@ -113,6 +111,7 @@ class RingtonePreviewer(private val context: Context) {
         }.isSuccess
         if (started) {
             player = mp
+            output.started(mp, decision)
         } else {
             mp.release()
         }
@@ -124,6 +123,7 @@ class RingtonePreviewer(private val context: Context) {
             release()
         }
         player = null
+        output.stopped()
     }
 
     private companion object {

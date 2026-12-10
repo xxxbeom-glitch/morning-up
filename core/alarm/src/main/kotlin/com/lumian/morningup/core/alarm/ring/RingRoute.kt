@@ -32,10 +32,10 @@ sealed interface RingRoute {
         }
 
         /**
-         * W2, W3 알림음(짧은 사이렌)의 길. 설정이 켜져 있고 이어폰이 있으면 이어폰으로만, 아니면 지금처럼 알람
-         * 소리 통로 그대로예요. 알람 울림의 다시 울림 안전장치는 알림음과 상관없어요.
+         * W2, W3 알림음과 벨소리, 볼륨 미리듣기의 길. 설정이 켜져 있고 이어폰이 있으면 이어폰으로만, 아니면 지금처럼
+         * 알람 소리 통로 그대로예요. 알람 울림의 다시 울림 안전장치는 여기와 상관없어요.
          */
-        fun forChime(enabled: Boolean, hasEarphone: Boolean): RingRoute =
+        fun earphoneOnly(enabled: Boolean, hasEarphone: Boolean): RingRoute =
             if (enabled && hasEarphone) Earphone(null) else System
     }
 }

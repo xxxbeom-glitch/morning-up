@@ -72,11 +72,11 @@ class RingRouteTest {
     }
 
     @Test
-    fun `W2, W3 알림음은 설정이 켜져 있고 이어폰이 있을 때만 이어폰으로`() {
-        assertThat(RingRoute.forChime(enabled = true, hasEarphone = true)).isEqualTo(RingRoute.Earphone(null))
-        assertThat(RingRoute.forChime(enabled = true, hasEarphone = false)).isEqualTo(RingRoute.System)
-        assertThat(RingRoute.forChime(enabled = false, hasEarphone = true)).isEqualTo(RingRoute.System)
-        assertThat(RingRoute.forChime(enabled = false, hasEarphone = false)).isEqualTo(RingRoute.System)
+    fun `W2, W3 알림음과 미리듣기는 설정이 켜져 있고 이어폰이 있을 때만 이어폰으로`() {
+        assertThat(RingRoute.earphoneOnly(enabled = true, hasEarphone = true)).isEqualTo(RingRoute.Earphone(null))
+        assertThat(RingRoute.earphoneOnly(enabled = true, hasEarphone = false)).isEqualTo(RingRoute.System)
+        assertThat(RingRoute.earphoneOnly(enabled = false, hasEarphone = true)).isEqualTo(RingRoute.System)
+        assertThat(RingRoute.earphoneOnly(enabled = false, hasEarphone = false)).isEqualTo(RingRoute.System)
     }
 
     @Test

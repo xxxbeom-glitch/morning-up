@@ -11,7 +11,11 @@ import android.os.Handler
 import android.os.Looper
 import androidx.core.content.edit
 import com.lumian.morningup.core.alarm.AlarmDiagnostics
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,10 +67,10 @@ class AlarmOutputRoute @Inject constructor(
         return Decision(route, earphone.takeIf { route is RingRoute.Earphone })
     }
 
-    /** W2, W3 알림음의 길. 설정이 켜져 있고 이어폰이 있을 때만 이어폰으로, 아니면 지금처럼이에요. */
-    fun decideChime(): Decision {
+    /** W2, W3 알림음과 미리듣기의 길. 설정이 켜져 있고 이어폰이 있을 때만 이어폰으로, 아니면 지금처럼이에요. */
+    fun decideEarphoneOnly(): Decision {
         val earphone = if (routable()) earphone() else null
-        val route = RingRoute.forChime(routable(), earphone != null)
+        val route = RingRoute.earphoneOnly(routable(), earphone != null)
         return Decision(route, earphone.takeIf { route is RingRoute.Earphone })
     }
 
@@ -231,6 +235,12 @@ class AlarmOutputRoute @Inject constructor(
     }
 
     companion object {
+        /** Hilt 밖(화면의 미리듣기)에서 앱 하나뿐인 [AlarmOutputRoute]를 꺼내요. Hilt 앱이 아니면(일부 시험) null이에요. */
+        fun from(context: Context): AlarmOutputRoute? = runCatching {
+            EntryPointAccessors.fromApplication(context.applicationContext, OutputRouteEntryPoint::class.java)
+                .alarmOutputRoute()
+        }.getOrNull()
+
         private const val PREFS = "alarm_output"
         private const val KEY_ENABLED = "external_output"
         private const val KEY_PENDING_KEY = "earphone_volume_key"
@@ -249,5 +259,44 @@ class AlarmOutputRoute @Inject constructor(
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build()
+    }
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface OutputRouteEntryPoint {
+    fun alarmOutputRoute(): AlarmOutputRoute
+}
+
+/**
+ * 벨소리, 볼륨 미리듣기의 소리 길(ISS-232). '이어폰, 블루투스로 울리기'가 켜져 있고 이어폰이 연결돼 있으면 이어폰으로만
+ * 들려주고, 그동안 미디어 볼륨을 알람 볼륨 비율로 맞췄다가 [stopped]에서 돌려놔요. 그 밖에는 지금처럼 알람 소리 통로예요.
+ * 이 설정은 알람마다가 아니라 앱 전체에 하나예요(설정 > 소리).
+ */
+class PreviewOutput(context: Context, private val route: AlarmOutputRoute? = AlarmOutputRoute.from(context)) {
+    private var held = false
+
+    /** 미리듣기를 열 때 길을 정해요. [MediaPlayer.prepare] 전에 [attributes]를 써요. */
+    fun decide(): AlarmOutputRoute.Decision =
+        route?.decideEarphoneOnly() ?: AlarmOutputRoute.Decision(RingRoute.System, null)
+
+    fun attributes(decision: AlarmOutputRoute.Decision): AudioAttributes =
+        route?.attributesFor(decision.route) ?: AlarmOutputRoute.ALARM
+
+    /** 소리를 열었으면 이어폰을 고르고 이어폰 볼륨을 맞춰요. */
+    fun started(player: MediaPlayer, decision: AlarmOutputRoute.Decision) {
+        val r = route ?: return
+        r.applyTo(player, decision, restsDone = 0, lastRing = false)
+        val earphone = decision.earphone ?: return
+        if (held) r.releaseMediaVolume()
+        r.holdMediaVolume(earphone)
+        held = true
+    }
+
+    /** 미리듣기가 멈추거나 끝나면 맞춘 볼륨을 돌려놔요. */
+    fun stopped() {
+        if (!held) return
+        held = false
+        route?.releaseMediaVolume()
     }
 }

@@ -59,7 +59,7 @@ class ChimePlayer @Inject constructor(
         volumeHeld = true
         volumeGuard.hold(alarmId)
         val uri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.w3_recheck}".toUri()
-        val decision = route.decideChime()
+        val decision = route.decideEarphoneOnly()
         val mp = MediaPlayer()
         player = try {
             mp.setAudioAttributes(route.attributesFor(decision.route))
