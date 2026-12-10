@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
+import android.os.Looper
 import androidx.core.content.edit
 import com.lumian.morningup.core.alarm.AlarmDiagnostics
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,7 +26,8 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * ISS-232: 알람 소리 통로(USAGE_ALARM)는 이어폰이 꽂혀 있으면 안드로이드가 이어폰과 폰 스피커 둘 다로 내보내서,
  * 이어폰으로만 울릴 때는 미디어 통로(USAGE_MEDIA)로 열어요([RingRoute]). 미디어 볼륨이 0이면 이어폰에서 소리가 안
- * 나니 울리는 동안 알람 볼륨과 같은 비율로 맞추고 끝나면 돌려놔요.
+ * 나니 울리는 동안 알람 볼륨과 같은 비율로 맞추고 끝나면 돌려놔요. 도중에 이어폰이 끊기면 같은 이어폰이 다시
+ * 연결될 때 돌려놔요. W2, W3 알림음([ChimePlayer])도 같은 규칙이에요.
  */
 @Singleton
 class AlarmOutputRoute @Inject constructor(
@@ -51,20 +53,31 @@ class AlarmOutputRoute @Inject constructor(
      * 이번 울림이 끝나면 놓친 알람이 되는지, [forceSpeaker]는 이어폰으로 울리다 스피커로 바꾸는 중인지예요.
      */
     fun decide(restsDone: Int, lastRing: Boolean, forceSpeaker: Boolean = false): Decision {
-        val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-        val enabled = enabledState.value && supported
-        val outputs = if (enabled) {
-            audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.toList().orEmpty()
-        } else {
-            emptyList()
-        }
-        val earphone = EarphonePick.indexOf(outputs.map { it.type })?.let(outputs::get)
+        val enabled = routable()
+        val earphone = if (enabled) earphone() else null
         val route = if (forceSpeaker && enabled) {
             RingRoute.Speaker
         } else {
             RingRoute.choose(enabled, earphone != null, restsDone, lastRing)
         }
         return Decision(route, earphone.takeIf { route is RingRoute.Earphone })
+    }
+
+    /** W2, W3 알림음의 길. 설정이 켜져 있고 이어폰이 있을 때만 이어폰으로, 아니면 지금처럼이에요. */
+    fun decideChime(): Decision {
+        val earphone = if (routable()) earphone() else null
+        val route = RingRoute.forChime(routable(), earphone != null)
+        return Decision(route, earphone.takeIf { route is RingRoute.Earphone })
+    }
+
+    private fun routable() = enabledState.value && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
+    private fun outputs(): List<AudioDeviceInfo> =
+        audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.toList().orEmpty()
+
+    private fun earphone(): AudioDeviceInfo? {
+        val outputs = outputs()
+        return EarphonePick.indexOf(outputs.map { it.type })?.let(outputs::get)
     }
 
     /** [route]로 울릴 때 쓸 소리 속성. 이어폰으로만 울릴 때 말고는 지금까지처럼 알람 소리 통로예요. */
@@ -86,42 +99,111 @@ class AlarmOutputRoute @Inject constructor(
     private fun speaker(): AudioDeviceInfo? = audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         ?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
 
-    private var savedMedia: Int? = null
-    private var setMedia: Int? = null
+    private val book by lazy { MediaVolumeBook(loadPending()) }
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+    private var reconnectWatch: AudioDeviceCallback? = null
 
-    /** 이어폰으로 울리는 동안 미디어 볼륨을 알람 볼륨과 같은 비율로 맞춰요. [releaseMediaVolume]으로 돌려놔요. */
+    /**
+     * 이어폰 [device]로 울리는 동안 미디어 볼륨을 알람 볼륨과 같은 비율로 맞춰요. 잡은 쪽마다 [releaseMediaVolume]으로
+     * 놓아요. 끊긴 채 돌려놓지 못한 볼륨이 이 이어폰 것이면 그 값을 원래 값으로 써요([MediaVolumeBook]).
+     */
     @Synchronized
-    fun holdMediaVolume() {
-        if (setMedia != null) return
+    fun holdMediaVolume(device: AudioDeviceInfo) {
         val a = audio ?: return
         val current = a.getStreamVolume(AudioManager.STREAM_MUSIC)
-        val to = EarphonePick.mediaVolumeFor(
+        val target = EarphonePick.mediaVolumeFor(
             alarm = a.getStreamVolume(AudioManager.STREAM_ALARM),
             alarmMax = a.getStreamMaxVolume(AudioManager.STREAM_ALARM),
             mediaMax = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
         )
-        if (to == current) return
+        val to = book.hold(keyOf(device), current, target)
+        savePending()
+        if (to == null) return
         runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0) }
-            .onSuccess {
-                savedMedia = current
-                setMedia = to
-                diagnostics.record("earphone_volume", detail = "$current->$to")
+            .onSuccess { diagnostics.record("earphone_volume", detail = "$current->$to") }
+            .onFailure {
+                book.holdFailed()
+                diagnostics.record("earphone_volume_failed", detail = it.javaClass.simpleName)
             }
-            .onFailure { diagnostics.record("earphone_volume_failed", detail = it.javaClass.simpleName) }
     }
 
-    /** 맞춰 둔 미디어 볼륨을 돌려놔요. 울리는 동안 사용자가 직접 바꿨으면 그 값을 그대로 둬요. */
+    /**
+     * 맞춰 둔 미디어 볼륨을 돌려놔요. 울리는 동안 사용자가 직접 바꿨으면 그 값을 그대로 둬요. 그 이어폰이 끊겼으면
+     * 폰 스피커 볼륨은 건드리지 않고, 같은 이어폰이 다시 연결될 때 돌려놔요.
+     */
     @Synchronized
     fun releaseMediaVolume() {
-        val to = setMedia ?: return
-        val from = savedMedia
-        setMedia = null
-        savedMedia = null
         val a = audio ?: return
-        if (from != null && a.getStreamVolume(AudioManager.STREAM_MUSIC) == to) {
-            runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, from, 0) }
-            diagnostics.record("earphone_volume_restored", detail = "$to->$from")
+        val key = book.held?.key
+        val connected = key != null && outputs().any { keyOf(it) == key }
+        val to = book.release(connected, a.getStreamVolume(AudioManager.STREAM_MUSIC))
+        if (to != null) {
+            runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0) }
+            diagnostics.record("earphone_volume_restored", detail = "->$to")
         }
+        savePending()
+    }
+
+    /** 끊긴 이어폰 볼륨이 남았으면 다시 연결될 때를 기다려요. 남은 게 없으면 기다리지 않아요. */
+    private fun updateReconnectWatch() {
+        val pending = book.pending
+        if (pending == null) {
+            reconnectWatch?.let { audio?.unregisterAudioDeviceCallback(it) }
+            reconnectWatch = null
+            return
+        }
+        if (reconnectWatch != null) return
+        val callback = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+                val key = book.pending?.key ?: return
+                if (addedDevices.any { keyOf(it) == key }) {
+                    // 연결 직후에는 소리 길이 아직 바뀌는 중이라 잠시 뒤 그 이어폰 볼륨을 읽어요.
+                    mainHandler.postDelayed({ restoreReconnected(key) }, RECONNECT_SETTLE_MILLIS)
+                }
+            }
+        }
+        reconnectWatch = callback
+        audio?.registerAudioDeviceCallback(callback, mainHandler)
+        diagnostics.record("earphone_volume_pending", detail = "${pending.to}->${pending.from}")
+    }
+
+    @Synchronized
+    private fun restoreReconnected(key: String) {
+        val a = audio ?: return
+        if (outputs().none { keyOf(it) == key }) return
+        val to = book.onConnected(key, a.getStreamVolume(AudioManager.STREAM_MUSIC))
+        if (to != null) {
+            runCatching { a.setStreamVolume(AudioManager.STREAM_MUSIC, to, 0) }
+            diagnostics.record("earphone_volume_restored", detail = "reconnected ->$to")
+        }
+        savePending()
+    }
+
+    private fun keyOf(device: AudioDeviceInfo): String {
+        val address = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) device.address else ""
+        return "${device.type}:$address"
+    }
+
+    private fun loadPending(): MediaVolumeBook.Held? {
+        val key = prefs.getString(KEY_PENDING_KEY, null) ?: return null
+        return MediaVolumeBook.Held(key, prefs.getInt(KEY_PENDING_FROM, 0), prefs.getInt(KEY_PENDING_TO, 0))
+    }
+
+    /** 끊긴 이어폰 볼륨은 앱이 다시 켜져도 남게 저장하고, 다시 연결될 때를 기다려요. */
+    private fun savePending() {
+        val pending = book.pending
+        prefs.edit {
+            if (pending == null) {
+                remove(KEY_PENDING_KEY)
+                remove(KEY_PENDING_FROM)
+                remove(KEY_PENDING_TO)
+            } else {
+                putString(KEY_PENDING_KEY, pending.key)
+                putInt(KEY_PENDING_FROM, pending.from)
+                putInt(KEY_PENDING_TO, pending.to)
+            }
+        }
+        updateReconnectWatch()
     }
 
     private var watcher: AudioDeviceCallback? = null
@@ -151,6 +233,10 @@ class AlarmOutputRoute @Inject constructor(
     companion object {
         private const val PREFS = "alarm_output"
         private const val KEY_ENABLED = "external_output"
+        private const val KEY_PENDING_KEY = "earphone_volume_key"
+        private const val KEY_PENDING_FROM = "earphone_volume_from"
+        private const val KEY_PENDING_TO = "earphone_volume_to"
+        private const val RECONNECT_SETTLE_MILLIS = 1_500L
 
         /** 알람 소리 통로: 무음 모드와 미디어 볼륨에 상관없이 들려요. 이어폰이 꽂혀 있으면 스피커로도 나와요. */
         val ALARM: AudioAttributes = AudioAttributes.Builder()

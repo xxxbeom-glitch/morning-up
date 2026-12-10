@@ -70,4 +70,77 @@ class RingRouteTest {
         assertThat(EarphonePick.mediaVolumeFor(alarm = 1, alarmMax = 0, mediaMax = 15)).isEqualTo(15)
         assertThat(EarphonePick.mediaVolumeFor(alarm = 3, alarmMax = 7, mediaMax = 0)).isEqualTo(0)
     }
+
+    @Test
+    fun `W2, W3 알림음은 설정이 켜져 있고 이어폰이 있을 때만 이어폰으로`() {
+        assertThat(RingRoute.forChime(enabled = true, hasEarphone = true)).isEqualTo(RingRoute.Earphone(null))
+        assertThat(RingRoute.forChime(enabled = true, hasEarphone = false)).isEqualTo(RingRoute.System)
+        assertThat(RingRoute.forChime(enabled = false, hasEarphone = true)).isEqualTo(RingRoute.System)
+        assertThat(RingRoute.forChime(enabled = false, hasEarphone = false)).isEqualTo(RingRoute.System)
+    }
+
+    @Test
+    fun `다 울리면 이어폰 미디어 볼륨을 원래 값으로`() {
+        val book = MediaVolumeBook()
+        assertThat(book.hold("wired", current = 0, target = 10)).isEqualTo(10)
+        assertThat(book.release(stillConnected = true, current = 10)).isEqualTo(0)
+        assertThat(book.pending).isNull()
+    }
+
+    @Test
+    fun `울리는 동안 사용자가 볼륨을 바꿨으면 그대로 둬요`() {
+        val book = MediaVolumeBook()
+        book.hold("wired", current = 3, target = 10)
+        assertThat(book.release(stillConnected = true, current = 6)).isNull()
+    }
+
+    @Test
+    fun `볼륨이 이미 같으면 바꾸지도 돌려놓지도 않아요`() {
+        val book = MediaVolumeBook()
+        assertThat(book.hold("wired", current = 10, target = 10)).isNull()
+        assertThat(book.release(stillConnected = true, current = 10)).isNull()
+    }
+
+    @Test
+    fun `알람과 알림음이 같이 잡으면 모두 놓을 때 돌려놔요`() {
+        val book = MediaVolumeBook()
+        book.hold("bt", current = 2, target = 9)
+        assertThat(book.hold("bt", current = 9, target = 9)).isNull()
+        assertThat(book.release(stillConnected = true, current = 9)).isNull()
+        assertThat(book.release(stillConnected = true, current = 9)).isEqualTo(2)
+        assertThat(book.release(stillConnected = true, current = 2)).isNull()
+    }
+
+    @Test
+    fun `도중에 이어폰이 끊기면 스피커 볼륨은 두고 다시 연결될 때 돌려놔요`() {
+        val book = MediaVolumeBook()
+        book.hold("bt", current = 2, target = 9)
+        assertThat(book.release(stillConnected = false, current = 9)).isNull()
+        assertThat(book.pending).isEqualTo(MediaVolumeBook.Held("bt", from = 2, to = 9))
+        assertThat(book.onConnected("wired", current = 9)).isNull()
+        assertThat(book.onConnected("bt", current = 9)).isEqualTo(2)
+        assertThat(book.pending).isNull()
+    }
+
+    @Test
+    fun `다시 연결됐을 때 사용자가 바꿔 둔 볼륨이면 그대로 둬요`() {
+        val book = MediaVolumeBook(MediaVolumeBook.Held("bt", from = 2, to = 9))
+        assertThat(book.onConnected("bt", current = 5)).isNull()
+        assertThat(book.pending).isNull()
+    }
+
+    @Test
+    fun `끊긴 이어폰으로 다시 울리면 처음 값을 원래 값으로 써요`() {
+        val book = MediaVolumeBook(MediaVolumeBook.Held("bt", from = 2, to = 9))
+        assertThat(book.hold("bt", current = 9, target = 9)).isNull()
+        assertThat(book.pending).isNull()
+        assertThat(book.release(stillConnected = true, current = 9)).isEqualTo(2)
+    }
+
+    @Test
+    fun `끊긴 이어폰 볼륨이 다시 울릴 비율과 같으면 그 값으로 맞추고 끝`() {
+        val book = MediaVolumeBook(MediaVolumeBook.Held("bt", from = 4, to = 9))
+        assertThat(book.hold("bt", current = 9, target = 4)).isEqualTo(4)
+        assertThat(book.release(stillConnected = true, current = 4)).isNull()
+    }
 }

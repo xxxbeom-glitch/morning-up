@@ -30,6 +30,13 @@ sealed interface RingRoute {
             val speakerAfter = SpeakerFallback.speakerAfterMillis(restsDone, lastRing)
             return if (!hasEarphone || speakerAfter == 0L) Speaker else Earphone(speakerAfter)
         }
+
+        /**
+         * W2, W3 알림음(짧은 사이렌)의 길. 설정이 켜져 있고 이어폰이 있으면 이어폰으로만, 아니면 지금처럼 알람
+         * 소리 통로 그대로예요. 알람 울림의 다시 울림 안전장치는 알림음과 상관없어요.
+         */
+        fun forChime(enabled: Boolean, hasEarphone: Boolean): RingRoute =
+            if (enabled && hasEarphone) Earphone(null) else System
     }
 }
 
@@ -73,5 +80,66 @@ object EarphonePick {
         if (mediaMax <= 0) return 0
         val ratio = if (alarmMax > 0) alarm.coerceIn(0, alarmMax).toFloat() / alarmMax else 1f
         return Math.round(ratio * mediaMax).coerceIn(1, mediaMax)
+    }
+}
+
+/**
+ * 이어폰으로 울리는 동안 맞춘 미디어 볼륨을 원래 값으로 돌려놓는 장부(ISS-232). 알람 울림과 W2, W3 알림음이 함께
+ * 잡을 수 있어 모두 놓을 때 돌려놔요. 미디어 볼륨은 장치마다 따로라, 울리는 도중 이어폰이 끊기면 그때는 폰 스피커
+ * 볼륨을 건드리지 않고 기억해 뒀다가 같은 이어폰이 다시 연결될 때 돌려놔요. 사용자가 그사이 직접 바꿨으면 그 값을 둬요.
+ * 돌려줄 값이 있으면 그 볼륨을, 바꿀 일이 없으면 null을 돌려줘요.
+ */
+class MediaVolumeBook(pending: Held? = null) {
+    /** [key] 이어폰에서 미디어 볼륨을 [from]에서 [to]로 바꿨어요. */
+    data class Held(val key: String, val from: Int, val to: Int)
+
+    private var holders = 0
+
+    var held: Held? = null
+        private set
+
+    /** 끊긴 이어폰에 아직 돌려놓지 못한 볼륨. */
+    var pending: Held? = pending
+        private set
+
+    /** [key] 이어폰으로 울리기 시작할 때. [current]는 지금 미디어 볼륨, [target]은 맞출 값이에요. */
+    fun hold(key: String, current: Int, target: Int): Int? {
+        holders++
+        if (holders > 1) return null
+        var baseline = current
+        pending?.takeIf { it.key == key }?.let { p ->
+            if (current == p.to) baseline = p.from
+            pending = null
+        }
+        if (target == baseline) return target.takeIf { it != current }
+        held = Held(key, baseline, target)
+        return target.takeIf { it != current }
+    }
+
+    /** 볼륨을 바꾸지 못했으면 기록을 지워요(돌려놓을 것도 없어요). */
+    fun holdFailed() {
+        held = null
+    }
+
+    /** 다 울렸을 때. [stillConnected]는 그 이어폰이 아직 연결됐는지, [current]는 지금 미디어 볼륨이에요. */
+    fun release(stillConnected: Boolean, current: Int): Int? {
+        if (holders == 0) return null
+        holders--
+        if (holders > 0) return null
+        val h = held ?: return null
+        held = null
+        if (!stillConnected) {
+            pending = h
+            return null
+        }
+        return h.from.takeIf { current == h.to && it != current }
+    }
+
+    /** 이어폰 [key]가 다시 연결됐을 때. [current]는 그 이어폰의 지금 미디어 볼륨이에요. */
+    fun onConnected(key: String, current: Int): Int? {
+        val p = pending?.takeIf { it.key == key } ?: return null
+        if (holders > 0) return null
+        pending = null
+        return p.from.takeIf { current == p.to && it != current }
     }
 }

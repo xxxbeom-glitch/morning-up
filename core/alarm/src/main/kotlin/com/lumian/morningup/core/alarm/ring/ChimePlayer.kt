@@ -19,6 +19,7 @@ import javax.inject.Singleton
 
 /**
  * W2, W3가 뜰 때 짧은 알림음과 진동 2번(결정 145 3번). 알람 소리 통로(USAGE_ALARM)로 울려서 무음 모드에서도 들려요.
+ * '이어폰, 블루투스로 울리기'를 켜고 이어폰이 연결돼 있으면 알람 울림처럼 이어폰으로만 울려요(ISS-232, [AlarmOutputRoute]).
  * 폰 알람 볼륨이 0이면 울리는 동안 [AlarmVolumeGuard]가 최소 크기로 올리고 끝나면 돌려요(결정 143 대책).
  * W2 '깨어 있나요?'와 W3 '정말 깼어요?' 모두 앱에 넣은 증기 사이렌 소리(`res/raw/w3_recheck`)를 그 알람의 벨소리 볼륨
  * (S6 볼륨 시트) 그대로 울려요(사용자 지시 11-26, 결정 185). 언제 울릴지는 [ChimeNudge]예요. 소리 고르기는 아직 없어요.
@@ -30,6 +31,7 @@ class ChimePlayer @Inject constructor(
     private val diagnostics: AlarmDiagnostics,
     private val volumeGuard: AlarmVolumeGuard,
     private val alarms: AlarmStore,
+    private val route: AlarmOutputRoute,
 ) {
     /**
      * W2, W3 알림음. 알람의 벨소리 볼륨으로 울려요. 알람을 못 읽으면 100%예요. [label]은 진단 기록 이름(`w2`, `w3`)이에요.
@@ -39,13 +41,14 @@ class ChimePlayer @Inject constructor(
         play(alarmId, label, volume = percent / FULL_PERCENT.toFloat())
     }
 
-    private val attributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        .build()
+    /** 진동과 기본 소리는 알람 통로예요. 이어폰으로만 울릴 때 소리만 미디어 통로로 열어요(ISS-232). */
+    private val attributes: AudioAttributes = AlarmOutputRoute.ALARM
 
     private var player: MediaPlayer? = null
     private var volumeHeld = false
+
+    /** 이어폰 미디어 볼륨을 이 알림음이 잡고 있는지(ISS-232). */
+    private var mediaHeld = false
 
     @Synchronized
     private fun play(alarmId: Long?, label: String, volume: Float) {
@@ -56,11 +59,17 @@ class ChimePlayer @Inject constructor(
         volumeHeld = true
         volumeGuard.hold(alarmId)
         val uri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.w3_recheck}".toUri()
+        val decision = route.decideChime()
         val mp = MediaPlayer()
         player = try {
-            mp.setAudioAttributes(attributes)
+            mp.setAudioAttributes(route.attributesFor(decision.route))
             mp.setDataSource(context, uri)
             mp.prepare()
+            route.applyTo(mp, decision, restsDone = 0, lastRing = false)
+            decision.earphone?.let {
+                route.holdMediaVolume(it)
+                mediaHeld = true
+            }
             val played = RingMute.volume(volume)
             mp.setVolume(played, played)
             mp.setOnCompletionListener { done -> synchronized(this) { if (player === done) release() } }
@@ -82,6 +91,10 @@ class ChimePlayer @Inject constructor(
         if (volumeHeld) {
             volumeHeld = false
             volumeGuard.release()
+        }
+        if (mediaHeld) {
+            mediaHeld = false
+            route.releaseMediaVolume()
         }
     }
 

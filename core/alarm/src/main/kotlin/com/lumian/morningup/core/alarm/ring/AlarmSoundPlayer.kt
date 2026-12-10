@@ -67,6 +67,15 @@ class AlarmSoundPlayer @Inject constructor(
     private var currentRoute: RingRoute? = null
     private var forceSpeaker = false
 
+    /** 이어폰 미디어 볼륨을 이 울림이 잡고 있는지. W2, W3 알림음도 따로 잡아서 잡은 만큼만 놓아요. */
+    private var mediaHeld = false
+
+    private fun releaseMedia() {
+        if (!mediaHeld) return
+        mediaHeld = false
+        route.releaseMediaVolume()
+    }
+
     /** 마지막 울림에서 이어폰으로 울리다 폰 스피커로 바꿔요(ISS-063). */
     private val speakerSwitch = Runnable { switchToSpeaker("speaker_after") }
 
@@ -81,7 +90,7 @@ class AlarmSoundPlayer @Inject constructor(
         diagnostics.record("sound_route_speaker", detail = reason)
         handler.removeCallbacks(speakerSwitch)
         route.unwatch()
-        route.releaseMediaVolume()
+        releaseMedia()
         forceSpeaker = true
         player?.run {
             runCatching { stop() }
@@ -164,7 +173,7 @@ class AlarmSoundPlayer @Inject constructor(
         handler.removeCallbacks(rampStep)
         handler.removeCallbacks(speakerSwitch)
         route.unwatch()
-        route.releaseMediaVolume()
+        releaseMedia()
         currentRoute = null
         forceSpeaker = false
         rampMillis = 0
@@ -221,7 +230,8 @@ class AlarmSoundPlayer @Inject constructor(
             route.applyTo(created, decision, restsDone, lastRing)
             val earphone = decision.earphone
             if (decision.route is RingRoute.Earphone && earphone != null) {
-                route.holdMediaVolume()
+                route.holdMediaVolume(earphone)
+                mediaHeld = true
                 route.watchDisconnect(earphone, handler) { switchToSpeaker("disconnected") }
                 decision.route.speakerAfterMillis?.let { delay ->
                     handler.removeCallbacks(speakerSwitch)
