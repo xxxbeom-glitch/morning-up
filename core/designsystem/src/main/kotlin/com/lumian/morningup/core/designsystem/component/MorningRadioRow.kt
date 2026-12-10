@@ -1,10 +1,12 @@
 package com.lumian.morningup.core.designsystem.component
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +36,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
@@ -40,6 +44,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +56,7 @@ import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
+import com.lumian.morningup.core.designsystem.motion.perform
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
@@ -228,9 +234,11 @@ fun MorningRadioRow(
 }
 
 /**
- * 알람음 카드 줄(피그마 S5 카드형 `1854:33311`, FB-09). 위아래 16(높이 56), 라디오 24, 사이 12, 이름 `Body/Large`
- * (고르면 `primary/text`, 아니면 `text/body`), 미리 듣는 중이면 오른쪽 끝에 `audio-lines` 30(`primary/default`).
- * 카드 안 여백만큼 누르는 곳이 넓어지는 건 [MorningRadioRow]와 같아요.
+ * 알람음 카드 줄(피그마 S5 카드형 `1854:33311`, FB-09). 위아래 12(높이 48, TSK-505로 16에서 한 단계 줄임), 라디오 24,
+ * 사이 12, 이름 `Body/Large`(고르면 `primary/text`, 아니면 `text/body`), 미리 듣는 중이면 오른쪽 끝에 `audio-lines` 30
+ * (`primary/default`). 카드 안 여백만큼 누르는 곳이 넓어지는 건 [MorningRadioRow]와 같아요.
+ * TSK-505: 고른 표시가 줄 사이를 미끄러지는 전환(결정 241)과 움찔, 늘어남을 빼고 기본 동작만 둬요. 누르면 기본 물결
+ * 효과, 고르면 Material 라디오처럼 가운데 점이 100ms에 커지며 나타나요([PlainRadio]).
  */
 @Composable
 fun MorningSoundRadioRow(
@@ -241,31 +249,31 @@ fun MorningSoundRadioRow(
     playing: Boolean = false,
 ) {
     val colors = MorningTheme.colors
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val view = LocalView.current
     val bleed = LocalRowBleed.current
     Row(
         modifier = modifier
             .bleedHorizontally(bleed)
             .fillMaxWidth()
-            // ISS-218: 피그마 S5 `153:1884` 줄은 위아래 16 자동 높이예요. 보통 56, 듣는 중이면 아이콘 30 때문에 62.
+            // ISS-218: 피그마 S5 `153:1884` 줄은 위아래 여백 자동 높이예요. TSK-505로 위아래 12, 보통 48(듣는 중 54).
             .heightIn(min = SoundRowHeight)
             .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .semantics { this.selected = selected }
-            .morningClickable(
-                haptic = MorningHaptic.Tick,
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(),
                 role = Role.RadioButton,
-                interactionSource = interactionSource,
-                scaleOnPress = false,
-                onClick = onClick,
-            )
-            .padding(horizontal = bleed, vertical = MorningDimens.space16),
+            ) {
+                view.perform(MorningHaptic.Tick)
+                onClick()
+            }
+            .padding(horizontal = bleed, vertical = MorningDimens.space12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
     ) {
         // ISS-218: 피그마 Radio 자리 24 안에 원 20을 가운데 두어 이름이 x 76에 와요.
         Box(Modifier.size(SoundRadioSlot), contentAlignment = Alignment.Center) {
-            MorningRadio(selected = selected, pressed = pressed)
+            PlainRadio(selected = selected)
         }
         Text(
             text = label,
@@ -284,8 +292,37 @@ fun MorningSoundRadioRow(
     }
 }
 
-/** 피그마 S5 카드형 줄: 위아래 `space/16` + 라디오 24 = 56. */
-private val SoundRowHeight = 56.dp
+/** 피그마 S5 카드형 줄: 위아래 `space/12` + 라디오 24 = 48(TSK-505, 전엔 `space/16`으로 56). */
+private val SoundRowHeight = 48.dp
+
+/**
+ * 기본 라디오(TSK-505). 모양은 [MorningRadio]와 같고(지름 20, 선 2, 점 10), 움직임만 Material 라디오 기본 동작이에요:
+ * 고르면 테두리 색이 바뀌고 가운데 점이 100ms에 커지며, 풀면 작아져요. 묶음 안 미끄러짐, 눌림 움찔이 없어요.
+ * '애니메이션 줄이기'면 바로 바뀌어요.
+ */
+@Composable
+private fun PlainRadio(selected: Boolean) {
+    val colors = MorningTheme.colors
+    val reduceMotion = MorningTheme.reduceMotion
+    val dot by animateDpAsState(
+        targetValue = if (selected) RadioDot / 2 else 0.dp,
+        animationSpec = tween(if (reduceMotion) 0 else PLAIN_RADIO_MILLIS),
+        label = "plainRadioDot",
+    )
+    val ring = if (selected) colors.primaryDefault else colors.controlTrackOff
+    Box(
+        Modifier
+            .size(RadioSize)
+            .drawBehind {
+                val stroke = RadioStroke.toPx()
+                drawCircle(ring, radius = (size.minDimension - stroke) / 2, style = Stroke(stroke))
+                if (dot > 0.dp) drawCircle(colors.primaryDefault, radius = dot.toPx())
+            },
+    )
+}
+
+/** Material 라디오 점 움직임 길이(RadioButton 기본 100ms). */
+private const val PLAIN_RADIO_MILLIS = 100
 
 /** 피그마 S5 Radio 자리 24. */
 private val SoundRadioSlot = MorningDimens.iconLg

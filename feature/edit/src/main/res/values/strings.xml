@@ -54,7 +54,6 @@
     <string name="edit_crazy_example_wait">%1$d초 후 알람 해제 가능</string>
     <string name="edit_escape">미션 포기 사용하기</string>
     <string name="edit_sound">알람음</string>
-    <string name="edit_sound_current">지금 고른 알람음</string>
     <string name="edit_volume">볼륨 및 진동</string>
     <string name="edit_volume_vibrate">%1$d%%, %2$s</string>
     <string name="edit_volume_no_vibrate">%1$d%%, 진동 없음</string>
