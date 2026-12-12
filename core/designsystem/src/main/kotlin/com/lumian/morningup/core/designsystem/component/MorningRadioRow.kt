@@ -234,7 +234,7 @@ fun MorningRadioRow(
 }
 
 /**
- * 알람음 카드 줄(피그마 S5 카드형 `1854:33311`, FB-09). 위아래 12(높이 48, TSK-505로 16에서 한 단계 줄임), 라디오 24,
+ * 알람음 카드 줄(피그마 S5 카드형 `1854:33311`, FB-09). 높이 48(TSK-505로 56에서 한 단계 줄임, 듣는 중도 같음), 라디오 24,
  * 사이 12, 이름 `Body/Large`(고르면 `primary/text`, 아니면 `text/body`), 미리 듣는 중이면 오른쪽 끝에 `audio-lines` 30
  * (`primary/default`). 카드 안 여백만큼 누르는 곳이 넓어지는 건 [MorningRadioRow]와 같아요.
  * TSK-505: 고른 표시가 줄 사이를 미끄러지는 전환(결정 241)과 움찔, 늘어남을 빼고 기본 동작만 둬요. 누르면 기본 물결
@@ -255,7 +255,9 @@ fun MorningSoundRadioRow(
         modifier = modifier
             .bleedHorizontally(bleed)
             .fillMaxWidth()
-            // ISS-218: 피그마 S5 `153:1884` 줄은 위아래 여백 자동 높이예요. TSK-505로 위아래 12, 보통 48(듣는 중 54).
+            // TSK-505: 줄은 늘 48이에요. 전엔 위아래 여백 12에 듣는 중 표시 30이 더해져 듣는 줄만 54로 커지고 아래 줄이
+            // 밀렸어요. 위아래 여백 없이 48 안 가운데에 두면 라디오 24, 이름 24, 표시 30 모두 들어가요. 글자를 아주 크게
+            // 키워 이름이 두 줄이 될 때만 늘어나요.
             .heightIn(min = SoundRowHeight)
             .clip(RoundedCornerShape(MorningDimens.radiusTile))
             .semantics { this.selected = selected }
@@ -267,7 +269,7 @@ fun MorningSoundRadioRow(
                 view.perform(MorningHaptic.Tick)
                 onClick()
             }
-            .padding(horizontal = bleed, vertical = MorningDimens.space12),
+            .padding(horizontal = bleed),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MorningDimens.space12),
     ) {
@@ -292,7 +294,7 @@ fun MorningSoundRadioRow(
     }
 }
 
-/** 피그마 S5 카드형 줄: 위아래 `space/12` + 라디오 24 = 48(TSK-505, 전엔 `space/16`으로 56). */
+/** 피그마 S5 카드형 줄: 위아래 `space/12` + 라디오 24 = 48(TSK-505, 전엔 `space/16`으로 56). 듣는 중 줄도 48이에요. */
 private val SoundRowHeight = 48.dp
 
 /**
