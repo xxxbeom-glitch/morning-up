@@ -6,14 +6,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -39,7 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.unit.dp
 import com.lumian.morningup.core.alarm.SoundNames
 import com.lumian.morningup.core.alarm.ring.RingtonePreviewer
 import com.lumian.morningup.core.designsystem.component.MorningSettingsCard
@@ -152,7 +149,6 @@ fun SoundPage(
 /** 테두리선 버튼형 탭 줄. 누르면 그 묶음으로 스크롤하고, 지금 보이는 묶음의 탭이 켜져요. */
 @Composable
 internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, listState: LazyListState) {
-    val colors = MorningTheme.colors
     val scope = rememberCoroutineScope()
     // 탭을 누른 묶음. 끝 쪽 묶음은 맨 위까지 못 올라가서, 손으로 넘기기 전까지는 누른 탭을 켜 둬요.
     var tapped by remember { mutableStateOf<Int?>(null) }
@@ -189,7 +185,7 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
         }.coerceIn(0, tabScroll.maxValue)
         if (reduceMotion) tabScroll.scrollTo(target) else tabScroll.animateScrollTo(target)
     }
-    // 피그마 S5-2 탭 줄(11-29 테두리선 버튼형): `Tab Chip` 높이 36, 사이 8, 좌우 24, 위아래 8, 아래 1 구분선(ISS-091).
+    // 피그마 S5-2 탭 줄(11-29 테두리선 버튼형): `Tab Chip` 높이 36, 사이 8, 좌우 24, 위아래 8. 아래 구분선은 12-12 TSK-505에서 뺌(옛 ISS-091).
     Column(Modifier.fillMaxWidth()) {
         MorningTabChipRow(
             modifier = Modifier
@@ -214,12 +210,6 @@ internal fun GroupTabs(groups: List<RingtoneGroup>, headerIndexes: List<Int>, li
                 )
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(colors.borderDefault),
-        )
     }
 }
 
