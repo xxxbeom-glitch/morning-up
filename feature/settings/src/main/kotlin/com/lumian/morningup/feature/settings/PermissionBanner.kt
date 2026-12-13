@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import com.lumian.morningup.core.alarm.PermissionSettings
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
@@ -97,6 +98,8 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
                 text = if (merged) stringResource(R.string.banner_merged, more + 1) else stringResource(title),
                 style = MorningTheme.typography.bodyMediumStrong,
                 color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             val sub = when {
                 merged -> stringResource(R.string.banner_merged_desc)
@@ -104,7 +107,14 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
                 else -> null
             }
             if (sub != null) {
-                Text(sub, style = MorningTheme.typography.captionMedium, color = colors.textSecondary, maxLines = 1)
+                // 피그마 홈 권한 띠 모음(`1702:31768`, TSK-385): 제목과 설명 각각 한 줄. 넘치면 말줄임(…)으로 끝내요(ISS-142).
+                Text(
+                    text = sub,
+                    style = MorningTheme.typography.captionMedium,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         // 피그마 H2-1 button/켜기(`1537:20021`): 높이 32, 안쪽 위아래 6 좌우 14, 모서리 `radius/chip`,
@@ -116,12 +126,16 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
                 text = stringResource(action),
                 style = MorningTheme.typography.bodyMediumStrong,
                 color = colors.primaryDefault,
+                maxLines = 1,
+                softWrap = false,
             )
         } else {
             Text(
                 text = stringResource(if (merged) R.string.banner_turn_on else action),
                 style = MorningTheme.typography.bodyMediumStrong,
                 color = colors.primaryOn,
+                maxLines = 1,
+                softWrap = false,
                 modifier = Modifier
                     .background(colors.primaryDefault, RoundedCornerShape(MorningDimens.radiusChip))
                     .padding(horizontal = ActionPaddingH, vertical = ActionPaddingV),
