@@ -113,4 +113,80 @@ class TrickBounceTest {
             assertThat(b.center.y).isIn(com.google.common.collect.Range.closed(pill.height, area.height - pill.height))
         }
     }
+
+    // TSK-507 굴리기. 알약 208×60을 3배(px)로 본 크기예요.
+    private val roller = Size(624f, 180f)
+
+    @Test
+    fun rolledHalf_followsPillShape() {
+        val flat = TrickBounce.rolledHalf(roller, 0f)
+        assertThat(flat.width).isWithin(0.01f).of(312f)
+        assertThat(flat.height).isWithin(0.01f).of(90f)
+        // 세로로 서면 반높이가 알약 가로의 반(208×60이면 104)이에요.
+        val up = TrickBounce.rolledHalf(roller, (Math.PI / 2).toFloat())
+        assertThat(up.width).isWithin(0.01f).of(90f)
+        assertThat(up.height).isWithin(0.01f).of(312f)
+        val tilted = TrickBounce.rolledHalf(roller, (Math.PI / 4).toFloat())
+        val expected = (222f * Math.sqrt(0.5)).toFloat() + 90f
+        assertThat(tilted.width).isWithin(0.01f).of(expected)
+        assertThat(tilted.height).isWithin(0.01f).of(expected)
+    }
+
+    @Test
+    fun roll_turnsByDistanceOverRadius() {
+        // 빠르기 500px/초로 0.1초면 50px, 반지름 90이면 50/90 라디안이에요.
+        val b = Bounce(Offset(540f, 1100f), Offset(300f, 400f), angle = 0f, spin = 1f)
+        val next = TrickBounce.roll(b, 0.1f, area, roller, Random(1))
+        assertThat(next.angle).isWithin(0.0001f).of(50f / 90f)
+        assertThat(next.spin).isEqualTo(1f)
+        val back = TrickBounce.roll(b.copy(spin = -1f), 0.1f, area, roller, Random(1))
+        assertThat(back.angle).isWithin(0.0001f).of((2 * Math.PI).toFloat() - 50f / 90f)
+    }
+
+    @Test
+    fun roll_reversesSpinOnWall() {
+        val b = Bounce(Offset(area.width - 312f - 5f, 1100f), Offset(400f, 300f), angle = 0f, spin = 1f)
+        val next = TrickBounce.roll(b, 0.1f, area, roller, Random(2))
+        assertThat(next.velocity.x).isLessThan(0f)
+        assertThat(next.spin).isEqualTo(-1f)
+    }
+
+    @Test
+    fun startSpin_followsHorizontalDirection() {
+        assertThat(TrickBounce.startSpin(Offset(10f, -5f))).isEqualTo(1f)
+        assertThat(TrickBounce.startSpin(Offset(-10f, 5f))).isEqualTo(-1f)
+    }
+
+    @Test
+    fun roll_longRun_keepsRotatedPillInside() {
+        // 세로로 서도 알약 끝이 통 밖으로 나가지 않아요(옛 벽 판정은 반높이 90만 봐서 312까지 삐져나갔어요).
+        val random = Random(7)
+        val flat = TrickBounce.rolledHalf(roller, 0f)
+        val start = TrickBounce.start(TrickBounce.randomCenter(area, flat, random), speed, random)
+        var b = start.copy(spin = TrickBounce.startSpin(start.velocity))
+        var maxHalfHeight = 0f
+        repeat(30 * 60) {
+            b = TrickBounce.roll(b, 1f / 60, area, roller, random)
+            val h = TrickBounce.rolledHalf(roller, b.angle)
+            maxHalfHeight = maxOf(maxHalfHeight, h.height)
+            assertThat(b.center.x - h.width).isAtLeast(-0.01f)
+            assertThat(b.center.x + h.width).isAtMost(area.width + 0.01f)
+            assertThat(b.center.y - h.height).isAtLeast(-0.01f)
+            assertThat(b.center.y + h.height).isAtMost(area.height + 0.01f)
+            assertThat(hypot(b.velocity.x, b.velocity.y)).isWithin(0.5f).of(speed)
+        }
+        // 실제로 세로 가까이 서 봤어요.
+        assertThat(maxHalfHeight).isGreaterThan(300f)
+    }
+
+    @Test
+    fun insidePill_onlyCountsPillShape() {
+        assertThat(TrickBounce.insidePill(Offset(312f, 90f), roller)).isTrue()
+        // 네모 모서리는 알약 밖이에요.
+        assertThat(TrickBounce.insidePill(Offset(5f, 5f), roller)).isFalse()
+        assertThat(TrickBounce.insidePill(Offset(619f, 175f), roller)).isFalse()
+        // 둥근 끝 가운데와 긴 변 가장자리는 안이에요.
+        assertThat(TrickBounce.insidePill(Offset(2f, 90f), roller)).isTrue()
+        assertThat(TrickBounce.insidePill(Offset(312f, 1f), roller)).isTrue()
+    }
 }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -79,8 +81,11 @@ interface TrickListener {
     }
 }
 
-/** 튕기는 버튼의 가운데(px)와 속도(px/초). */
-data class Bounce(val center: Offset, val velocity: Offset)
+/**
+ * 튕기는 버튼의 가운데(px)와 속도(px/초). [angle]은 굴러간 각도(라디안, 시계 방향 +), [spin]은 도는 방향(+1 시계, -1 반대).
+ * 굴리기를 쓰지 않는 곳은 두 값을 그대로 둬요.
+ */
+data class Bounce(val center: Offset, val velocity: Offset, val angle: Float = 0f, val spin: Float = 1f)
 
 /**
  * 공처럼 튕기기(결정 155). 버튼은 같은 빠르기로 곧게 가다가 벽에 닿으면 반사해요.
@@ -106,7 +111,60 @@ object TrickBounce {
         step(state, seconds, area, Size(half, half), random)
 
     /** 가로세로 반 크기가 다른 버튼(알약)용이에요. */
-    fun step(state: Bounce, seconds: Float, area: Size, half: Size, random: Random): Bounce {
+    fun step(state: Bounce, seconds: Float, area: Size, half: Size, random: Random): Bounce =
+        move(state, seconds, area, half, random).first
+
+    /**
+     * 굴리기(TSK-507, 결정 275). 알약이 굴러가듯 간 거리 / 반지름(알약 높이의 반) 라디안만큼 가운데를 축으로 돌아요.
+     * 벽에 튕기면 도는 방향도 반대로 바뀌어요. 벽 판정은 돌아간 알약의 실제 가로세로 반([rolledHalf])으로 해서
+     * 세로로 서도 화면 밖으로 삐져나가지 않아요. [size]는 누르는 영역(알약) 크기예요.
+     */
+    fun roll(state: Bounce, seconds: Float, area: Size, size: Size, random: Random): Bounce {
+        val radius = size.height / 2
+        val distance = hypot(state.velocity.x, state.velocity.y) * seconds
+        val angle = if (radius > 0f) wrap(state.angle + state.spin * distance / radius) else state.angle
+        val (next, bounced) = move(state, seconds, area, rolledHalf(size, angle), random)
+        return next.copy(angle = angle, spin = if (bounced) -state.spin else state.spin)
+    }
+
+    /** 처음 도는 방향: 오른쪽으로 가면 시계 방향, 왼쪽이면 반대(바닥을 구르는 바퀴처럼). */
+    fun startSpin(velocity: Offset): Float = if (velocity.x < 0f) -1f else 1f
+
+    /**
+     * [size](가로가 긴 알약)를 [radians]만큼 돌렸을 때 감싸는 가로세로 반. 알약은 길이 (가로-세로)인 선분을 반지름 세로/2로
+     * 감싼 모양이라, 반폭 = 선분 반 × |cos| + 반지름, 반높이 = 선분 반 × |sin| + 반지름이에요(208×60이 서면 반높이 104).
+     */
+    fun rolledHalf(size: Size, radians: Float): Size {
+        val radius = minOf(size.width, size.height) / 2
+        val reach = abs(size.width - size.height) / 2
+        val c = abs(cos(radians))
+        val s = abs(sin(radians))
+        return if (size.width >= size.height) {
+            Size(reach * c + radius, reach * s + radius)
+        } else {
+            Size(reach * s + radius, reach * c + radius)
+        }
+    }
+
+    /** 돌아간 알약 안쪽인지. [local]은 돌리기 전 알약 기준 좌표(왼쪽 위 0,0)예요. */
+    fun insidePill(local: Offset, size: Size): Boolean {
+        val radius = minOf(size.width, size.height) / 2
+        val reach = abs(size.width - size.height) / 2
+        val dx = local.x - size.width / 2
+        val dy = local.y - size.height / 2
+        // 가운데 선분에서 가장 가까운 점까지 거리가 반지름 안이면 알약 안이에요.
+        val (along, across) = if (size.width >= size.height) dx to dy else dy to dx
+        val nearest = along.coerceIn(-reach, reach)
+        return hypot(along - nearest, across) <= radius
+    }
+
+    private fun wrap(radians: Float): Float {
+        val full = (2 * Math.PI).toFloat()
+        val r = radians % full
+        return if (r < 0f) r + full else r
+    }
+
+    private fun move(state: Bounce, seconds: Float, area: Size, half: Size, random: Random): Pair<Bounce, Boolean> {
         var x = state.center.x + state.velocity.x * seconds
         var y = state.center.y + state.velocity.y * seconds
         var vx = state.velocity.x
@@ -134,10 +192,10 @@ object TrickBounce {
         }
         val center = Offset(x.coerceIn(minX, maxX), y.coerceIn(minY, maxY))
         val velocity = Offset(vx, vy)
-        if (!bounced) return Bounce(center, velocity)
+        if (!bounced) return state.copy(center = center, velocity = velocity) to false
         val speed = hypot(vx, vy)
         val turn = (random.nextDouble() * 2 - 1) * JITTER_DEGREES
-        return Bounce(center, aim(velocity, speed, turn))
+        return state.copy(center = center, velocity = aim(velocity, speed, turn)) to true
     }
 
     /** [velocity]가 가는 사분면은 그대로 두고, 각도를 [turn]만큼 튼 뒤 축에서 15도 이상 떨어지게 해요. */
@@ -179,6 +237,10 @@ class TrickRun(val trick: ButtonTrick, internal val random: Random = Random.Defa
     internal var size by mutableStateOf(Size.Zero)
     internal var velocity = Offset.Zero
     internal var placed = false
+
+    /** 굴러간 각도(라디안, 시계 방향 +)와 도는 방향(TSK-507). 각도는 그릴 때만 읽어요. */
+    internal var angle by mutableFloatStateOf(0f)
+    internal var spin = 1f
 
     /** 통(울림 화면에서 상태 표시줄과 내비게이션 바 안쪽, 화면 기준 px). */
     internal var area by mutableStateOf<Rect?>(null)
@@ -274,19 +336,23 @@ private suspend fun TrickRun.bounce(area: Size, visible: Size, touchMin: Float) 
     val speed = trick.speed.widthsPerSecond * area.width
     if (!placed) {
         size = visible
-        val start = TrickBounce.start(TrickBounce.randomCenter(area, touchHalf(visible, touchMin), random), speed, random)
+        val first = TrickBounce.randomCenter(area, touchHalf(visible, touchMin), random)
+        val start = TrickBounce.start(first, speed, random)
         center.snapTo(start.center)
         velocity = start.velocity
+        spin = TrickBounce.startSpin(start.velocity)
         placed = true
     }
-    val half = touchHalf(size, touchMin)
+    val touch = touchSize(size, touchMin)
     var last = withFrameNanos { it }
     while (currentCoroutineContext().isActive) {
         val now = withFrameNanos { it }
         val seconds = ((now - last) / NANOS_PER_SECOND).coerceIn(0f, MAX_FRAME_SECONDS)
         last = now
-        val next = TrickBounce.step(Bounce(center.value, velocity), seconds, area, half, random)
+        val next = TrickBounce.roll(Bounce(center.value, velocity, angle, spin), seconds, area, touch, random)
         velocity = next.velocity
+        angle = next.angle
+        spin = next.spin
         center.snapTo(next.center)
     }
 }
@@ -295,9 +361,14 @@ private suspend fun TrickRun.bounce(area: Size, visible: Size, touchMin: Float) 
 private fun touchHalf(visible: Size, touchMin: Float) =
     Size(max(visible.width, touchMin) / 2, max(visible.height, touchMin) / 2)
 
+/** 누르는 영역 크기. */
+private fun touchSize(visible: Size, touchMin: Float) =
+    Size(max(visible.width, touchMin), max(visible.height, touchMin))
+
 /**
  * 버튼 하나. 12-06 FB-17-2 A안(피그마 `1883:39788`): D0 '미션 시작'과 같은 알약 208×60, 모서리 `radius/full`,
  * 같은 색과 글이에요. 누르는 영역은 보이는 크기와 [touchMin] 중 큰 쪽이에요. 누르는 순간(손가락이 닿을 때) 인정해요.
+ * TSK-507: 가운데를 축으로 굴러가듯 돌아요(글자도 같이). 누르기는 돌아간 알약 모양 안쪽일 때만 인정해요.
  */
 @Composable
 private fun TrickFace(
@@ -325,10 +396,13 @@ private fun TrickFace(
                 val placeable = measurable.measure(Constraints.fixed(w, h))
                 layout(w, h) { placeable.place(0, 0) }
             }
+            // 돌리기 층 뒤에서 받는 터치는 돌리기 전 좌표로 와요. 그래서 알약 모양 안인지 바로 볼 수 있어요.
+            .graphicsLayer { rotationZ = Math.toDegrees(run.angle.toDouble()).toFloat() }
             .pointerInput(Unit) {
                 awaitEachGesture {
-                    awaitFirstDown()
-                    currentOnTap()
+                    val down = awaitFirstDown()
+                    val box = Size(size.width.toFloat(), size.height.toFloat())
+                    if (TrickBounce.insidePill(down.position, box)) currentOnTap()
                 }
             },
         contentAlignment = Alignment.Center,
