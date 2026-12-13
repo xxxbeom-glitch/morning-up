@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.DayPart
 import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
@@ -56,3 +58,27 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 private const val CHECK_MILLIS = 30_000L
+
+/**
+ * 다크 모드에서도 라이트로 두는 화면(결정 276): 온보딩, 미션, 울림 미리보기, 라운지, 구독.
+ * 안쪽만 라이트 색으로 그리고, 상태 표시줄 아이콘도 어둡게 했다가 화면을 떠나면 바깥 모드로 돌려놔요.
+ */
+@Composable
+fun LightOnly(content: @Composable () -> Unit) {
+    val outerDark = MorningTheme.colors.isDark
+    val view = LocalView.current
+    DisposableEffect(outerDark) {
+        setBarIcons(view, dark = false)
+        onDispose { setBarIcons(view, dark = outerDark) }
+    }
+    MorningTheme(darkTheme = false, reduceMotion = MorningTheme.reduceMotion, content = content)
+}
+
+private fun setBarIcons(view: android.view.View, dark: Boolean) {
+    if (view.isInEditMode) return
+    val window = view.context.findActivity()?.window ?: return
+    WindowCompat.getInsetsController(window, view).apply {
+        isAppearanceLightStatusBars = !dark
+        isAppearanceLightNavigationBars = !dark
+    }
+}

@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,7 +39,6 @@ import com.lumian.morningup.ring.RingActivity
 import com.lumian.morningup.ui.ColdStartSplash
 import com.lumian.morningup.ui.MorningNavHost
 import com.lumian.morningup.ui.SystemBarIcons
-import com.lumian.morningup.ui.rememberNightByClock
 import com.lumian.morningup.ui.shouldShowColdStartSplash
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -117,14 +117,14 @@ class MainActivity : ComponentActivity() {
         chooseSplashTheme(onboardingNext = showOnboarding)
         setContent {
             FitDesignWidth {
-                // 테마는 지금 시각을 따라요(아침 라이트, 밤 다크). 폰 다크 모드 설정은 보지 않아요.
-                // 12-05부터 DayPart.FOLLOW_CLOCK을 꺼서 늘 라이트예요(TSK-463).
-                // 온보딩 전용 확인 앱만 시각을 무시하고 라이트 한 바퀴, 다크 한 바퀴를 차례로 보여요(11-20 사용자 요청).
+                // 테마는 폰 다크 모드 설정을 따라요(TSK-512, 피그마 다크 장). 옛 시각 따라 바꾸기(TSK-463)는 쓰지 않아요.
+                // 온보딩, 미션, 울림, 라운지, 구독은 다크에서도 라이트예요(결정 276, LightOnly).
+                // 온보딩 전용 확인 앱만 라이트 한 바퀴, 다크 한 바퀴를 차례로 보여요(11-20 사용자 요청).
                 var demoDark by rememberSaveable { mutableStateOf(false) }
-                val clockNight = rememberNightByClock(now::now)
+                val systemDark = isSystemInDarkTheme()
                 // 디버그 빌드는 adb THEME 명령으로 라이트, 다크를 고정할 수 있어요(TSK-166, TSK-270).
                 val themeMode = rememberThemeMode(enabled = BuildConfig.DEBUG)
-                val night = if (BuildConfig.ONBOARDING_ONLY) demoDark else themeMode.isDark(clockNight)
+                val night = if (BuildConfig.ONBOARDING_ONLY) demoDark else themeMode.isDark(systemDark)
                 MorningTheme(darkTheme = night) {
                     SystemBarIcons(dark = night)
                     // 결정 시트(전원 종료 방지 등)를 하단 메뉴와 시스템 바 뒤까지 덮어 그리는 자리.

@@ -268,10 +268,14 @@ fun MorningNavHost(
                     )
                 },
                 sleepTab = { tabModifier ->
-                    SleepScreen(
-                        onOpenTrack = { id -> navController.navigate(SleepPlayerRoute(id)) { launchSingleTop = true } },
-                        modifier = tabModifier,
-                    )
+                    LightOnly {
+                        SleepScreen(
+                            onOpenTrack = { id ->
+                                navController.navigate(SleepPlayerRoute(id)) { launchSingleTop = true }
+                            },
+                            modifier = tabModifier,
+                        )
+                    }
                 },
                 // 하단 메뉴 '설정' 위 '확인 필요' 말풍선은 띄우지 않아요(12-05 사용자 지시). 권한 안내는 홈 띠와 설정 줄이 해요.
                 settingsAlert = false,
@@ -301,24 +305,29 @@ fun MorningNavHost(
             enterTransition = { EnterTransition.None },
             exitTransition = { fadeOut(MorningMotion.effects(MorningMotion.EffectsDefault)) },
         ) {
-            FirstRunHost(
-                // 첫 알람을 저장한 순간 끝났다고 표시해요(기획 1절, ISS-061). 그 뒤 O5에서 닫아도 다음 실행은 홈이에요.
-                // 저장 전에 닫으면 다음에 O4-1부터예요.
-                onAlarmSaved = { if (!onboardingOnly) onOnboardingFinished() },
-                onFinished = { savedId ->
-                    onOnboardingFinished()
-                    navController.leaveFirstRun(onboardingOnly, savedId)
-                },
-                demo = onboardingOnly,
-                onLightRoundFinished = onOnboardingLightRoundFinished,
-            )
+            // 결정 276: 온보딩은 다크를 만들지 않아요. 온보딩 전용 확인 앱만 다크 바퀴를 보여요(11-20).
+            LightOnlyUnless(onboardingOnly) {
+                FirstRunHost(
+                    // 첫 알람을 저장한 순간 끝났다고 표시해요(기획 1절, ISS-061). 그 뒤 O5에서 닫아도 다음 실행은 홈이에요.
+                    // 저장 전에 닫으면 다음에 O4-1부터예요.
+                    onAlarmSaved = { if (!onboardingOnly) onOnboardingFinished() },
+                    onFinished = { savedId ->
+                        onOnboardingFinished()
+                        navController.leaveFirstRun(onboardingOnly, savedId)
+                    },
+                    demo = onboardingOnly,
+                    onLightRoundFinished = onOnboardingLightRoundFinished,
+                )
+            }
         }
         composable<MissionTryDestination> {
-            MissionTryRoute(
-                onStart = { setting ->
-                    navController.navigate(MissionPreviewRoute.of(listOf(setting))) { launchSingleTop = true }
-                },
-            )
+            LightOnly {
+                MissionTryRoute(
+                    onStart = { setting ->
+                        navController.navigate(MissionPreviewRoute.of(listOf(setting))) { launchSingleTop = true }
+                    },
+                )
+            }
         }
         composable<PermissionsRoute> {
             PermissionRoute(
@@ -338,13 +347,17 @@ fun MorningNavHost(
             )
         }
         composable<ZombiePreviewDestination> { entry ->
-            ZombiePreviewScreen(
-                delaySeconds = entry.toRoute<ZombiePreviewDestination>().delaySeconds,
-                onClose = { navController.popBackStack<ZombiePreviewDestination>(inclusive = true) },
-            )
+            LightOnly {
+                ZombiePreviewScreen(
+                    delaySeconds = entry.toRoute<ZombiePreviewDestination>().delaySeconds,
+                    onClose = { navController.popBackStack<ZombiePreviewDestination>(inclusive = true) },
+                )
+            }
         }
         composable<TrickPreviewDestination> {
-            TrickPreviewRoute(onClose = { navController.popBackStack<TrickPreviewDestination>(inclusive = true) })
+            LightOnly {
+                TrickPreviewRoute(onClose = { navController.popBackStack<TrickPreviewDestination>(inclusive = true) })
+            }
         }
         composable<SleepPlayerRoute> { entry ->
             SleepPlayerPage(
@@ -362,7 +375,7 @@ fun MorningNavHost(
                 onSupport = rememberOpenSupportMail(BuildConfig.VERSION_NAME),
             )
         }
-        composable<SubscribeRoute> { SubscribePage(onClose = { navController.popBackStack() }) }
+        composable<SubscribeRoute> { LightOnly { SubscribePage(onClose = { navController.popBackStack() }) } }
         composable<EditRoute> {
             AlarmEditRoute(
                 onSaved = { id, checksStopped, restReleased, fix ->
@@ -391,7 +404,11 @@ fun MorningNavHost(
         }
         // 미리보기: 편집 화면 위에 미션 화면을 띄우고, 닫히면 편집 화면(시트)으로 돌아가요.
         composable<MissionPreviewRoute> {
-            MissionPreviewRouteScreen(onClosed = { navController.popBackStack<MissionPreviewRoute>(inclusive = true) })
+            LightOnly {
+                MissionPreviewRouteScreen(
+                    onClosed = { navController.popBackStack<MissionPreviewRoute>(inclusive = true) },
+                )
+            }
         }
     }
 }
@@ -418,4 +435,10 @@ private fun SilencedRingDialog(onClose: () -> Unit, onOpenSettings: () -> Unit) 
  */
 private fun openSubscribe(navController: NavHostController) {
     if (SubscriptionUi.enabled) navController.navigate(SubscribeRoute) { launchSingleTop = true }
+}
+
+/** [keep]이면 바깥 테마 그대로, 아니면 라이트로 그려요. */
+@Composable
+private fun LightOnlyUnless(keep: Boolean, content: @Composable () -> Unit) {
+    if (keep) content() else LightOnly(content)
 }
