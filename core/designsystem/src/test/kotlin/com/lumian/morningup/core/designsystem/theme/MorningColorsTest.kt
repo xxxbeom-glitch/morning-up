@@ -22,6 +22,14 @@ class MorningColorsTest {
     }
 
     @Test
+    fun iconCircle_staysBaseInLight_andStandsOutOnDarkSheet() {
+        assertThat(lightMorningColors().backgroundIconCircle).isEqualTo(Color(0xFFF2F4F9))
+        val dark = darkMorningColors()
+        assertThat(dark.backgroundIconCircle).isEqualTo(Color(0xFF222A36))
+        assertThat(dark.backgroundIconCircle).isNotEqualTo(dark.backgroundElevated)
+    }
+
+    @Test
     fun dimens_followFigma() {
         assertThat(MorningDimens.sizeSwitchW.value).isEqualTo(48f)
         assertThat(MorningDimens.radiusFull.value).isEqualTo(999f)

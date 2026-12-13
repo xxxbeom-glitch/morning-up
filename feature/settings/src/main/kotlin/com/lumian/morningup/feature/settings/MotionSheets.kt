@@ -100,7 +100,7 @@ internal fun ColumnScope.MotionSheetBody(
                 .padding(start = MorningDimens.space12)
                 .size(CloseSize)
                 .clip(CircleShape)
-                .background(colors.backgroundBase)
+                .background(colors.backgroundIconCircle)
                 .morningClickable(haptic = null, role = Role.Button, onClick = onClose)
                 .semantics { contentDescription = closeLabel },
             contentAlignment = Alignment.Center,

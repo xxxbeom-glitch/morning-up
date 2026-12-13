@@ -71,7 +71,7 @@ fun MorningChoiceChip(
 
 /**
  * 시트 머리(피그마 Sheet Header `137:696`): 제목 `Title/Large` `text/primary`, 사이 4, 설명 `Body/Small` `text/secondary`.
- * 띄운 시트 안이면 오른쪽에 닫기 X(32 원, `background/base` 칠, x 16 `text/primary`, 제목과 사이 12)를 둬요.
+ * 띄운 시트 안이면 오른쪽에 닫기 X(32 원, `background/icon-circle` 칠, x 16 `text/primary`, 제목과 사이 12)를 둬요.
  * 화면 장 52곳 모두 X가 있어 12-02 '피그마가 최종'으로 11-27 '제목만'을 되돌렸어요(ISS-100).
  */
 @Composable
@@ -100,7 +100,7 @@ fun MorningSheetHeader(title: String, description: String? = null, modifier: Mod
             Box(
                 modifier = Modifier
                     .size(SheetCloseSize)
-                    .background(MorningTheme.colors.backgroundBase, CircleShape)
+                    .background(MorningTheme.colors.backgroundIconCircle, CircleShape)
                     .morningClickable(haptic = null, role = Role.Button, onClick = onClose),
                 contentAlignment = Alignment.Center,
             ) {

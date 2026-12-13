@@ -10,6 +10,7 @@
     "background/base": ["#F2F4F9", "#0B0F16"],
     "background/elevated": ["#FFFFFF", "#151B25"],
     "background/raised": ["#E9EDF5", "#222A36"],
+    "background/icon-circle": ["#F2F4F9", "#222A36"],
     "surface/card": ["#FFFFFF", "#19202B"],
     "border/default": ["#E3E7F0", "#2B3442"],
     "border/divider": ["#EEF1F6", "#222A36"],

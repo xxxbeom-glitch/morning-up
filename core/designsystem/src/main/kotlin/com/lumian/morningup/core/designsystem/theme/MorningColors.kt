@@ -18,6 +18,8 @@ data class MorningColors(
     val backgroundBase: Color,
     val backgroundElevated: Color,
     val backgroundRaised: Color,
+    /** 시트 오른쪽 위 닫기 원 바탕. 라이트는 base와 같고 다크는 시트보다 밝게(피그마 `background/icon-circle`). */
+    val backgroundIconCircle: Color,
     val surfaceCard: Color,
     val borderDefault: Color,
     val borderDivider: Color,
@@ -104,6 +106,7 @@ private fun colorsFrom(table: Map<String, Long>, isDark: Boolean): MorningColors
         backgroundBase = color("background/base"),
         backgroundElevated = color("background/elevated"),
         backgroundRaised = color("background/raised"),
+        backgroundIconCircle = color("background/icon-circle"),
         surfaceCard = color("surface/card"),
         borderDefault = color("border/default"),
         borderDivider = color("border/divider"),

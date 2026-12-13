@@ -402,7 +402,7 @@ internal fun ColumnScope.StepSheetBody(spec: StepSheetSpec, onConfirm: () -> Uni
                 .padding(start = MorningDimens.space12)
                 .size(SheetCloseSize)
                 .clip(CircleShape)
-                .background(colors.backgroundBase)
+                .background(colors.backgroundIconCircle)
                 .morningClickable(haptic = null, role = Role.Button, onClick = onClose)
                 .semantics { contentDescription = closeLabel },
             contentAlignment = Alignment.Center,
