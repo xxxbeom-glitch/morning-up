@@ -3103,3 +3103,4 @@
 {"at": "2026-12-13 14:00:06", "by": "Leader", "id": "ISS-142", "action": "set", "changes": {"status": ["doing", "resolved"], "commits": [[], ["7295812a"]]}}
 {"at": "2026-12-13 14:00:13", "by": "Leader", "id": "ISS-142", "action": "set", "changes": {"resolved": [null, "2026-12-13"]}}
 {"at": "2026-12-13 14:01:45", "by": "Leader", "id": "ISS-142", "action": "comment", "changes": {"comments": [null, ["12-13 Z플립5 7295812a 빌드 확인: 알림 띠(H2-2) 설명이 '…안 뜰 수 있…'로 말줄임 표시됨. 캡처 docs/exports/iss-142/h2-2-small.png"]]}}
+{"at": "2026-12-13 14:03:38", "by": "Leader", "id": "ISS-142", "action": "comment", "changes": {"comments": [null, ["전체 화면 알림 띠(H2-4)도 설정 화면 스위치로 끄고 확인: '…안 뜰 수 있…' 말줄임 표시. 캡처 docs/exports/iss-142/h2-4-small.png. 권한 다시 켬"]]}}
