@@ -39,7 +39,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.lumian.morningup.core.designsystem.motion.MorningHaptic
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
-import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /** 나타날 때 시작 크기(dev-plan '모션과 인터랙션': 0.94배에서 1배로). */
@@ -112,7 +111,7 @@ private fun DialogBody(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
-                .background(MorningFixedColors.Scrim)
+                .background(morningScrim())
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                     onDismissRequest()
                 },

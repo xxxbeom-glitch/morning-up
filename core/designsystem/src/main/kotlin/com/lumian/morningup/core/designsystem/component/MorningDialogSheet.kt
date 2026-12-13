@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +54,12 @@ private val DarkScrim = Color.Black.copy(alpha = 0.6f)
 
 /** 바탕 밝기가 이보다 낮으면 다크 화면으로 봐요. */
 private const val DARK_LUMINANCE = 0.5f
+
+/** 시트, 팝업 뒤 막. 다크 화면이면 검정 60%, 라이트면 [MorningFixedColors.Scrim](TSK-512: 세 부품 같은 규칙). */
+@Composable
+@ReadOnlyComposable
+internal fun morningScrim(): Color =
+    if (MorningTheme.colors.backgroundBase.luminance() < DARK_LUMINANCE) DarkScrim else MorningFixedColors.Scrim
 
 /**
  * 결정을 받는 모달 바텀시트(피그마 Dialog Sheet, Handle=Off). 앱 맨 위 [MorningOverlayRoot] 자리에 그려서 화면 전체(하단 메뉴 포함) 위에 막을 깔고 아래에서 올라와요.
@@ -161,7 +168,7 @@ private fun BlockingSheetFrame(
     val colors = MorningTheme.colors
     val reduceMotion = MorningTheme.reduceMotion
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-    val scrim = if (colors.backgroundBase.luminance() < DARK_LUMINANCE) DarkScrim else MorningFixedColors.Scrim
+    val scrim = morningScrim()
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(visibleState = shown, enter = fadeIn(MorningMotion.effects(MorningMotion.EffectsDefault))) {
             Box(

@@ -347,7 +347,7 @@ internal fun NavRow(
         if (valueError) {
             // 홈 권한 띠(H2)와 같은 원형 느낌표: 같은 그림, 같은 크기, 같은 색(12-05 사용자 지시, 삼각형 대신).
             Box(Modifier.size(AlertIconSize)) {
-                Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = colors.statusError)
+                Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = MorningFixedColors.DangerFill)
                 Icon(painterResource(R.drawable.ic_banner_alert_mark), null, tint = MorningFixedColors.DangerOn)
             }
         }

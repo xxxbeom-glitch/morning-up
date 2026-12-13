@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
-import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import kotlin.math.roundToInt
 
@@ -62,7 +61,7 @@ fun MorningModalSheet(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(MorningFixedColors.Scrim)
+                    .background(morningScrim())
                     .clickable(
                         interactionSource = remember {
                             MutableInteractionSource()

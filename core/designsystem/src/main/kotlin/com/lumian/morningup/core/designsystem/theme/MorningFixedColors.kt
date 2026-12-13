@@ -31,6 +31,9 @@ object MorningFixedColors {
      */
     val DangerOn = Color(0xFFFFFFFF)
 
+    /** 피그마 `status/error-fill`: 경고 칠 원(icon/circle-alert-filled). 라이트, 다크 같은 값 #D2353A(TSK-512). */
+    val DangerFill = Color(0xFFD2353A)
+
     /** D0 미루기 알약 칠(`button/snooze-bg` #191B1E 10%, 피그마 `1578:12707`). */
     val SnoozeBg = Color(0x1A191B1E)
 
