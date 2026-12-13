@@ -3096,3 +3096,5 @@
 {"at": "2026-12-13 11:58:23", "by": "Leader", "id": "TSK-508", "action": "set", "changes": {"owner": ["[QA 23]", "[QA 24]"], "verify": [null, "agent"]}}
 {"at": "2026-12-13 12:17:24", "by": "[QA 24]", "id": "ISS-142", "action": "comment", "changes": {"comments": [null, ["12-13 Z플립5 0.1.5-debug: 글 링크형으로 바뀐 뒤에도 알림(H2-2), 전체 화면 알림(H2-4) 단일 띠 설명이 '…안 뜰 수'에서 말줄임 없이 잘림. 배터리 띠는 다 보임. 캡처 docs/exports/qa-1213-perm/n_home.jpg, h_fs.jpg"]]}}
 {"at": "2026-12-13 12:17:25", "by": "[QA 24]", "id": "TSK-508", "action": "comment", "changes": {"comments": [null, ["Z플립5 0.1.5-debug 확인 끝. T2 카드 5개와 T2-2 시트 3개 애니메이션 모두 끝 장까지 돌고 반복, 버튼이 연 설정 화면 모두 맞음, 끄면 필요/띠, 켜고 오면 완료/띠 사라짐 맞음(수면은 직접 확인 카드, 음량은 Z플립5 최저 1이라 못 봄). 홈 단일 띠 5종, 합친 띠와 H2-11 목록 맞음. 새 결함 없음, 띠 설명 잘림은 ISS-142에 댓글. 표 docs/qa/permission-path-1213.md"]]}}
+{"at": "2026-12-13 13:47:06", "by": "Leader", "id": "TSK-508", "action": "submit", "changes": {"status": ["todo", "review"], "comments": [null, ["QA 24 확인 끝, 새 결함 없음. 표 docs/qa/permission-path-1213.md"]]}}
+{"at": "2026-12-13 13:47:06", "by": "Leader", "id": "TSK-508", "action": "approve", "changes": {"status": ["review", "done"]}}
