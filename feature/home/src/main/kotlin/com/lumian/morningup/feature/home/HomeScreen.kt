@@ -300,11 +300,16 @@ private fun Modifier.topFade(state: LazyListState, height: Dp): Modifier = this
     }
 
 /**
- * 홈 하늘은 화면 모드와 상관없이 늘 밝은 한낮이라(TSK-489), 하늘 위 글자와 아이콘은 밝은 모드 색으로 그려요(ISS-196).
+ * 하늘 위 글자와 아이콘 색. 라이트 화면은 밝은 한낮 하늘이라(TSK-489) 밝은 모드 색으로 그려요(ISS-196).
+ * 다크 화면은 밤 하늘이라(결정 277) 다크 모드 색 그대로예요(피그마 H2-10 / Dark: `text/primary`, `text/secondary` 다크 값).
  * 하늘 위에 뜨는 판(배너, 메뉴)은 감싸지 않아 모드를 그대로 따라요.
  */
 @Composable
 private fun OnSky(content: @Composable () -> Unit) {
+    if (MorningTheme.colors.isDark) {
+        content()
+        return
+    }
     val light = remember { lightMorningColors() }
     CompositionLocalProvider(LocalMorningColors provides light, content = content)
 }

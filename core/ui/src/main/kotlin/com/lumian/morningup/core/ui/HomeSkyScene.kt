@@ -53,15 +53,15 @@ import kotlin.random.Random
 enum class SkyScene { Dawn, Noon, Dusk, Night }
 
 /**
- * 홈 장면. 12-06 사용자 결정 '낮과 똑같이'(TSK-489): 시각, 화면 모드와 상관없이 하루 종일 '한낮' 장면 하나예요.
- * 아침, 노을, 밤 장면은 홈에서 쓰지 않아요. 날씨(비, 눈)만 따로 반영해요.
+ * 홈 장면. 시각과 상관없이 하루 종일 장면 하나예요(TSK-489). 라이트 모드는 '한낮', 다크 모드는 '밤'(달, 별)이에요
+ * (결정 277, TSK-514: 피그마 홈 Dark 장은 모두 Home Sky `Scene=밤`). 아침, 노을 장면은 홈에서 쓰지 않아요.
  */
-@Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant") // 부르는 쪽 모양을 지키려고 남겨 둬요.
-fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = SkyScene.Noon
+@Suppress("UNUSED_PARAMETER") // time: 부르는 쪽 모양을 지키려고 남겨 둬요.
+fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = if (dark) SkyScene.Night else SkyScene.Noon
 
-/** 해 대신 달을 띄울지. TSK-489 뒤로 홈은 늘 해예요. */
-@Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
-fun showsMoon(time: LocalTime, dark: Boolean): Boolean = false
+/** 해 대신 달을 띄울지. 다크 모드 밤 하늘에만 달이에요(결정 277). */
+@Suppress("UNUSED_PARAMETER")
+fun showsMoon(time: LocalTime, dark: Boolean): Boolean = dark
 
 
 /** 피그마 Home Sky 칸 크기. 빛 덩어리와 별 자리를 이 비율로 옮겨요. */
@@ -147,13 +147,21 @@ data class Star(
  * '애니메이션 줄이기'가 켜져 있으면 제자리에 멈춘 장면이에요.
  */
 @Composable
-fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, weather: WeatherKind? = null) {
-    // TSK-489: 하늘 그림은 화면 모드와 상관없이 늘 라이트 색 묶음이에요. 다크 묶음은 '아침' 하늘 색(sky/2, sky/5)도
-    // 밤처럼 어두워서, 다크 화면에서는 어두운 하늘 위에 해가 그려졌어요. 아래 끝만 화면 바탕으로 이어요.
+fun HomeSkyScene(
+    time: LocalTime,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    weather: WeatherKind? = null,
+    nightInDark: Boolean = false,
+) {
+    // TSK-489: 낮 하늘은 늘 라이트 색 묶음이에요. 다크 묶음은 '아침' 하늘 색(sky/2, sky/5)도 밤처럼 어두워서,
+    // 다크 화면에서는 어두운 하늘 위에 해가 그려졌어요. 아래 끝만 화면 바탕으로 이어요.
+    // 결정 277(TSK-514): [nightInDark]면(홈) 다크 화면에서 밤 하늘(달, 별), 비, 눈도 밤 모양이에요.
+    // 밤 색(sky/night-*, sky/star, celestial/moon-*, weather/*-night-*)은 라이트, 다크 묶음 값이 같아요.
+    // 울린 뒤 W1은 [nightInDark]를 넘기지 않아 그대로 낮 하늘이에요.
     val colors = remember { lightMorningColors() }
     val reduceMotion = MorningTheme.reduceMotion
-    // TSK-489: 다크 화면이어도 낮 하늘이에요. 비, 눈도 낮 모양을 써요.
-    val dark = false
+    val dark = nightInDark && MorningTheme.colors.isDark
     val scene = skySceneAt(time, dark)
     val moon = showsMoon(time, dark)
     val rise = remember { Animatable(if (reduceMotion) 0f else 1f) }
@@ -164,7 +172,7 @@ fun HomeSkyScene(time: LocalTime, height: Dp, modifier: Modifier = Modifier, wea
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     val twinkle = twinkleState(reduceMotion || scene != SkyScene.Night || falling)
     val stars = remember { randomStars(Random.Default) }
-    // 12-06 메모 20, TSK-489: 비, 눈 하늘도 맑은 날과 같이 늘 낮 모양이에요(밤 비, 밤 눈은 홈에서 쓰지 않아요).
+    // 12-06 메모 20, TSK-489, 결정 277: 비, 눈 하늘도 맑은 날과 같은 규칙이에요(라이트는 낮, 다크 홈은 밤 비, 밤 눈).
     val sky = if (falling) weatherColors(weather, dark, colors) else sceneColors(scene, colors)
     val fall = fallState(reduceMotion || !falling, weather == WeatherKind.Snow)
     val particles = remember(weather) { particles(weather) }
@@ -494,15 +502,20 @@ private fun DrawScope.drawFalling(
  * 눈은 지름 아침 6.4~9.4, 밤 6~10, 12개, 100%, 그림자 빛 번짐(아침 `#4D6180` 40% 흐림 3 아래 1, 밤 흰 50% 흐림 5),
  * 8초에 화면 1번이에요. 터치는 받지 않아요. 비, 눈이 아니거나 '애니메이션 줄이기'면 그리지 않아요.
  */
-@Suppress("UNUSED_PARAMETER") // time: TSK-489 뒤로 늘 낮 모양이에요. 부르는 쪽 모양을 지키려고 남겨 둬요.
+@Suppress("UNUSED_PARAMETER") // time: 시각과 상관없어요. 부르는 쪽 모양을 지키려고 남겨 둬요.
 @Composable
-fun HomeWeatherFrontLayer(time: LocalTime, weather: WeatherKind?, modifier: Modifier = Modifier) {
+fun HomeWeatherFrontLayer(
+    time: LocalTime,
+    weather: WeatherKind?,
+    modifier: Modifier = Modifier,
+    nightInDark: Boolean = false,
+) {
     val falling = weather == WeatherKind.Rain || weather == WeatherKind.Snow
     if (!falling || MorningTheme.reduceMotion) return
-    val colors = remember { lightMorningColors() } // TSK-489: 하늘과 같이 늘 낮 색이에요.
+    val colors = remember { lightMorningColors() } // 날씨 색은 라이트, 다크 묶음 값이 같아요.
     val snow = weather == WeatherKind.Snow
-    // 하늘과 같이 늘 낮 비, 낮 눈 모양이에요(TSK-489).
-    val night = false
+    // 하늘과 같이 라이트는 낮 비, 낮 눈, 다크 홈([nightInDark])은 밤 비, 밤 눈 모양이에요(TSK-489, 결정 277).
+    val night = nightInDark && MorningTheme.colors.isDark
     val fall = fallState(still = false, snow = snow)
     val drops = remember(weather) { frontParticles(snow) }
     val soft = rememberSoftOvals()
