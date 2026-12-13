@@ -40,6 +40,7 @@ import com.composables.icons.lucide.BellRing
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
+import com.lumian.morningup.core.designsystem.theme.MorningLightArea
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /*
@@ -175,92 +176,95 @@ private const val NOTIFICATIONS_LOOP_MS = 4160
  */
 @Composable
 internal fun NotificationsSheetMotion() {
-    val colors = MorningTheme.colors
-    val still = MorningTheme.reduceMotion
-    val loop = NOTIFICATIONS_LOOP_MS
-    val t = rememberInfiniteTransition(label = "t2Notifications")
-    val dialogAlpha by t.screenAlpha(loop, fadeOutStart = 2210, fadeOutEnd = 2535)
-    val dialogScale by t.loop("dialogScale", loop, Key(2210, 1f), Key(2535, 0.96f, EaseIn))
-    val press by t.showAt("press", loop, 1495, 1690)
-    val tap = t.tap(loop, 975)
-    val doneAlpha by t.loop(
-        "doneAlpha",
-        loop,
-        Key(2535, 0f),
-        Key(2860, 1f, EaseOut),
-        Key(3770, 1f),
-        Key(4160, 0f, EaseIn),
-    )
-    val doneScale by t.loop("doneScale", loop, Key(2535, 0.7f), Key(3055, 1f, EaseOutBack))
-    SheetSlot {
-        // 시스템 알림 허용 창 248x168(왼쪽 32, 위 16, 모서리 16)
-        Box(
-            modifier = Modifier
-                .offset(x = 32.dp, y = 16.dp)
-                .size(248.dp, 168.dp)
-                .graphicsLayer {
-                    alpha = if (still) 1f else dialogAlpha
-                    val s = if (still) 1f else dialogScale
-                    scaleX = s
-                    scaleY = s
-                }
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.surfaceCard),
-        ) {
-            DeviceIcon(Lucide.BellRing, 114.dp, 16.dp, 20.dp, colors.primaryDefault, dim = true)
-            Text(
-                text = stringResource(R.string.t2m_notifications_ask),
-                style = deviceText(14f, 20f, FontWeight.Bold, center = true),
-                color = colors.textPrimary,
-                modifier = Modifier.offset(x = 16.dp, y = 44.dp).width(216.dp).graphicsLayer { alpha = DIM },
-            )
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        val colors = MorningTheme.colors
+        val still = MorningTheme.reduceMotion
+        val loop = NOTIFICATIONS_LOOP_MS
+        val t = rememberInfiniteTransition(label = "t2Notifications")
+        val dialogAlpha by t.screenAlpha(loop, fadeOutStart = 2210, fadeOutEnd = 2535)
+        val dialogScale by t.loop("dialogScale", loop, Key(2210, 1f), Key(2535, 0.96f, EaseIn))
+        val press by t.showAt("press", loop, 1495, 1690)
+        val tap = t.tap(loop, 975)
+        val doneAlpha by t.loop(
+            "doneAlpha",
+            loop,
+            Key(2535, 0f),
+            Key(2860, 1f, EaseOut),
+            Key(3770, 1f),
+            Key(4160, 0f, EaseIn),
+        )
+        val doneScale by t.loop("doneScale", loop, Key(2535, 0.7f), Key(3055, 1f, EaseOutBack))
+        SheetSlot {
+            // 시스템 알림 허용 창 248x168(왼쪽 32, 위 16, 모서리 16)
             Box(
-                Modifier
-                    .offset(x = 12.dp, y = 96.dp)
-                    .size(224.dp, 28.dp)
-                    .graphicsLayer { alpha = if (still) 1f else press }
-                    .background(colors.primarySubtle, RoundedCornerShape(8.dp)),
-            )
-            Text(
-                text = stringResource(R.string.t2m_allow),
-                style = deviceText(13f, 16f, FontWeight.SemiBold, center = true),
-                color = colors.primaryDefault,
-                modifier = Modifier.offset(x = 12.dp, y = 102.dp).width(224.dp),
-            )
-            Text(
-                text = stringResource(R.string.t2m_deny),
-                style = deviceText(13f, 16f, FontWeight.Medium, center = true),
-                color = colors.textSecondary,
-                modifier = Modifier.offset(x = 12.dp, y = 132.dp).width(224.dp).graphicsLayer { alpha = DIM },
-            )
-        }
-        if (!still) {
-            TapDot(140.dp, 110.dp, tap)
-            // 완료: 종 원 64와 오른쪽 위 체크 배지 22
-            Box(
-                Modifier
-                    .offset(x = 124.dp, y = 68.dp)
-                    .size(64.dp)
+                modifier = Modifier
+                    .offset(x = 32.dp, y = 16.dp)
+                    .size(248.dp, 168.dp)
                     .graphicsLayer {
-                        alpha = doneAlpha
-                        scaleX = doneScale
-                        scaleY = doneScale
-                    },
+                        alpha = if (still) 1f else dialogAlpha
+                        val s = if (still) 1f else dialogScale
+                        scaleX = s
+                        scaleY = s
+                    }
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.surfaceCard),
             ) {
-                Box(
-                    Modifier.fillMaxSize().background(colors.primarySubtle, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Lucide.BellRing, null, Modifier.size(28.dp), tint = colors.primaryDefault)
-                }
+                DeviceIcon(Lucide.BellRing, 114.dp, 16.dp, 20.dp, colors.primaryDefault, dim = true)
+                Text(
+                    text = stringResource(R.string.t2m_notifications_ask),
+                    style = deviceText(14f, 20f, FontWeight.Bold, center = true),
+                    color = colors.textPrimary,
+                    modifier = Modifier.offset(x = 16.dp, y = 44.dp).width(216.dp).graphicsLayer { alpha = DIM },
+                )
                 Box(
                     Modifier
-                        .offset(x = 44.dp, y = (-2).dp)
-                        .size(22.dp)
-                        .background(colors.primaryDefault, CircleShape),
-                    contentAlignment = Alignment.Center,
+                        .offset(x = 12.dp, y = 96.dp)
+                        .size(224.dp, 28.dp)
+                        .graphicsLayer { alpha = if (still) 1f else press }
+                        .background(colors.primarySubtle, RoundedCornerShape(8.dp)),
+                )
+                Text(
+                    text = stringResource(R.string.t2m_allow),
+                    style = deviceText(13f, 16f, FontWeight.SemiBold, center = true),
+                    color = colors.primaryDefault,
+                    modifier = Modifier.offset(x = 12.dp, y = 102.dp).width(224.dp),
+                )
+                Text(
+                    text = stringResource(R.string.t2m_deny),
+                    style = deviceText(13f, 16f, FontWeight.Medium, center = true),
+                    color = colors.textSecondary,
+                    modifier = Modifier.offset(x = 12.dp, y = 132.dp).width(224.dp).graphicsLayer { alpha = DIM },
+                )
+            }
+            if (!still) {
+                TapDot(140.dp, 110.dp, tap)
+                // 완료: 종 원 64와 오른쪽 위 체크 배지 22
+                Box(
+                    Modifier
+                        .offset(x = 124.dp, y = 68.dp)
+                        .size(64.dp)
+                        .graphicsLayer {
+                            alpha = doneAlpha
+                            scaleX = doneScale
+                            scaleY = doneScale
+                        },
                 ) {
-                    Icon(Lucide.Check, null, Modifier.size(14.dp), tint = colors.primaryOn)
+                    Box(
+                        Modifier.fillMaxSize().background(colors.primarySubtle, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Lucide.BellRing, null, Modifier.size(28.dp), tint = colors.primaryDefault)
+                    }
+                    Box(
+                        Modifier
+                            .offset(x = 44.dp, y = (-2).dp)
+                            .size(22.dp)
+                            .background(colors.primaryDefault, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Lucide.Check, null, Modifier.size(14.dp), tint = colors.primaryOn)
+                    }
                 }
             }
         }

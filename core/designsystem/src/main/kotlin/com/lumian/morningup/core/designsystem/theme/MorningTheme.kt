@@ -57,3 +57,12 @@ private fun rememberSystemReduceMotion(): Boolean {
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
 }
+
+/**
+ * 다크 화면 안에서도 라이트로 그리는 칸(결정 276): 애니메이션 자리, 실제 캡처 'shot', 미션 예제 칸.
+ * 피그마 다크 장은 이 칸에 Color 모음 Light 모드를 걸어 둬요(TSK-512).
+ */
+@Composable
+fun MorningLightArea(content: @Composable () -> Unit) {
+    MorningTheme(darkTheme = false, reduceMotion = MorningTheme.reduceMotion, content = content)
+}

@@ -48,6 +48,7 @@ import com.lumian.morningup.core.designsystem.component.MorningToggle
 import com.lumian.morningup.core.designsystem.component.MorningToggleSize
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
+import com.lumian.morningup.core.designsystem.theme.MorningLightArea
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
@@ -169,44 +170,47 @@ private fun InfiniteTransition.loop(label: String, vararg keys: LoopKey): State<
  */
 @Composable
 private fun PowerGuardMotion() {
-    // 움직임 줄이기면 반복 시계를 만들지 않고 마지막 장면에 멈춰요(ISS-113).
-    if (MorningTheme.reduceMotion) {
-        PowerGuardScene(screenAlpha = 1f, page = 1f, press = 1f, toggleOn = 1f, taps = null)
-        return
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        // 움직임 줄이기면 반복 시계를 만들지 않고 마지막 장면에 멈춰요(ISS-113).
+        if (MorningTheme.reduceMotion) {
+            PowerGuardScene(screenAlpha = 1f, page = 1f, press = 1f, toggleOn = 1f, taps = null)
+            return@MorningLightArea
+        }
+        val t = rememberInfiniteTransition(label = "powerGuardMotion")
+        // 화면: 0→250 나타남 out, 3700→4000 사라짐 in. 누름 칠: 950→1100 out. 장 넘김: 1250→1650 io. 토글: 2450→2650 out.
+        val screenAlpha by t.loop(
+            "screen",
+            LoopKey(0, 0f, MorningMotion.EaseOut),
+            LoopKey(250, 1f),
+            LoopKey(3700, 1f, MorningMotion.EaseIn),
+            LoopKey(LOOP_MS, 0f),
+        )
+        val press by t.loop(
+            "press",
+            LoopKey(0, 0f),
+            LoopKey(950, 0f, MorningMotion.EaseOut),
+            LoopKey(1100, 1f),
+            LoopKey(4000, 1f),
+        )
+        val page by t.loop(
+            "page",
+            LoopKey(0, 0f),
+            LoopKey(1250, 0f, MorningMotion.EaseInOut),
+            LoopKey(1650, 1f),
+            LoopKey(4000, 1f),
+        )
+        val toggleOn by t.loop(
+            "toggle",
+            LoopKey(0, 0f),
+            LoopKey(2450, 0f, MorningMotion.EaseOut),
+            LoopKey(2650, 1f),
+            LoopKey(4000, 1f),
+        )
+        val tap1 = tapState(t, "tap1", start = 550, press = 950)
+        val tap2 = tapState(t, "tap2", start = 1950, press = 2350)
+        PowerGuardScene(screenAlpha, page, press, toggleOn, taps = tap1 to tap2)
     }
-    val t = rememberInfiniteTransition(label = "powerGuardMotion")
-    // 화면: 0→250 나타남 out, 3700→4000 사라짐 in. 누름 칠: 950→1100 out. 장 넘김: 1250→1650 io. 토글: 2450→2650 out.
-    val screenAlpha by t.loop(
-        "screen",
-        LoopKey(0, 0f, MorningMotion.EaseOut),
-        LoopKey(250, 1f),
-        LoopKey(3700, 1f, MorningMotion.EaseIn),
-        LoopKey(LOOP_MS, 0f),
-    )
-    val press by t.loop(
-        "press",
-        LoopKey(0, 0f),
-        LoopKey(950, 0f, MorningMotion.EaseOut),
-        LoopKey(1100, 1f),
-        LoopKey(4000, 1f),
-    )
-    val page by t.loop(
-        "page",
-        LoopKey(0, 0f),
-        LoopKey(1250, 0f, MorningMotion.EaseInOut),
-        LoopKey(1650, 1f),
-        LoopKey(4000, 1f),
-    )
-    val toggleOn by t.loop(
-        "toggle",
-        LoopKey(0, 0f),
-        LoopKey(2450, 0f, MorningMotion.EaseOut),
-        LoopKey(2650, 1f),
-        LoopKey(4000, 1f),
-    )
-    val tap1 = tapState(t, "tap1", start = 550, press = 950)
-    val tap2 = tapState(t, "tap2", start = 1950, press = 2350)
-    PowerGuardScene(screenAlpha, page, press, toggleOn, taps = tap1 to tap2)
 }
 
 @Composable

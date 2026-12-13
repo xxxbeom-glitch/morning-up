@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
+import com.lumian.morningup.core.designsystem.theme.MorningLightArea
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.MissionType
@@ -72,42 +73,45 @@ import com.lumian.morningup.core.model.MissionType
  */
 @Composable
 internal fun MissionExample(type: MissionType, level: Int, speed: Int, count: Int, modifier: Modifier = Modifier) {
-    val still = MorningTheme.reduceMotion
-    val cycle = when (type) {
-        // 피그마 Motion Slot 길이(TSK-437): 빠른 계산 3.2초(1515:15868), 깜짝 퀴즈 3.2초(1515:15874), 흔들기 3.6초(1515:15870).
-        MissionType.QuickMath -> 3_200
-        MissionType.PopQuiz -> 3_200
-        // 속도 1~4: 한 바퀴 5초(시안 D80), 3.7초, 2.7초, 2초. 빨라지면 단어가 같은 길을 더 짧게 흘러요.
-        MissionType.DropWords -> listOf(5_000, 3_700, 2_700, 2_000)[(speed - 1).coerceIn(0, 3)]
-        MissionType.ShakeShake -> 3_600
-    }
-    // 멈춤이면 답을 넣은 뒤 모습이에요. Flow Words는 첫 단어를 다 쓴 1.45초 모습이에요.
-    val rest = if (type == MissionType.DropWords) 0.29f else 0.85f
-    val t by key(type, cycle) { loop(cycle, still, rest = rest) }
-    // 피그마 'example box': 처음 0.25초 EASE_OUT으로 나타나고 마지막 0.3초 EASE_IN으로 사라져요.
-    // 단어 받기(`1696:8246`)는 0~5%(0.25초) EASE_OUT으로 나타나기만 하고 끝까지 1로 남아요(ISS-123).
-    val slotSeconds = when (type) {
-        MissionType.ShakeShake -> 3.6f
-        MissionType.DropWords -> FLOW_CYCLE_SECONDS
-        else -> 3.2f
-    }
-    val now = t * slotSeconds
-    // 단어 받기는 시트를 처음 열 때만 0.25초 EASE_OUT으로 나타나요. 5초 한 바퀴가 다시 돌 때는 칸이 깜빡이지 않아요(ISS-123, 12-02 사용자 결정).
-    val firstShow = remember { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(Unit) { firstShow.animateTo(1f, tween(250, easing = FigmaEaseOut)) }
-    val boxAlpha = when {
-        still -> 1f
-        type == MissionType.DropWords -> firstShow.value
-        now < 0.25f -> FigmaEaseOut.transform(now / 0.25f)
-        now > slotSeconds - 0.3f -> 1f - FigmaEaseIn.transform((now - (slotSeconds - 0.3f)) / 0.3f)
-        else -> 1f
-    }
-    Box(modifier.graphicsLayer { alpha = boxAlpha.coerceIn(0f, 1f) }) {
-        when (type) {
-            MissionType.QuickMath -> QuickMathExample(now, level)
-            MissionType.PopQuiz -> PopQuizExample(now, level)
-            MissionType.DropWords -> DropWordsExample(now, level)
-            MissionType.ShakeShake -> ShakeExample(now, count)
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        val still = MorningTheme.reduceMotion
+        val cycle = when (type) {
+            // 피그마 Motion Slot 길이(TSK-437): 빠른 계산 3.2초(1515:15868), 깜짝 퀴즈 3.2초(1515:15874), 흔들기 3.6초(1515:15870).
+            MissionType.QuickMath -> 3_200
+            MissionType.PopQuiz -> 3_200
+            // 속도 1~4: 한 바퀴 5초(시안 D80), 3.7초, 2.7초, 2초. 빨라지면 단어가 같은 길을 더 짧게 흘러요.
+            MissionType.DropWords -> listOf(5_000, 3_700, 2_700, 2_000)[(speed - 1).coerceIn(0, 3)]
+            MissionType.ShakeShake -> 3_600
+        }
+        // 멈춤이면 답을 넣은 뒤 모습이에요. Flow Words는 첫 단어를 다 쓴 1.45초 모습이에요.
+        val rest = if (type == MissionType.DropWords) 0.29f else 0.85f
+        val t by key(type, cycle) { loop(cycle, still, rest = rest) }
+        // 피그마 'example box': 처음 0.25초 EASE_OUT으로 나타나고 마지막 0.3초 EASE_IN으로 사라져요.
+        // 단어 받기(`1696:8246`)는 0~5%(0.25초) EASE_OUT으로 나타나기만 하고 끝까지 1로 남아요(ISS-123).
+        val slotSeconds = when (type) {
+            MissionType.ShakeShake -> 3.6f
+            MissionType.DropWords -> FLOW_CYCLE_SECONDS
+            else -> 3.2f
+        }
+        val now = t * slotSeconds
+        // 단어 받기는 시트를 처음 열 때만 0.25초 EASE_OUT으로 나타나요. 5초 한 바퀴가 다시 돌 때는 칸이 깜빡이지 않아요(ISS-123, 12-02 사용자 결정).
+        val firstShow = remember { Animatable(if (still) 1f else 0f) }
+        LaunchedEffect(Unit) { firstShow.animateTo(1f, tween(250, easing = FigmaEaseOut)) }
+        val boxAlpha = when {
+            still -> 1f
+            type == MissionType.DropWords -> firstShow.value
+            now < 0.25f -> FigmaEaseOut.transform(now / 0.25f)
+            now > slotSeconds - 0.3f -> 1f - FigmaEaseIn.transform((now - (slotSeconds - 0.3f)) / 0.3f)
+            else -> 1f
+        }
+        Box(modifier.graphicsLayer { alpha = boxAlpha.coerceIn(0f, 1f) }) {
+            when (type) {
+                MissionType.QuickMath -> QuickMathExample(now, level)
+                MissionType.PopQuiz -> PopQuizExample(now, level)
+                MissionType.DropWords -> DropWordsExample(now, level)
+                MissionType.ShakeShake -> ShakeExample(now, count)
+            }
         }
     }
 }

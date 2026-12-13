@@ -56,6 +56,7 @@ import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
+import com.lumian.morningup.core.designsystem.theme.MorningLightArea
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
@@ -186,62 +187,65 @@ private const val NOTICE_START = -120f
  */
 @Composable
 internal fun EscapeBannerMotion() {
-    val still = MorningTheme.reduceMotion
-    val t = rememberInfiniteTransition(label = "escapeBanner")
-    val lift = NOTICE_START - NOTICE_TOP
-    val drop by t.figmaLoop(
-        "drop",
-        ESCAPE_LOOP_MS,
-        0f to lift,
-        0.1087f to lift,
-        0.25f to 0f,
-        0.78261f to 0f,
-        0.8913f to lift,
-        1f to lift,
-        linear = setOf(0f, 0.25f, 0.8913f),
-    )
-    MotionSlot {
-        Box(Modifier.size(312.dp, MotionSlotHeight)) {
-            Column(
-                modifier = Modifier
-                    .offset(x = MorningDimens.space16, y = NOTICE_TOP.dp)
-                    .width(280.dp)
-                    .graphicsLayer { translationY = (if (still) 0f else drop) * density }
-                    .morningShadow(NoticeShadow, NoticeShape)
-                    .background(NoticeCard, NoticeShape)
-                    .padding(start = 13.333.dp, end = 13.333.dp, top = 11.667.dp, bottom = 13.333.dp),
-                verticalArrangement = Arrangement.spacedBy(6.667.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_power_sheet_app_icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.667.dp).clip(CircleShape),
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = stringResource(R.string.power_motion_app_name),
-                        style = deviceText(10f, 13.333f, FontWeight.Medium),
-                        color = NoticeText,
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = stringResource(R.string.lab_escape_motion_time),
-                        style = deviceText(10f, 13.333f, FontWeight.Medium),
-                        color = NoticeText,
-                    )
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(1.667.dp)) {
-                    Text(
-                        text = stringResource(R.string.lab_escape_motion_title),
-                        style = deviceText(12.5f, 18.333f, FontWeight.SemiBold),
-                        color = NoticeTextStrong,
-                    )
-                    Text(
-                        text = stringResource(R.string.lab_escape_motion_body),
-                        style = deviceText(11.667f, 16.667f, FontWeight.Normal),
-                        color = NoticeText,
-                    )
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        val still = MorningTheme.reduceMotion
+        val t = rememberInfiniteTransition(label = "escapeBanner")
+        val lift = NOTICE_START - NOTICE_TOP
+        val drop by t.figmaLoop(
+            "drop",
+            ESCAPE_LOOP_MS,
+            0f to lift,
+            0.1087f to lift,
+            0.25f to 0f,
+            0.78261f to 0f,
+            0.8913f to lift,
+            1f to lift,
+            linear = setOf(0f, 0.25f, 0.8913f),
+        )
+        MotionSlot {
+            Box(Modifier.size(312.dp, MotionSlotHeight)) {
+                Column(
+                    modifier = Modifier
+                        .offset(x = MorningDimens.space16, y = NOTICE_TOP.dp)
+                        .width(280.dp)
+                        .graphicsLayer { translationY = (if (still) 0f else drop) * density }
+                        .morningShadow(NoticeShadow, NoticeShape)
+                        .background(NoticeCard, NoticeShape)
+                        .padding(start = 13.333.dp, end = 13.333.dp, top = 11.667.dp, bottom = 13.333.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.667.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_power_sheet_app_icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.667.dp).clip(CircleShape),
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = stringResource(R.string.power_motion_app_name),
+                            style = deviceText(10f, 13.333f, FontWeight.Medium),
+                            color = NoticeText,
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = stringResource(R.string.lab_escape_motion_time),
+                            style = deviceText(10f, 13.333f, FontWeight.Medium),
+                            color = NoticeText,
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(1.667.dp)) {
+                        Text(
+                            text = stringResource(R.string.lab_escape_motion_title),
+                            style = deviceText(12.5f, 18.333f, FontWeight.SemiBold),
+                            color = NoticeTextStrong,
+                        )
+                        Text(
+                            text = stringResource(R.string.lab_escape_motion_body),
+                            style = deviceText(11.667f, 16.667f, FontWeight.Normal),
+                            color = NoticeText,
+                        )
+                    }
                 }
             }
         }
@@ -288,152 +292,157 @@ private fun InfiniteTransition.track(label: String, vararg keys: Triple<Float, F
  */
 @Composable
 internal fun LocationPermissionMotion() {
-    val colors = MorningTheme.colors
-    val still = MorningTheme.reduceMotion
-    val t = rememberInfiniteTransition(label = "locationPermission")
-    val dialogAlpha by t.track(
-        "dialogAlpha",
-        key(0f, 0f, FigmaEaseOut),
-        key(0.07813f, 1f),
-        key(0.53125f, 1f, FigmaEaseIn),
-        key(0.60938f, 0f),
-        key(1f, 0f),
-    )
-    val dialogScale by t.track(
-        "dialogScale",
-        key(0f, 1f),
-        key(0.53125f, 1f, FigmaEaseIn),
-        key(0.60938f, 0.96f),
-        key(1f, 0.96f),
-    )
-    val pressAlpha by t.track("press", key(0f, 0f), key(0.35938f, 0f, FigmaEaseOut), key(0.40625f, 1f), key(1f, 1f))
-    val tapAlpha by t.track(
-        "tapAlpha",
-        key(0f, 0f),
-        key(0.23438f, 0f, FigmaEaseOut),
-        key(0.28125f, 0.2f),
-        key(0.45313f, 0.2f, FigmaEaseOut),
-        key(0.53125f, 0f),
-        key(1f, 0f),
-    )
-    val tapScale by t.track(
-        "tapScale",
-        key(0f, 1f),
-        key(0.35938f, 1f, FigmaEaseOut),
-        key(0.39063f, 0.8f, FigmaEaseOut),
-        key(0.46875f, 1f),
-        key(1f, 1f),
-    )
-    val tapTravel by t.track("tapTravel", key(0f, 1f), key(0.23438f, 1f, FigmaEaseOut), key(0.34375f, 0f), key(1f, 0f))
-    val doneAlpha by t.track(
-        "doneAlpha",
-        key(0f, 0f),
-        key(0.60938f, 0f, FigmaEaseOut),
-        key(0.6875f, 1f),
-        key(0.90625f, 1f, FigmaEaseIn),
-        key(1f, 0f),
-    )
-    val doneScale by t.track(
-        "doneScale",
-        key(0f, 0.7f),
-        key(0.60938f, 0.7f, PopOvershoot),
-        key(0.73438f, 1f),
-        key(1f, 1f),
-    )
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        val colors = MorningTheme.colors
+        val still = MorningTheme.reduceMotion
+        val t = rememberInfiniteTransition(label = "locationPermission")
+        val dialogAlpha by t.track(
+            "dialogAlpha",
+            key(0f, 0f, FigmaEaseOut),
+            key(0.07813f, 1f),
+            key(0.53125f, 1f, FigmaEaseIn),
+            key(0.60938f, 0f),
+            key(1f, 0f),
+        )
+        val dialogScale by t.track(
+            "dialogScale",
+            key(0f, 1f),
+            key(0.53125f, 1f, FigmaEaseIn),
+            key(0.60938f, 0.96f),
+            key(1f, 0.96f),
+        )
+        val pressAlpha by t.track("press", key(0f, 0f), key(0.35938f, 0f, FigmaEaseOut), key(0.40625f, 1f), key(1f, 1f))
+        val tapAlpha by t.track(
+            "tapAlpha",
+            key(0f, 0f),
+            key(0.23438f, 0f, FigmaEaseOut),
+            key(0.28125f, 0.2f),
+            key(0.45313f, 0.2f, FigmaEaseOut),
+            key(0.53125f, 0f),
+            key(1f, 0f),
+        )
+        val tapScale by t.track(
+            "tapScale",
+            key(0f, 1f),
+            key(0.35938f, 1f, FigmaEaseOut),
+            key(0.39063f, 0.8f, FigmaEaseOut),
+            key(0.46875f, 1f),
+            key(1f, 1f),
+        )
+        val tapTravel by t.track(
+            "tapTravel", key(0f, 1f), key(0.23438f, 1f, FigmaEaseOut), key(0.34375f, 0f), key(1f, 0f),
+        )
+        val doneAlpha by t.track(
+            "doneAlpha",
+            key(0f, 0f),
+            key(0.60938f, 0f, FigmaEaseOut),
+            key(0.6875f, 1f),
+            key(0.90625f, 1f, FigmaEaseIn),
+            key(1f, 0f),
+        )
+        val doneScale by t.track(
+            "doneScale",
+            key(0f, 0.7f),
+            key(0.60938f, 0.7f, PopOvershoot),
+            key(0.73438f, 1f),
+            key(1f, 1f),
+        )
 
-    MotionSlot {
-        // 피그마 칸 312x200 기준 자리를 그대로 두고 가운데 맞춰요.
-        Box(Modifier.size(312.dp, MotionSlotHeight)) {
-            // 시스템 위치 권한 창 흉내 248x154(왼쪽 32, 위 23, 모서리 16)
-            Box(
-                modifier = Modifier
-                    .offset(x = 32.dp, y = 23.dp)
-                    .size(248.dp, 154.dp)
-                    .graphicsLayer {
-                        alpha = if (still) 1f else dialogAlpha
-                        val s = if (still) 1f else dialogScale
-                        scaleX = s
-                        scaleY = s
-                    }
-                    .background(colors.surfaceCard, RoundedCornerShape(16.dp)),
-            ) {
-                Icon(
-                    Lucide.MapPin,
-                    null,
-                    Modifier.offset(x = 114.dp, y = 16.dp).size(20.dp),
-                    tint = colors.primaryDefault,
-                )
-                Text(
-                    text = stringResource(R.string.weather_motion_ask),
-                    style = MorningTheme.typography.bodyMedium.copy(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                    ),
-                    color = colors.textPrimary,
-                    modifier = Modifier.offset(x = 16.dp, y = 44.dp).width(216.dp),
-                )
+        MotionSlot {
+            // 피그마 칸 312x200 기준 자리를 그대로 두고 가운데 맞춰요.
+            Box(Modifier.size(312.dp, MotionSlotHeight)) {
+                // 시스템 위치 권한 창 흉내 248x154(왼쪽 32, 위 23, 모서리 16)
                 Box(
-                    Modifier
-                        .offset(x = 12.dp, y = 94.dp)
-                        .size(224.dp, 26.dp)
-                        .graphicsLayer { alpha = if (still) 1f else pressAlpha }
-                        .background(colors.primarySubtle, RoundedCornerShape(8.dp)),
-                )
-                Text(
-                    text = stringResource(R.string.weather_motion_allow),
-                    style = dialogButtonText(FontWeight.SemiBold),
-                    color = colors.primaryDefault,
-                    modifier = Modifier.offset(x = 12.dp, y = 99.dp).width(224.dp),
-                )
-                Text(
-                    text = stringResource(R.string.weather_motion_deny),
-                    style = dialogButtonText(FontWeight.Medium),
-                    color = colors.textSecondary,
-                    modifier = Modifier.offset(x = 12.dp, y = 125.dp).width(224.dp),
-                )
-            }
-            if (!still) {
-                // 손가락 원 32(옅은 검정 20%): 오른쪽 아래(+20, +36)에서 와서 눌림 0.8배
-                Box(
-                    Modifier
-                        .offset(x = 140.dp, y = 114.dp)
-                        .size(32.dp)
+                    modifier = Modifier
+                        .offset(x = 32.dp, y = 23.dp)
+                        .size(248.dp, 154.dp)
                         .graphicsLayer {
-                            alpha = tapAlpha
-                            scaleX = tapScale
-                            scaleY = tapScale
-                            translationX = 20f * tapTravel * density
-                            translationY = 36f * tapTravel * density
+                            alpha = if (still) 1f else dialogAlpha
+                            val s = if (still) 1f else dialogScale
+                            scaleX = s
+                            scaleY = s
                         }
-                        .background(colors.textPrimary, CircleShape),
-                )
-                // 완료: 날씨 원 64와 오른쪽 위 체크 배지 22
-                Box(
-                    Modifier
-                        .offset(x = 124.dp, y = 68.dp)
-                        .size(64.dp)
-                        .graphicsLayer {
-                            alpha = doneAlpha
-                            scaleX = doneScale
-                            scaleY = doneScale
-                        },
+                        .background(colors.surfaceCard, RoundedCornerShape(16.dp)),
                 ) {
-                    Box(
-                        Modifier.fillMaxSize().background(colors.primarySubtle, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Lucide.CloudSun, null, Modifier.size(28.dp), tint = colors.primaryDefault)
-                    }
+                    Icon(
+                        Lucide.MapPin,
+                        null,
+                        Modifier.offset(x = 114.dp, y = 16.dp).size(20.dp),
+                        tint = colors.primaryDefault,
+                    )
+                    Text(
+                        text = stringResource(R.string.weather_motion_ask),
+                        style = MorningTheme.typography.bodyMedium.copy(
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        ),
+                        color = colors.textPrimary,
+                        modifier = Modifier.offset(x = 16.dp, y = 44.dp).width(216.dp),
+                    )
                     Box(
                         Modifier
-                            .offset(x = 44.dp, y = (-2).dp)
-                            .size(22.dp)
-                            .background(colors.primaryDefault, CircleShape),
-                        contentAlignment = Alignment.Center,
+                            .offset(x = 12.dp, y = 94.dp)
+                            .size(224.dp, 26.dp)
+                            .graphicsLayer { alpha = if (still) 1f else pressAlpha }
+                            .background(colors.primarySubtle, RoundedCornerShape(8.dp)),
+                    )
+                    Text(
+                        text = stringResource(R.string.weather_motion_allow),
+                        style = dialogButtonText(FontWeight.SemiBold),
+                        color = colors.primaryDefault,
+                        modifier = Modifier.offset(x = 12.dp, y = 99.dp).width(224.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.weather_motion_deny),
+                        style = dialogButtonText(FontWeight.Medium),
+                        color = colors.textSecondary,
+                        modifier = Modifier.offset(x = 12.dp, y = 125.dp).width(224.dp),
+                    )
+                }
+                if (!still) {
+                    // 손가락 원 32(옅은 검정 20%): 오른쪽 아래(+20, +36)에서 와서 눌림 0.8배
+                    Box(
+                        Modifier
+                            .offset(x = 140.dp, y = 114.dp)
+                            .size(32.dp)
+                            .graphicsLayer {
+                                alpha = tapAlpha
+                                scaleX = tapScale
+                                scaleY = tapScale
+                                translationX = 20f * tapTravel * density
+                                translationY = 36f * tapTravel * density
+                            }
+                            .background(colors.textPrimary, CircleShape),
+                    )
+                    // 완료: 날씨 원 64와 오른쪽 위 체크 배지 22
+                    Box(
+                        Modifier
+                            .offset(x = 124.dp, y = 68.dp)
+                            .size(64.dp)
+                            .graphicsLayer {
+                                alpha = doneAlpha
+                                scaleX = doneScale
+                                scaleY = doneScale
+                            },
                     ) {
-                        Icon(Lucide.Check, null, Modifier.size(14.dp), tint = colors.primaryOn)
+                        Box(
+                            Modifier.fillMaxSize().background(colors.primarySubtle, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Lucide.CloudSun, null, Modifier.size(28.dp), tint = colors.primaryDefault)
+                        }
+                        Box(
+                            Modifier
+                                .offset(x = 44.dp, y = (-2).dp)
+                                .size(22.dp)
+                                .background(colors.primaryDefault, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Lucide.Check, null, Modifier.size(14.dp), tint = colors.primaryOn)
+                        }
                     }
                 }
             }

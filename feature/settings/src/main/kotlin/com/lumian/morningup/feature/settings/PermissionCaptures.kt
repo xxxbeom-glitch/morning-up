@@ -37,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.lumian.morningup.core.designsystem.theme.MorningLightArea
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import kotlin.math.roundToInt
@@ -103,16 +104,22 @@ private val SheetShotWidth = 312.dp
 /** T2 접는 카드 칸(280x184) 차례 넘김. */
 @Composable
 internal fun GuideCaptureSlides(shots: List<CaptureShot>) {
-    CaptureFrame(GuideSlotHeight) {
-        CaptureSlides(shots, Modifier.size(GuideSlotWidth, GuideSlotHeight))
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        CaptureFrame(GuideSlotHeight) {
+            CaptureSlides(shots, Modifier.size(GuideSlotWidth, GuideSlotHeight))
+        }
     }
 }
 
 /** T2-2 시트 칸(312x200) 차례 넘김. */
 @Composable
 internal fun SheetCaptureSlides(shots: List<CaptureShot>) {
-    CaptureFrame(MotionSlotHeight) {
-        CaptureSlides(shots, Modifier.size(SheetShotWidth, MotionSlotHeight))
+    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
+    MorningLightArea {
+        CaptureFrame(MotionSlotHeight) {
+            CaptureSlides(shots, Modifier.size(SheetShotWidth, MotionSlotHeight))
+        }
     }
 }
 
@@ -261,7 +268,10 @@ internal val DndShots = m3Shots(
  * 집중하기 (52, 80) → 앱 사용 제한 (257, 148) → 이르나 (33, 84) → 골라짐.
  */
 internal val SleepShots = m3Shots(
-    listOf(R.drawable.perm_cap_sleep_1, R.drawable.perm_cap_sleep_2, R.drawable.perm_cap_sleep_3, R.drawable.perm_cap_sleep_4),
+    listOf(
+        R.drawable.perm_cap_sleep_1, R.drawable.perm_cap_sleep_2,
+        R.drawable.perm_cap_sleep_3, R.drawable.perm_cap_sleep_4,
+    ),
     T2Start,
     listOf(Offset(52f, 80f), Offset(257f, 148f), Offset(33f, 84f)),
 )
