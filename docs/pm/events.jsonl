@@ -3121,3 +3121,4 @@
 {"at": "2026-12-13 15:24:39", "by": "Leader", "id": "TSK-511", "action": "comment", "changes": {"comments": [null, ["12-13 사용자: 따라 움직인 수정안 5장 '그대로 둬'"]]}}
 {"at": "2026-12-13 15:24:40", "by": "Leader", "id": "TSK-511", "action": "set", "changes": {"status": ["waiting_user", "done"]}}
 {"at": "2026-12-13 15:28:20", "by": "Leader", "id": "TSK-510", "action": "comment", "changes": {"comments": [null, ["12-13 사용자 지적: 다크 설정 등 28장 배경이 라이트로 보임 → background/base 다시 묶어 고침. 안쪽 레이어는 문제 없음"]]}}
+{"at": "2026-12-13 15:30:15", "by": "Leader", "id": "TSK-510", "action": "comment", "changes": {"comments": [null, ["12-13 사용자 지적: T2-2 다크 애니메이션 칸이 다크 → 다크 장 애니메이션 칸과 실제 화면 15곳 Light 모드 고정(결정 276)"]]}}
