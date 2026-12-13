@@ -87,7 +87,7 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
     ) {
         // 피그마 icon/circle-alert-filled: `status/error-fill` 칠 원 안에 `status/on-error` 느낌표.
         Box(Modifier.size(BannerIcon)) {
-            Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = colors.statusError)
+            Icon(painterResource(R.drawable.ic_banner_alert_shape), null, tint = MorningFixedColors.DangerFill)
             Icon(painterResource(R.drawable.ic_banner_alert_mark), null, tint = MorningFixedColors.DangerOn)
         }
         // H2-10(피그마 `1537:20357`, TSK-452, 사용자 C안): 꺼진 것이 2개 이상이면 띠 하나 '권한 n개가 꺼져 있어요'
@@ -120,12 +120,13 @@ fun PermissionBanner(banner: PermissionBanner, onClick: () -> Unit, modifier: Mo
         // 피그마 H2-1 button/켜기(`1537:20021`): 높이 32, 안쪽 위아래 6 좌우 14, 모서리 `radius/chip`,
         // `primary/default` 칠, `Body/Medium Strong` `primary/on`. 누르면 배너 전체와 같은 일을 해요.
         // 알림, 다른 앱 위 표시, 전체 화면 알림, 절전 예외 띠(H2-2, H2-2 비상구, H2-3, H2-4, H2-5)는 버튼을 넣으면
-        // 설명이 잘려서 피그마도 글 링크형('켜기', '풀기' `primary/default` 글)으로 둬요(design-system 11-29, ISS-142).
+        // 설명이 잘려서 피그마도 글 링크형('켜기', '풀기' `primary/text` 글)으로 둬요(design-system 11-29, ISS-142).
         if (!merged && banner in LinkBanners) {
             Text(
                 text = stringResource(action),
                 style = MorningTheme.typography.bodyMediumStrong,
-                color = colors.primaryDefault,
+                // 피그마 글 링크 '켜기', '풀기'는 `primary/text`(라이트 #0A5DD0, 다크 #B9D4FD, TSK-512).
+                color = colors.primaryText,
                 maxLines = 1,
                 softWrap = false,
             )
