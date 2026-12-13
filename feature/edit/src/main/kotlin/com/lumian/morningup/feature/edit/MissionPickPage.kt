@@ -56,6 +56,7 @@ import com.lumian.morningup.core.designsystem.component.MorningValueSwitchRow
 import com.lumian.morningup.core.designsystem.component.ValueSwitchType
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
+import com.lumian.morningup.core.designsystem.theme.MorningLightArea
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
@@ -227,21 +228,24 @@ internal fun MissionSheetContent(sheet: MissionSheet, actions: EditActions, onSt
         modifier = Modifier.padding(bottom = MorningDimens.space12),
     )
     // 결정 87: 머리 아래 예제 영역(피그마 size/example-h: 수학, 단어 184, 퀴즈 160, 흔들기 240). 미션 화면을 줄인 예제가 움직여요(11-18 사용자 지시).
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(exampleHeight(setting.type))
-            .clip(RoundedCornerShape(MorningDimens.radiusTile))
-            .background(MorningTheme.colors.backgroundRaised)
-            .testTag(SHEET_EXAMPLE_TAG),
-    ) {
-        MissionExample(
-            type = setting.type,
-            level = setting.level,
-            speed = setting.speed,
-            count = setting.count,
-            modifier = Modifier.fillMaxSize(),
-        )
+    // 결정 276, ISS-233: 칸 바탕까지 라이트로 감싸야 다크 시트에서도 피그마 Light 고정 칸과 같아요.
+    MorningLightArea {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(exampleHeight(setting.type))
+                .clip(RoundedCornerShape(MorningDimens.radiusTile))
+                .background(MorningTheme.colors.backgroundRaised)
+                .testTag(SHEET_EXAMPLE_TAG),
+        ) {
+            MissionExample(
+                type = setting.type,
+                level = setting.level,
+                speed = setting.speed,
+                count = setting.count,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
     Spacer(Modifier.height(MorningDimens.space16))
     // ISS-075(피그마 S1-5A `1218:21082`, 결정 227, 245): 드럼롤 대신 카운터 줄을 위아래로. 줄 사이 16. 설명 글 없음.
