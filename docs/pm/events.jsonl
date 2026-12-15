@@ -3188,3 +3188,5 @@
 {"at": "2026-12-15 14:22:29", "by": "Leader", "id": "ISS-234", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "Leader"]}}
 {"at": "2026-12-15 14:22:29", "by": "Leader", "id": "ISS-234", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-15"], "fix": [null, "퀴즈 보기 버튼 칠을 mission/key-bg(흰 10%)로 바로잡음. 앱은 처음부터 맞아 고칠 것 없음"]}}
 {"at": "2026-12-15 14:22:30", "by": "Leader", "id": "ISS-234", "action": "approve", "changes": {"status": ["resolved", "closed"], "comments": [null, ["고친 화면 캡처로 확인"]]}}
+{"at": "2026-12-15 16:08:25", "by": "Leader", "id": "TSK-478", "action": "comment", "changes": {"comments": [null, ["12-15 16시 비공개 테스트 3차 올림: 0.1.6(7), 커밋 c11c0ef5. 시험 908개 통과, 출시 빌드와 서명 확인. 플레이 조회로 alpha completed 확인. 날씨 빼기(TSK-519)는 다음 업로드"]]}}
+{"at": "2026-12-15 16:08:25", "by": "Leader", "id": "TSK-478", "action": "set", "changes": {"status": ["todo", "done"]}}
