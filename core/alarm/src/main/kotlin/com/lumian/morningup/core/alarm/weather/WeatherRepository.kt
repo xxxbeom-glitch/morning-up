@@ -4,9 +4,12 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.lumian.morningup.core.alarm.AlarmScope
@@ -23,6 +26,8 @@ import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -52,6 +57,10 @@ class WeatherRepository @Inject constructor(
     private val permissionState = MutableStateFlow(hasLocationPermission())
     private val cached = MutableStateFlow(readCached())
     private var fetching: Job? = null
+    private val backoff = WeatherBackoff()
+
+    /** 다 못 받은 통신을 버려 두는 곳. 화면을 기다리게 하지 않으려고 따로 둬요(TSK-518). */
+    private val network = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** T1 '배경 애니메이션'. 처음 값은 켜짐이지만 위치 권한이 있어야 날씨가 보여요. */
     val enabled: StateFlow<Boolean> = enabledState.asStateFlow()
@@ -74,18 +83,38 @@ class WeatherRepository @Inject constructor(
         if (on) refresh(force = true)
     }
 
-    /** 앱이 앞으로 나올 때, 권한 창이 닫혔을 때 불러요. 권한을 다시 읽고, 날씨가 오래됐으면 새로 받아요. */
+    /**
+     * 앱이 앞으로 나올 때, 울림 화면이 뜰 때, 권한 창이 닫혔을 때 불러요. 권한을 다시 읽고, 날씨가 오래됐으면 새로 받아요.
+     * 늘 뒤에서 받아서 부른 쪽(울림 포함)을 기다리게 하지 않아요.
+     * 실패한 뒤에는 [WeatherBackoff]만큼 쉬어요(TSK-518). 사용자가 직접 켠 때([force])만 쉬는 시간을 건너뛰어요.
+     * 인터넷 연결이 없으면 위치도 묻지 않고 바로 건너뛰고, 실패로 세지 않아요.
+     */
     override fun refresh(force: Boolean) {
         permissionState.value = hasLocationPermission()
         if (!enabledState.value || !permissionState.value) return
+        val now = System.currentTimeMillis()
         val saved = cached.value
-        if (!force && saved != null && System.currentTimeMillis() - saved.second < REFRESH_AFTER_MILLIS) return
+        if (!force && saved != null && now - saved.second < REFRESH_AFTER_MILLIS) return
+        if (!force && !backoff.canTry(now)) return
         if (fetching?.isActive == true) return
+        if (!isOnline()) return
         fetching = scope.launch {
             val kind = runCatching { fetch() }.onFailure { Timber.w(it, "weather fetch failed") }.getOrNull()
-            if (kind != null) save(kind)
+            if (kind != null) {
+                backoff.onSuccess()
+                save(kind)
+            } else {
+                backoff.onFailure(System.currentTimeMillis())
+            }
         }
     }
+
+    /** 지금 인터넷을 쓸 수 있는 연결이 있는지. 읽지 못하면 있다고 보고 원래대로 받아요. */
+    private fun isOnline(): Boolean = runCatching {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return@runCatching true
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return@runCatching false
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }.getOrDefault(true)
 
     fun hasLocationPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
@@ -99,17 +128,32 @@ class WeatherRepository @Inject constructor(
             location.latitude.toCell(),
             location.longitude.toCell(),
         )
-        return withContext(Dispatchers.IO) {
-            val connection = URL(url).openConnection() as HttpURLConnection
+        val body = download(url) ?: return null
+        return WeatherKind.fromWmo(JSONObject(body).getJSONObject("current").getInt("weather_code"))
+    }
+
+    /**
+     * 연결 5초, 읽기 5초에 더해 주소 찾기까지 합쳐 [CALL_TIMEOUT_MILLIS] 안에 못 받으면 포기해요(TSK-518).
+     * 막혀 있는 통신은 기다리지 않고 연결을 끊어 버려요. 못 받으면 null이고 저장해 둔 날씨를 그대로 써요.
+     */
+    private suspend fun download(url: String): String? {
+        val connection = withContext(Dispatchers.IO) { URL(url).openConnection() as HttpURLConnection }
+        connection.connectTimeout = NETWORK_TIMEOUT_MILLIS
+        connection.readTimeout = NETWORK_TIMEOUT_MILLIS
+        val call = network.async {
             try {
-                connection.connectTimeout = TIMEOUT_MILLIS
-                connection.readTimeout = TIMEOUT_MILLIS
-                val body = connection.inputStream.bufferedReader().use { it.readText() }
-                WeatherKind.fromWmo(JSONObject(body).getJSONObject("current").getInt("weather_code"))
+                connection.inputStream.bufferedReader().use { it.readText() }
             } finally {
                 connection.disconnect()
             }
         }
+        val body = withTimeoutOrNull(CALL_TIMEOUT_MILLIS) { call.await() }
+        if (body == null) {
+            call.cancel()
+            runCatching { connection.disconnect() }
+            Timber.w("weather fetch timed out")
+        }
+        return body
     }
 
     /** 가장 최근에 알던 대략적인 위치. 없으면(안드로이드 11부터) 지금 위치를 한 번 물어요. */
@@ -127,9 +171,12 @@ class WeatherRepository @Inject constructor(
 
     @SuppressLint("MissingPermission", "NewApi") // lastLocation에서 권한과 안드로이드 11 이상을 확인해요.
     private suspend fun currentLocation(manager: LocationManager): Location? {
-        return withTimeoutOrNull(TIMEOUT_MILLIS.toLong()) {
+        return withTimeoutOrNull(LOCATION_TIMEOUT_MILLIS) {
             suspendCancellableCoroutine { cont ->
-                manager.getCurrentLocation(LocationManager.NETWORK_PROVIDER, null, context.mainExecutor) {
+                // 포기하면 시스템 위치 요청도 같이 취소해요(TSK-518). 안 그러면 시스템이 계속 위치를 찾아요.
+                val signal = CancellationSignal()
+                cont.invokeOnCancellation { signal.cancel() }
+                manager.getCurrentLocation(LocationManager.NETWORK_PROVIDER, signal, context.mainExecutor) {
                     if (cont.isActive) cont.resume(it)
                 }
             }
@@ -160,7 +207,13 @@ class WeatherRepository @Inject constructor(
         const val KEY_KIND = "kind"
         const val KEY_AT = "at"
         const val CELLS_PER_DEGREE = 20.0
-        const val TIMEOUT_MILLIS = 10_000
+        const val LOCATION_TIMEOUT_MILLIS = 10_000L
+
+        /** 연결, 읽기 제한 각각(TSK-518, 10초에서 줄임). 받는 내용이 날씨 번호 하나라 짧아도 돼요. */
+        const val NETWORK_TIMEOUT_MILLIS = 5_000
+
+        /** 주소 찾기부터 다 받을 때까지 한 번의 전체 제한. */
+        const val CALL_TIMEOUT_MILLIS = 8_000L
         const val REFRESH_AFTER_MILLIS = 30 * 60_000L
         const val SHOW_FOR_MILLIS = 6 * 60 * 60_000L
     }

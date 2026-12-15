@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- 날씨(9단계): 대략적인 위치를 약 5km 칸으로 반올림해 날씨 서비스에 보내요. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 인터넷 연결이 없으면 날씨 받기를 바로 건너뛰려고 연결 상태만 봐요(TSK-518). 일반 권한이라 묻는 창은 없어요. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application>
