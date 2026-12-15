@@ -11,6 +11,8 @@ import com.lumian.morningup.core.model.WakeCheckSettings
 
 /**
  * 앱 데이터베이스 `morningup.db`. 기기 보호 저장소에 있어서 재부팅 뒤 잠금을 풀기 전에도 읽혀요(ADR 0002).
+ * 알람 표와 진단 기록 표가 한 파일에 있어서, 자동 백업과 새 폰 옮기기(`app/src/main/res/xml/data_extraction_rules.xml`)에
+ * 진단 기록도 같이 가요(TSK-517). 진단 기록을 빼려면 DB 파일을 나눠야 해요.
  * 구조를 바꾸면 version을 올리고 Migration과 테스트를 같이 더해요. 구조 파일은 `core/data/schemas`.
  */
 @Database(

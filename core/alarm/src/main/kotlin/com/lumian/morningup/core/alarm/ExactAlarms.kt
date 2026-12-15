@@ -64,7 +64,7 @@ class ExactAlarms @Inject constructor(
     private fun showIntent(alarmId: Long?): PendingIntent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
             launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            if (alarmId != null) launch.putExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID, alarmId)
+            if (alarmId != null) AlarmIntents.markInternal(context, launch).putExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID, alarmId)
             PendingIntent.getActivity(
                 context,
                 alarmId?.toInt() ?: AlarmIntents.TIMER_REQUEST_CODE,

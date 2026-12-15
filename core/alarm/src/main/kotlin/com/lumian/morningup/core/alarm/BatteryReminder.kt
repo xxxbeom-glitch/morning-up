@@ -139,7 +139,7 @@ class BatteryReminder @Inject constructor(
     private fun openIntent(batterySheet: Boolean): PendingIntent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
             launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            if (batterySheet) launch.putExtra(AlarmIntents.EXTRA_OPEN_BATTERY_SHEET, true)
+            if (batterySheet) AlarmIntents.markInternal(context, launch).putExtra(AlarmIntents.EXTRA_OPEN_BATTERY_SHEET, true)
             PendingIntent.getActivity(
                 context,
                 REQUEST_CODE,

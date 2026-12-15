@@ -105,6 +105,8 @@ class SchedulingAlarmBookTest {
         val show = shadow.nextScheduledAlarm!!.alarmClockInfo!!.showIntent
         val intent = shadowOf(show).savedIntent
         assertThat(intent.getLongExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID, -1)).isEqualTo(saved.id)
+        // 첫 화면은 우리 앱 표시가 있어야 편집 화면을 열어요(TSK-517).
+        assertThat(AlarmIntents.isInternal(context, intent)).isTrue()
         assertThat(intent.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP).isNotEqualTo(0)
     }
 

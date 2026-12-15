@@ -27,7 +27,7 @@ interface AlarmDao {
     suspend fun delete(id: Long)
 }
 
-/** 기기 안 진단 기록 한 줄(예약, 울림, 꺼짐, 놓침 같은 알람 사건). */
+/** 기기 안 진단 기록 한 줄(예약, 울림, 꺼짐, 놓침 같은 알람 사건). `morningup.db` 안이라 자동 백업에 같이 가요(TSK-517). */
 @Entity(tableName = "diagnostic_log")
 data class DiagnosticLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

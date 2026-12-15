@@ -12,7 +12,7 @@
 | 전체 화면 알림 `USE_FULL_SCREEN_INTENT` | 필요(안드로이드 14 이상) | 알람 앱이라 잠금 화면 위에 울림 화면을 띄움 | 없음 |
 | 포그라운드 서비스 `systemExempted` | 필요 | 알람이 울리는 동안 소리, 진동, 미션 화면을 유지 | 필요할 수 있음(아래 영상 1) |
 | 포그라운드 서비스 `mediaPlayback` | **신고 안 함** | 출시판에서 선언을 뺐어요(TSK-089, `tools:node="remove"`) | |
-| 접근성 API (전원 종료 방지) | 필요 | 접근성 도구가 아님, 미션 중 전원 메뉴만 닫음, 화면 내용 안 읽음 | **필요**(아래 영상 2) |
+| 접근성 API (전원 종료 방지) | 필요 | 접근성 도구가 아님, 미션 알람이 울리는 동안 전원 메뉴를 홈, 뒤로로 닫고 울림 화면을 다시 띄움, 화면 내용 안 읽음 | **필요**(아래 영상 2) |
 | 위치 | 신고 양식 없음 | 대략적인 위치, 앱을 쓰는 동안만. 백그라운드 위치 없음 | |
 | 배터리 최적화 제외 요청 | 양식 없음, 정책 심사 대상 | 알람이 절전으로 늦지 않게 | |
 
@@ -49,15 +49,26 @@
 
 ## 4. 접근성 API (전원 종료 방지)
 
-- 매니페스트: `PowerGuardService`, `BIND_ACCESSIBILITY_SERVICE`. 설정 xml: 이벤트 `typeWindowStateChanged`만, `canRetrieveWindowContent="false"`. 하는 일: 미션 중이고 바뀐 창이 전원 메뉴면 '뒤로'(`GLOBAL_ACTION_BACK`) 한 번. 그 밖의 때는 아무것도 안 해요.
-- 앱 안 동의(눈에 띄는 공개): 설정에서 '전원 종료 방지'를 켤 때 권한이 없으면 바텀시트(결정 85, 134)가 먼저 떠요. 안내 글 "'설치된 앱'에서 morning-up을 켜 주세요. 화면 내용은 읽거나 저장하지 않아요.", 버튼 '나중에', '접근성 설정 열기'.
+12-15 [개발 65] 고침(TSK-517): 실제 코드 `core/alarm/.../guard/PowerGuardService.kt`, `PowerMenuCloser.kt`에 맞췄어요. 예전 초안의 "'뒤로' 한 번"은 실제와 달랐어요.
+
+- 매니페스트: `PowerGuardService`, `BIND_ACCESSIBILITY_SERVICE`. 설정 xml(`power_guard_service.xml`): 이벤트 `typeWindowStateChanged`만, `canRetrieveWindowContent="false"`.
+- 막는 때: 설정의 '전원 종료 방지'가 켜져 있고, 미션이 있는 알람이 울리는 중, 다시 울림을 기다리며 쉬는 중, 미션 중일 때만. 끈 뒤의 '깨어 있나요?' 확인과 그 밖의 때는 아무것도 안 해요.
+- 보는 것: 바뀐 창의 앱 이름(package)과 창 종류(class) 이름만. 화면 글이나 내용은 읽지 않아요. 전원 메뉴인지는 이 두 이름으로만 판단해요.
+- 전원 메뉴가 열리면 하는 일(코드 그대로):
+  1. 시스템 창 닫기 신호(`ACTION_CLOSE_SYSTEM_DIALOGS`)를 보내고 '홈'(`GLOBAL_ACTION_HOME`)을 눌러요. 이어서 '뒤로'(`GLOBAL_ACTION_BACK`)를 눌러요. 이 '홈', '뒤로'를 0.1초 간격으로 3번 되풀이해요. 시스템 창 닫기 신호는 안드로이드 12부터 막힌 기종이 많아 실패해도 넘어가요.
+  2. 울리는 중이나 미션 중이면 울림 화면을 다시 맨 앞으로 열고, 0.4초 뒤 울림 화면이 입력을 받는 상태로 돌아왔는지 봐요. 돌아왔으면 끝내고, 아니면(전원 버튼을 아직 누르고 있어 메뉴가 안 닫힘) 1번부터 다시 해요.
+  3. 쉬는 중에는 울림 화면을 열지 않고 메뉴만 닫아요. 메뉴가 열린 뒤 2.5초 동안 1번을 되풀이하고 끝내요.
+  4. 마지막으로 메뉴가 보인 뒤 5초가 지나면 멈춰요. 울리는 중이나 미션 중이면 멈출 때 울림 화면을 한 번 더 열어 둬요.
+- 폰 안 진단 기록: 서비스 연결, 메뉴 닫기 결과, 시스템 창이 바뀐 때의 앱 이름과 창 종류 이름만 폰 안 진단 기록에 남겨요. 서버로 보내지 않아요.
+- 앱 안 동의(눈에 띄는 공개): 설정에서 '전원 종료 방지'를 켤 때 권한이 없으면 바텀시트(결정 85, 134, `feature/settings/.../PowerGuardSheet.kt`)가 먼저 떠요. 제목 "전원 종료 방지를 켤까요?", 안내 글 "미션 중 전원 메뉴를 막으려면 접근성 권한이 필요해요. 화면 내용은 읽거나 저장하지 않아요.", 접근성 화면에서 '설치된 앱' → '이르나'를 켜는 움직임 그림, 버튼 '동의하고 설정 열기' 하나와 닫기 X.
+- 접근성 설정에 보이는 이름과 설명: '이르나 전원 종료 방지', "알람이 울리는 동안 전원 메뉴가 열리면 바로 닫아요. 화면 내용은 읽거나 저장하지 않아요."
 - 콘솔 질문 '접근성 도구인가요': **아니요**(`isAccessibilityTool` 선언 없음).
 - 결정 143: 심사에서 거절되면 이 기능만 빼고 다시 내요. 개발은 스위치 하나로 서비스 선언과 화면을 뺄 수 있게 만들어 둬요.
 
 설명 (영어):
-> Optional "Power-off guard" feature. Some users turn the phone off to escape the wake-up mission and fall back asleep. When the user turns this feature on, the app uses the AccessibilityService API only to detect that the system power menu window has opened while a wake-up mission is in progress, and closes it with the Back action. The service only listens for window state changes, does not retrieve window content (canRetrieveWindowContent=false), does not read, store or send any screen content or user data, and does nothing outside an active mission. Before the user is sent to Accessibility settings, the app shows an in-app disclosure explaining what the service does, and the feature stays off unless the user enables it.
+> Optional "Power-off guard" feature. Some users turn the phone off to escape the wake-up mission and fall back asleep. When the user turns this feature on, the app uses the AccessibilityService API only while an alarm that has a wake-up mission is ringing, snoozed between re-rings, or in its mission. The service listens only for window state changes and checks only the package name and window class name to detect the system power menu. It does not retrieve window content (canRetrieveWindowContent=false). When the power menu opens, the app closes it by sending the close-system-dialogs broadcast and performing the Home and Back global actions, repeated a few times in a short loop because some devices ignore them while the power button is still held. If the alarm is ringing or the mission is in progress, the app then brings its alarm screen back to the front. During the snooze pause it only closes the menu. The loop stops as soon as the alarm screen has focus again, and always within 5 seconds after the menu was last seen. For troubleshooting, only the package name and window class name of system windows are kept in an on-device log, which is never sent anywhere. No screen content or user data is read, stored or sent, and the service does nothing outside an active alarm. Before the user is sent to Accessibility settings, the app shows an in-app disclosure explaining what the service does, and the feature stays off unless the user enables it.
 
-한국어 뜻: 선택 기능 '전원 종료 방지'예요. 미션을 피하려고 전원을 꺼 버리고 다시 자는 일을 막아요. 켜면 미션 중에 전원 메뉴 창이 열리는 것만 알아채 '뒤로'로 닫아요. 창이 바뀌었다는 신호만 받고 화면 내용은 읽지도 저장하지도 보내지도 않아요. 미션 밖에서는 아무것도 안 해요. 접근성 설정으로 보내기 전에 앱 안에서 먼저 설명하고, 사용자가 켜지 않으면 꺼져 있어요.
+한국어 뜻: 선택 기능 '전원 종료 방지'예요. 미션을 피하려고 전원을 꺼 버리고 다시 자는 일을 막아요. 켜면 미션이 있는 알람이 울리는 중, 다시 울림을 기다리며 쉬는 중, 미션 중에만 동작해요. 창이 바뀌었다는 신호만 받고, 앱 이름과 창 종류 이름만 보고 전원 메뉴인지 알아봐요. 화면 내용은 읽지 않아요. 전원 메뉴가 열리면 시스템 창 닫기 신호를 보내고 '홈', '뒤로'를 눌러 닫아요. 전원 버튼을 누르고 있는 동안 이를 무시하는 기종이 있어 짧게 몇 번 되풀이해요. 울리는 중이나 미션 중이면 울림 화면을 다시 앞으로 띄우고, 쉬는 중에는 메뉴만 닫아요. 울림 화면이 다시 입력을 받으면 바로 멈추고, 늦어도 메뉴가 마지막으로 보인 뒤 5초 안에 멈춰요. 문제를 찾으려고 시스템 창의 앱 이름과 창 종류 이름만 폰 안 기록에 남기고 어디로도 보내지 않아요. 알람 밖에서는 아무것도 안 해요. 접근성 설정으로 보내기 전에 앱 안에서 먼저 설명하고, 사용자가 켜지 않으면 꺼져 있어요.
 
 ## 5. 위치
 
@@ -79,7 +90,7 @@
 | 영상 | 보여 줄 것 | 길이 | 올릴 곳 |
 |---|---|---|---|
 | 1. 포그라운드 서비스 (콘솔이 요구할 때만) | 알람 울림 → 알림 창의 울림 알림 → 미션 시작 → 미션 끝 → 서비스 알림이 사라짐 | 30초 안팎 | [영상 주소], 비공개(일부 공개) 유튜브 링크 |
-| 2. 접근성 | 설정에서 '전원 종료 방지' 켜기 → 동의 바텀시트 → '접근성 설정 열기' → 켜기 → 알람 울림, 미션 시작 → 전원 버튼 길게 → 전원 메뉴가 바로 닫힘 → 미션 밖에서는 전원 메뉴가 그대로 열림 | 1분 안팎 | [영상 주소] |
+| 2. 접근성 | 설정에서 '전원 종료 방지' 켜기 → 동의 바텀시트 → '동의하고 설정 열기' → '설치된 앱'에서 '이르나' 켜기 → 미션 있는 알람 울림 → 전원 버튼 길게 → 전원 메뉴가 닫히고 울림 화면이 다시 앞으로 옴 → 알람을 끈 뒤(알람 밖)에는 전원 메뉴가 그대로 열림 | 1분 안팎 | [영상 주소] |
 
 - 영상은 시험 폰으로 찍어요. 폰 조용한 시간(밤 10시~아침 9시)에는 알람 시험을 하지 않아요.
 - 영상에 개인 알림, 연락처, 계정이 보이지 않게 해요.
@@ -87,4 +98,5 @@
 ## 8. 넣기 전에 확인할 것
 
 - 출시판 매니페스트를 실제로 빌드해 합쳐진 결과에서 `FOREGROUND_SERVICE_MEDIA_PLAYBACK`과 `SleepPlaybackService`가 빠졌는지 봐요(TSK-089 검토와 같이).
-- 앱 이름이 정해지면 `[App name]`을 바꿔요.
+- 앱 이름은 이르나로 정해졌어요. 영어 글의 `[App name]`은 콘솔에 적은 앱 이름(이르나 또는 영문 표기)과 같게 바꿔 넣어요.
+- 4절 영어 글은 12-15 코드 기준이에요. 전원 종료 방지 코드가 바뀌면 이 글도 같이 고쳐요.

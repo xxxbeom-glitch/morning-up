@@ -100,7 +100,8 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
         // 미션 확인용 앱(11-20 사용자 지시)은 알람 예약, 울림 이어가기, 배터리 알림, 온보딩을 하지 않아요.
         if (!BuildConfig.MISSION_ONLY) startAlarmUpkeep()
-        val opensEditor = (intent?.getLongExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID, NO_ALARM) ?: NO_ALARM) != NO_ALARM
+        val opensEditor = AlarmIntents.isInternal(this, intent) &&
+            (intent?.getLongExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID, NO_ALARM) ?: NO_ALARM) != NO_ALARM
         if (savedInstanceState == null && !BuildConfig.MISSION_ONLY) readEditRequest(intent)
         // 첫 실행이면 온보딩부터(결정 131). 한 번 정하면 화면을 다시 그려도 바꾸지 않아요.
         // 온보딩 전용 확인 앱(11-19 사용자 지시)은 켤 때마다 온보딩만 보여요.
@@ -250,8 +251,15 @@ class MainActivity : ComponentActivity() {
     /**
      * 상태 표시줄 알람 아이콘으로 열렸으면 그 알람의 편집 화면을, 배터리 전날 밤 알림으로 열렸으면
      * 나중용 권한 시트 2단계를 열어 달라고 남겨요.
+     * 첫 화면은 런처 입구라 다른 앱도 열 수 있어서, 우리 앱 알림에서 온 표시가 있을 때만 받아요(TSK-517).
+     * 표시가 없으면 두 값을 지우고 그냥 홈을 열어요.
      */
     private fun readEditRequest(intent: Intent?) {
+        if (intent != null && !AlarmIntents.isInternal(this, intent)) {
+            intent.removeExtra(AlarmIntents.EXTRA_OPEN_BATTERY_SHEET)
+            intent.removeExtra(AlarmIntents.EXTRA_EDIT_ALARM_ID)
+            return
+        }
         if (intent?.getBooleanExtra(AlarmIntents.EXTRA_OPEN_BATTERY_SHEET, false) == true) {
             permissionRequests.value = PermissionStep.Optional
             intent.removeExtra(AlarmIntents.EXTRA_OPEN_BATTERY_SHEET)
