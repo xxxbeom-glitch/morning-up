@@ -3185,3 +3185,6 @@
 {"at": "2026-12-15 14:16:23", "by": "Leader", "id": "ISS-234", "action": "create", "changes": {"id": [null, "ISS-234"], "title": [null, "피그마 퀴즈 미션 화면의 보기 글자가 흰 바탕에 흰색이라 안 보임"], "area": [null, "design"], "status": [null, "open"], "severity": [null, "medium"], "reporter": [null, "Leader"], "reviewer": [null, "QA"], "task": [null, "TSK-524"], "found": [null, "2026-12-15"]}}
 {"at": "2026-12-15 14:16:24", "by": "Leader", "id": "TSK-524", "action": "comment", "changes": {"comments": [null, ["Leader 확인: 커밋 f0806cca, 전후 캡처로 확정 원본과 다크 짝 확인. S1-1 새 미션 그림은 사용자 지시(12-05)로 앱에 반영하지 않아 앱과 다른 게 맞음. 퀴즈 보기 흰 글자는 전부터 있던 문제라 이슈로 따로 등록"]]}}
 {"at": "2026-12-15 14:16:25", "by": "Leader", "id": "TSK-524", "action": "set", "changes": {"status": ["doing", "done"]}}
+{"at": "2026-12-15 14:22:29", "by": "Leader", "id": "ISS-234", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "Leader"]}}
+{"at": "2026-12-15 14:22:29", "by": "Leader", "id": "ISS-234", "action": "resolve", "changes": {"status": ["doing", "resolved"], "resolved": [null, "2026-12-15"], "fix": [null, "퀴즈 보기 버튼 칠을 mission/key-bg(흰 10%)로 바로잡음. 앱은 처음부터 맞아 고칠 것 없음"]}}
+{"at": "2026-12-15 14:22:30", "by": "Leader", "id": "ISS-234", "action": "approve", "changes": {"status": ["resolved", "closed"], "comments": [null, ["고친 화면 캡처로 확인"]]}}
