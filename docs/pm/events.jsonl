@@ -3169,3 +3169,5 @@
 {"at": "2026-12-15 11:15:42", "by": "Leader", "id": "TSK-520", "action": "set", "changes": {"status": ["todo", "done"]}}
 {"at": "2026-12-15 11:15:43", "by": "Leader", "id": "TSK-519", "action": "set", "changes": {"status": ["doing", "waiting_user"], "commits": [[], ["667a9176"]]}}
 {"at": "2026-12-15 11:15:43", "by": "Leader", "id": "TSK-519", "action": "comment", "changes": {"comments": [null, ["Leader: 브랜치 refs/heads/worktree-agent-a5e268dbdf4d7cc91, 16시 업로드 뒤 dev/overnight-11-17에 합침. W1은 결정 277대로 한낮 유지(결정 278 문구 바로잡음)"]]}}
+{"at": "2026-12-15 11:19:25", "by": "[디자인 95]", "id": "TSK-521", "action": "comment", "changes": {"comments": [null, ["[디자인 95] 피그마 결정 필요 1310:11208 안 새 작은 구역 2031:41663 'TSK-521 미션 아이콘 레퍼런스 (12-15)'(x 20200, y 80, 1911x2490). 맨 위 알라미 온보딩 미션 고르기 화면 1장, 아래 4줄(암산, 깜짝 퀴즈, 단어비, 흔들흔들)에 지금 아이콘 복제 + 레퍼런스 4~5장, 각 아래 출처. 출처: 알라미(uibowl, Mobbin에는 알라미 없음), Me+, Duolingo, Yubo, Vocabulary, Deezer, Nibble, NYT, LinkedIn, Abode, Burger King, Ahead(Mobbin). 기존 화면, 부품은 안 건드림."]]}}
+{"at": "2026-12-15 11:19:42", "by": "Leader", "id": "TSK-521", "action": "set", "changes": {"status": ["doing", "waiting_user"], "screens": [[], ["2031:41663"]]}}
