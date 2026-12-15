@@ -58,7 +58,6 @@ private val PageBottom = 40.dp
  */
 internal object PermissionTint {
     val Battery = Color(0xFF34C17A)
-    val Location = Color(0xFFF2884B)
     val SamsungSleep = Color(0xFFF5A524)
     val DoNotDisturb = Color(0xFF9B7BEA)
     val Volume = Color(0xFFEE6FA6)
@@ -113,13 +112,6 @@ internal fun spec(permission: AlarmPermission): RowSpec = when (permission) {
             R.string.permission_battery_desc,
             RowIcon.Drawn(R.drawable.ic_permission_battery),
             PermissionTint.Battery,
-        )
-    AlarmPermission.Location ->
-        RowSpec(
-            R.string.permission_location,
-            R.string.permission_location_desc,
-            RowIcon.Drawn(R.drawable.ic_permission_location),
-            PermissionTint.Location,
         )
     AlarmPermission.DoNotDisturb ->
         RowSpec(
@@ -193,7 +185,7 @@ fun PermissionRoute(
 
 /**
  * 권한 줄을 눌렀을 때 그 권한의 폰 설정이나 시스템 창을 여는 함수(결정 126 줄별 이동 표). '권한' 화면과 PL2 시트가 같이 써요.
- * 알림(안드로이드 13 이상에서 권한 자체가 없을 때), 위치는 시스템 요청 창을 먼저 띄우고, 배터리는 꺼져 있으면 시스템 확인 창이에요.
+ * 알림(안드로이드 13 이상에서 권한 자체가 없을 때)은 시스템 요청 창을 먼저 띄우고, 배터리는 꺼져 있으면 시스템 확인 창이에요.
  * 아무 화면도 열지 못하면 false를 돌려줘요.
  */
 @Composable
@@ -202,19 +194,12 @@ internal fun rememberPermissionOpener(viewModel: SettingsViewModel): (AlarmPermi
     val notificationAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         viewModel.refresh()
     }
-    val locationAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        viewModel.refresh()
-    }
     return { permission ->
         val granted = viewModel.report.value.isGranted(permission)
         when {
             permission == AlarmPermission.Notifications && !granted && needsRuntimeNotificationAsk(context) ->
                 askOrOpen(context, viewModel, Manifest.permission.POST_NOTIFICATIONS, permission) {
                     notificationAsk.launch(it)
-                }
-            permission == AlarmPermission.Location && !granted ->
-                askOrOpen(context, viewModel, Manifest.permission.ACCESS_COARSE_LOCATION, permission) {
-                    locationAsk.launch(it)
                 }
             permission == AlarmPermission.Battery && !granted ->
                 PermissionSettings.open(context, PermissionSettings.batteryRequestIntent(context))

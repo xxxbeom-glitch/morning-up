@@ -158,7 +158,7 @@ fun HomeSkyScene(
     // 다크 화면에서는 어두운 하늘 위에 해가 그려졌어요. 아래 끝만 화면 바탕으로 이어요.
     // 결정 277(TSK-514): [nightInDark]면(홈) 다크 화면에서 밤 하늘(달, 별), 비, 눈도 밤 모양이에요.
     // 밤 색(sky/night-*, sky/star, celestial/moon-*, weather/*-night-*)은 라이트, 다크 묶음 값이 같아요.
-    // 울린 뒤 W1은 [nightInDark]를 넘기지 않아 그대로 낮 하늘이에요.
+    // 울린 뒤 W1은 [nightInDark]를 넘기지 않아 그대로 낮 하늘이에요. 날씨 받기는 뺐고(결정 278) [weather]는 지금 아무도 넘기지 않아요.
     val colors = remember { lightMorningColors() }
     val reduceMotion = MorningTheme.reduceMotion
     val dark = nightInDark && MorningTheme.colors.isDark

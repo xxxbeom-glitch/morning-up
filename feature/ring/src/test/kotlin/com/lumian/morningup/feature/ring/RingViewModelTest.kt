@@ -11,8 +11,6 @@ import com.lumian.morningup.core.model.DayPart
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
 import com.lumian.morningup.core.model.TrickSpeed
-import com.lumian.morningup.core.model.WeatherKind
-import com.lumian.morningup.core.model.WeatherSource
 import com.lumian.morningup.core.model.engine.RingEvent
 import com.lumian.morningup.core.model.engine.RingPhase
 import com.lumian.morningup.core.testing.FakeRingLink
@@ -23,8 +21,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +37,7 @@ class RingViewModelTest {
     private val recorder = FakeTrickRecorder()
     private val trickRuns = TrickRuns()
 
-    private fun viewModel(link: FakeRingLink) = RingViewModel(link, now, ticker, NoWeather, recorder, trickRuns)
+    private fun viewModel(link: FakeRingLink) = RingViewModel(link, now, ticker, recorder, trickRuns)
 
     @Test
     fun release_showsW4WithoutCountdown_andReportsDone() = runTest {
@@ -274,11 +270,4 @@ class RingViewModelTest {
         )
         assertThat(viewModel(FakeRingLink(s, RingScreen.WakeCheck)).uiState.value.nextAskMinutes).isEqualTo(1)
     }
-}
-
-/** 날씨 없는 시험용 출처. */
-private object NoWeather : WeatherSource {
-    override val weather: StateFlow<WeatherKind?> = MutableStateFlow(null)
-
-    override fun refresh(force: Boolean) = Unit
 }

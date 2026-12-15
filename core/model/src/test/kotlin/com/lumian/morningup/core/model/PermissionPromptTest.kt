@@ -30,8 +30,8 @@ class PermissionPromptTest {
     }
 
     @Test
-    fun locationDndAccessVolumeOff_noBanner() {
-        val r = report(AlarmPermission.Location, AlarmPermission.DoNotDisturb, AlarmPermission.AlarmVolume)
+    fun dndAccessVolumeOff_noBanner() {
+        val r = report(AlarmPermission.DoNotDisturb, AlarmPermission.AlarmVolume)
         assertThat(r.banner).isNull()
         assertThat(r.bannerMore).isEqualTo(0)
     }
@@ -103,7 +103,7 @@ class PermissionPromptTest {
     @Test
     fun stepAfterRequired_closesWhenOptionalAlreadyOn() {
         assertThat(report().stepAfterRequired()).isNull()
-        assertThat(report(AlarmPermission.Location).stepAfterRequired()).isEqualTo(PermissionStep.Optional)
+        assertThat(report(AlarmPermission.Battery).stepAfterRequired()).isEqualTo(PermissionStep.Optional)
     }
 
     @Test

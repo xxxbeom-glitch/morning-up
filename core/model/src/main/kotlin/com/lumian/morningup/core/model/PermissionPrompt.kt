@@ -73,8 +73,8 @@ enum class PermissionStep(val permissions: List<AlarmPermission>) {
     /** 1단계: 알림, 전체 화면 알림, 다른 앱 위에 표시. '다음'은 셋이 다 켜져야 눌려요. */
     Required(listOf(AlarmPermission.Notifications, AlarmPermission.FullScreen, AlarmPermission.Overlay)),
 
-    /** 2단계: 위치, 배터리 사용 제한 해제(피그마 PL2-3 줄 순서). '완료'는 언제나 눌려요. */
-    Optional(listOf(AlarmPermission.Location, AlarmPermission.Battery)),
+    /** 2단계: 배터리 사용 제한 해제. 위치 줄은 날씨와 함께 뺐어요(결정 278). '완료'는 언제나 눌려요. */
+    Optional(listOf(AlarmPermission.Battery)),
 }
 
 /** 이 단계의 권한이 모두 켜졌는지. */

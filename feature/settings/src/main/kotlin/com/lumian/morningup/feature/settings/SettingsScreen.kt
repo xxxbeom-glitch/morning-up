@@ -60,7 +60,7 @@ private val NavRowGap = MorningDimens.space5
 
 /**
  * T1 설정(피그마 `1455:34400`, 결정 203, 224, ISS-077). 맨 위 구독 배너, 그 아래 카드 셋:
- * 핵심(알람 권한 체크하기, 전원 종료 방지), 알람과 화면(다음 알람 항상 표시, 외부 스피커, 날씨 테마),
+ * 핵심(알람 권한 체크하기, 전원 종료 방지), 알람과 화면(다음 알람 항상 표시, 외부 스피커),
  * 자주 묻는 질문과 앱 정보. 줄에는 이름만 두고, 카드 위 묶음 이름은 없어요. 구분선은 카드 폭 전체예요(결정 224).
  * '알람 자동 해제' 줄은 엔진이 보류라 빼고(결정 204, TSK-420), '언어' 줄은 한국어뿐이라 숨겨요(결정 203).
  * 방해 금지, 알람 미리 울려 보기, 한 주 시작 요일, 실험실은 설정 메인에서 뺐어요(결정 203). 버전, 라이선스, 문의하기는
@@ -73,7 +73,6 @@ fun SettingsRoute(
     onOpenFaq: () -> Unit = {},
     onOpenAppInfo: () -> Unit = {},
     onOpenSubscribe: () -> Unit = {},
-    weatherRow: @Composable (Modifier) -> Unit = { WeatherRow(it) },
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val report by viewModel.report.collectAsStateWithLifecycle()
@@ -90,7 +89,6 @@ fun SettingsRoute(
         onFaq = onOpenFaq,
         onAppInfo = onOpenAppInfo,
         modifier = modifier,
-        weatherRow = weatherRow,
         // 접근성 서비스가 켜져 있을 때만 켜진 모양이에요. 꺼져 있으면 P6 바텀시트를 띄워요(결정 134).
         // 켤 때 값은 먼저 켬으로 둬서, 서비스를 켜고 돌아오면 토글이 켜진 채로 보이고, 안 켜고 돌아오면 꺼진 채예요.
         powerGuard = powerOn && report.isGranted(AlarmPermission.PowerGuard),
@@ -138,7 +136,6 @@ fun SettingsScreen(
     onSubscribe: () -> Unit = {},
     onFaq: () -> Unit = {},
     onAppInfo: () -> Unit = {},
-    weatherRow: @Composable (Modifier) -> Unit = {},
     powerGuard: Boolean = false,
     onPowerGuard: (Boolean) -> Unit = {},
     nextAlarmShown: Boolean = false,
@@ -195,7 +192,6 @@ fun SettingsScreen(
                             modifier = rowModifier,
                         )
                     },
-                    { weatherRow(rowModifier) },
                 )
                 SettingsMainCard(
                     { NavRow(label = stringResource(R.string.settings_faq), onClick = onFaq) },

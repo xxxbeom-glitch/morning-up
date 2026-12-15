@@ -1,6 +1,6 @@
 # 플레이 콘솔 권한 신고 답변 초안 (TSK-084)
 
-11-23 [기획 5] 작성. 근거: `core/alarm`, `app` 매니페스트, 결정 85, 134(전원 종료 방지 동의 시트), 140, 141(수면 라운지 제외, 재생 서비스 뺌, TSK-089), 142, 143, `idea4-release-workflow.md` 5단계, `idea6-device-compat.md` 2-5.
+11-23 [기획 5] 작성. 근거: `core/alarm`, `app` 매니페스트, 결정 278(12-15 위치, 인터넷 권한 뺌), 결정 85, 134(전원 종료 방지 동의 시트), 140, 141(수면 라운지 제외, 재생 서비스 뺌, TSK-089), 142, 143, `idea4-release-workflow.md` 5단계, `idea6-device-compat.md` 2-5.
 플레이 콘솔에 넣지 않았어요(사용자가 직접 넣어요). 심사자는 영어로 읽는 경우가 많아 콘솔에 넣을 글은 **영어 원문 + 한국어 뜻**으로 적었어요.
 구글 정책 원문은 이번에 다시 확인하지 않았어요. 넣기 전에 콘솔 화면의 질문과 글자 수 제한을 한 번 맞춰 봐요.
 
@@ -13,7 +13,7 @@
 | 포그라운드 서비스 `systemExempted` | 필요 | 알람이 울리는 동안 소리, 진동, 미션 화면을 유지 | 필요할 수 있음(아래 영상 1) |
 | 포그라운드 서비스 `mediaPlayback` | **신고 안 함** | 출시판에서 선언을 뺐어요(TSK-089, `tools:node="remove"`) | |
 | 접근성 API (전원 종료 방지) | 필요 | 접근성 도구가 아님, 미션 알람이 울리는 동안 전원 메뉴를 홈, 뒤로로 닫고 울림 화면을 다시 띄움, 화면 내용 안 읽음 | **필요**(아래 영상 2) |
-| 위치 | 신고 양식 없음 | 대략적인 위치, 앱을 쓰는 동안만. 백그라운드 위치 없음 | |
+| 위치 | 해당 없음 | 위치 권한 없음(결정 278로 날씨와 함께 뺌) | |
 | 배터리 최적화 제외 요청 | 양식 없음, 정책 심사 대상 | 알람이 절전으로 늦지 않게 | |
 
 ## 1. 정확한 알람 (`USE_EXACT_ALARM`)
@@ -72,9 +72,8 @@
 
 ## 5. 위치
 
-- 매니페스트: `ACCESS_COARSE_LOCATION`만. `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` 없음. 위치는 앱을 쓰는 동안 날씨를 새로 받을 때만 읽어요.
-- 백그라운드 위치 신고 양식은 필요 없어요. 데이터 보안 양식(TSK-092)과 개인정보처리방침 2번에 적었어요.
-- 국내 위치정보법 신고 여부는 별개예요. 출시 전 위치정보지원센터 확인이 남아 있어요(`research/H-location-law.md`).
+- 12-15 결정 278(TSK-519): 날씨 기능을 빼면서 `ACCESS_COARSE_LOCATION`, `INTERNET`, `ACCESS_NETWORK_STATE`를 매니페스트에서 뺐어요. 위치 권한이 없어 위치 신고, 백그라운드 위치 신고 모두 해당 없어요.
+- 국내 위치정보법 신고 확인(`research/H-location-law.md`)도 위치를 쓰지 않아 필요 없어졌어요.
 
 ## 6. 그 밖에 심사에서 물을 수 있는 권한
 
@@ -83,7 +82,7 @@
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | 없음 | 구글 정책상 핵심 기능이 이 예외 없이는 안 되는 앱만 써야 해요. 알람이 절전으로 늦거나 안 울리는 것을 막는 용도라고 스토어 설명과 앱 안 안내에 일관되게 적어 둬요. 거절되면 설정 화면으로 보내는 방식(`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`)으로 바꿀 수 있어요 |
 | `SYSTEM_ALERT_WINDOW` (다른 앱 위에 표시) | 없음 | **쓰고 있어요, 빼지 않아요**(11-24 ISS-038 확인, 결함 아님). 사용 이유: 알람 울림 화면을 다른 앱 위로 띄우기 위해. 다시 울릴 때 다른 앱을 쓰고 있어도 울림 화면을 맨 앞에 띄워요(결정 73, `RingNotifications.openScreenNow`). 심사에서 물으면 쓸 글(영어): "Used only to bring the alarm ringing screen to the front over other apps when an alarm re-rings, so the user can see and stop it." 앱 안에서는 선택 권한이에요 |
 | `ACCESS_NOTIFICATION_POLICY` | 없음 | 방해 금지 예외 줄과 결정 143 방해 금지 검사 |
-| `POST_NOTIFICATIONS`, `VIBRATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `INTERNET` | 없음 | 일반 권한 |
+| `POST_NOTIFICATIONS`, `VIBRATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | 없음 | 일반 권한. `INTERNET`은 결정 278로 뺐어요 |
 
 ## 7. 찍어야 할 영상
 

@@ -12,7 +12,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** P5 날씨 테마 위치 권한 시트(확정 장 1418:71916)와 움직임 칸(Motion Slot 1515:15850, TSK-437). */
+/**
+ * 움직임 칸 시트 바탕([MotionSheetBody]). P5 위치 권한 시트는 날씨와 함께 뺐어요(결정 278).
+ * 남은 T3-4 '미션 포기' 시트 움직임 칸으로 확인해요.
+ */
 @RunWith(RobolectricTestRunner::class)
 class MotionSheetsTest {
     @get:Rule
@@ -20,34 +23,32 @@ class MotionSheetsTest {
 
     private val calls = mutableListOf<String>()
 
-    private fun showLocationSheet(reduceMotion: Boolean) = compose.setContent {
+    private fun showEscapeSheet(reduceMotion: Boolean) = compose.setContent {
         MorningTheme(darkTheme = false, reduceMotion = reduceMotion) {
             Column {
                 MotionSheetBody(
-                    title = "날씨 테마를 켤까요?",
-                    message = "지금 있는 곳의 날씨로 하늘을 바꾸려면\n위치 권한이 필요해요.",
-                    confirmLabel = "위치 권한 허용",
-                    onConfirm = { calls += "allow" },
+                    title = "시트 제목",
+                    message = "시트 설명",
+                    confirmLabel = "끄기",
+                    onConfirm = { calls += "confirm" },
                     onClose = { calls += "close" },
-                ) { LocationPermissionMotion() }
+                ) { EscapeBannerMotion() }
             }
         }
     }
 
     @Test
-    fun locationSheet_stillScene_showsMockDialog_andButtons() {
-        showLocationSheet(reduceMotion = true)
-        compose.onNodeWithText("앱 사용 중에만 허용").assertExists()
-        compose.onNodeWithText("허용 안 함").assertExists()
-        compose.onNodeWithText("위치 권한 허용").performClick()
+    fun sheet_stillScene_buttonsWork() {
+        showEscapeSheet(reduceMotion = true)
+        compose.onNodeWithText("끄기").performClick()
         compose.onNodeWithContentDescription("닫기").performClick()
-        assertThat(calls).containsExactly("allow", "close").inOrder()
+        assertThat(calls).containsExactly("confirm", "close").inOrder()
     }
 
     @Test
-    fun locationSheet_animates_withoutCrash() {
-        showLocationSheet(reduceMotion = false)
+    fun sheet_animates_withoutCrash() {
+        showEscapeSheet(reduceMotion = false)
         compose.mainClock.advanceTimeBy(2_400)
-        compose.onNodeWithText("날씨 테마를 켤까요?").assertExists()
+        compose.onNodeWithText("시트 제목").assertExists()
     }
 }

@@ -59,7 +59,7 @@ class SettingsScreensTest {
 
     @Test
     fun t1_optionalOff_noValue() {
-        setT1(report(AlarmPermission.Battery, AlarmPermission.Location, AlarmPermission.AlarmVolume))
+        setT1(report(AlarmPermission.Battery, AlarmPermission.AlarmVolume))
         compose.onNodeWithText("확인이 필요해요").assertDoesNotExist()
     }
 

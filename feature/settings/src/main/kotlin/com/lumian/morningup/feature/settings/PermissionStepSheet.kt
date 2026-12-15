@@ -197,7 +197,6 @@ private fun subject(permission: AlarmPermission): Int = when (permission) {
     AlarmPermission.Notifications -> R.string.pl_subject_notifications
     AlarmPermission.FullScreen -> R.string.pl_subject_full_screen
     AlarmPermission.Overlay -> R.string.pl_subject_overlay
-    AlarmPermission.Location -> R.string.pl_subject_location
     else -> R.string.pl_subject_battery
 }
 
@@ -206,7 +205,6 @@ internal fun rowTexts(permission: AlarmPermission): Pair<Int, Int> = when (permi
     AlarmPermission.Notifications -> R.string.permission_notifications to R.string.pl_notifications_desc
     AlarmPermission.FullScreen -> R.string.permission_full_screen to R.string.pl_full_screen_desc
     AlarmPermission.Overlay -> R.string.permission_overlay to R.string.pl_overlay_desc
-    AlarmPermission.Location -> R.string.permission_location to R.string.pl_location_desc
     else -> R.string.pl_battery to R.string.pl_battery_desc
 }
 

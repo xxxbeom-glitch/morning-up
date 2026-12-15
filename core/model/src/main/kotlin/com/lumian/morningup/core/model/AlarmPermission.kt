@@ -20,9 +20,6 @@ enum class AlarmPermission(val group: PermissionGroup, val required: Boolean) {
     /** 배터리 사용 제한 없음(절전 최적화 예외). 선택이지만 꺼지면 H2-5 배너와 전날 밤 푸시가 있어요(결정 112). */
     Battery(PermissionGroup.Optional, required = false),
 
-    /** 대략적인 위치(날씨용). 선택이고 배너, 푸시는 없어요(결정 129 보충 4). */
-    Location(PermissionGroup.Optional, required = false),
-
     /** 방해 금지 모드 예외. 알람은 알람 소리 통로로 울려서 꺼져도 경고하지 않아요(11-17 결정 1). */
     DoNotDisturb(PermissionGroup.Other, required = false),
 
