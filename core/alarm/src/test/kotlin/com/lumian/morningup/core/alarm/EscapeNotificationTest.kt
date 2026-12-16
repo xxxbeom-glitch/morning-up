@@ -12,6 +12,7 @@ import com.lumian.morningup.core.alarm.ring.MissionEscapeStore
 import com.lumian.morningup.core.alarm.ring.RingNotifications
 import com.lumian.morningup.core.data.db.MorningDatabase
 import com.lumian.morningup.core.data.diagnostics.DiagnosticLog
+import com.lumian.morningup.core.model.engine.MissionEscape
 import com.lumian.morningup.core.model.engine.RingPhase
 import java.time.ZonedDateTime
 import java.util.concurrent.Executor
@@ -103,6 +104,21 @@ class EscapeNotificationTest {
         // 7일 지난 기록은 다음에 쓸 때 지워요.
         store.countUse(start.plusDays(10))
         assertThat(store.uses()).hasSize(1)
+        store.close()
+    }
+
+    @Test
+    fun sentences_areTheTwentyReleaseOnes_andNeverRepeatInARow() {
+        // ISS-162: 시험용 문장 하나가 출시판에 들어갔어요. 예문 20개(결정 150)에서 골라야 해요.
+        val release = context.resources.getStringArray(R.array.escape_sentences).toList()
+        assertThat(release).hasSize(20)
+        assertThat(release.filter { it.length !in MissionEscape.TIER_LENGTHS.first() }).isEmpty()
+        val shown = List(200) {
+            store.openFresh()
+            store.current()!!.sentence
+        }
+        assertThat(release).containsAtLeastElementsIn(shown.toSet())
+        assertThat(shown.zipWithNext().count { (before, next) -> before == next }).isEqualTo(0)
         store.close()
     }
 

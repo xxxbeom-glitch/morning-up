@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
-import com.lumian.morningup.core.model.engine.MissionEscape
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,7 +71,7 @@ class EscapeScreenTest {
 
     @Test
     fun typing_showsTimeAndGhostSentence_withoutCaption() {
-        show(EscapeUiState(sentence = MissionEscape.TEST_SENTENCE))
+        show(EscapeUiState(sentence = SENTENCE))
         // TSK-405: 캡션 없음.
         compose.onNodeWithText("문장을 그대로 따라 쓰면 알람이 해제돼요").assertDoesNotExist()
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
@@ -87,7 +86,7 @@ class EscapeScreenTest {
     @Test
     fun lowTime_showsNoRedWarningText() {
         // TSK-409: 10초 경고는 막대가 빨강으로 깜빡여요. 빨간 경고 글은 없어요.
-        show(EscapeUiState(sentence = MissionEscape.TEST_SENTENCE), remaining = 9_000L)
+        show(EscapeUiState(sentence = SENTENCE), remaining = 9_000L)
         compose.onNodeWithText("9초 안에 쓰지 않으면 미션으로 돌아가요").assertDoesNotExist()
         compose.onNodeWithTag(MISSION_TIMELINE_TAG).assertExists()
     }
@@ -96,8 +95,8 @@ class EscapeScreenTest {
     fun correct_hidesPillsAndLocksInput() {
         show(
             EscapeUiState(
-                sentence = MissionEscape.TEST_SENTENCE,
-                text = MissionEscape.TEST_SENTENCE,
+                sentence = SENTENCE,
+                text = SENTENCE,
                 result = EscapeResult.Correct,
             ),
         )
@@ -108,7 +107,7 @@ class EscapeScreenTest {
 
     @Test
     fun backPill_returnsToMission() {
-        show(EscapeUiState(sentence = MissionEscape.TEST_SENTENCE))
+        show(EscapeUiState(sentence = SENTENCE))
         compose.onNodeWithTag(ESCAPE_BACK_TAG).performClick()
         assertThat(backs).isEqualTo(1)
     }
@@ -169,3 +168,5 @@ class EscapeScreenTest {
         assertThat(colorAt(4)).isEqualTo(ghost)
     }
 }
+
+private const val SENTENCE = "지금은 미션을 할 수 없어서 알람을 끄지만 내일 아침에는 꼭 제시간에 일어날게요."

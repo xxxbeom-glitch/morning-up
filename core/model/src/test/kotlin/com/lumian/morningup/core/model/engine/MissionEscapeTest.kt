@@ -359,11 +359,4 @@ class MissionEscapeTest {
         assertThat(t.effects).contains(EscapeUsed(3))
         assertThat(t.effects).contains(ShowWakeUp)
     }
-
-    @Test
-    fun testSentence_isTheOnlyOneWhileTesting() {
-        assertThat(MissionEscape.TEST_SENTENCE).isEqualTo("테스트 문장 12345, @@" + "$" + "$")
-        assertThat(MissionEscape.matches("테스트 문장 12345, @@" + "$" + "$", MissionEscape.TEST_SENTENCE)).isTrue()
-        assertThat(MissionEscape.matches("테스트 문장12345, @@" + "$" + "$", MissionEscape.TEST_SENTENCE)).isFalse()
-    }
 }

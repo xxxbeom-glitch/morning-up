@@ -46,7 +46,7 @@ class EscapeViewModel @Inject constructor(
 ) : ViewModel() {
     private val _state = MutableStateFlow(
         EscapeUiState(
-            sentence = notifier.currentSentence ?: MissionEscape.TEST_SENTENCE,
+            sentence = notifier.currentSentence.orEmpty(),
             lastTypedAt = now.millis(),
         ),
     )

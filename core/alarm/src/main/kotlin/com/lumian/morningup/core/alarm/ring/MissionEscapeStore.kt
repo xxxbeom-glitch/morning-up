@@ -27,16 +27,11 @@ class MissionEscapeStore @Inject constructor(@ApplicationContext private val con
     }
 
     /**
-     * 길이 단계별 출시 예문(결정 253). 1단계는 `R.array.escape_sentences` 40~60자 예문 20개(결정 150)예요.
+     * 길이 단계별 따라 쓸 예문(결정 253). 1단계는 `R.array.escape_sentences` 40~60자 예문 20개(결정 150)예요.
      * 2단계(70~90자), 3단계(100~120자) 예문은 TSK-412 뒤에 넣어요. 그때까지는 모든 단계가 1단계 예문을 써요.
-     * 출시 전에 [sentences]가 이것을 부르게 되돌려요.
      */
-    @Suppress("UnusedPrivateMember", "UNUSED_PARAMETER")
-    private fun releaseSentences(tier: Int): Array<String> = context.resources.getStringArray(R.array.escape_sentences)
-
-    /** 따라 쓸 예문. 시험하는 동안은 단계와 상관없이 [MissionEscape.TEST_SENTENCE] 하나예요(결정 172). */
     @Suppress("UNUSED_PARAMETER")
-    private fun sentences(tier: Int): Array<String> = arrayOf(MissionEscape.TEST_SENTENCE)
+    private fun sentences(tier: Int): Array<String> = context.resources.getStringArray(R.array.escape_sentences)
 
     /** 지금 알림에 붙일 내용. 비상구가 닫혀 있으면 null이에요. */
     fun current(): EscapeView? {
