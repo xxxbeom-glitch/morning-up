@@ -3197,3 +3197,7 @@
 {"at": "2026-12-16 10:13:25", "by": "Leader", "id": "ISS-162", "action": "comment", "changes": {"comments": [null, ["Leader: 12-16 FAQ 점검 중 다시 확인. 0.1.6(7)과 0.1.7(8) 빌드에 그대로 있음. 사용자에게 업로드 전에 고칠지 물음"]]}}
 {"at": "2026-12-16 10:21:07", "by": "Leader", "id": "ISS-162", "action": "resolve", "changes": {"status": ["open", "resolved"], "resolved": [null, "2026-12-16"], "fix": [null, "예문 20개에서 고르게 바꾸고 시험용 문장은 코드에서 지움(864d6ae6). 전체 시험과 출시용 빌드 통과. 폰 확인은 안 함"]}}
 {"at": "2026-12-16 10:21:08", "by": "Leader", "id": "TSK-525", "action": "comment", "changes": {"comments": [null, ["Leader: 12-16 ISS-162 고친 뒤(864d6ae6) 0.1.7(8)을 다시 빌드해 보관. 업로드는 사용자 승인 대기"]]}}
+{"at": "2026-12-16 10:41:24", "by": "Leader", "id": "TSK-525", "action": "comment", "changes": {"comments": [null, ["12-16 0.1.7(8) alpha 업로드, 소개 글과 데이터 보안 답 고침. 셋 다 구글 검토 중. 남은 것: 검토 통과 확인, 공식 사이트 방침의 날씨와 위치 글(irna-site)"]]}}
+{"at": "2026-12-16 10:41:25", "by": "Leader", "id": "TSK-525", "action": "set", "changes": {"status": ["waiting_user", "in_progress"], "commits": [["54a9407d", "6fd4e75d"], ["54a9407d", "6fd4e75d", "864d6ae6"]]}}
+{"at": "2026-12-16 10:41:25", "by": "Leader", "id": "TSK-526", "action": "approve", "changes": {"status": ["waiting_user", "done"], "comments": [null, ["사용자 승인(12-16) 뒤 노션 반영: 10개 고침, 위치 질문 1개 삭제. 다시 읽어 확인"]]}}
+{"at": "2026-12-16 10:41:30", "by": "Leader", "id": "TSK-525", "action": "set", "changes": {"status": ["in_progress", "doing"]}}
