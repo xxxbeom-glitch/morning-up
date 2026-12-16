@@ -33,7 +33,6 @@ class PermissionReportTest {
     fun optionalAndOtherOff_doNotWarn() {
         val r = report(
             AlarmPermission.Battery,
-            AlarmPermission.Location,
             AlarmPermission.DoNotDisturb,
             AlarmPermission.AlarmVolume,
             AlarmPermission.ExactAlarm,

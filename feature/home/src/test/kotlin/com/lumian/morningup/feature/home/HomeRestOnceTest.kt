@@ -45,7 +45,7 @@ class HomeRestOnceTest {
     private val a710 = Alarm(id = 2, time = LocalTime.of(7, 10), repeatDays = setOf(DayOfWeek.SATURDAY))
     private val checks = FakeWakeCheckGate()
 
-    private fun viewModel(book: FakeAlarmBook) = HomeViewModel(book, now, noHolidays, ticker, NoWeather, checks)
+    private fun viewModel(book: FakeAlarmBook) = HomeViewModel(book, now, noHolidays, ticker, checks)
 
     /** [at]에 [alarm]을 홈 토글로 끄고 '이번만 쉬기'를 누른 뒤, 쉬는 중이 된 홈 상태. */
     private suspend fun rested(alarm: Alarm, at: ZonedDateTime): HomeUiState {

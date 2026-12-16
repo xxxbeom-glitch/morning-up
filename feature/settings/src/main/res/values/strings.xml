@@ -6,8 +6,6 @@
     <string name="settings_alarm_try">알람 미리 울려 보기</string>
     <string name="settings_alarm_try_value">1분 뒤</string>
     <string name="settings_alarm_try_done">%1$s에 울려요</string>
-    <string name="settings_weather_motion">날씨 테마</string>
-    <string name="settings_weather_motion_value">날씨에 따라 앱 화면에도 적용돼요</string>
     <string name="settings_support">문의하기</string>
     <string name="settings_version">버전</string>
     <!-- 12-05 FB-28-2 앱 정보 머리 -->
@@ -94,8 +92,6 @@
     <string name="t2m_app_limit">앱 사용 제한</string>
     <string name="t2m_camera">카메라</string>
     <string name="t2m_gallery">갤러리</string>
-    <string name="permission_location">위치</string>
-    <string name="permission_location_desc">날씨에 맞춰 하늘을 바꿔요</string>
     <string name="permission_find_in_list">목록에서 \'이르나\'를 찾아 켜 주세요</string>
     <string name="permission_granted">허용됨</string>
     <string name="settings_power_guard">전원 종료 방지</string>
@@ -154,7 +150,6 @@
     <string name="pl_notifications_desc">허용하지 않으면 화면 없이\n소리만 날 수 있어요</string>
     <string name="pl_full_screen_desc">허용하지 않으면 잠금 화면에\n알람이 바로 안 떠요</string>
     <string name="pl_overlay_desc">허용하지 않으면 홈 버튼에\n알람 화면이 사라져요</string>
-    <string name="pl_location_desc">허용하지 않으면 하늘이\n날씨에 맞춰 바뀌지 않아요</string>
     <string name="pl_battery">배터리 사용 제한 해제</string>
     <string name="pl_exact_desc">허용하지 않으면 알람이\n몇 분 늦게 울릴 수 있어요</string>
     <string name="pl_dnd">방해 금지 모드 예외</string>
@@ -168,12 +163,11 @@
     <string name="pl_subject_notifications">\'알림\'이</string>
     <string name="pl_subject_full_screen">\'전체 화면 알림\'이</string>
     <string name="pl_subject_overlay">\'다른 앱 위에 표시\'가</string>
-    <string name="pl_subject_location">\'위치\'가</string>
     <string name="pl_subject_battery">\'배터리 사용 제한 해제\'가</string>
     <string name="pl_toast_not_yet">%1$s 아직 허용되지 않았어요</string>
     <string name="pl_toast_turned_off">%1$s 꺼졌어요</string>
     <string name="pl_toast_cannot_open">설정을 열지 못했어요. 폰 설정에서 직접 허용해 주세요</string>
-    <!-- 공용 Dialog 버튼(위치 P5, 전원 종료 방지 P6) -->
+    <!-- 공용 Dialog 버튼(전원 종료 방지 P6) -->
     <string name="ask_later">나중에</string>
     <string name="ask_allow">허용하기</string>
     <string name="permission_power">전원 종료 방지</string>

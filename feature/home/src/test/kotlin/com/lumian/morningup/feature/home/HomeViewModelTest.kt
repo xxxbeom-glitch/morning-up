@@ -7,8 +7,6 @@ import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
-import com.lumian.morningup.core.model.WeatherKind
-import com.lumian.morningup.core.model.WeatherSource
 import com.lumian.morningup.core.model.engine.HolidayCalendar
 import com.lumian.morningup.core.model.engine.TimeUntil
 import com.lumian.morningup.core.testing.FakeAlarmBook
@@ -20,8 +18,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -62,7 +58,7 @@ class HomeViewModelTest {
 
     private val checks = FakeWakeCheckGate()
 
-    private fun viewModel(book: FakeAlarmBook) = HomeViewModel(book, now, noHolidays, ticker, NoWeather, checks)
+    private fun viewModel(book: FakeAlarmBook) = HomeViewModel(book, now, noHolidays, ticker, checks)
 
     @Test
     fun showsNextAlarm_inHoursAndMinutes() = runTest {
@@ -527,7 +523,7 @@ class HomeViewModelTest {
     /** [at]에 [alarm]을 홈 토글로 끄고 '이번만 쉬기'를 누른 뒤, 쉬는 중이 된 홈 상태. */
     private suspend fun rested(alarm: Alarm, at: ZonedDateTime, holidays: HolidayCalendar = noHolidays): HomeUiState {
         clock = at
-        val vm = HomeViewModel(FakeAlarmBook(listOf(alarm)), now, holidays, ticker, NoWeather, checks)
+        val vm = HomeViewModel(FakeAlarmBook(listOf(alarm)), now, holidays, ticker, checks)
         lateinit var result: HomeUiState
         vm.uiState.test {
             awaitItem().let { if (it.loading) awaitItem() else it }
@@ -782,11 +778,4 @@ class HomeViewModelTest {
             assertThat(state.message).isEqualTo(HomeMessage.Copied(1))
         }
     }
-}
-
-/** 날씨 없는 시험용 출처(홈은 맑은 하늘). */
-internal object NoWeather : WeatherSource {
-    override val weather: StateFlow<WeatherKind?> = MutableStateFlow(null)
-
-    override fun refresh(force: Boolean) = Unit
 }

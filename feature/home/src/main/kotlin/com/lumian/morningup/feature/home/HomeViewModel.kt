@@ -7,8 +7,6 @@ import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.model.Alarm
 import com.lumian.morningup.core.model.AlarmBook
 import com.lumian.morningup.core.model.WakeCheckGate
-import com.lumian.morningup.core.model.WeatherKind
-import com.lumian.morningup.core.model.WeatherSource
 import com.lumian.morningup.core.model.engine.HolidayCalendar
 import com.lumian.morningup.core.model.engine.NextAlarm
 import com.lumian.morningup.core.model.engine.NextRingCalculator
@@ -95,8 +93,6 @@ data class HomeUiState(
     val today: LocalDate? = null,
     /** 지금 시각(분 단위). H0 하늘 장면이 따라요. */
     val time: LocalTime? = null,
-    /** H0 하늘 날씨. null이면 시간대만 따르는 맑은 하늘이에요. */
-    val weather: WeatherKind? = null,
     val message: HomeMessage? = null,
     /** H8 Rest Offer: 이 화면에서 방금 끈 반복 알람. 카드 아래 '이번만 쉬기'가 붙어요. */
     val restOffers: Set<Long> = emptySet(),
@@ -123,7 +119,6 @@ class HomeViewModel @Inject constructor(
     private val now: NowProvider,
     private val holidays: HolidayCalendar,
     ticker: MinuteTicker,
-    private val weatherSource: WeatherSource,
     private val checks: WakeCheckGate,
 ) : ViewModel() {
     /** 한 번 더 확인(W3)이 남았는지. 홈 위쪽 띠가 봐요(결정 145). */
@@ -189,9 +184,8 @@ class HomeViewModel @Inject constructor(
         book.alarms,
         clock,
         overlay,
-        weatherSource.weather,
         checks.restingUntil,
-    ) { alarms, at, o, weather, restUntil ->
+    ) { alarms, at, o, restUntil ->
         val ids = alarms.mapTo(HashSet()) { it.id }
         val resting = alarms.mapNotNull { a -> restingLabel(a, at)?.let { a.id to it } }.toMap()
         HomeUiState(
@@ -200,7 +194,6 @@ class HomeViewModel @Inject constructor(
             next = nearestRing(NextAlarm.find(alarms, at, holidays), alarms, at, restUntil),
             today = at.toLocalDate(),
             time = at.toLocalTime().withSecond(0).withNano(0),
-            weather = weather,
             message = o.message,
             restOffers = o.restOffers,
             resting = resting,
@@ -288,9 +281,6 @@ class HomeViewModel @Inject constructor(
         )
         return onSorted + off.sortedWith(compareBy<Alarm> { it.time }.thenBy { it.id })
     }
-
-    /** 홈이 앞으로 나올 때. 날씨가 오래됐으면 새로 받아요. */
-    fun refreshWeather() = weatherSource.refresh()
 
     init {
         // W4로 재확인을 해제하고 홈에 오면 '재확인을 해제했어요'를 한 번 띄워요(TSK-266).

@@ -1,7 +1,5 @@
 package com.lumian.morningup.feature.settings
 
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -44,14 +41,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.composables.icons.lucide.Check
-import com.composables.icons.lucide.CloudSun
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.MapPin
 import com.composables.icons.lucide.X
 import com.lumian.morningup.core.designsystem.component.MorningButton
 import com.lumian.morningup.core.designsystem.motion.MorningMotion
@@ -256,204 +249,3 @@ internal fun EscapeBannerMotion() {
 @Composable
 private fun deviceText(size: Float, lineHeight: Float, weight: FontWeight): TextStyle =
     MorningTheme.typography.bodySmall.copy(fontSize = size.sp, lineHeight = lineHeight.sp, fontWeight = weight)
-
-// ---------------------------------------------------------------- P5 위치 권한 (Motion Slot `1515:15850`)
-
-/** 한 바퀴 3.2초(피그마 타임라인). */
-private const val LOCATION_LOOP_MS = 3200
-
-/** 피그마 css의 ease-out, ease-in, 완료 표시가 살짝 넘쳤다 돌아오는 곡선. */
-private val FigmaEaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
-private val FigmaEaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
-private val PopOvershoot = CubicBezierEasing(0.45f, 1.45f, 0.8f, 1f)
-
-/** 키프레임 하나: 바퀴 안 비율, 값, 여기서 다음 키까지 쓰는 곡선(피그마 css 기본은 linear). */
-private fun key(at: Float, value: Float, easing: Easing = LinearEasing) = Triple(at, value, easing)
-
-@Composable
-private fun InfiniteTransition.track(label: String, vararg keys: Triple<Float, Float, Easing>): State<Float> =
-    animateFloat(
-        initialValue = keys.first().second,
-        targetValue = keys.last().second,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = LOCATION_LOOP_MS
-                keys.forEach { (at, value, easing) -> value at (at * LOCATION_LOOP_MS).toInt() using easing }
-            },
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = label,
-    )
-
-/**
- * P5 움직임(3.2초 되풀이): 위치 권한 창이 나타나고, 손가락 원이 '앱 사용 중에만 허용'으로 와서 누르고,
- * 창이 작아지며 사라진 뒤 날씨 아이콘과 체크 표시가 튀어나왔다 사라져요. 시간은 피그마 키프레임 그대로예요.
- * '애니메이션 줄이기'가 켜져 있으면 '앱 사용 중에만 허용'이 눌린 창 장면에 멈춰요.
- */
-@Composable
-internal fun LocationPermissionMotion() {
-    // 결정 276, TSK-512: 다크 화면에서도 이 칸은 라이트(피그마 다크 장의 Light 고정 칸).
-    MorningLightArea {
-        val colors = MorningTheme.colors
-        val still = MorningTheme.reduceMotion
-        val t = rememberInfiniteTransition(label = "locationPermission")
-        val dialogAlpha by t.track(
-            "dialogAlpha",
-            key(0f, 0f, FigmaEaseOut),
-            key(0.07813f, 1f),
-            key(0.53125f, 1f, FigmaEaseIn),
-            key(0.60938f, 0f),
-            key(1f, 0f),
-        )
-        val dialogScale by t.track(
-            "dialogScale",
-            key(0f, 1f),
-            key(0.53125f, 1f, FigmaEaseIn),
-            key(0.60938f, 0.96f),
-            key(1f, 0.96f),
-        )
-        val pressAlpha by t.track("press", key(0f, 0f), key(0.35938f, 0f, FigmaEaseOut), key(0.40625f, 1f), key(1f, 1f))
-        val tapAlpha by t.track(
-            "tapAlpha",
-            key(0f, 0f),
-            key(0.23438f, 0f, FigmaEaseOut),
-            key(0.28125f, 0.2f),
-            key(0.45313f, 0.2f, FigmaEaseOut),
-            key(0.53125f, 0f),
-            key(1f, 0f),
-        )
-        val tapScale by t.track(
-            "tapScale",
-            key(0f, 1f),
-            key(0.35938f, 1f, FigmaEaseOut),
-            key(0.39063f, 0.8f, FigmaEaseOut),
-            key(0.46875f, 1f),
-            key(1f, 1f),
-        )
-        val tapTravel by t.track(
-            "tapTravel", key(0f, 1f), key(0.23438f, 1f, FigmaEaseOut), key(0.34375f, 0f), key(1f, 0f),
-        )
-        val doneAlpha by t.track(
-            "doneAlpha",
-            key(0f, 0f),
-            key(0.60938f, 0f, FigmaEaseOut),
-            key(0.6875f, 1f),
-            key(0.90625f, 1f, FigmaEaseIn),
-            key(1f, 0f),
-        )
-        val doneScale by t.track(
-            "doneScale",
-            key(0f, 0.7f),
-            key(0.60938f, 0.7f, PopOvershoot),
-            key(0.73438f, 1f),
-            key(1f, 1f),
-        )
-
-        MotionSlot {
-            // 피그마 칸 312x200 기준 자리를 그대로 두고 가운데 맞춰요.
-            Box(Modifier.size(312.dp, MotionSlotHeight)) {
-                // 시스템 위치 권한 창 흉내 248x154(왼쪽 32, 위 23, 모서리 16)
-                Box(
-                    modifier = Modifier
-                        .offset(x = 32.dp, y = 23.dp)
-                        .size(248.dp, 154.dp)
-                        .graphicsLayer {
-                            alpha = if (still) 1f else dialogAlpha
-                            val s = if (still) 1f else dialogScale
-                            scaleX = s
-                            scaleY = s
-                        }
-                        .background(colors.surfaceCard, RoundedCornerShape(16.dp)),
-                ) {
-                    Icon(
-                        Lucide.MapPin,
-                        null,
-                        Modifier.offset(x = 114.dp, y = 16.dp).size(20.dp),
-                        tint = colors.primaryDefault,
-                    )
-                    Text(
-                        text = stringResource(R.string.weather_motion_ask),
-                        style = MorningTheme.typography.bodyMedium.copy(
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                        ),
-                        color = colors.textPrimary,
-                        modifier = Modifier.offset(x = 16.dp, y = 44.dp).width(216.dp),
-                    )
-                    Box(
-                        Modifier
-                            .offset(x = 12.dp, y = 94.dp)
-                            .size(224.dp, 26.dp)
-                            .graphicsLayer { alpha = if (still) 1f else pressAlpha }
-                            .background(colors.primarySubtle, RoundedCornerShape(8.dp)),
-                    )
-                    Text(
-                        text = stringResource(R.string.weather_motion_allow),
-                        style = dialogButtonText(FontWeight.SemiBold),
-                        color = colors.primaryDefault,
-                        modifier = Modifier.offset(x = 12.dp, y = 99.dp).width(224.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.weather_motion_deny),
-                        style = dialogButtonText(FontWeight.Medium),
-                        color = colors.textSecondary,
-                        modifier = Modifier.offset(x = 12.dp, y = 125.dp).width(224.dp),
-                    )
-                }
-                if (!still) {
-                    // 손가락 원 32(옅은 검정 20%): 오른쪽 아래(+20, +36)에서 와서 눌림 0.8배
-                    Box(
-                        Modifier
-                            .offset(x = 140.dp, y = 114.dp)
-                            .size(32.dp)
-                            .graphicsLayer {
-                                alpha = tapAlpha
-                                scaleX = tapScale
-                                scaleY = tapScale
-                                translationX = 20f * tapTravel * density
-                                translationY = 36f * tapTravel * density
-                            }
-                            .background(colors.textPrimary, CircleShape),
-                    )
-                    // 완료: 날씨 원 64와 오른쪽 위 체크 배지 22
-                    Box(
-                        Modifier
-                            .offset(x = 124.dp, y = 68.dp)
-                            .size(64.dp)
-                            .graphicsLayer {
-                                alpha = doneAlpha
-                                scaleX = doneScale
-                                scaleY = doneScale
-                            },
-                    ) {
-                        Box(
-                            Modifier.fillMaxSize().background(colors.primarySubtle, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Lucide.CloudSun, null, Modifier.size(28.dp), tint = colors.primaryDefault)
-                        }
-                        Box(
-                            Modifier
-                                .offset(x = 44.dp, y = (-2).dp)
-                                .size(22.dp)
-                                .background(colors.primaryDefault, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Lucide.Check, null, Modifier.size(14.dp), tint = colors.primaryOn)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun dialogButtonText(weight: FontWeight): TextStyle = MorningTheme.typography.bodySmall.copy(
-    fontSize = 13.sp,
-    lineHeight = 16.sp,
-    fontWeight = weight,
-    textAlign = TextAlign.Center,
-)

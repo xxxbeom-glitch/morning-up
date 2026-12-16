@@ -19,7 +19,6 @@ import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.model.ButtonTrick
 import com.lumian.morningup.core.model.DayPart
-import com.lumian.morningup.core.model.WeatherKind
 import java.time.LocalDate
 import java.time.LocalTime
 import org.junit.Rule
@@ -114,13 +113,15 @@ class RingScreensTest {
     }
 
     @Test
-    fun wakeUp_rainShowsWeatherLine() {
+    fun wakeUp_showsGreetingWithoutWeather() {
+        // 결정 278: 날씨를 빼서 W1 한마디는 늘 짧은 인사예요.
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) {
-                WakeUpScreen(dayPart = DayPart.Morning, onConfirm = {}, weather = WeatherKind.Rain)
+                WakeUpScreen(dayPart = DayPart.Morning, onConfirm = {})
             }
         }
-        compose.onNodeWithText("밖에 비가 와요", substring = true).assertExists()
+        compose.onNodeWithText("물 한 잔 마시고", substring = true).assertExists()
+        compose.onNodeWithText("비가 와요", substring = true).assertDoesNotExist()
     }
 
     private fun wakeCheck(

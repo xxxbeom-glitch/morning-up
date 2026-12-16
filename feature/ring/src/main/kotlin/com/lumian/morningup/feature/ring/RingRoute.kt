@@ -60,9 +60,7 @@ fun RingRoute(
     systemBars: @Composable (dark: Boolean) -> Unit = {},
     onReleased: () -> Unit = {},
 ) {
-    val ringState by viewModel.uiState.collectAsStateWithLifecycle()
-    val weather by viewModel.weather.collectAsStateWithLifecycle()
-    val state = ringState.copy(weather = weather)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     // '깼어요'를 마친 화면(W2나 W3)과 그때 정해진 W3까지 남은 분. 닫히는 동안 '확인했어요'를 보여 줘요.
     var confirmedOn by remember { mutableStateOf<RingScreen?>(null) }
     var doneNextAsk by remember { mutableStateOf<Int?>(null) }
@@ -195,7 +193,6 @@ private fun RingContent(
         RingScreen.WakeUp -> WakeUpScreen(
             dayPart = state.dayPart,
             onConfirm = onWakeUpConfirmed,
-            weather = state.weather,
         )
         // W4(재확인 해제)도 W2, W3와 같은 자리에서 그려요. 누르는 중에 기다림이 끝나 W2, W3로 바뀌어도
         // 같은 버튼이 남아 누르던 시간을 이어 세요(TSK-266).

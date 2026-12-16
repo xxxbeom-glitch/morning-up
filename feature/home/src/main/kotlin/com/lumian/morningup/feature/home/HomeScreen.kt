@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composables.icons.lucide.AlarmClock
 import com.composables.icons.lucide.AlarmClockMinus
@@ -137,10 +136,6 @@ fun HomeRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(Unit) {
-        viewModel.refreshWeather()
-        onPauseOrDispose {}
-    }
     LaunchedEffect(state.selecting) { onSelectingChange(state.selecting) }
     BackHandler(enabled = state.selecting, onBack = viewModel::endSelection)
     LaunchedEffect(savedAlarmId) {
@@ -217,7 +212,6 @@ fun HomeScreen(
         HomeSky(
             time = state.time ?: DEFAULT_SKY_TIME,
             height = SkyHeight,
-            weather = state.weather,
             modifier = Modifier.graphicsLayer {
                 val sky = SkyHeight.toPx()
                 val scrolled = if (state.alarms.isEmpty()) {
@@ -247,8 +241,6 @@ fun HomeScreen(
                 )
             }
         }
-        // 카드 앞으로 떨어지는 굵은 비, 큰 눈송이. 하단 메뉴와 안내 글보다는 아래 층이에요.
-        HomeWeatherFront(time = state.time ?: DEFAULT_SKY_TIME, weather = state.weather)
         Messages(
             message = state.message,
             onUndo = onUndo,

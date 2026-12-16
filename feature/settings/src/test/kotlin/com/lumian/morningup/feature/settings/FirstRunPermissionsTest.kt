@@ -51,7 +51,7 @@ class FirstRunPermissionsTest {
     fun notificationsAndPowerGuard_areNotPermissionPages() {
         // 알림은 O4-1a 카드에서만, 전원 종료 방지는 설정에서 켜요(피그마에 없음).
         val steps = FirstRunPermissionStep.missing(
-            report(AlarmPermission.Notifications, AlarmPermission.PowerGuard, AlarmPermission.Location),
+            report(AlarmPermission.Notifications, AlarmPermission.PowerGuard),
             sdk14,
         )
         assertThat(steps).isEmpty()

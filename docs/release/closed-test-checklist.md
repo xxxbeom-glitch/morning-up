@@ -43,18 +43,18 @@
 
 | 항목 | 상태 | 근거 파일 | 남은 일 |
 |---|---|---|---|
-| 권한 신고 답변(정확한 알람, 전체 화면 알림, 포그라운드 서비스 `systemExempted`, 접근성, 위치) | 됨 | `docs/release/play-declarations-draft.md` | `[App name]`을 'Irna' 또는 '이르나'로 바꿔 넣어요. 앱 안 안내 글의 옛 이름 'morning-up'도 고쳐야 하는지 확인 |
+| 권한 신고 답변(정확한 알람, 전체 화면 알림, 포그라운드 서비스 `systemExempted`, 접근성. 위치는 결정 278로 뺌) | 됨 | `docs/release/play-declarations-draft.md` | `[App name]`을 'Irna' 또는 '이르나'로 바꿔 넣어요. 앱 안 안내 글의 옛 이름 'morning-up'도 고쳐야 하는지 확인 |
 | 신고 영상 2개(포그라운드 서비스는 요구될 때만, 접근성은 필요) | 덜 됨 | 같은 문서 7절 | S24+로 찍어 비공개 유튜브 링크로. 폰 사용은 사용자 지시 뒤 |
 | 데이터 보안 양식 | 됨 | `docs/release/data-safety-answers.md` | 넣기 전에 콘솔 질문과 한 번 맞춰 봐요 |
 | 콘텐츠 등급 설문, 대상 연령(만 13세 이상), 광고 없음 | 덜 됨 | 대상 연령 `docs/privacy-policy-draft.md` 10절, 광고 없음은 결정 D64 | 등급 설문 답 초안이 없어요. 폭력, 성, 도박, 사용자끼리 소통 모두 '없음'으로 예상 |
-| 위치정보사업 신고 | 사용자 몫 | `research/H-location-law.md` | 위치를 우리 서버로 보내지 않아 신고 대상이 아닐 가능성이 높아요. 위치정보지원센터 확인은 사용자 결정 |
+| 위치정보사업 신고 | 해당 없음 | `research/H-location-law.md` | 12-15 결정 278로 위치 권한을 빼서 확인할 일이 없어졌어요 |
 
 ## 4. 출시판 빌드 확인
 
 | 항목 | 상태 | 근거 | 남은 일 |
 |---|---|---|---|
 | `bundleRelease` 빌드(서명 없음) | 됨 | 12-02 커밋 `430bdeb`을 임시 복사본에서 빌드. 성공(6분 43초), `app-release.aab` 19.3MB, R8 켜진 채 통과 | 서명 키가 생기면 서명해서 다시 빌드 |
-| 합쳐진 매니페스트 | 됨 | 패키지 `com.lumian.irnaclock`, versionCode 1, versionName 0.1.0, targetSdk 36. 재생 서비스, `MEDIA_PLAYBACK`, 디버그 입구 없음. 권한 13개(정확한 알람, 알림, 포그라운드 서비스와 `SYSTEM_EXEMPTED`, 전체 화면 알림, 방해 금지 접근, 다른 앱 위 표시, 배터리 예외 요청, 부팅 받기, 진동, 화면 깨우기, 인터넷, 대략적 위치) | 없음 |
+| 합쳐진 매니페스트 | 됨 | 패키지 `com.lumian.irnaclock`, versionCode 1, versionName 0.1.0, targetSdk 36. 재생 서비스, `MEDIA_PLAYBACK`, 디버그 입구 없음. 권한 13개(정확한 알람, 알림, 포그라운드 서비스와 `SYSTEM_EXEMPTED`, 전체 화면 알림, 방해 금지 접근, 다른 앱 위 표시, 배터리 예외 요청, 부팅 받기, 진동, 화면 깨우기. 인터넷, 대략적 위치는 결정 278로 다음 업로드부터 빠짐) | 없음 |
 | 폰에서 켜지는지 | 덜 됨 | | 서명 키가 생기면 bundletool로 S24+에 설치해 봐요. 폰 사용은 Leader 허락 뒤 |
 
 ## 5. 스토어 글과 그림

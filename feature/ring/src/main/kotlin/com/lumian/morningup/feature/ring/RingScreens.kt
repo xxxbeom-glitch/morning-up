@@ -53,11 +53,9 @@ import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.morningShadow
 import com.lumian.morningup.core.model.ButtonTrick
 import com.lumian.morningup.core.model.DayPart
-import com.lumian.morningup.core.model.WeatherKind
 import com.lumian.morningup.core.ui.AlarmBackgrounds
 import com.lumian.morningup.core.ui.AlarmText
 import com.lumian.morningup.core.ui.HomeSkyScene
-import com.lumian.morningup.core.ui.HomeWeatherFrontLayer
 import com.lumian.morningup.core.ui.rememberBackgroundPhoto
 import com.lumian.morningup.core.ui.rememberSoftOvals
 import java.time.LocalDate
@@ -324,15 +322,14 @@ private val SnoozeHeight = 60.dp
 
 /**
  * W1 해제 완료. 홈 하늘 위에 딤을 깔고 가운데 카드(인사, 한마디, '확인').
- * 피그마는 홈(`Home Sky` + `Home Weather Front`, `269:9568` 아침 비, `269:9938` 밤 맑음 등) 위에 딤이에요.
- * 잠금 화면 위 액티비티라 알람 목록은 없이 홈과 같은 하늘과 날씨만 깔아요(ISS-125). [time]이 없으면 지금 시각이에요.
+ * 잠금 화면 위 액티비티라 알람 목록은 없이 홈과 같은 하늘만 깔아요(ISS-125). [time]이 없으면 지금 시각이에요.
+ * 울림 화면은 폰 다크 모드와 상관없이 라이트라(TSK-463, 결정 277) 하늘은 한낮이에요. 날씨 그림과 날씨 한마디는 뺐어요(결정 278).
  */
 @Composable
 fun WakeUpScreen(
     dayPart: DayPart,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-    weather: WeatherKind? = null,
     time: LocalTime? = null,
 ) {
     val colors = MorningTheme.colors
@@ -341,8 +338,7 @@ fun WakeUpScreen(
     val shape = RoundedCornerShape(WakeCardRadius)
     val skyTime = time ?: remember { LocalTime.now() }
     Box(modifier.fillMaxSize().background(colors.backgroundBase)) {
-        HomeSkyScene(time = skyTime, height = WakeSkyHeight, weather = weather)
-        HomeWeatherFrontLayer(time = skyTime, weather = weather)
+        HomeSkyScene(time = skyTime, height = WakeSkyHeight)
         Box(
             Modifier
                 .fillMaxSize()
@@ -369,7 +365,9 @@ fun WakeUpScreen(
             )
             Spacer(Modifier.height(WakeTitleGap))
             Text(
-                text = stringResource(wakeUpMessage(morning, weather)),
+                text = stringResource(
+                    if (morning) R.string.ring_wake_up_message_morning else R.string.ring_wake_up_message_night,
+                ),
                 style = typography.bodyMedium,
                 color = colors.textBody,
                 textAlign = TextAlign.Center,
@@ -392,14 +390,6 @@ fun WakeUpScreen(
             }
         }
     }
-}
-
-/** W1 한마디. 날씨를 알면 날씨 한마디, 모르면(위치 동의 없음, 못 불러옴, 꺼 둠) 짧은 인사예요. */
-private fun wakeUpMessage(morning: Boolean, weather: WeatherKind?): Int = when (weather) {
-    WeatherKind.Rain -> R.string.ring_wake_up_weather_rain
-    WeatherKind.Snow -> R.string.ring_wake_up_weather_snow
-    WeatherKind.Clear -> R.string.ring_wake_up_weather_clear
-    null -> if (morning) R.string.ring_wake_up_message_morning else R.string.ring_wake_up_message_night
 }
 
 /**
