@@ -43,6 +43,9 @@ import com.lumian.morningup.core.designsystem.motion.MorningMotion
 import com.lumian.morningup.core.designsystem.motion.morningClickable
 import com.lumian.morningup.core.designsystem.theme.MorningDimens
 import com.lumian.morningup.core.designsystem.theme.MorningFixedColors
+import com.lumian.morningup.core.designsystem.theme.LocalMorningColors
+import com.lumian.morningup.core.designsystem.theme.LocalMorningTypography
+import com.lumian.morningup.core.designsystem.theme.LocalReduceMotion
 import com.lumian.morningup.core.designsystem.theme.MorningTheme
 
 /** 피그마 Dialog Sheet(709:17634) 그림 칸 120, 모서리 28. */
@@ -103,7 +106,7 @@ fun MorningBlockingSheet(
     if (host == null) {
         sheet()
     } else {
-        val latest by rememberUpdatedState(sheet)
+        val latest by rememberUpdatedState(withCallerTheme(sheet))
         DisposableEffect(host) {
             val entry: @Composable () -> Unit = { latest() }
             host.show(entry)
@@ -123,11 +126,30 @@ fun MorningOverlay(content: @Composable () -> Unit) {
         content()
         return
     }
-    val latest by rememberUpdatedState(content)
+    val latest by rememberUpdatedState(withCallerTheme(content))
     DisposableEffect(host) {
         val entry: @Composable () -> Unit = { latest() }
         host.show(entry)
         onDispose { host.hide(entry) }
+    }
+}
+
+/**
+ * 맨 위 자리에 그릴 [content]가 부른 화면의 테마(색, 글자, 움직임 줄이기)를 그대로 쓰게 감싸요.
+ * 맨 위 자리는 `LightOnly` 같은 라이트 고정 밖에 있어서, 감싸지 않으면 온보딩 시트가 폰 다크를 따라가요(결정 276, ISS-235).
+ */
+@Composable
+private fun withCallerTheme(content: @Composable () -> Unit): @Composable () -> Unit {
+    val colors = LocalMorningColors.current
+    val typography = LocalMorningTypography.current
+    val reduceMotion = LocalReduceMotion.current
+    return {
+        CompositionLocalProvider(
+            LocalMorningColors provides colors,
+            LocalMorningTypography provides typography,
+            LocalReduceMotion provides reduceMotion,
+            content = content,
+        )
     }
 }
 
