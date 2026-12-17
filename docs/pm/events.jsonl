@@ -3205,3 +3205,8 @@
 {"at": "2026-12-17 11:59:58", "by": "Leader", "id": "TSK-106", "action": "comment", "changes": {"comments": [null, ["12-17 사용자 지시로 시작. 이름, 짧은 설명, 긴 설명 초안 씀. 지금 콘솔 글의 '연속 기록'은 앱에 없는 기능이라 초안에서 뺌. 사용자 확인 대기"]]}}
 {"at": "2026-12-17 11:59:58", "by": "Leader", "id": "TSK-113", "action": "comment", "changes": {"comments": [null, ["12-17 사진 6장 구성안을 docs/release/store-listing-1217.md 4번에 씀. 사용자 확인 뒤 모양 시안 3가지부터"]]}}
 {"at": "2026-12-17 11:59:58", "by": "Leader", "id": "TSK-108", "action": "comment", "changes": {"comments": [null, ["12-17 아이콘은 번개로 확정, 그래픽 이미지만 새로 만들기. 사진 모양이 정해진 뒤"]]}}
+{"at": "2026-12-17 14:43:33", "by": "Leader", "id": "TSK-106", "action": "set", "changes": {"owner": ["Leader", "[리서치 13] 스토어 글 검토"], "reviewer": ["사용자", "Leader"], "status": ["waiting_user", "todo"]}}
+{"at": "2026-12-17 14:43:37", "by": "Leader", "id": "TSK-106", "action": "set", "changes": {"owner": ["[리서치 13] 스토어 글 검토", "[리서치 13]"]}}
+{"at": "2026-12-17 14:43:37", "by": "Leader", "id": "TSK-106", "action": "comment", "changes": {"comments": [null, ["12-17 사용자 지적(Leader가 직접 함) 뒤 리서치 방으로 넘김. 초안 docs/release/store-listing-1217.md 검토부터"]]}}
+{"at": "2026-12-17 14:43:37", "by": "Leader", "id": "TSK-113", "action": "set", "changes": {"owner": ["[디자인 20]", "[디자인 96]"]}}
+{"at": "2026-12-17 14:43:38", "by": "Leader", "id": "TSK-108", "action": "set", "changes": {"owner": ["[디자인 20]", "[디자인 96]"]}}
