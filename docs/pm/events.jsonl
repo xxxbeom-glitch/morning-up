@@ -3201,3 +3201,7 @@
 {"at": "2026-12-16 10:41:25", "by": "Leader", "id": "TSK-525", "action": "set", "changes": {"status": ["waiting_user", "in_progress"], "commits": [["54a9407d", "6fd4e75d"], ["54a9407d", "6fd4e75d", "864d6ae6"]]}}
 {"at": "2026-12-16 10:41:25", "by": "Leader", "id": "TSK-526", "action": "approve", "changes": {"status": ["waiting_user", "done"], "comments": [null, ["사용자 승인(12-16) 뒤 노션 반영: 10개 고침, 위치 질문 1개 삭제. 다시 읽어 확인"]]}}
 {"at": "2026-12-16 10:41:30", "by": "Leader", "id": "TSK-525", "action": "set", "changes": {"status": ["in_progress", "doing"]}}
+{"at": "2026-12-17 11:59:57", "by": "Leader", "id": "TSK-106", "action": "set", "changes": {"owner": ["[기획 9]", "Leader"], "reviewer": ["Leader", "사용자"], "status": ["todo", "waiting_user"], "start": ["2026-12-01", "2026-12-17"], "due": ["2026-12-05", "2026-12-17"], "refs": [[], ["docs/release/store-listing-1217.md"]]}}
+{"at": "2026-12-17 11:59:58", "by": "Leader", "id": "TSK-106", "action": "comment", "changes": {"comments": [null, ["12-17 사용자 지시로 시작. 이름, 짧은 설명, 긴 설명 초안 씀. 지금 콘솔 글의 '연속 기록'은 앱에 없는 기능이라 초안에서 뺌. 사용자 확인 대기"]]}}
+{"at": "2026-12-17 11:59:58", "by": "Leader", "id": "TSK-113", "action": "comment", "changes": {"comments": [null, ["12-17 사진 6장 구성안을 docs/release/store-listing-1217.md 4번에 씀. 사용자 확인 뒤 모양 시안 3가지부터"]]}}
+{"at": "2026-12-17 11:59:58", "by": "Leader", "id": "TSK-108", "action": "comment", "changes": {"comments": [null, ["12-17 아이콘은 번개로 확정, 그래픽 이미지만 새로 만들기. 사진 모양이 정해진 뒤"]]}}
