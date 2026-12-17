@@ -3210,3 +3210,10 @@
 {"at": "2026-12-17 14:43:37", "by": "Leader", "id": "TSK-106", "action": "comment", "changes": {"comments": [null, ["12-17 사용자 지적(Leader가 직접 함) 뒤 리서치 방으로 넘김. 초안 docs/release/store-listing-1217.md 검토부터"]]}}
 {"at": "2026-12-17 14:43:37", "by": "Leader", "id": "TSK-113", "action": "set", "changes": {"owner": ["[디자인 20]", "[디자인 96]"]}}
 {"at": "2026-12-17 14:43:38", "by": "Leader", "id": "TSK-108", "action": "set", "changes": {"owner": ["[디자인 20]", "[디자인 96]"]}}
+{"at": "2026-12-17 14:44:16", "by": "[리서치 13]", "id": "TSK-106", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-12-17 14:44:31", "by": "[디자인 96]", "id": "TSK-113", "action": "claim", "changes": {"status": ["todo", "doing"]}}
+{"at": "2026-12-17 14:47:08", "by": "[리서치 13]", "id": "TSK-106", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["store-listing-1217.md 3번 검토본: 이름 3안(추천 '이르나: 미션 알람 시계, 늦잠 방지'), 짧은 설명에서 '광고 없음' 뺌, 긴 설명 Flow Words와 다시 잠들기 방지 설명 등 앱과 맞춤, 6번에 바꾼 점과 사용자 결정 2개"]]}}
+{"at": "2026-12-17 14:47:35", "by": "[디자인 96]", "id": "TSK-113", "action": "comment", "changes": {"comments": [null, ["1번 사진 모양 시안 3가지: 피그마 결정 필요 2055:32225 (A 2055:32226, B 2055:32259, C 2055:32291). 사용자 선택 기다림"]]}}
+{"at": "2026-12-17 16:58:09", "by": "Leader", "id": "ISS-235", "action": "create", "changes": {"id": [null, "ISS-235"], "title": [null, "온보딩 권한 시트가 폰 다크 모드에서 어둡게 나옴(결정 276 위반, 제목 글자 안 보임)"], "area": [null, "dev"], "status": [null, "open"], "severity": [null, "medium"], "reporter": [null, "Leader"], "reviewer": [null, "QA"], "task": [null, "TSK-512"], "found": [null, "2026-12-17"]}}
+{"at": "2026-12-17 16:58:39", "by": "[개발 66]", "id": "ISS-235", "action": "claim", "changes": {"status": ["open", "doing"], "owner": [null, "[개발 66]"]}}
+{"at": "2026-12-17 17:01:04", "by": "[리서치 13]", "id": "TSK-106", "action": "comment", "changes": {"comments": [null, ["알라미 구성 참고 스토어 글 v2: docs/release/store-copy-v2-1217.md (이름 3안, 짧은 설명 3안, 긴 설명, 사진 글 6장, 그래픽 문구 2안, 커밋 96a5e385)"]]}}
