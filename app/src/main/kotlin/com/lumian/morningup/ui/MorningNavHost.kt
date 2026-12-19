@@ -48,6 +48,7 @@ import com.lumian.morningup.feature.settings.LicensesPage
 import com.lumian.morningup.feature.settings.PermissionBanner
 import com.lumian.morningup.feature.settings.PermissionRoute
 import com.lumian.morningup.feature.settings.openFaqExternally
+import com.lumian.morningup.feature.settings.openPrivacyExternally
 import com.lumian.morningup.feature.settings.PermissionListSheet
 import com.lumian.morningup.feature.settings.PermissionStepSheet
 import com.lumian.morningup.feature.settings.SettingsRoute
@@ -367,12 +368,14 @@ fun MorningNavHost(
         }
         composable<LicensesRoute> { LicensesPage(onBack = { navController.popBackStack() }) }
         composable<AppInfoRoute> {
+            val infoContext = LocalContext.current
             AppInfoPage(
                 versionName = BuildConfig.VERSION_NAME,
                 onBack = { navController.popBackStack() },
                 onLicenses = { navController.navigate(LicensesRoute) { launchSingleTop = true } },
-                // 문의하기는 메일 앱을 열어요(결정 201). 약관 두 줄은 사이트 주소가 정해지면 이어요.
+                // 문의하기는 메일 앱을 열어요(결정 201). 이용약관은 사이트 주소가 정해지면 이어요.
                 onSupport = rememberOpenSupportMail(BuildConfig.VERSION_NAME),
+                onPrivacy = { openPrivacyExternally(infoContext) },
             )
         }
         composable<SubscribeRoute> { LightOnly { SubscribePage(onClose = { navController.popBackStack() }) } }

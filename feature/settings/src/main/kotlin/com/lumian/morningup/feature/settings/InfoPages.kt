@@ -39,7 +39,15 @@ const val FAQ_URL = "https://pointy-snowplow-dd6.notion.site/42db0422190d817bbb1
  * T6 자주 묻는 질문(12-05 사용자 "faq 노션은 외부링크 열기로"). 앱 안 화면 없이 폰 기본 브라우저로 노션 FAQ를 열어요.
  * 열 앱이 없으면 아무 일도 하지 않아요.
  */
-fun openFaqExternally(context: Context, url: String = FAQ_URL) {
+fun openFaqExternally(context: Context, url: String = FAQ_URL) = openInBrowser(context, url)
+
+/** 개인정보 처리방침 공개 페이지(TSK-527). 스토어에 적은 주소와 같아요. 주소는 여기 한 곳에만 둬요. */
+const val PRIVACY_URL = "https://irna-plz.cc/privacy/"
+
+/** T1-5 '개인정보 처리방침' 줄. 폰 기본 브라우저로 열고, 열 앱이 없으면 아무 일도 하지 않아요. */
+fun openPrivacyExternally(context: Context) = openInBrowser(context, PRIVACY_URL)
+
+private fun openInBrowser(context: Context, url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         context.startActivity(intent)
@@ -113,7 +121,7 @@ fun LicensesPage(onBack: () -> Unit, modifier: Modifier = Modifier) {
  * T1-5 앱 정보(12-05 FB-28-2, 시안 1861:39039). 구독 관리처럼 가운데 앱 로고 72, 16 아래 앱 이름(`Headline/Large`),
  * 8 아래 '버전 1.0.0'(`Body/Medium` `text/secondary`), 32 아래 줄마다 작은 카드(사이 8, 위아래 4, 그림자 없음).
  * 순서는 문의하기(메일 앱), 이용약관, 개인정보 처리방침(웹), 오픈소스 라이선스, 저작권이에요.
- * 약관 두 줄과 저작권은 주소나 글이 정해지기 전에는 숨겨요.
+ * 이용약관과 저작권은 주소나 글이 정해지기 전에는 숨겨요. 개인정보 처리방침은 [openPrivacyExternally]로 열어요(TSK-527).
  */
 @Composable
 fun AppInfoPage(

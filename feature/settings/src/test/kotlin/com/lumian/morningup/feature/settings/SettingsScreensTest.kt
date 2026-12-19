@@ -108,9 +108,9 @@ class SettingsScreensTest {
         assertThat(info).isTrue()
     }
 
-    /** T1-5 앱 정보(FB-28-2): 머리에 버전, 문의하기와 라이선스 카드. 약관 주소와 저작권 글이 없으면 그 줄을 숨겨요. */
+    /** T1-5 앱 정보(FB-28-2): 머리에 버전, 문의하기와 라이선스 카드. 이을 곳이 없는 줄(약관, 방침, 저작권)은 숨겨요. */
     @Test
-    fun appInfo_rows() {
+    fun appInfo_rows_hidesUnlinkedRows() {
         var support = false
         compose.setContent {
             MorningTheme(darkTheme = false, reduceMotion = true) {
@@ -123,6 +123,26 @@ class SettingsScreensTest {
         compose.onNodeWithText("개인정보 처리방침").assertDoesNotExist()
         compose.onNodeWithText("문의하기").performClick()
         assertThat(support).isTrue()
+    }
+
+    /** TSK-527: 방침을 이으면 '개인정보 처리방침' 줄이 보이고 눌려요. 이용약관은 주소가 없어 그대로 숨겨요. */
+    @Test
+    fun appInfo_privacyRow_opensPrivacy() {
+        var privacy = 0
+        compose.setContent {
+            MorningTheme(darkTheme = false, reduceMotion = true) {
+                AppInfoPage(
+                    versionName = "1.0.0",
+                    onBack = {},
+                    onLicenses = {},
+                    onSupport = {},
+                    onPrivacy = { privacy++ },
+                )
+            }
+        }
+        compose.onNodeWithText("이용약관").assertDoesNotExist()
+        compose.onNodeWithText("개인정보 처리방침").performScrollTo().performClick()
+        assertThat(privacy).isEqualTo(1)
     }
 
     /** T1-9 구독하기: 화면 글과 버튼이 보이고 닫기가 돼요. 결제는 하지 않아요. */
