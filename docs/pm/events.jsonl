@@ -3248,3 +3248,4 @@
 {"at": "2026-12-19 10:48:00", "by": "[개발 67]", "id": "TSK-527", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["방침 링크 연결, ISS-235 포함, 시험 911개 통과, 0.1.8(9) 서명 AAB 보관(커밋 9a7b2afe). 업로드와 폰 설치는 안 함. docs/release/build-0.1.8.md"]]}}
 {"at": "2026-12-19 10:48:38", "by": "Leader", "id": "TSK-527", "action": "approve", "changes": {"status": ["review", "done"], "due": ["2026-12-21", "2026-12-19"]}}
 {"at": "2026-12-19 11:00:08", "by": "Leader", "id": "TSK-528", "action": "comment", "changes": {"comments": [null, ["사용자 결정(12-19): QA가 끝나면 0.1.8(9)을 비공개 테스트(alpha)에 올림. 사용자가 그 버전을 실사용함. 출시를 막을 문제가 나오면 올리지 않고 먼저 알림."]]}}
+{"at": "2026-12-19 11:44:03", "by": "[출시 3]", "id": "TSK-116", "action": "comment", "changes": {"comments": [null, ["스토어 등록정보 변경 6개를 12-19 11:43에 검토로 보냈어요. AI 라벨은 스크린샷 6장에만 달았어요(사용자 결정). 0.1.8(9) 비공개 테스트 검토는 다시 시작돼 함께 검토 중이에요. 기록: docs/release/production-access-1219.md 2절"]]}}
