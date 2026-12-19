@@ -53,13 +53,13 @@ import kotlin.random.Random
 enum class SkyScene { Dawn, Noon, Dusk, Night }
 
 /**
- * 홈 장면. 시각과 상관없이 하루 종일 장면 하나예요(TSK-489). 라이트 모드는 '한낮', 다크 모드는 '밤'(달, 별)이에요
- * (결정 277, TSK-514: 피그마 홈 Dark 장은 모두 Home Sky `Scene=밤`). 아침, 노을 장면은 홈에서 쓰지 않아요.
+ * 홈 장면. 장면은 화면 테마만 따라요(TSK-489). 라이트면 '한낮', 다크면 '밤'(달, 별)이고,
+ * 테마는 앱이 시각으로 정해요(결정 279). (TSK-514: 피그마 홈 Dark 장은 모두 Home Sky `Scene=밤`). 아침, 노을 장면은 홈에서 쓰지 않아요.
  */
 @Suppress("UNUSED_PARAMETER") // time: 부르는 쪽 모양을 지키려고 남겨 둬요.
 fun skySceneAt(time: LocalTime, dark: Boolean): SkyScene = if (dark) SkyScene.Night else SkyScene.Noon
 
-/** 해 대신 달을 띄울지. 다크 모드 밤 하늘에만 달이에요(결정 277). */
+/** 해 대신 달을 띄울지. 다크 화면 밤 하늘에만 달이에요(결정 277, 279). */
 @Suppress("UNUSED_PARAMETER")
 fun showsMoon(time: LocalTime, dark: Boolean): Boolean = dark
 

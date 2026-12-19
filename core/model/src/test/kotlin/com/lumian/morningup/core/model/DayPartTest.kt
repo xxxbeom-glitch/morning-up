@@ -14,4 +14,10 @@ class DayPartTest {
         assertThat(DayPart.of(LocalTime.of(18, 0))).isEqualTo(DayPart.Night)
         assertThat(DayPart.of(LocalTime.MIDNIGHT)).isEqualTo(DayPart.Night)
     }
+
+    /** 울림 화면과 버튼 속이기 미리보기는 밤에도 아침(라이트)이에요(TSK-463, 결정 279). */
+    @Test
+    fun ringStaysMorning() {
+        DayPart.entries.forEach { assertThat(DayPart.forRing(it)).isEqualTo(DayPart.Morning) }
+    }
 }

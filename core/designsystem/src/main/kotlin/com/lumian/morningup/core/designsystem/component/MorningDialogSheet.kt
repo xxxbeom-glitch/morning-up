@@ -136,7 +136,7 @@ fun MorningOverlay(content: @Composable () -> Unit) {
 
 /**
  * 맨 위 자리에 그릴 [content]가 부른 화면의 테마(색, 글자, 움직임 줄이기)를 그대로 쓰게 감싸요.
- * 맨 위 자리는 `LightOnly` 같은 라이트 고정 밖에 있어서, 감싸지 않으면 온보딩 시트가 폰 다크를 따라가요(결정 276, ISS-235).
+ * 맨 위 자리는 `LightOnly` 같은 라이트 고정 밖에 있어서, 감싸지 않으면 밤에 온보딩 시트가 다크로 그려져요(결정 276, ISS-235).
  */
 @Composable
 private fun withCallerTheme(content: @Composable () -> Unit): @Composable () -> Unit {

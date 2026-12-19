@@ -84,7 +84,7 @@ fun TrickPreviewScreen(
     date: LocalDate = remember { LocalDate.now() },
     time: LocalTime = remember { LocalTime.now().withSecond(0).withNano(0) },
 ) {
-    val dayPart = DayPart.themeAt(time)
+    val dayPart = DayPart.forRing(DayPart.of(time))
     BackHandler(onBack = onClose)
     MorningTheme(darkTheme = dayPart == DayPart.Night, reduceMotion = MorningTheme.reduceMotion) {
         Box(modifier.fillMaxSize()) {

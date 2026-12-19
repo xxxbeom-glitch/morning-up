@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- background/base (Dark) -->
+    <!-- background/base (Dark). 앱이 켜지기 전 시스템이 잠깐 그리는 시작 화면에만 보여요. 그때는 앱이 시각을 알려 줄 수 없어 폰 모드를 따라요.
+         앱이 켜진 뒤 창 바탕은 AppTheme이 시각에 맞춰 다시 칠해요(결정 279). -->
     <color name="window_background">#0B0F16</color>
 </resources>

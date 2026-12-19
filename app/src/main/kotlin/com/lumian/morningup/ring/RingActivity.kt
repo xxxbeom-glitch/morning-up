@@ -217,7 +217,8 @@ class RingActivity : ComponentActivity() {
             FitDesignWidth {
                 // 디버그 빌드에서 고른 화면 모드(TSK-166)를 울림 화면에도 내려 줘요.
                 val themeMode = rememberThemeMode(enabled = BuildConfig.DEBUG)
-                MorningTheme {
+                // 울림 화면은 시각, 폰 다크 모드와 상관없이 늘 라이트예요(결정 279).
+                MorningTheme(darkTheme = false) {
                     CompositionLocalProvider(LocalThemeMode provides themeMode) {
                         val ready by loaded.collectAsStateWithLifecycle()
                         RingRoute(

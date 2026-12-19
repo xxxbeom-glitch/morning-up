@@ -1,7 +1,6 @@
 package com.lumian.morningup.core.designsystem.theme
 
 import android.provider.Settings
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -16,12 +15,13 @@ val LocalMorningTypography = staticCompositionLocalOf { MorningTypography() }
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /**
- * 앱 전체 테마. 다크 모드는 기기 설정을 따라요(F18).
+ * 앱 전체 테마. 다크 여부는 부르는 쪽이 꼭 정해요: 앱 화면은 시각을 따르고(결정 279) 폰 다크 모드는 보지 않아요.
+ * 폰 설정이 새어 들어오지 않게 [darkTheme]에는 기본값을 두지 않아요.
  * 화면 코드는 `MorningTheme.colors`, `MorningTheme.typography`, `MorningDimens`만 써요.
  */
 @Composable
 fun MorningTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean,
     reduceMotion: Boolean = rememberSystemReduceMotion(),
     content: @Composable () -> Unit,
 ) {

@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,16 +29,17 @@ import com.lumian.morningup.core.alarm.ring.RingScreenPresence
 import com.lumian.morningup.core.data.session.RingSessionStore
 import com.lumian.morningup.core.designsystem.component.MorningOverlayRoot
 import com.lumian.morningup.core.designsystem.theme.FitDesignWidth
-import com.lumian.morningup.core.designsystem.theme.MorningTheme
 import com.lumian.morningup.core.designsystem.theme.rememberThemeMode
 import com.lumian.morningup.core.model.PermissionChecker
 import com.lumian.morningup.core.model.PermissionStep
 import com.lumian.morningup.core.model.engine.AlarmRescheduler
 import com.lumian.morningup.feature.settings.OnboardingStore
 import com.lumian.morningup.ring.RingActivity
+import com.lumian.morningup.ui.AppTheme
 import com.lumian.morningup.ui.ColdStartSplash
 import com.lumian.morningup.ui.MorningNavHost
-import com.lumian.morningup.ui.SystemBarIcons
+import com.lumian.morningup.ui.isNightAt
+import com.lumian.morningup.ui.rememberNightByClock
 import com.lumian.morningup.ui.shouldShowColdStartSplash
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -94,10 +94,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // 버튼식 내비게이션 바 뒤에도 흰 막을 깔지 않고 화면 바탕색이 이어지게 해요.
-        enableEdgeToEdge(
-            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
-        )
+        // 아이콘 색은 폰 다크 모드가 아니라 화면과 같이 시각을 따라요(결정 279). now는 super.onCreate에서 들어와 그 뒤에 불러요.
         super.onCreate(savedInstanceState)
+        val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isNightAt(now.now()) }
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         // 안드로이드 12+ 시스템 시작 화면은 나가는 애니메이션 없이 바로 걷어요(11-19 사용자 지시).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
@@ -121,16 +121,15 @@ class MainActivity : ComponentActivity() {
         chooseSplashTheme(onboardingNext = showOnboarding)
         setContent {
             FitDesignWidth {
-                // 테마는 폰 다크 모드 설정을 따라요(TSK-512, 피그마 다크 장). 옛 시각 따라 바꾸기(TSK-463)는 쓰지 않아요.
-                // 온보딩, 미션, 울림, 라운지, 구독은 다크에서도 라이트예요(결정 276, LightOnly).
+                // 테마는 폰 다크 모드 설정이 아니라 시각을 따라요(결정 279, TSK-530). 4:00~17:59 라이트, 18:00~3:59 다크.
+                // 온보딩, 미션, 울림, 라운지, 구독은 밤에도 라이트예요(결정 276, LightOnly).
                 // 온보딩 전용 확인 앱만 라이트 한 바퀴, 다크 한 바퀴를 차례로 보여요(11-20 사용자 요청).
                 var demoDark by rememberSaveable { mutableStateOf(false) }
-                val systemDark = isSystemInDarkTheme()
+                val nightByClock = rememberNightByClock(now::now)
                 // 디버그 빌드는 adb THEME 명령으로 라이트, 다크를 고정할 수 있어요(TSK-166, TSK-270).
                 val themeMode = rememberThemeMode(enabled = BuildConfig.DEBUG)
-                val night = if (BuildConfig.ONBOARDING_ONLY) demoDark else themeMode.isDark(systemDark)
-                MorningTheme(darkTheme = night) {
-                    SystemBarIcons(dark = night)
+                val night = if (BuildConfig.ONBOARDING_ONLY) demoDark else themeMode.isDark(nightByClock)
+                AppTheme(night = night) {
                     // 결정 시트(전원 종료 방지 등)를 하단 메뉴와 시스템 바 뒤까지 덮어 그리는 자리.
                     MorningOverlayRoot {
                         MorningNavHost(
