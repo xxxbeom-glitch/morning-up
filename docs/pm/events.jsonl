@@ -3246,3 +3246,4 @@
 {"at": "2026-12-19 10:47:59", "by": "[개발 67]", "id": "ISS-146", "action": "comment", "changes": {"comments": [null, ["폭 360, 글자 크기 기본에서 버튼 5개를 실제 글꼴로 그려 확인: 잘림, 겹침 없음(SelectionBarWidthTest, 9a7b2afe). 폰 확인은 안 함"]]}}
 {"at": "2026-12-19 10:47:59", "by": "[개발 67]", "id": "ISS-235", "action": "comment", "changes": {"comments": [null, ["폰 라이트, 다크에서 온보딩 시트 제목이 보이는 것을 그려서 확인(FirstRunNotificationSheetThemeTest, 9a7b2afe). 0.1.8(9)에 포함"]]}}
 {"at": "2026-12-19 10:48:00", "by": "[개발 67]", "id": "TSK-527", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["방침 링크 연결, ISS-235 포함, 시험 911개 통과, 0.1.8(9) 서명 AAB 보관(커밋 9a7b2afe). 업로드와 폰 설치는 안 함. docs/release/build-0.1.8.md"]]}}
+{"at": "2026-12-19 10:48:38", "by": "Leader", "id": "TSK-527", "action": "approve", "changes": {"status": ["review", "done"], "due": ["2026-12-21", "2026-12-19"]}}
