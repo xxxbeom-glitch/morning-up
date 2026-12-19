@@ -3261,3 +3261,4 @@
 {"at": "2026-12-19 12:43:06", "by": "[QA 28]", "id": "ISS-190", "action": "comment", "changes": {"comments": [null, ["0.1.8(9) 출시 빌드로 Z플립5에서 다시 확인, 고쳐짐(TSK-528, docs/qa/final-0.1.8-1219.md)"]]}}
 {"at": "2026-12-19 12:43:06", "by": "[QA 28]", "id": "ISS-235", "action": "comment", "changes": {"comments": [null, ["0.1.8(9) 출시 빌드로 Z플립5에서 다시 확인, 고쳐짐(TSK-528, docs/qa/final-0.1.8-1219.md)"]]}}
 {"at": "2026-12-19 12:43:13", "by": "[QA 28]", "id": "TSK-528", "action": "submit", "changes": {"status": ["doing", "review"], "comments": [null, ["0.1.8(9) Z플립5 67개: 통과 67, 실패 0, 못 봄 0. 안 울린 경우 0번, 출시 막을 문제 없음. 새 이슈 ISS-236~239(모두 막지 않음). 사용자 확인 3개: 재부팅 뒤, 밤새 둔 뒤, 실제로 접은 채. docs/qa/final-0.1.8-1219.md"]]}}
+{"at": "2026-12-19 13:00:39", "by": "Leader", "id": "TSK-528", "action": "approve", "changes": {"status": ["review", "done"], "due": ["2026-12-21", "2026-12-19"]}}
