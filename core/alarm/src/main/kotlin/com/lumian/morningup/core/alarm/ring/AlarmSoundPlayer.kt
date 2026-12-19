@@ -192,6 +192,9 @@ class AlarmSoundPlayer @Inject constructor(
             volumeHeld = false
             volumeGuard.release()
             dnd.release()
+        } else {
+            // 울리던 중 앱이 죽고 되살아나 소리를 내지 않고 끝난 경우예요(ISS-237).
+            volumeGuard.recoverLeftover()
         }
     }
 

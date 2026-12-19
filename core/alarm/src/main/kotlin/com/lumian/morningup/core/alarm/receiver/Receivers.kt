@@ -12,6 +12,7 @@ import com.lumian.morningup.core.alarm.NextAlarmNotice
 import com.lumian.morningup.core.alarm.PreRingCheck
 import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ring.AlarmDndOverride
+import com.lumian.morningup.core.alarm.ring.AlarmVolumeGuard
 import com.lumian.morningup.core.alarm.ring.RingNotifications
 import com.lumian.morningup.core.data.session.RingSessionStore
 import com.lumian.morningup.core.model.engine.AlarmRescheduler
@@ -92,6 +93,8 @@ class SystemEventReceiver : BroadcastReceiver() {
 
     @Inject lateinit var dndOverride: AlarmDndOverride
 
+    @Inject lateinit var volumeGuard: AlarmVolumeGuard
+
     @Inject
     @AlarmScope
     lateinit var scope: CoroutineScope
@@ -108,6 +111,7 @@ class SystemEventReceiver : BroadcastReceiver() {
                 preRing.schedule()
                 nextAlarmNotice.start()
                 dndOverride.recoverLeftover()
+                volumeGuard.recoverLeftover()
                 // 하던 울림이 있으면 이어가요(재부팅 직전에 울리던 알람).
                 if (sessions.load() != null) {
                     // 폰을 다시 켠 뒤면 울림 화면도 맨 앞으로 띄워요(TSK-255). 앱 업데이트, 시간 변경 때는 그대로예요.

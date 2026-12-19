@@ -6,11 +6,13 @@ import com.lumian.morningup.core.alarm.AlarmScope
 import com.lumian.morningup.core.alarm.AndroidAlarmScheduler
 import com.lumian.morningup.core.alarm.AndroidCatchUpHandler
 import com.lumian.morningup.core.alarm.AndroidPermissionChecker
+import com.lumian.morningup.core.alarm.ClockAnchorSource
 import com.lumian.morningup.core.alarm.MinuteTicker
 import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.SchedulingAlarmBook
 import com.lumian.morningup.core.alarm.SensorShakeSupport
 import com.lumian.morningup.core.alarm.ShakeSupport
+import com.lumian.morningup.core.alarm.SystemClockAnchorSource
 import com.lumian.morningup.core.alarm.SystemMinuteTicker
 import com.lumian.morningup.core.alarm.ring.AndroidRingEffectRunner
 import com.lumian.morningup.core.alarm.ring.CallMonitor
@@ -76,6 +78,9 @@ object AlarmModule {
 @Module
 @InstallIn(SingletonComponent::class)
 interface AlarmBindings {
+    @Binds
+    fun clockAnchor(impl: SystemClockAnchorSource): ClockAnchorSource
+
     @Binds
     fun shakeSupport(impl: SensorShakeSupport): ShakeSupport
 

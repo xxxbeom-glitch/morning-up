@@ -8,12 +8,14 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.hardware.display.DisplayManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.Display
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -223,13 +225,25 @@ class RingNotifications @Inject constructor(
     private val alertCheck = object : Runnable {
         override fun run() {
             // ISS-189: 앱 홈이 맨 앞인 것만으로는 울림 화면이 뜬 게 아니에요. 울림 화면이 보일 때만 지워요.
-            if (ringScreenVisible()) {
+            // 접힌 폰에서는 울림 화면이 꺼진 안쪽 화면에 떠 있으니 알림을 남겨요(ISS-236).
+            if (ringScreenVisible() && mainDisplayOn()) {
                 manager.cancel(ALERT_NOTIFICATION_ID)
                 diagnostics.record("ring_alert_cleared", detail = "screen_in_front checks=$alertChecks")
             } else if (++alertChecks < ALERT_MAX_CHECKS) {
                 mainHandler.postDelayed(this, ALERT_CHECK_MILLIS)
             }
         }
+    }
+
+    /**
+     * ISS-236: 접는 폰을 접은 채 울리면 울림 화면은 안쪽 화면에 열려서 커버 화면에서는 안 보여요. 화면 열기가 성공한 데다
+     * 폰이 잠겨 있지 않으면 깨우기 알림도 안 올려서, 커버 화면에 아무 안내가 없었어요. 안쪽 화면이 꺼져 있으면
+     * 깨우기 알림을 올려요. 이미 떠 있으면 그대로 둬요.
+     */
+    fun alertIfMainDisplayOff(phase: RingPhase?) {
+        if (mainDisplayOn() || manager.activeNotifications.any { it.id == ALERT_NOTIFICATION_ID }) return
+        diagnostics.record("main_display_off", detail = phase?.name.orEmpty())
+        alertRinging(phase)
     }
 
     private fun watchAlert() {
@@ -468,6 +482,12 @@ class RingNotifications @Inject constructor(
 
     /** 울림 화면(RingActivity)이 지금 보이는지(ISS-189). 시험에서 바꿔 끼워요. */
     internal var ringScreenVisible: () -> Boolean = { RingScreenPresence.visible }
+
+    /** 기본(안쪽) 화면이 켜져 있는지. 접는 폰을 접으면 꺼져요. 모르면 켜진 것으로 봐요. 시험에서 바꿔 끼워요. */
+    internal var mainDisplayOn: () -> Boolean = {
+        val state = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.state
+        state == null || state == Display.STATE_ON || state == Display.STATE_UNKNOWN
+    }
 
     /** 우리 앱 화면이 지금 맨 앞(사용자가 보는 중)인지. 울림 서비스만 돌 때는 맨 앞이 아니에요. 시험에서 바꿔 끼워요. */
     internal var appInFront: () -> Boolean = {

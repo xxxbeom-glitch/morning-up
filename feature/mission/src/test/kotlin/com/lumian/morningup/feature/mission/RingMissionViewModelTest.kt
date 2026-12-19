@@ -3,6 +3,7 @@ package com.lumian.morningup.feature.mission
 import com.google.common.truth.Truth.assertThat
 import com.lumian.morningup.core.model.MissionSetting
 import com.lumian.morningup.core.model.MissionType
+import com.lumian.morningup.core.model.engine.ClockAnchor
 import com.lumian.morningup.core.model.engine.RingEvent
 import com.lumian.morningup.core.model.engine.RingPhase
 import com.lumian.morningup.core.model.engine.RingStateMachine
@@ -70,6 +71,16 @@ class RingMissionViewModelTest {
                 assertThat(vm.uiState.value.timerEndsAt).isEqualTo(1_059_000L)
                 assertThat(vm.uiState.value.total).isEqualTo(1)
             }
+    }
+
+    /** ISS-238: 시계를 뒤로 돌리면 화면 남은 시간도 엔진이 옮긴 값을 따라가요. */
+    @Test
+    fun clockSetBack_timerFollowsEngine() = runTest {
+        val first = session(math).copy(clock = ClockAnchor(1_000_000L, 1))
+        val link = FakeRingLink(first)
+        val vm = viewModel(link)
+        link.session.value = first.copy(phaseEndsAt = 459_000L, clock = ClockAnchor(400_000L, 1))
+        assertThat(vm.uiState.value.timerEndsAt).isEqualTo(459_000L)
     }
 
     @Test

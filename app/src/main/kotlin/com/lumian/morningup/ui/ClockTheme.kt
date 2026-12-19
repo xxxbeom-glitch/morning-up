@@ -67,6 +67,8 @@ private const val CHECK_MILLIS = 30_000L
 fun LightOnly(content: @Composable () -> Unit) {
     val outerDark = MorningTheme.colors.isDark
     val view = LocalView.current
+    // 바깥 SystemBarIcons의 SideEffect가 DisposableEffect보다 늦게 돌아 덮어쓰니, 같은 SideEffect로 그 뒤에 다시 맞춰요(ISS-239).
+    SideEffect { setBarIcons(view, dark = false) }
     DisposableEffect(outerDark) {
         setBarIcons(view, dark = false)
         onDispose { setBarIcons(view, dark = outerDark) }

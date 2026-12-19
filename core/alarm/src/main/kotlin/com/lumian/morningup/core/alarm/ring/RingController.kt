@@ -1,5 +1,6 @@
 package com.lumian.morningup.core.alarm.ring
 
+import com.lumian.morningup.core.alarm.ClockAnchorSource
 import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.ShakeSupport
 import com.lumian.morningup.core.data.session.RingSessionStore
@@ -14,7 +15,11 @@ import com.lumian.morningup.core.model.engine.RingPhase
 import com.lumian.morningup.core.model.engine.RingPlan
 import com.lumian.morningup.core.model.engine.RingSession
 import com.lumian.morningup.core.model.engine.RingStateMachine
+import com.lumian.morningup.core.model.engine.TimerKind
+import com.lumian.morningup.core.model.engine.Transition
 import com.lumian.morningup.core.model.engine.WakeResult
+import com.lumian.morningup.core.model.engine.anchoredTo
+import com.lumian.morningup.core.model.engine.shiftedBy
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +76,8 @@ class RingController @Inject constructor(
     private val calls: CallState = CallState.NotInCall,
     /** 흔들기 센서가 없는 폰은 미션 비상구 숨기기를 켜 두어도 알림을 띄워요(결정 151 5절). */
     private val shake: ShakeSupport = ShakeSupport { true },
+    /** 울리는 중 폰 시계가 바뀌어도 남은 시간을 지키는 기준점(ISS-238). */
+    private val clock: ClockAnchorSource = ClockAnchorSource { null },
 ) {
     private val mutex = Mutex()
     private val _session = MutableStateFlow<RingSession?>(null)
@@ -102,7 +109,9 @@ class RingController @Inject constructor(
      * 진단 기록만 남겨요(결정 145 '재부팅'). 10분 안이면 바로 물어요.
      */
     suspend fun resume(): RingSession? = mutex.withLock {
-        var saved = sessions.load()
+        val stored = sessions.load()
+        var saved = stored?.let(::followClock)
+        if (saved != null && saved != stored) sessions.save(saved)
         if (saved != null && saved.pausedLeftMillis == null && isStale(saved)) {
             sessions.save(null)
             val ended = staleEffects(saved)
@@ -122,6 +131,38 @@ class RingController @Inject constructor(
         }
         _session.value
     }
+
+    /**
+     * 저장한 뒤 폰 시계가 바뀌었으면 끝나는 시각을 그만큼 옮겨, 실제로 남은 시간을 지켜요(ISS-238).
+     * 전에는 울리는 중 시계를 뒤로 돌리면 2분이 지나도 계속 울리고, 앞으로 크게 돌리면 놓친 알람으로 끝났어요.
+     */
+    private fun followClock(saved: RingSession): RingSession {
+        val current = clock.current() ?: return saved
+        val before = saved.clock ?: return saved.anchoredTo(current)
+        val moved = before.movedTo(current)
+        if (moved == 0L && before.bootCount == current.bootCount) return saved
+        if (moved != 0L) FlowLog.event("clock_moved", saved.plan.alarmId, "ms=$moved phase=${saved.phase}")
+        return saved.shiftedBy(moved).anchoredTo(current)
+    }
+
+    /**
+     * 시계가 옮겨졌는데 이 사건이 타이머를 새로 걸지 않았으면 옮긴 시각으로 다시 걸어요. 시계를 앞으로 돌리면 옛 시각의
+     * 타이머가 바로 터지고 버려져서, 다시 걸지 않으면 울림이 멈출 때를 잃어요.
+     */
+    private fun withMovedTimer(
+        stored: RingSession?,
+        current: RingSession?,
+        effects: List<RingEffect>,
+        after: RingSession?,
+    ): List<RingEffect> =
+        if (
+            after == null || after.pausedLeftMillis != null || stored?.phaseEndsAt == current?.phaseEndsAt ||
+            effects.any { it is RingEffect.ScheduleTimer || it == RingEffect.CancelTimer }
+        ) {
+            effects
+        } else {
+            effects + RingEffect.ScheduleTimer(after.phaseEndsAt, TimerKind.entries.first { it.phase == after.phase })
+        }
 
     private fun isStale(saved: RingSession) =
         now.millis() - saved.phaseEndsAt > BootCatchUpPolicy.RING_NOW_WINDOW_MILLIS
@@ -146,8 +187,13 @@ class RingController @Inject constructor(
     }
 
     private suspend fun apply(event: RingEvent) {
-        val current = sessions.load()
-        val transition = RingStateMachine.reduce(current, event, now.millis(), calls.inCall())
+        val stored = sessions.load()
+        val current = stored?.let(::followClock)
+        val reduced = RingStateMachine.reduce(current, event, now.millis(), calls.inCall())
+        val transition = Transition(
+            reduced.session?.anchoredTo(current?.clock ?: clock.current()),
+            withMovedTimer(stored, current, reduced.effects, reduced.session),
+        )
         // 미션 화면 조작(59초 다시 채우기)과 M5에서 쓰기는 너무 잦아서 흐름 로그에 남기지 않아요.
         if (event != RingEvent.MissionInteraction && event != RingEvent.EscapeTyped) {
             val after = transition.session
@@ -159,7 +205,7 @@ class RingController @Inject constructor(
                     FlowLog.effectsOf(transition.effects),
             )
         }
-        if (transition.session != current) sessions.save(transition.session)
+        if (transition.session != stored) sessions.save(transition.session)
         _session.value = transition.session
         updateScreen(transition.effects)
         runner.run(transition.session ?: current, transition.effects)

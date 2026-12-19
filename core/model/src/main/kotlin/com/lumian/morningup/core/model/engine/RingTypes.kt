@@ -159,6 +159,8 @@ data class RingSession(
      * 이 알람이 끝나면 이어가요. 앞 알람도 멈춘 알람을 들고 있을 수 있어요.
      */
     val suspended: RingSession? = null,
+    /** [phaseEndsAt]을 정한 폰 시계의 기준점(ISS-238). 옛 세션은 null이고, 그러면 시계 변경을 따라가지 않아요. */
+    val clock: ClockAnchor? = null,
 ) {
     /** 울림 화면(D0)에 'n분 뒤 다시'를 보여 줄지. 소리 내며 울리는 중이고 횟수가 남았을 때만이에요. */
     val canSnooze: Boolean get() = phase == RingPhase.Ringing && snoozesLeft > 0

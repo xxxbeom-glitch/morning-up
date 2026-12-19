@@ -82,6 +82,28 @@ class RingAlertDuplicateTest {
         assertThat(activeIds()).containsExactly(RingNotifications.RING_NOTIFICATION_ID, 4)
     }
 
+    /** ISS-236: 접은 채 울리면 커버 화면에 보일 깨우기 알림을 올리고, 펼쳐 울림 화면이 보이면 지워요. */
+    @Test
+    fun folded_alertStaysUntilUnfolded() {
+        var unfolded = false
+        notifications.mainDisplayOn = { unfolded }
+        notifications.ringScreenVisible = { true }
+        notifications.showRinging(RingPhase.Ringing)
+        notifications.alertIfMainDisplayOff(RingPhase.Ringing)
+        afterChecks()
+        assertThat(activeIds()).containsExactly(RingNotifications.RING_NOTIFICATION_ID, 4)
+        unfolded = true
+        afterChecks()
+        assertThat(activeIds()).containsExactly(RingNotifications.RING_NOTIFICATION_ID)
+    }
+
+    @Test
+    fun mainDisplayOn_noExtraAlert() {
+        notifications.showRinging(RingPhase.Ringing)
+        notifications.alertIfMainDisplayOff(RingPhase.Ringing)
+        assertThat(activeIds()).containsExactly(RingNotifications.RING_NOTIFICATION_ID)
+    }
+
     @Test
     fun alertAgain_postsFreshAlert() {
         // 결정 73: 다시 울릴 때 깨우기 알림을 새로 올려 화면을 다시 깨워요. 지운 뒤에도 다시 올라와야 해요.

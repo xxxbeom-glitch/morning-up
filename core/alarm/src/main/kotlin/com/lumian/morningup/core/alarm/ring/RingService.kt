@@ -104,11 +104,12 @@ class RingService : LifecycleService() {
      */
     private val verifyScreen = Runnable {
         val session = controller.session.value
-        if (RingScreenPresence.needsScreen(session) && session?.phase != RingPhase.InMission &&
-            !RingScreenPresence.visible
-        ) {
-            diagnostics.record("screen_not_visible", session?.plan?.alarmId, session?.phase?.name.orEmpty())
-            if (!notifications.openScreenNow()) notifications.alertRinging(session?.phase)
+        if (RingScreenPresence.needsScreen(session) && session?.phase != RingPhase.InMission) {
+            if (!RingScreenPresence.visible) {
+                diagnostics.record("screen_not_visible", session?.plan?.alarmId, session?.phase?.name.orEmpty())
+                if (!notifications.openScreenNow()) notifications.alertRinging(session?.phase)
+            }
+            notifications.alertIfMainDisplayOff(session?.phase)
         }
     }
 

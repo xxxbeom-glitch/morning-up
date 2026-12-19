@@ -23,6 +23,7 @@ import com.lumian.morningup.core.alarm.NowProvider
 import com.lumian.morningup.core.alarm.PreRingCheck
 import com.lumian.morningup.core.alarm.SilencedRingLog
 import com.lumian.morningup.core.alarm.ring.AlarmDndOverride
+import com.lumian.morningup.core.alarm.ring.AlarmVolumeGuard
 import com.lumian.morningup.core.alarm.ring.RingController
 import com.lumian.morningup.core.alarm.ring.RingNotifications
 import com.lumian.morningup.core.alarm.ring.RingScreenPresence
@@ -70,6 +71,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var nextAlarmNotice: NextAlarmNotice
 
     @Inject lateinit var dndOverride: AlarmDndOverride
+
+    @Inject lateinit var volumeGuard: AlarmVolumeGuard
 
     @Inject lateinit var forceStop: ForceStopTrace
 
@@ -190,6 +193,8 @@ class MainActivity : ComponentActivity() {
             nextAlarmNotice.start()
             // 강제 종료로 못 돌린 방해 금지를 돌려요(ISS-057).
             dndOverride.recoverLeftover()
+            // 울리는 중 강제 종료돼 올라간 채 남은 알람 음량도 돌려요(ISS-237).
+            volumeGuard.recoverLeftover()
         }
         // 배터리 전날 밤 확인을 예약해요(결정 113, 119). 밤마다 스스로 다음 날을 다시 잡아요.
         // 온보딩 전용 확인 앱은 배터리 알림을 보내지 않아요(원래 앱과 겹치지 않게).
